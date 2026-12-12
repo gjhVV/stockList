@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>페이증권 | 투자자별 연속 순매수 상위</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -215,7 +218,7 @@
 
       <!-- 하단 안내 푸터 -->
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
-        <div>• 출처: 네이버 증권(<code>m.stock.naver.com</code> / <code>finance.naver.com</code>) · 구버전 캐시 자동 정리</div>
+        <div>• 출처: 네이버 증권(<code>m.stock.naver.com</code> / <code>finance.naver.com</code>) · 캐시 자동 관리(v15)</div>
         <div class="flex items-center gap-1.5">
           <span>• 프록시:</span>
           <span id="footerProxyLabel" data-proxy-label class="font-mono text-slate-500"></span>
@@ -362,10 +365,23 @@
       "https://api.allorigins.win/raw?url=",
       "https://corsproxy.io/?"
     ];
-    const CACHE_VERSION = "v14";
+    const CACHE_VERSION = "v15";
     const CACHE_PREFIX = `kr_stock_flow_cache_${CACHE_VERSION}_`;
     const SCAN_CONCURRENCY = 48;
     const CHART_CONCURRENCY = 20;
+
+    function clearAllStockCache() {
+      try {
+        const keysToRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("kr_stock_flow_cache_")) keysToRemove.push(k);
+        }
+        keysToRemove.forEach((k) => localStorage.removeItem(k));
+      } catch {
+        // 무시
+      }
+    }
 
     function autoCleanupStaleCache() {
       try {
@@ -445,7 +461,7 @@
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         const ttlMs = state.cacheTtlMinutes * 60 * 1000;
-        if (Date.now() - parsed.ts > ttlMs) {
+        if (Date.now() - parsed.ts > ttlMs || !parsed.data) {
           localStorage.removeItem(CACHE_PREFIX + key);
           return null;
         }
@@ -456,7 +472,7 @@
     }
 
     function setCache(key, data) {
-      if (state.cacheTtlMinutes <= 0) return;
+      if (state.cacheTtlMinutes <= 0 || !data) return;
       try {
         localStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), data }));
       } catch {
@@ -464,20 +480,11 @@
       }
     }
 
-    function clearAllStockCache() {
-      const keysToRemove = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("kr_stock_flow_cache_")) keysToRemove.push(k);
-      }
-      keysToRemove.forEach((k) => localStorage.removeItem(k));
-    }
-
     async function fetchWithTimeout(url, timeoutMs = 6000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        return await fetch(url, { signal: controller.signal });
+        return await fetch(url, { cache: "no-store", signal: controller.signal });
       } finally {
         clearTimeout(timer);
       }
