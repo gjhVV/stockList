@@ -356,7 +356,7 @@
 
   <script>
     const DEFAULT_PROXY_URL = "https://bitter-shadow-dcb2.hangijoo-b63.workers.dev/?url=";
-    const CACHE_PREFIX = "kr_stock_flow_cache_v3_";
+    const CACHE_PREFIX = "kr_stock_flow_cache_v4_";
 
     const state = {
       proxyUrl: localStorage.getItem("kr_stock_proxy_url") || DEFAULT_PROXY_URL,
@@ -398,7 +398,6 @@
       return base + encodeURIComponent(targetUrl);
     }
 
-    // 로컬 캐시 유틸
     function getCache(key, forceBypass = false) {
       if (forceBypass || state.cacheTtlMinutes <= 0) return null;
       try {
@@ -436,14 +435,14 @@
 
     async function fetchTextViaProxy(targetUrl) {
       const res = await fetch(buildProxiedUrl(targetUrl));
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error("HTTP " + res.status);
       const buf = await res.arrayBuffer();
       const ct = (res.headers.get("Content-Type") || "").toLowerCase();
       if (ct.includes("euc-kr") || ct.includes("ks_c_5601")) {
         return new TextDecoder("euc-kr").decode(buf);
       }
       const utf8 = new TextDecoder("utf-8").decode(buf);
-      if (utf8.includes("charset=euc-kr") || utf8.includes("")) {
+      if (utf8.includes("charset=euc-kr")) {
         return new TextDecoder("euc-kr").decode(buf);
       }
       return utf8;
@@ -487,7 +486,6 @@
       return { streak, sum5d };
     }
 
-    // SVG 스파크라인 생성
     function renderSparklineSvg(prices) {
       if (!prices || prices.length < 2) {
         return `<div class="h-8 flex items-center justify-center text-[11px] text-slate-300">-</div>`;
@@ -524,7 +522,6 @@
       `;
     }
 
-    // 코스피/코스닥 지수 로드
     async function loadMarketIndices() {
       const markets = [
         { code: "KOSPI", priceEl: "kospiPrice", changeEl: "kospiChange" },
@@ -557,7 +554,6 @@
       }));
     }
 
-    // 시장별 시세 페이지 파싱
     function parseMarketStockItems(stocks, marketCode) {
       const result = [];
       for (const s of stocks || []) {
@@ -565,7 +561,6 @@
         const code = s.itemCode;
         const name = s.stockName;
         if (!code || !name) continue;
-        // ETN/스팩/우선주 일부 필터링은 유지하되 일반 보통주 중심
         const closePrice = parseNum(s.closePrice);
         if (closePrice <= 0) continue;
 
@@ -599,7 +594,6 @@
       return result;
     }
 
-    // 전종목 시세 병렬 고속 수집
     async function fetchAllStocksList(forceBypass = false, sessionId) {
       const cacheKey = `market_list_${state.scanScope}`;
       const cached = getCache(cacheKey, forceBypass);
@@ -613,7 +607,6 @@
       const markets = ["KOSPI", "KOSDAQ"];
       const allItems = [];
 
-      // 1단계: 양 시장 1페이지 동시 조회하여 총 종목수 파악
       const firstPages = await Promise.all(
         markets.map(async (mkt) => {
           const url = `https://m.stock.naver.com/api/stocks/marketValue/${mkt}?page=1&pageSize=${pageSize}`;
@@ -635,11 +628,9 @@
         }
       }
 
-      // 1페이지 데이터 즉시 반영
       syncStockListToState(allItems);
       updateProgress(10, `시세 목록 수신 중... (${allItems.length}종목 확보)`);
 
-      // 2단계: 나머지 페이지 12개씩 병렬 배치 조회
       const BATCH = 12;
       for (let i = 0; i < remainingTasks.length; i += BATCH) {
         if (sessionId !== state.scanSessionId) return [];
@@ -663,7 +654,6 @@
         updateProgress(pct, `전종목 시세 목록 수신 중... (${allItems.length}종목)`);
       }
 
-      // 시가총액 순 정렬 및 순위 부여
       allItems.sort((a, b) => b.marketValue - a.marketValue);
       allItems.forEach((item, idx) => { item.rank = idx + 1; });
 
@@ -693,7 +683,6 @@
       state.totalTargetCount = deduped.length;
     }
 
-    // 종목별 일별 투자자 매매동향 조회 (m.stock trend 우선 -> frgn.naver 폴백)
     async function fetchStockTrend(code, forceBypass = false) {
       const cacheKey = `trend_${code}`;
       const cached = getCache(cacheKey, forceBypass);
@@ -726,7 +715,6 @@
         // 폴백 진행
       }
 
-      // 폴백: finance.naver.com/item/frgn.naver
       try {
         const html = await fetchTextViaProxy(`https://finance.naver.com/item/frgn.naver?code=${code}`);
         const doc = new DOMParser().parseFromString(html, "text/html");
@@ -756,7 +744,6 @@
       return [];
     }
 
-    // 종목별 1개월 일별 종가 조회
     async function fetchStockChart1M(code, forceBypass = false) {
       const cacheKey = `chart1m_${code}`;
       const cached = getCache(cacheKey, forceBypass);
@@ -796,7 +783,6 @@
       return [];
     }
 
-    // 조건 부합 여부 판정
     function matchesInvestorStreak(stock) {
       const minS = state.minStreak;
       const f = stock.foreignStreak >= minS;
@@ -812,7 +798,6 @@
       return true;
     }
 
-    // 전체 고속 파이프라인 실행
     async function runFullScan(forceBypass = false) {
       const sessionId = ++state.scanSessionId;
       state.isPaused = false;
@@ -830,7 +815,7 @@
       let items = [];
       try {
         items = await fetchAllStocksList(forceBypass, sessionId);
-      } catch (err) {
+      } catch {
         updateStatus("연동 오류: 프록시 설정을 확인하세요", "rose", false);
         return;
       }
@@ -868,7 +853,6 @@
             stock.indiv5d = pInfo.sum5d;
             stock.scanned = true;
 
-            // 조건 부합 종목 또는 최근 2일 이상 순매수 흐름 종목은 1개월 차트 선로딩
             if (
               stock.foreignStreak >= 2 ||
               stock.instStreak >= 2 ||
@@ -934,19 +918,17 @@
       if (sum && summary) sum.textContent = summary;
     }
 
-    // 테이블 렌더링
     function renderTable() {
       const tbody = document.getElementById("stockTableBody");
       const q = state.searchQuery.trim().toLowerCase();
 
-      let filtered = state.stocks.filter((s) => {
+      const filtered = state.stocks.filter((s) => {
         if (state.marketFilter !== "ALL" && s.marketCode !== state.marketFilter) return false;
         if (q && !s.name.toLowerCase().includes(q) && !s.code.includes(q)) return false;
         if (state.investorFilter === "ALL_STOCKS") return true;
         return s.scanned && matchesInvestorStreak(s);
       });
 
-      // 정렬
       const dir = state.sortDir === "asc" ? 1 : -1;
       filtered.sort((a, b) => {
         let va, vb;
@@ -1051,7 +1033,6 @@
       }).join("");
     }
 
-    // 종목 상세 드로어 열기
     async function openStockDrawer(code) {
       const stock = state.stockMap.get(code);
       if (!stock) return;
@@ -1071,7 +1052,6 @@
       chEl.textContent = `${isUp ? "▲" : isDown ? "▼" : ""} ${Math.abs(stock.diff).toLocaleString()} (${stock.changePct > 0 ? "+" : ""}${stock.changePct.toFixed(2)}%)`;
       chEl.className = `text-xs font-bold mt-0.5 tabular-nums ${isUp ? "text-rose-600" : isDown ? "text-blue-600" : "text-slate-500"}`;
 
-      // 매매동향 미조회 상태면 즉시 로드
       if (!stock.trendRows || stock.trendRows.length === 0) {
         const rows = await fetchStockTrend(stock.code, false);
         stock.trendRows = rows;
@@ -1084,7 +1064,6 @@
         stock.scanned = true;
       }
 
-      // 1개월 차트 미조회 상태면 즉시 로드
       if (!stock.chartPrices || stock.chartPrices.length < 2) {
         const pts = await fetchStockChart1M(stock.code, false);
         if (pts.length >= 2) {
@@ -1101,7 +1080,6 @@
         ret1mEl.textContent = "-";
       }
 
-      // 상세 SVG 차트 렌더
       const chartBox = document.getElementById("drawerChartContainer");
       if (stock.chartPrices && stock.chartPrices.length >= 2) {
         const pts = stock.chartPrices;
@@ -1131,7 +1109,6 @@
         chartBox.textContent = "1개월 종가 데이터가 없습니다.";
       }
 
-      // 5일 누적 요약
       const setBox = (valId, strId, val, streak) => {
         const vEl = document.getElementById(valId);
         const sEl = document.getElementById(strId);
@@ -1143,7 +1120,6 @@
       setBox("drawerInst5d", "drawerInstStreak", stock.inst5d, stock.instStreak);
       setBox("drawerIndiv5d", "drawerIndivStreak", stock.indiv5d, stock.indivStreak);
 
-      // 10거래일 표
       const trendBody = document.getElementById("drawerTrendBody");
       const rows10 = (stock.trendRows || []).slice(0, 10);
       if (rows10.length === 0) {
@@ -1165,7 +1141,6 @@
       }
     }
 
-    // 이벤트 바인딩
     document.addEventListener("DOMContentLoaded", () => {
       updateFooterProxyLabel(state.proxyUrl);
 
@@ -1194,7 +1169,6 @@
         updateStatus(state.isPaused ? "스캔 일시정지됨" : "실시간 수급 스캔 재개...", "emerald", !state.isPaused);
       });
 
-      // 투자자 탭
       document.querySelectorAll(".inv-tab").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.investorFilter = btn.dataset.investor;
@@ -1206,7 +1180,6 @@
         });
       });
 
-      // 시장 필터
       document.querySelectorAll(".mkt-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.marketFilter = btn.dataset.market;
@@ -1218,7 +1191,6 @@
         });
       });
 
-      // 연속일수 필터
       document.querySelectorAll(".streak-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.minStreak = Number(btn.dataset.streak);
@@ -1230,7 +1202,6 @@
         });
       });
 
-      // 정렬 헤더
       document.querySelectorAll("th.sortable").forEach((th) => {
         th.addEventListener("click", () => {
           const key = th.dataset.sort;
@@ -1266,7 +1237,6 @@
         renderTable();
       });
 
-      // 행 클릭 상세 드로어
       document.getElementById("stockTableBody").addEventListener("click", (e) => {
         const row = e.target.closest("tr.stock-row");
         if (row && row.dataset.code) openStockDrawer(row.dataset.code);
@@ -1279,7 +1249,6 @@
         document.getElementById("detailDrawer").classList.add("hidden");
       });
 
-      // 프록시 설정 모달
       const proxyModal = document.getElementById("proxyModal");
       document.getElementById("openProxyModalBtn").addEventListener("click", () => {
         document.getElementById("proxyUrlInput").value = state.proxyUrl;
