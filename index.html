@@ -196,7 +196,7 @@
             외국인·기관 쌍끌이 5일+
           </button>
           <button type="button" data-investor="INDIV" class="inv-tab px-3.5 py-2 rounded-full text-[13px] font-semibold bg-[#f4f6f8] text-[#60666d] hover:bg-[#eaeef2] transition-all shrink-0">
-            개인 5일+ 연속 순매수
+            개인(추정) 5일+ 연속 순매수
           </button>
           <button type="button" data-investor="ALL_STOCKS" class="inv-tab px-3.5 py-2 rounded-full text-[13px] font-semibold bg-[#f4f6f8] text-[#60666d] hover:bg-[#eaeef2] transition-all shrink-0">
             스캔된 전체 종목 보기
@@ -491,6 +491,149 @@
       lastError: '',
       fetchSessionId: 0
     };
+
+    /**
+     * 프록시 URL 정규화 및 생성
+     */
+    function normalizeProxyBase(raw) {
+      let base = String(raw || DEFAULT_PROXY_BASE).trim();
+      if (!base) base = DEFAULT_PROXY_BASE;
+      if (!base.includes('?url=')) {
+        base = base.endsWith('/') ? `${base}?url=` : `${base}/?url=`;
+      }
+      return base;
+    }
+
+    function buildProxiedUrl(targetUrl) {
+      const base = normalizeProxyBase(state.proxyBase);
+      return `${base}${encodeURIComponent(targetUrl)}`;
+    }
+
+    /**
+     * 하단 프록시 표시 업데이트 (DOMContentLoaded 이전 반드시 정의)
+     */
+    function updateFooterProxyLabel(proxyUrl) {
+      const el = document.getElementById('footerProxyLabel');
+      if (!el) return;
+      const base = normalizeProxyBase(proxyUrl || state.proxyBase);
+      el.textContent = base.replace(/\?url=$/, '');
+    }
+
+    function parseSignedInt(val) {
+      if (val === null || val === undefined) return 0;
+      const str = String(val).trim().replace(/,/g, '');
+      if (!str || str === '-' || str === 'N/A') return 0;
+      const num = parseInt(str, 10);
+      return Number.isNaN(num) ? 0 : num;
+    }
+
+    function parseDirectionSign(compareObj, ratioVal) {
+      const code = compareObj && compareObj.code ? String(compareObj.code) : '';
+      if (code === '1' || code === '2') return 1;
+      if (code === '4' || code === '5') return -1;
+      const ratioNum = parseFloat(String(ratioVal || '0').replace(/,/g, ''));
+      if (!Number.isNaN(ratioNum)) {
+        if (ratioNum > 0) return 1;
+        if (ratioNum < 0) return -1;
+      }
+      return 0;
+    }
+
+    function formatNum(num) {
+      const n = Number(num);
+      if (Number.isNaN(n)) return '0';
+      return n.toLocaleString('ko-KR');
+    }
+
+    function formatSharesExact(shares) {
+      const n = Number(shares);
+      if (Number.isNaN(n)) return '0주';
+      const prefix = n > 0 ? '+' : '';
+      return `${prefix}${n.toLocaleString('ko-KR')}주`;
+    }
+
+    function formatSharesShort(shares) {
+      const n = Number(shares);
+      if (Number.isNaN(n)) return '-';
+      if (n === 0) return '0주';
+      const abs = Math.abs(n);
+      const sign = n > 0 ? '+' : '-';
+      if (abs >= 10000) {
+        return `${sign}${(abs / 10000).toFixed(1)}만주`;
+      }
+      return `${sign}${abs.toLocaleString('ko-KR')}주`;
+    }
+
+    function calcConsecutiveNetBuyDays(flows, field) {
+      if (!Array.isArray(flows) || flows.length === 0) return 0;
+      let streak = 0;
+      for (let i = 0; i < flows.length; i++) {
+        const val = Number(flows[i][field] || 0);
+        if (val > 0) {
+          streak += 1;
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function sumRecentDays(flows, field, days) {
+      if (!Array.isArray(flows) || flows.length === 0) return null;
+      const slice = flows.slice(0, days);
+      return slice.reduce((acc, row) => acc + Number(row[field] || 0), 0);
+    }
+
+    function renderLoadingSkeletons() {
+      const tbody = document.getElementById('stockTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = Array.from({ length: 8 }).map(() => `
+        <tr>
+          <td class="py-3.5 pl-5 pr-2"><div class="w-6 h-5 rounded skeleton-bar mx-auto"></div></td>
+          <td class="py-3.5 px-3"><div class="w-32 h-4 rounded skeleton-bar mb-1.5"></div><div class="w-20 h-3 rounded skeleton-bar"></div></td>
+          <td class="py-3.5 px-3"><div class="w-24 h-7 rounded skeleton-bar mx-auto"></div></td>
+          <td class="py-3.5 px-3"><div class="w-16 h-4 rounded skeleton-bar ml-auto"></div></td>
+          <td class="py-3.5 px-3"><div class="w-16 h-4 rounded skeleton-bar ml-auto"></div></td>
+          <td class="py-3.5 px-3"><div class="w-16 h-4 rounded skeleton-bar ml-auto"></div></td>
+          <td class="py-3.5 px-3"><div class="w-16 h-4 rounded skeleton-bar ml-auto"></div></td>
+          <td class="py-3.5 pl-3 pr-5"><div class="w-16 h-4 rounded skeleton-bar ml-auto"></div></td>
+        </tr>
+      `).join('');
+    }
+
+    async function fetchMarketIndices() {
+      const applyIndexUI = (mkt, data) => {
+        const priceEl = document.getElementById(mkt === 'KOSPI' ? 'kospiPriceEl' : 'kosdaqPriceEl');
+        const rateEl = document.getElementById(mkt === 'KOSPI' ? 'kospiRateEl' : 'kosdaqRateEl');
+        if (!priceEl || !rateEl || !data) return;
+
+        const closeVal = data.closePrice || data.indexClosePrice || '';
+        const ratioRaw = String(data.fluctuationsRatio ?? data.rate ?? '').replace(/,/g, '');
+        const sign = parseDirectionSign(data.compareToPreviousPrice, ratioRaw);
+        const ratioNum = Math.abs(parseFloat(ratioRaw));
+
+        if (closeVal) {
+          priceEl.textContent = String(closeVal);
+        }
+        if (!Number.isNaN(ratioNum)) {
+          const prefix = sign > 0 ? '+' : sign < 0 ? '-' : '';
+          rateEl.textContent = `${prefix}${ratioNum.toFixed(2)}%`;
+          rateEl.className = `text-[11px] font-semibold ${
+            sign > 0 ? 'text-[#f04452]' : sign < 0 ? 'text-[#2c70f5]' : 'text-[#8b95a1]'
+          }`;
+        }
+      };
+
+      await Promise.all(['KOSPI', 'KOSDAQ'].map(async (mkt) => {
+        try {
+          const res = await fetch(buildProxiedUrl(`https://m.stock.naver.com/api/index/${mkt}/basic`));
+          if (!res.ok) return;
+          const json = await res.json();
+          applyIndexUI(mkt, json);
+        } catch (_) {}
+      }));
+    }
+
     async function fetchAllMarketStocks(scanLimit = 0) {
       const markets = ['KOSPI', 'KOSDAQ'];
       const pageSize = 100;
@@ -500,7 +643,6 @@
       const parseMarketItems = (list, marketLabel) => {
         if (!Array.isArray(list)) return;
         list.forEach((item) => {
-          // Exclude ETF, ETN, ELW, REITs/Funds unless regular stock ('stock')
           const endType = String(item.stockEndType || '').toLowerCase();
           if (endType && endType !== 'stock') return;
 
@@ -540,21 +682,23 @@
         });
       };
 
-      // Fetch page 1 of both KOSPI & KOSDAQ first to get totalCount
       const firstPages = await Promise.all(markets.map(async (mkt) => {
-        const res = await fetch(buildProxiedUrl(`https://m.stock.naver.com/api/stocks/marketValue/${mkt}?page=1&pageSize=${pageSize}`));
-        if (!res.ok) return { mkt, stocks: [], totalCount: 0 };
-        const json = await res.json();
-        return {
-          mkt,
-          stocks: Array.isArray(json.stocks) ? json.stocks : [],
-          totalCount: Number(json.totalCount) || 0
-        };
+        try {
+          const res = await fetch(buildProxiedUrl(`https://m.stock.naver.com/api/stocks/marketValue/${mkt}?page=1&pageSize=${pageSize}`));
+          if (!res.ok) return { mkt, stocks: [], totalCount: 0 };
+          const json = await res.json();
+          return {
+            mkt,
+            stocks: Array.isArray(json.stocks) ? json.stocks : [],
+            totalCount: Number(json.totalCount) || 0
+          };
+        } catch (_) {
+          return { mkt, stocks: [], totalCount: 0 };
+        }
       }));
 
       firstPages.forEach(p => parseMarketItems(p.stocks, p.mkt));
 
-      // Fetch remaining pages in parallel batches
       const remainingRequests = [];
       firstPages.forEach(({ mkt, totalCount }) => {
         const maxTotal = scanLimit > 0 ? Math.min(totalCount, Math.ceil(scanLimit * 0.7)) : totalCount;
@@ -580,7 +724,6 @@
         results.forEach(r => parseMarketItems(r.stocks, r.mkt));
       }
 
-      // Interleave KOSPI & KOSDAQ by market cap rank so top stocks of both markets scan early
       const kospiList = allRegularStocks.filter(s => s.market === 'KOSPI');
       const kosdaqList = allRegularStocks.filter(s => s.market === 'KOSDAQ');
       const interleaved = [];
@@ -596,39 +739,42 @@
     }
 
     async function fetch1MonthHistory(code) {
-      const now = new Date();
-      const past = new Date(now.getTime() - 50 * 24 * 60 * 60 * 1000);
-      const fmt = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      try {
+        const now = new Date();
+        const past = new Date(now.getTime() - 50 * 24 * 60 * 60 * 1000);
+        const fmt = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 
-      const targetUrl = `https://api.finance.naver.com/siseJson.naver?symbol=${code}&requestType=1&startTime=${fmt(past)}&endTime=${fmt(now)}&timeframe=day`;
-      const res = await fetch(buildProxiedUrl(targetUrl));
-      if (!res.ok) return null;
+        const targetUrl = `https://api.finance.naver.com/siseJson.naver?symbol=${code}&requestType=1&startTime=${fmt(past)}&endTime=${fmt(now)}&timeframe=day`;
+        const res = await fetch(buildProxiedUrl(targetUrl));
+        if (!res.ok) return null;
 
-      const text = await res.text();
-      const rowRegex = /\[\s*['"](\d{8})['"]\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/g;
-      const points = [];
-      let match;
-      while ((match = rowRegex.exec(text)) !== null) {
-        const rawDate = match[1];
-        const closeVal = Math.round(Number(match[5]));
-        if (closeVal > 0) {
-          points.push({
-            date: `${rawDate.slice(0, 4)}.${rawDate.slice(4, 6)}.${rawDate.slice(6, 8)}`,
-            close: closeVal
-          });
+        const text = await res.text();
+        const rowRegex = /\[\s*['"](\d{8})['"]\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/g;
+        const points = [];
+        let match;
+        while ((match = rowRegex.exec(text)) !== null) {
+          const rawDate = match[1];
+          const closeVal = Math.round(Number(match[5]));
+          if (closeVal > 0) {
+            points.push({
+              date: `${rawDate.slice(0, 4)}.${rawDate.slice(4, 6)}.${rawDate.slice(6, 8)}`,
+              close: closeVal
+            });
+          }
         }
-      }
 
-      if (points.length < 2) return null;
-      return points.slice(-30);
+        if (points.length < 2) return null;
+        return points.slice(-30);
+      } catch (_) {
+        return null;
+      }
     }
 
     /**
-     * Primary: Naver Mobile Stock Trend JSON API (returns exact Foreigner, Institution, AND Individual net buy shares)
-     * Fallback: Naver Finance EUC-KR frgn.naver HTML table parser
+     * 1차: m.stock.naver.com/api/stock/{code}/trend JSON API
+     * 2차 폴백: finance.naver.com/item/frgn.naver (EUC-KR HTML 테이블)
      */
     async function fetchDailyInvestorFlows(code) {
-      // 1. Primary JSON API: m.stock.naver.com/api/stock/{code}/trend
       try {
         const trendRes = await fetch(buildProxiedUrl(`https://m.stock.naver.com/api/stock/${code}/trend`));
         if (trendRes.ok) {
@@ -668,7 +814,6 @@
         }
       } catch (_) {}
 
-      // 2. Fallback HTML Scraper: finance.naver.com/item/frgn.naver
       try {
         const targetUrl = `https://finance.naver.com/item/frgn.naver?code=${code}`;
         const res = await fetch(buildProxiedUrl(targetUrl));
@@ -718,10 +863,6 @@
       }
     }
 
-    /**
-     * Step 1 (Fast Scan): Fetch investor trend first for all stocks so consecutive net-buy matches appear rapidly.
-     * Step 2 (Chart Hydration): Fetch 1M sparkline history immediately for matched stocks (or visible rows).
-     */
     async function hydrateInvestorTrendOnly(stock) {
       try {
         const flows = await fetchDailyInvestorFlows(stock.code);
@@ -781,7 +922,7 @@
       state.isLoading = true;
       state.isPaused = false;
       state.lastError = '';
-      updateFooterProxyLabel();
+      updateFooterProxyLabel(state.proxyBase);
 
       const dot = document.getElementById('liveStatusDot');
       const text = document.getElementById('liveStatusText');
@@ -840,7 +981,6 @@
           const batch = state.stocks.slice(i, i + BATCH_SIZE);
           await Promise.all(batch.map(st => hydrateInvestorTrendOnly(st)));
 
-          // Hydrate 1-month charts immediately for newly matched stocks in this batch
           const newlyMatched = batch.filter(st => matchesCurrentCriteria(st));
           if (newlyMatched.length > 0) {
             await Promise.all(newlyMatched.map(st => ensureChartLoaded(st)));
@@ -1067,7 +1207,6 @@
         if (state.investorFilter !== 'ALL_STOCKS' && !st.detailLoaded) return false;
         if (state.market !== 'ALL' && st.market !== state.market) return false;
         if (q && !st.name.toLowerCase().includes(q) && !st.code.toLowerCase().includes(q)) return false;
-
         return matchesCurrentCriteria(st);
       });
 
@@ -1135,6 +1274,8 @@
       const rows = getFilteredAndSortedStocks();
       const tbody = document.getElementById('stockTableBody');
       const emptyState = document.getElementById('emptyState');
+      const emptyTitle = document.getElementById('emptyTitle');
+      const emptyDesc = document.getElementById('emptyDesc');
       const countEl = document.getElementById('resultCount');
       const scannedInfoEl = document.getElementById('scannedPoolInfo');
 
@@ -1145,32 +1286,31 @@
       updateHeaderSortUI();
       if (!tbody) return;
 
-      // Lazily load 1-month charts for top visible rows if user switched to "전체 종목 보기"
+      if (rows.length === 0) {
+        tbody.innerHTML = '';
+        if (emptyState) {
+          emptyState.classList.remove('hidden');
+          if (state.lastError) {
+            if (emptyTitle) emptyTitle.textContent = '데이터를 불러오지 못했습니다';
+            if (emptyDesc) emptyDesc.textContent = `${state.lastError} — 프록시 URL 또는 네트워크 상태를 확인한 뒤 다시 시도해 주세요.`;
+          } else if (state.isLoading && state.investorFilter !== 'ALL_STOCKS') {
+            if (emptyTitle) emptyTitle.textContent = '연속 순매수 종목 스캔 중입니다';
+            if (emptyDesc) emptyDesc.textContent = `현재 ${scannedCount.toLocaleString()}종목의 일별 수급을 분석하고 있습니다. 잠시만 기다리거나 '스캔된 전체 종목 보기'를 눌러보세요.`;
+          } else {
+            if (emptyTitle) emptyTitle.textContent = '조건에 맞는 종목이 없습니다';
+            if (emptyDesc) emptyDesc.textContent = '선택한 연속일수·투자자·시장 또는 검색어 조건을 변경해 보세요.';
+          }
+        }
+        return;
+      }
+
+      if (emptyState) emptyState.classList.add('hidden');
+
       const needChartRows = rows.slice(0, 40).filter(st => st.detailLoaded && !Array.isArray(st.history1M) && !st._chartFetching);
       if (needChartRows.length > 0) {
         needChartRows.forEach(st => { st._chartFetching = true; });
         Promise.all(needChartRows.map(st => ensureChartLoaded(st))).then(() => renderTable());
       }
-    async function openDetailDrawer(code, keepOpen = false) {
-      const stock = state.stocks.find(s => s.code === code);
-      if (!stock) return;
-      state.selectedStockCode = code;
-
-      if (!stock.detailLoaded || !Array.isArray(stock.history1M)) {
-        if (!keepOpen) {
-          document.getElementById('detailModalBackdrop').classList.remove('hidden');
-          document.getElementById('detailDrawer').classList.remove('translate-x-full');
-        }
-        await Promise.all([
-          !stock.detailLoaded ? hydrateInvestorTrendOnly(stock) : Promise.resolve(),
-          ensureChartLoaded(stock)
-        ]);
-        renderTable();
-      }
-        return;
-      }
-
-      if (emptyState) emptyState.classList.add('hidden');
 
       tbody.innerHTML = rows.map((stock, idx) => {
         const displayRank = state.sortKey === 'rank' && state.sortDir === 'asc' ? idx + 1 : stock.baseRank;
@@ -1383,10 +1523,22 @@
       }).join('');
     }
 
-    function openDetailDrawer(code, keepOpen = false) {
+    async function openDetailDrawer(code, keepOpen = false) {
       const stock = state.stocks.find(s => s.code === code);
       if (!stock) return;
       state.selectedStockCode = code;
+
+      if (!keepOpen) {
+        document.getElementById('detailModalBackdrop').classList.remove('hidden');
+        document.getElementById('detailDrawer').classList.remove('translate-x-full');
+      }
+
+      if (!stock.detailLoaded || !Array.isArray(stock.history1M)) {
+        await Promise.all([
+          !stock.detailLoaded ? hydrateInvestorTrendOnly(stock) : Promise.resolve(),
+          ensureChartLoaded(stock)
+        ]);
+      }
 
       document.getElementById('drawerName').textContent = stock.name;
       const mBadge = document.getElementById('drawerMarketBadge');
@@ -1447,11 +1599,6 @@
 
       renderDrawerChart(stock);
       renderDrawerDailyTable(stock);
-
-      if (!keepOpen) {
-        document.getElementById('detailModalBackdrop').classList.remove('hidden');
-        document.getElementById('detailDrawer').classList.remove('translate-x-full');
-      }
     }
 
     function closeDetailDrawer() {
@@ -1626,9 +1773,36 @@
         syncLiveNaverData();
       });
 
+      const proxyModal = document.getElementById('proxyModal');
+      const proxyUrlInput = document.getElementById('proxyUrlInput');
+
+      document.getElementById('openProxyModalBtn')?.addEventListener('click', () => {
+        if (proxyUrlInput) proxyUrlInput.value = state.proxyBase;
+        if (proxyModal) proxyModal.classList.remove('hidden');
+      });
+
+      document.getElementById('closeProxyModalBtn')?.addEventListener('click', () => {
+        if (proxyModal) proxyModal.classList.add('hidden');
+      });
+
+      document.getElementById('resetProxyDefaultBtn')?.addEventListener('click', () => {
+        if (proxyUrlInput) proxyUrlInput.value = DEFAULT_PROXY_BASE;
+      });
+
+      document.getElementById('saveProxyBtn')?.addEventListener('click', () => {
+        const nextBase = normalizeProxyBase(proxyUrlInput ? proxyUrlInput.value : DEFAULT_PROXY_BASE);
+        state.proxyBase = nextBase;
+        localStorage.setItem('naver_stock_proxy_url', nextBase);
+        updateFooterProxyLabel(nextBase);
+        if (proxyModal) proxyModal.classList.add('hidden');
+        state.stocks = [];
+        syncLiveNaverData();
+      });
+
       document.getElementById('closeDrawerBtn')?.addEventListener('click', closeDetailDrawer);
       document.getElementById('drawerCloseBottomBtn')?.addEventListener('click', closeDetailDrawer);
       document.getElementById('detailModalBackdrop')?.addEventListener('click', closeDetailDrawer);
+
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           if (state.selectedStockCode) closeDetailDrawer();
@@ -1638,7 +1812,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      updateFooterProxyLabel();
+      updateFooterProxyLabel(state.proxyBase);
       initEventListeners();
       syncLiveNaverData();
     });
