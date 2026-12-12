@@ -8,7 +8,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(
-    page_title="페이증권 | 투자자별 연속 순매수 상위",
+    page_title="페이증권 | 전종목 투자자별 연속 순매수 상위",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -53,7 +53,11 @@ def fetch_indices() -> dict:
     out = {}
     for mkt in ["KOSPI", "KOSDAQ"]:
         try:
-            r = requests.get(f"https://m.stock.naver.com/api/index/{mkt}/basic", headers=HEADERS, timeout=5)
+            r = requests.get(
+                f"https://m.stock.naver.com/api/index/{mkt}/basic",
+                headers=HEADERS,
+                timeout=5,
+            )
             r.raise_for_status()
             d = r.json()
             diff = parse_num(d.get("compareToPreviousClosePrice"))
@@ -61,7 +65,11 @@ def fetch_indices() -> dict:
             dir_code = (d.get("compareToPreviousPrice") or {}).get("code", "")
             if dir_code in ("4", "5") and ratio > 0:
                 ratio = -ratio
-            out[mkt] = {"price": d.get("closePrice") or "-", "diff": diff, "changePct": ratio}
+            out[mkt] = {
+                "price": d.get("closePrice") or "-",
+                "diff": diff,
+                "changePct": ratio,
+            }
         except Exception:
             out[mkt] = {"price": "-", "diff": 0.0, "changePct": 0.0}
     return out
@@ -102,8 +110,8 @@ def _parse_market_items(stocks: list[dict], market_code: str) -> list[dict]:
 
 
 @st.cache_data(ttl=1200, show_spinner=False)
-def fetch_stocks_list(scope: str = "200") -> list[dict]:
-    max_per_market = 100 if scope == "200" else 250 if scope == "500" else 3000
+def fetch_stocks_list(scope: str = "ALL") -> list[dict]:
+    max_per_market = 100 if scope == "200" else 250 if scope == "500" else 4000
     page_size = 100
     all_items = []
     tasks = []
@@ -127,7 +135,7 @@ def fetch_stocks_list(scope: str = "200") -> list[dict]:
         return _parse_market_items(resp.json().get("stocks", []), mkt)
 
     if tasks:
-        with ThreadPoolExecutor(max_workers=16) as pool:
+        with ThreadPoolExecutor(max_workers=20) as pool:
             for fut in as_completed([pool.submit(_page_job, t) for t in tasks]):
                 try:
                     all_items.extend(fut.result())
@@ -163,7 +171,11 @@ def fetch_trend(code: str) -> dict:
                 f_vals.append(f_v)
                 i_vals.append(i_v)
                 p_vals.append(p_v)
-                dt = re.sub(r"(\d{4})(\d{2})(\d{2})", r"\1.\2.\3", str(row.get("bizdate") or row.get("localTradedAt") or ""))
+                dt = re.sub(
+                    r"(\d{4})(\d{2})(\d{2})",
+                    r"\1.\2.\3",
+                    str(row.get("bizdate") or row.get("localTradedAt") or ""),
+                )
                 hist.append(
                     {
                         "date": dt,
@@ -227,7 +239,7 @@ def collect_dashboard_payload(scope: str) -> dict:
     stocks = fetch_stocks_list(scope)
 
     trend_map = {}
-    with ThreadPoolExecutor(max_workers=32) as pool:
+    with ThreadPoolExecutor(max_workers=40) as pool:
         futs = {pool.submit(fetch_trend, s["code"]): s["code"] for s in stocks}
         for fut in as_completed(futs):
             trend_map[futs[fut]] = fut.result()
@@ -238,12 +250,20 @@ def collect_dashboard_payload(scope: str) -> dict:
         t = trend_map.get(s["code"], {})
         item = {**s, **t, "chartPrices": None, "change1m": None, "scanned": True}
         enriched.append(item)
-        if max(t.get("foreignStreak", 0), t.get("instStreak", 0), t.get("indivStreak", 0)) >= 3 or s["rank"] <= 30:
+        if (
+            max(
+                t.get("foreignStreak", 0),
+                t.get("instStreak", 0),
+                t.get("indivStreak", 0),
+            )
+            >= 3
+            or s["rank"] <= 30
+        ):
             candidate_codes.append(s["code"])
 
     chart_map = {}
-    with ThreadPoolExecutor(max_workers=16) as pool:
-        cfuts = {pool.submit(fetch_chart_1m, c): c for c in candidate_codes[:120]}
+    with ThreadPoolExecutor(max_workers=20) as pool:
+        cfuts = {pool.submit(fetch_chart_1m, c): c for c in candidate_codes[:200]}
         for fut in as_completed(cfuts):
             chart_map[cfuts[fut]] = fut.result()
 
@@ -255,18 +275,19 @@ def collect_dashboard_payload(scope: str) -> dict:
 
     return {
         "updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S KST"),
+        "scope": scope,
         "indices": indices,
         "stocks": enriched,
     }
 
 
 with st.sidebar:
-    scope_choice = st.selectbox("스캔 범위", ["200", "500", "ALL"], index=0)
-    if st.button("캐시 초기화 및 재수집", use_container_width=True):
+    scope_choice = st.selectbox("스캔 범위", ["ALL", "500", "200"], index=0)
+    if st.button("캐시 초기화 및 전체 재수집", use_container_width=True):
         st.cache_data.clear()
         st.rerun()
 
-with st.spinner("네이버 증권 시세·수급·1개월 추이 데이터를 집계 중입니다..."):
+with st.spinner("코스피·코스닥 전체 종목 시세·수급·1개월 추이 데이터를 수집 중입니다..."):
     payload = collect_dashboard_payload(scope_choice)
 
 payload_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
@@ -299,7 +320,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       <div class="flex items-center gap-2.5 shrink-0">
         <div class="w-7 h-7 rounded-md bg-[#03c75a] flex items-center justify-center text-white font-black text-base">N</div>
         <span class="font-bold text-lg tracking-tight text-slate-900">페이증권</span>
-        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Streamlit + HTML UI</span>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">전종목 수급</span>
       </div>
 
       <div class="hidden md:flex items-center gap-4 text-xs bg-slate-50 px-3.5 py-1.5 rounded-full border border-slate-200/80 tabular-nums">
@@ -336,7 +357,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           </div>
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="statusSummary">준비 완료</span>
+            <span id="statusSummary">수집 완료</span>
           </div>
         </div>
 
@@ -346,7 +367,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <button data-investor="INST" class="inv-tab px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">기관 5일+ 연속 순매수</button>
           <button data-investor="BOTH" class="inv-tab px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">외국인·기관 쌍끌이 5일+</button>
           <button data-investor="INDIV" class="inv-tab px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">개인 5일+ 연속 순매수</button>
-          <button data-investor="ALL_STOCKS" class="inv-tab px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">스캔된 전체 종목 보기</button>
+          <button data-investor="ALL_STOCKS" class="inv-tab px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">수집된 전체 종목 보기</button>
         </div>
       </div>
 
@@ -548,8 +569,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     document.addEventListener("DOMContentLoaded", () => {
       state.stocks.forEach((s) => state.stockMap.set(s.code, s));
-      document.getElementById("metaTime").textContent = `기준: ${PAYLOAD.updatedAt} · 총 ${state.stocks.length}종목`;
-      document.getElementById("statusSummary").textContent = `${state.stocks.length}종목 로드됨`;
+      document.getElementById("metaTime").textContent = `범위: ${PAYLOAD.scope} · 기준: ${PAYLOAD.updatedAt} · 총 ${state.stocks.length.toLocaleString()}종목`;
+      document.getElementById("statusSummary").textContent = `${state.stocks.length.toLocaleString()}종목 수집됨`;
 
       const ksp = PAYLOAD.indices?.KOSPI || {};
       const ksq = PAYLOAD.indices?.KOSDAQ || {};
