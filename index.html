@@ -215,7 +215,7 @@
 
       <!-- 하단 안내 푸터 -->
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
-        <div>• 출처: 네이버 증권(<code>m.stock.naver.com</code> / <code>finance.naver.com</code>) · 고속 병렬 스캔</div>
+        <div>• 출처: 네이버 증권(<code>m.stock.naver.com</code> / <code>finance.naver.com</code>) · 구버전 캐시 자동 정리</div>
         <div class="flex items-center gap-1.5">
           <span>• 프록시:</span>
           <span id="footerProxyLabel" data-proxy-label class="font-mono text-slate-500"></span>
@@ -313,10 +313,14 @@
         </div>
       </div>
 
-      <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
-        <a id="naverFinanceLink" href="https://finance.naver.com/" target="_blank" rel="noopener noreferrer"
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center gap-2">
+        <a id="naverMobileStockLink" href="https://m.stock.naver.com/" target="_blank" rel="noopener noreferrer"
           class="flex-1 py-2.5 rounded-xl bg-[#03c75a] hover:bg-[#02b351] text-white text-xs font-bold text-center transition">
           네이버 증권 종목 페이지 열기 ↗
+        </a>
+        <a id="naverPcStockLink" href="https://finance.naver.com/" target="_blank" rel="noopener noreferrer"
+          class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold text-center transition">
+          PC화면
         </a>
       </div>
     </aside>
@@ -358,9 +362,32 @@
       "https://api.allorigins.win/raw?url=",
       "https://corsproxy.io/?"
     ];
-    const CACHE_PREFIX = "kr_stock_flow_cache_v12_";
+    const CACHE_VERSION = "v14";
+    const CACHE_PREFIX = `kr_stock_flow_cache_${CACHE_VERSION}_`;
     const SCAN_CONCURRENCY = 48;
     const CHART_CONCURRENCY = 20;
+
+    function autoCleanupStaleCache() {
+      try {
+        const keysToRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k) continue;
+          if (k.startsWith("kr_stock_flow_cache_") && !k.startsWith(CACHE_PREFIX)) {
+            keysToRemove.push(k);
+          }
+        }
+        keysToRemove.forEach((k) => localStorage.removeItem(k));
+
+        const savedVer = localStorage.getItem("kr_stock_app_version");
+        if (savedVer !== CACHE_VERSION) {
+          clearAllStockCache();
+          localStorage.setItem("kr_stock_app_version", CACHE_VERSION);
+        }
+      } catch {
+        // 무시
+      }
+    }
 
     const state = {
       proxyUrl: localStorage.getItem("kr_stock_proxy_url") || DEFAULT_PROXY_URL,
@@ -441,7 +468,7 @@
       const keysToRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith(CACHE_PREFIX)) keysToRemove.push(k);
+        if (k && k.startsWith("kr_stock_flow_cache_")) keysToRemove.push(k);
       }
       keysToRemove.forEach((k) => localStorage.removeItem(k));
     }
@@ -638,7 +665,7 @@
     }
 
     async function fetchAllStocksList(forceBypass = false, sessionId) {
-      const cacheKey = "market_list_v12_ALL";
+      const cacheKey = "market_list_ALL";
       const cached = getCache(cacheKey, forceBypass);
       if (cached && Array.isArray(cached) && cached.length > 0) {
         return cached;
@@ -726,9 +753,8 @@
       state.totalTargetCount = deduped.length;
     }
 
-    // 빠른 단일 경로 수급 조회
     async function fetchStockTrend(code, forceBypass = false) {
-      const cacheKey = `trend_v12_${code}`;
+      const cacheKey = `trend_${code}`;
       const cached = getCache(cacheKey, forceBypass);
       if (cached && Array.isArray(cached) && cached.length > 0) return cached;
 
@@ -1194,7 +1220,8 @@
       document.getElementById("drawerCode").textContent = stock.code;
       document.getElementById("drawerName").textContent = stock.name;
       document.getElementById("drawerPrice").textContent = `${stock.price.toLocaleString()}원`;
-      document.getElementById("naverFinanceLink").href = `https://finance.naver.com/item/main.naver?code=${stock.code}`;
+      document.getElementById("naverMobileStockLink").href = `https://m.stock.naver.com/domestic/stock/${stock.code}/total`;
+      document.getElementById("naverPcStockLink").href = `https://finance.naver.com/item/main.naver?code=${stock.code}`;
 
       const isUp = stock.diff > 0;
       const isDown = stock.diff < 0;
@@ -1292,6 +1319,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      autoCleanupStaleCache();
       updateFooterProxyLabel(state.proxyUrl);
       syncInvestorMultiButtons();
 
