@@ -1,8 +1,7 @@
-import glob
 import json
 import os
 import re
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 
 import pandas as pd
@@ -10,7 +9,7 @@ import requests
 import streamlit as st
 
 st.set_page_config(
-    page_title="국내증시 투자자별 연속 순매수 스크리너",
+    page_title="gjhVV/stockList | 투자자별 연속 순매수 스크리너",
     page_icon="📈",
     layout="wide",
 )
@@ -24,228 +23,198 @@ HEADERS = {
 }
 
 
-# ---------------------------------------------------------
-# 1. 수집 데이터 탐색 및 로드
-# ---------------------------------------------------------
-def find_latest_data_files() -> list[str]:
-    patterns = [
-        "data/**/*.parquet",
-        "data/**/*.csv",
-        "data/**/*.json",
-        "*.parquet",
-        "*.csv",
-        "*.json",
-    ]
-    found = []
-    for pat in patterns:
-        for path in glob.glob(pat, recursive=True):
-            low = path.lower()
-            if any(
-                skip in low
-                for skip in [
-                    "package",
-                    "tsconfig",
-                    "settings",
-                    "manifest",
-                    "schema",
-                    "latest_flow",
-                ]
-            ):
-                continue
-            found.append(path)
-    found.sort(key=lambda p: os.path.getmtime(p), reverse=True)
-    return found
+def parse_num(val) -> float:
+    if val is None:
+        return 0.0
+    if isinstance(val, (int, float)):
+        return float(val) if pd.notna(val) else 0.0
+    cleaned = re.sub(r"[^\d.-]", "", str(val).replace(",", ""))
+    try:
+        return float(cleaned) if cleaned else 0.0
+    except ValueError:
+        return 0.0
 
 
-@st.cache_data(ttl=600)
-def load_flow_dataset(file_path: str) -> pd.DataFrame:
-    ext = os.path.splitext(file_path)[1].lower()
-    if ext == ".parquet":
-        df = pd.read_parquet(file_path)
-    elif ext == ".csv":
-        try:
-            df = pd.read_csv(
-                file_path, dtype={"code": str, "itemCode": str, "종목코드": str}
-            )
-        except UnicodeDecodeError:
-            df = pd.read_csv(
-                file_path,
-                encoding="cp949",
-                dtype={"code": str, "itemCode": str, "종목코드": str},
-            )
-    elif ext == ".json":
-        with open(file_path, "r", encoding="utf-8") as f:
-            raw = json.load(f)
-        if isinstance(raw, dict):
-            for k in ["data", "items", "stocks", "records"]:
-                if k in raw and isinstance(raw[k], list):
-                    raw = raw[k]
-                    break
-        df = pd.DataFrame(raw)
-    else:
-        return pd.DataFrame()
-
-    if df.empty:
-        return df
-
-    col_map = {}
-    for c in df.columns:
-        cl = str(c).strip().lower()
-        if cl in ["code", "itemcode", "symbol", "ticker", "종목코드"]:
-            col_map[c] = "code"
-        elif cl in ["name", "stockname", "종목명"]:
-            col_map[c] = "name"
-        elif cl in ["market", "시장", "시장구분"]:
-            col_map[c] = "market"
-        elif cl in ["date", "bizdate", "dt", "날짜", "일자"]:
-            col_map[c] = "date"
-        elif cl in ["close", "closeprice", "price", "종가", "현재가"]:
-            col_map[c] = "close"
-        elif cl in ["diff", "전일비", "전일대비"]:
-            col_map[c] = "diff"
-        elif cl in ["change_pct", "changepct", "fluctuationsratio", "등락률"]:
-            col_map[c] = "change_pct"
-        elif cl in ["market_value", "marketvalue", "시가총액"]:
-            col_map[c] = "market_value"
-        elif cl in ["foreign", "foreigner", "foreign_net", "외국인", "외국인순매수"]:
-            col_map[c] = "foreign"
-        elif cl in ["inst", "organ", "institution", "inst_net", "기관", "기관순매수"]:
-            col_map[c] = "inst"
-        elif cl in ["indiv", "individual", "retail", "indiv_net", "개인", "개인순매수"]:
-            col_map[c] = "indiv"
-        elif cl in ["foreign_streak", "외국인연속", "외국인연속일수"]:
-            col_map[c] = "foreign_streak"
-        elif cl in ["inst_streak", "기관연속", "기관연속일수"]:
-            col_map[c] = "inst_streak"
-        elif cl in ["indiv_streak", "개인연속", "개인연속일수"]:
-            col_map[c] = "indiv_streak"
-
-    df = df.rename(columns=col_map)
-    if "code" in df.columns:
-        df["code"] = df["code"].astype(str).str.strip().str.zfill(6)
-    return df
-
-
-def calc_streak(series: pd.Series) -> int:
+def calc_streak(values: list[float]) -> tuple[int, float]:
     streak = 0
-    for val in series:
-        if pd.notna(val) and float(val) > 0:
+    sum_5d = 0.0
+    for idx, v in enumerate(values):
+        if idx < 5:
+            sum_5d += v
+        if v > 0:
             streak += 1
         else:
             break
-    return streak
-
-
-def build_summary_table(df: pd.DataFrame) -> pd.DataFrame:
-    if df.empty or "code" not in df.columns:
-        return pd.DataFrame()
-
-    if "foreign_streak" in df.columns and "inst_streak" in df.columns:
-        out = df.copy()
-        for col in [
-            "close",
-            "diff",
-            "change_pct",
-            "market_value",
-            "foreign",
-            "inst",
-            "indiv",
-            "foreign_streak",
-            "inst_streak",
-            "indiv_streak",
-        ]:
-            if col not in out.columns:
-                out[col] = 0
-            out[col] = pd.to_numeric(out[col], errors="coerce").fillna(0)
-        if "market" not in out.columns:
-            out["market"] = "전체"
-        if "name" not in out.columns:
-            out["name"] = out["code"]
-        if "foreign_5d" not in out.columns:
-            out["foreign_5d"] = out["foreign"]
-        if "inst_5d" not in out.columns:
-            out["inst_5d"] = out["inst"]
-        if "indiv_5d" not in out.columns:
-            out["indiv_5d"] = out["indiv"]
-        return out
-
-    if "date" in df.columns:
-        df = df.sort_values(["code", "date"], ascending=[True, False])
-
-    for col in ["close", "diff", "change_pct", "market_value", "foreign", "inst", "indiv"]:
-        if col not in df.columns:
-            df[col] = 0
-        df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
-
-    if (df["indiv"] == 0).all() and not (df["foreign"] == 0).all():
-        df["indiv"] = -(df["foreign"] + df["inst"])
-
-    records = []
-    for code, grp in df.groupby("code", sort=False):
-        first = grp.iloc[0]
-        recent5 = grp.head(5)
-        records.append(
-            {
-                "code": code,
-                "name": str(first.get("name", code)),
-                "market": str(first.get("market", "기타")),
-                "close": int(first.get("close", 0)),
-                "diff": float(first.get("diff", 0)),
-                "change_pct": float(first.get("change_pct", 0)),
-                "market_value": float(first.get("market_value", 0)),
-                "foreign_streak": calc_streak(grp["foreign"]),
-                "inst_streak": calc_streak(grp["inst"]),
-                "indiv_streak": calc_streak(grp["indiv"]),
-                "foreign_5d": float(recent5["foreign"].sum()),
-                "inst_5d": float(recent5["inst"].sum()),
-                "indiv_5d": float(recent5["indiv"].sum()),
-            }
-        )
-
-    return pd.DataFrame(records)
-
-
-def export_flow_for_stocklist(
-    df: pd.DataFrame, output_path: str = "../stockList/data/latest_flow.json"
-) -> str:
-    os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
-    records = []
-    for idx, row in df.reset_index(drop=True).iterrows():
-        market_raw = str(row.get("market", "KOSPI")).upper()
-        is_kosdaq = "KQ" in market_raw or "코스닥" in market_raw or "KOSDAQ" in market_raw
-        records.append(
-            {
-                "rank": idx + 1,
-                "code": str(row.get("code", "")).strip().zfill(6),
-                "name": str(row.get("name", "")).strip(),
-                "market": "코스닥" if is_kosdaq else "코스피",
-                "marketCode": "KOSDAQ" if is_kosdaq else "KOSPI",
-                "price": float(row.get("close", 0) or 0),
-                "diff": float(row.get("diff", 0) or 0),
-                "changePct": float(row.get("change_pct", 0) or 0),
-                "marketValue": float(row.get("market_value", 0) or 0),
-                "foreignStreak": int(row.get("foreign_streak", 0) or 0),
-                "instStreak": int(row.get("inst_streak", 0) or 0),
-                "indivStreak": int(row.get("indiv_streak", 0) or 0),
-                "foreign5d": float(row.get("foreign_5d", 0) or 0),
-                "inst5d": float(row.get("inst_5d", 0) or 0),
-                "indiv5d": float(row.get("indiv_5d", 0) or 0),
-                "scanned": True,
-            }
-        )
-
-    payload = {
-        "updatedAt": pd.Timestamp.now(tz="Asia/Seoul").strftime("%Y-%m-%d %H:%M:%S KST"),
-        "count": len(records),
-        "stocks": records,
-    }
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
-    return output_path
+    return streak, sum_5d
 
 
 # ---------------------------------------------------------
-# 2. 네이버 증권 1개월 종가 추이 & 온디맨드 현재가 조회
+# 1. 네이버 증권 전종목 시세 목록 수집 (ETF/ETN 제외 보통주)
+# ---------------------------------------------------------
+@st.cache_data(ttl=1200, show_spinner=False)
+def fetch_market_stocks(scope: str = "ALL") -> list[dict]:
+    max_per_market = 100 if scope == "200" else 250 if scope == "500" else 3000
+    page_size = 100
+    markets = ["KOSPI", "KOSDAQ"]
+    all_items = []
+    remaining_tasks = []
+
+    for mkt in markets:
+        url = f"https://m.stock.naver.com/api/stocks/marketValue/{mkt}?page=1&pageSize={page_size}"
+        res = requests.get(url, headers=HEADERS, timeout=8)
+        res.raise_for_status()
+        data = res.json()
+        total_count = min(int(data.get("totalCount", 0)), max_per_market)
+        all_items.extend(_parse_market_items(data.get("stocks", []), mkt))
+
+        total_pages = (total_count + page_size - 1) // page_size
+        for p in range(2, total_pages + 1):
+            remaining_tasks.append((mkt, p))
+
+    def _fetch_page(task):
+        mkt, page = task
+        u = f"https://m.stock.naver.com/api/stocks/marketValue/{mkt}?page={page}&pageSize={page_size}"
+        r = requests.get(u, headers=HEADERS, timeout=8)
+        r.raise_for_status()
+        return _parse_market_items(r.json().get("stocks", []), mkt)
+
+    if remaining_tasks:
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            futures = [pool.submit(_fetch_page, t) for t in remaining_tasks]
+            for fut in as_completed(futures):
+                try:
+                    all_items.extend(fut.result())
+                except Exception:
+                    pass
+
+    seen = set()
+    deduped = []
+    for item in sorted(all_items, key=lambda x: x["marketValue"], reverse=True):
+        if item["code"] in seen:
+            continue
+        seen.add(item["code"])
+        item["rank"] = len(deduped) + 1
+        deduped.append(item)
+
+    return deduped
+
+
+def _parse_market_items(stocks: list[dict], market_code: str) -> list[dict]:
+    items = []
+    for s in stocks or []:
+        if s.get("stockEndType") and s.get("stockEndType") != "stock":
+            continue
+        code = str(s.get("itemCode", "")).strip()
+        name = str(s.get("stockName", "")).strip()
+        close_price = parse_num(s.get("closePrice"))
+        if not code or not name or close_price <= 0:
+            continue
+
+        diff = parse_num(s.get("compareToPreviousClosePrice"))
+        ratio = parse_num(s.get("fluctuationsRatio"))
+        dir_code = (s.get("compareToPreviousPrice") or {}).get("code", "")
+        if dir_code in ("4", "5") and diff > 0:
+            diff = -diff
+        if dir_code in ("4", "5") and ratio > 0:
+            ratio = -ratio
+
+        items.append(
+            {
+                "code": code.zfill(6),
+                "name": name,
+                "market": "코스피" if market_code == "KOSPI" else "코스닥",
+                "marketCode": market_code,
+                "price": int(close_price),
+                "diff": int(diff),
+                "changePct": ratio,
+                "marketValue": parse_num(s.get("marketValue")),
+            }
+        )
+    return items
+
+
+# ---------------------------------------------------------
+# 2. 종목별 일별 투자자 매매동향 조회
+# ---------------------------------------------------------
+@st.cache_data(ttl=1200, show_spinner=False)
+def fetch_single_stock_trend(code: str) -> dict:
+    try:
+        url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=12&page=1"
+        res = requests.get(url, headers=HEADERS, timeout=6)
+        res.raise_for_status()
+        raw = res.json()
+        rows = raw if isinstance(raw, list) else (raw.get("trends") or raw.get("items") or [])
+        if rows:
+            f_vals, i_vals, p_vals, history = [], [], [], []
+            for r in rows:
+                f_v = parse_num(r.get("foreignerPureBuyQuant"))
+                i_v = parse_num(r.get("organPureBuyQuant"))
+                raw_p = r.get("individualPureBuyQuant")
+                p_v = parse_num(raw_p) if raw_p is not None else -(f_v + i_v)
+                f_vals.append(f_v)
+                i_vals.append(i_v)
+                p_vals.append(p_v)
+                history.append(
+                    {
+                        "날짜": str(r.get("bizdate") or r.get("localTradedAt") or ""),
+                        "종가": int(parse_num(r.get("closePrice"))),
+                        "외국인": int(f_v),
+                        "기관": int(i_v),
+                        "개인": int(p_v),
+                    }
+                )
+            f_st, f_5d = calc_streak(f_vals)
+            i_st, i_5d = calc_streak(i_vals)
+            p_st, p_5d = calc_streak(p_vals)
+            return {
+                "code": code,
+                "foreignStreak": f_st,
+                "instStreak": i_st,
+                "indivStreak": p_st,
+                "foreign5d": int(f_5d),
+                "inst5d": int(i_5d),
+                "indiv5d": int(p_5d),
+                "history": history,
+            }
+    except Exception:
+        pass
+
+    return {
+        "code": code,
+        "foreignStreak": 0,
+        "instStreak": 0,
+        "indivStreak": 0,
+        "foreign5d": 0,
+        "inst5d": 0,
+        "indiv5d": 0,
+        "history": [],
+    }
+
+
+def scan_all_trends(stocks: list[dict], progress_bar, status_text) -> pd.DataFrame:
+    total = len(stocks)
+    trend_map = {}
+    completed = 0
+
+    with ThreadPoolExecutor(max_workers=32) as pool:
+        future_map = {pool.submit(fetch_single_stock_trend, s["code"]): s["code"] for s in stocks}
+        for fut in as_completed(future_map):
+            code = future_map[fut]
+            trend_map[code] = fut.result()
+            completed += 1
+            if completed % 25 == 0 or completed == total:
+                progress_bar.progress(completed / max(total, 1))
+                status_text.caption(f"수급 분석 진행: {completed:,} / {total:,}종목 ({completed * 100 // max(total, 1)}%)")
+
+    merged = []
+    for s in stocks:
+        t = trend_map.get(s["code"], {})
+        merged.append({**s, **t, "scanned": True})
+    return pd.DataFrame(merged)
+
+
+# ---------------------------------------------------------
+# 3. 1개월 종가 추이 차트 & 온디맨드 현재가 조회
 # ---------------------------------------------------------
 @st.cache_data(ttl=1800, show_spinner=False)
 def fetch_1m_chart_series(code: str) -> list[float]:
@@ -270,140 +239,145 @@ def fetch_1m_chart_series(code: str) -> list[float]:
         return []
 
 
-def fetch_naver_live_price(code: str) -> dict:
+def hydrate_charts_parallel(codes: list[str]) -> dict[str, list[float]]:
+    out = {}
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        futures = {pool.submit(fetch_1m_chart_series, c): c for c in codes}
+        for fut, c in futures.items():
+            out[c] = fut.result()
+    return out
+
+
+def fetch_naver_current_price(code: str) -> dict:
     try:
         url = f"https://m.stock.naver.com/api/stock/{code}/basic"
         res = requests.get(url, headers=HEADERS, timeout=5)
         res.raise_for_status()
         data = res.json()
-        raw_price = str(data.get("closePrice", "0")).replace(",", "")
-        raw_ratio = str(data.get("fluctuationsRatio", "0")).replace(",", "")
+        raw_p = str(data.get("closePrice", "0")).replace(",", "")
+        raw_r = str(data.get("fluctuationsRatio", "0")).replace(",", "")
         dir_code = (data.get("compareToPreviousPrice") or {}).get("code", "")
-        price = int(float(raw_price)) if raw_price else None
-        ratio = float(raw_ratio) if raw_ratio else 0.0
+        price = int(float(raw_p)) if raw_p else None
+        ratio = float(raw_r) if raw_r else 0.0
         if dir_code in ("4", "5") and ratio > 0:
             ratio = -ratio
-        return {"code": code, "live_price": price, "live_pct": ratio}
+        return {"live_price": price, "live_pct": ratio}
     except Exception:
-        return {"code": code, "live_price": None, "live_pct": None}
+        return {"live_price": None, "live_pct": None}
 
 
-def hydrate_charts_parallel(codes: list[str]) -> dict[str, list[float]]:
-    results = {}
-    with ThreadPoolExecutor(max_workers=16) as pool:
-        futures = {pool.submit(fetch_1m_chart_series, c): c for c in codes}
-        for fut, c in futures.items():
-            results[c] = fut.result()
-    return results
-
-
-def hydrate_prices_parallel(codes: list[str]) -> dict[str, dict]:
-    results = {}
-    with ThreadPoolExecutor(max_workers=16) as pool:
-        futures = {pool.submit(fetch_naver_live_price, c): c for c in codes}
-        for fut, c in futures.items():
-            results[c] = fut.result()
-    return results
+def export_to_github_pages_json(df: pd.DataFrame, out_path: str = "data/latest_flow.json") -> str:
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    export_cols = [
+        "rank", "code", "name", "market", "marketCode", "price", "diff",
+        "changePct", "marketValue", "foreignStreak", "instStreak", "indivStreak",
+        "foreign5d", "inst5d", "indiv5d", "scanned"
+    ]
+    records = df[export_cols].to_dict(orient="records")
+    payload = {
+        "updatedAt": pd.Timestamp.now(tz="Asia/Seoul").strftime("%Y-%m-%d %H:%M:%S KST"),
+        "count": len(records),
+        "stocks": records,
+    }
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    return out_path
 
 
 # ---------------------------------------------------------
-# 3. UI 레이아웃 및 필터링
+# 4. 메인 화면 UI
 # ---------------------------------------------------------
 st.title("📈 투자자별 연속 순매수 상위 스크리너")
-st.caption(
-    "전종목 수급 정밀 필터링 · 1개월 종가 추이 미니 차트 · 온디맨드 현재가 조회 · gjhVV/stockList 연동"
-)
-
-data_files = find_latest_data_files()
-if not data_files:
-    st.warning(
-        "수집된 데이터 파일(CSV / Parquet / JSON)을 찾지 못했습니다. `collector.py`를 먼저 실행하거나 `data/` 폴더 경로를 확인해 주세요."
-    )
-    st.stop()
+st.caption("gjhVV/stockList 전용 Streamlit 대시보드 · 1개월 종가 추이 미니 차트 · 온디맨드 현재가 조회")
 
 with st.sidebar:
-    st.header("데이터 및 연동 설정")
-    selected_file = st.selectbox("데이터 파일 선택", data_files, index=0)
-    max_display = st.slider(
-        "표시 및 차트 로딩 최대 종목 수", min_value=20, max_value=200, value=60, step=20
+    st.header("스캔 및 연동 설정")
+    scope_label = st.selectbox(
+        "스캔 범위",
+        ["전종목 전체 (코스피·코스닥)", "시총 상위 500종목", "시총 상위 200종목"],
+        index=0,
     )
-    export_target = st.text_input(
-        "stockList JSON 출력 경로", value="../stockList/data/latest_flow.json"
-    )
-    if st.button("📤 stockList용 JSON 내보내기", use_container_width=True):
-        raw_for_export = load_flow_dataset(selected_file)
-        sum_for_export = build_summary_table(raw_for_export)
-        saved_path = export_flow_for_stocklist(sum_for_export, export_target)
-        st.success(f"저장 완료: {saved_path} ({len(sum_for_export):,}종목)")
+    scope_code = "ALL" if scope_label.startswith("전종목") else ("500" if "500" in scope_label else "200")
+    max_chart_rows = st.slider("표시 및 1개월 차트 로딩 최대 행", 20, 200, 60, 20)
 
-raw_df = load_flow_dataset(selected_file)
-summary_df = build_summary_table(raw_df)
+    if st.button("🔄 캐시 비우고 새로 스캔", use_container_width=True):
+        st.cache_data.clear()
+        st.session_state.pop("scanned_df", None)
+        st.rerun()
 
-if summary_df.empty:
-    st.error("데이터에서 종목 코드(`code`) 컬럼을 인식하지 못했습니다.")
-    st.stop()
+if "scanned_df" not in st.session_state or st.session_state.get("scanned_scope") != scope_code:
+    p_bar = st.progress(0)
+    s_txt = st.empty()
+    s_txt.caption("네이버 증권 시세 목록 수신 중...")
+    base_stocks = fetch_market_stocks(scope_code)
+    df_all = scan_all_trends(base_stocks, p_bar, s_txt)
+    p_bar.empty()
+    s_txt.empty()
+    st.session_state["scanned_df"] = df_all
+    st.session_state["scanned_scope"] = scope_code
 
-col1, col2, col3, col4 = st.columns([2.2, 1.3, 1.3, 1.5])
-with col1:
-    investor_mode = st.selectbox(
-        "투자자 순매수 조건",
+df = st.session_state["scanned_df"]
+
+with st.sidebar:
+    st.divider()
+    if st.button("💾 GitHub Pages용 JSON 저장 (data/latest_flow.json)", use_container_width=True):
+        saved = export_to_github_pages_json(df)
+        st.success(f"저장 완료: `{saved}` ({len(df):,}종목)")
+
+# 필터 컨트롤
+c1, c2, c3, c4 = st.columns([2.2, 1.2, 1.2, 1.5])
+with c1:
+    investor_opt = st.selectbox(
+        "순매수 조건",
         [
-            "연속 순매수 전체 (외국인·기관·개인 중 하나 이상)",
+            "연속 순매수 전체 (외국인·기관·개인)",
             "외국인 연속 순매수",
             "기관 연속 순매수",
             "외국인·기관 쌍끌이 연속 순매수",
             "개인 연속 순매수",
-            "전종목 전체 보기",
+            "스캔된 전체 종목 보기",
         ],
     )
-with col2:
-    market_filter = st.selectbox("시장 구분", ["전체", "KOSPI", "KOSDAQ"])
-with col3:
-    min_streak = st.selectbox(
-        "최소 연속일수", [3, 5, 7, 9], index=1, format_func=lambda x: f"{x}일 이상"
-    )
-with col4:
-    search_q = st.text_input("종목명 / 코드 검색", placeholder="예: 삼성전자, 005930")
+with c2:
+    market_opt = st.selectbox("시장", ["전체", "코스피", "코스닥"])
+with c3:
+    min_streak = st.selectbox("연속일수", [3, 5, 7, 9], index=1, format_func=lambda x: f"{x}일 이상")
+with c4:
+    keyword = st.text_input("종목명 / 코드 검색", placeholder="예: 삼성전자, 005930")
 
-filtered = summary_df.copy()
+filtered = df.copy()
+if market_opt != "전체":
+    filtered = filtered[filtered["market"] == market_opt]
 
-if market_filter != "전체":
+if keyword.strip():
+    kw = keyword.strip().lower()
     filtered = filtered[
-        filtered["market"].str.upper().str.contains(market_filter, na=False)
+        filtered["name"].str.lower().str.contains(kw, na=False)
+        | filtered["code"].str.contains(kw, na=False)
     ]
 
-if search_q.strip():
-    q = search_q.strip().lower()
+if investor_opt.startswith("연속 순매수 전체"):
     filtered = filtered[
-        filtered["name"].str.lower().str.contains(q, na=False)
-        | filtered["code"].str.contains(q, na=False)
+        (filtered["foreignStreak"] >= min_streak)
+        | (filtered["instStreak"] >= min_streak)
+        | (filtered["indivStreak"] >= min_streak)
     ]
-
-if investor_mode.startswith("연속 순매수 전체"):
-    filtered = filtered[
-        (filtered["foreign_streak"] >= min_streak)
-        | (filtered["inst_streak"] >= min_streak)
-        | (filtered["indiv_streak"] >= min_streak)
-    ]
-elif investor_mode == "외국인 연속 순매수":
-    filtered = filtered[filtered["foreign_streak"] >= min_streak]
-elif investor_mode == "기관 연속 순매수":
-    filtered = filtered[filtered["inst_streak"] >= min_streak]
-elif investor_mode == "외국인·기관 쌍끌이 연속 순매수":
-    filtered = filtered[
-        (filtered["foreign_streak"] >= min_streak)
-        & (filtered["inst_streak"] >= min_streak)
-    ]
-elif investor_mode == "개인 연속 순매수":
-    filtered = filtered[filtered["indiv_streak"] >= min_streak]
+elif investor_opt == "외국인 연속 순매수":
+    filtered = filtered[filtered["foreignStreak"] >= min_streak]
+elif investor_opt == "기관 연속 순매수":
+    filtered = filtered[filtered["instStreak"] >= min_streak]
+elif investor_opt == "외국인·기관 쌍끌이 연속 순매수":
+    filtered = filtered[(filtered["foreignStreak"] >= min_streak) & (filtered["instStreak"] >= min_streak)]
+elif investor_opt == "개인 연속 순매수":
+    filtered = filtered[filtered["indivStreak"] >= min_streak]
 
 filtered = filtered.sort_values(
-    by=["foreign_streak", "inst_streak", "foreign_5d", "inst_5d"],
+    by=["foreignStreak", "instStreak", "foreign5d", "inst5d"],
     ascending=[False, False, False, False],
 ).reset_index(drop=True)
 
-m1, m2, m3, m4 = st.columns([1, 1, 1, 1.4])
-m1.metric("전체 종목 수", f"{len(summary_df):,}개")
+m1, m2, m3, m4 = st.columns([1, 1, 1, 1.5])
+m1.metric("스캔 완료 종목", f"{len(df):,}개")
 m2.metric("조건 부합 종목", f"{len(filtered):,}개")
 m3.metric("기준 연속일수", f"{min_streak}일 이상")
 
@@ -412,68 +386,64 @@ if "live_prices" not in st.session_state:
 
 with m4:
     st.write("")
-    fetch_price_clicked = st.button(
-        "🔄 필터 종목 현재가 조회 (네이버 증권)", use_container_width=True
-    )
+    refresh_prices = st.button("🔄 표시 종목 현재가 수동 조회", use_container_width=True)
 
-view_df = filtered.head(max_display).copy()
+view_df = filtered.head(max_chart_rows).copy()
 
 if view_df.empty:
-    st.info(
-        "현재 필터 조건에 해당하는 종목이 없습니다. 최소 연속일수를 3일 이상으로 낮추거나 조건을 변경해 보세요."
-    )
+    st.info("현재 필터 조건에 해당하는 종목이 없습니다. 연속일수(3일 이상)나 조건을 변경해 보세요.")
     st.stop()
 
-target_codes = view_df["code"].tolist()
+codes = view_df["code"].tolist()
 
-if fetch_price_clicked:
+if refresh_prices:
     with st.spinner("네이버 증권 현재가 조회 중..."):
-        st.session_state.live_prices.update(hydrate_prices_parallel(target_codes))
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            futs = {pool.submit(fetch_naver_current_price, c): c for c in codes}
+            for f, c in futs.items():
+                st.session_state.live_prices[c] = f.result()
 
 with st.spinner("1개월 종가 추이 미니 차트 불러오는 중..."):
-    charts_map = hydrate_charts_parallel(target_codes)
+    charts = hydrate_charts_parallel(codes)
 
-display_rows = []
-for idx, row in view_df.iterrows():
-    code = row["code"]
-    pts = charts_map.get(code, [])
-    pct_1m = (
-        ((pts[-1] - pts[0]) / pts[0] * 100)
-        if len(pts) >= 2 and pts[0] > 0
-        else None
-    )
-    live_info = st.session_state.live_prices.get(code, {})
+rows_out = []
+for idx, r in view_df.iterrows():
+    c = r["code"]
+    pts = charts.get(c, [])
+    pct_1m = ((pts[-1] - pts[0]) / pts[0] * 100) if len(pts) >= 2 and pts[0] > 0 else None
+    lp = st.session_state.live_prices.get(c, {})
 
-    display_rows.append(
+    rows_out.append(
         {
-            "순위": idx + 1,
-            "시장": row["market"],
-            "종목코드": code,
-            "종목명": row["name"],
+            "순위": int(r["rank"]),
+            "시장": r["market"],
+            "코드": c,
+            "종목명": r["name"],
             "1개월 추이": pts,
             "1M 수익률(%)": round(pct_1m, 2) if pct_1m is not None else None,
-            "기준 종가": int(row["close"]),
-            "현재가(조회)": live_info.get("live_price"),
-            "등락률(%)": live_info.get("live_pct"),
-            "외국인 연속(일)": int(row["foreign_streak"]),
-            "기관 연속(일)": int(row["inst_streak"]),
-            "개인 연속(일)": int(row["indiv_streak"]),
-            "외국인 5일누적": int(row.get("foreign_5d", 0)),
-            "기관 5일누적": int(row.get("inst_5d", 0)),
+            "기준 종가": int(r["price"]),
+            "현재가": lp.get("live_price"),
+            "전일대비(%)": round(float(r["changePct"]), 2),
+            "외국인 연속(일)": int(r["foreignStreak"]),
+            "기관 연속(일)": int(r["instStreak"]),
+            "개인 연속(일)": int(r["indivStreak"]),
+            "외국인 5일누적": int(r["foreign5d"]),
+            "기관 5일누적": int(r["inst5d"]),
+            "개인 5일누적": int(r["indiv5d"]),
         }
     )
 
-display_df = pd.DataFrame(display_rows)
+table_df = pd.DataFrame(rows_out)
 
 st.dataframe(
-    display_df,
+    table_df,
     use_container_width=True,
     hide_index=True,
     height=640,
     column_config={
         "순위": st.column_config.NumberColumn("순위", width="small"),
         "시장": st.column_config.TextColumn("시장", width="small"),
-        "종목코드": st.column_config.TextColumn("코드", width="small"),
+        "코드": st.column_config.TextColumn("코드", width="small"),
         "종목명": st.column_config.TextColumn("종목명", width="medium"),
         "1개월 추이": st.column_config.LineChartColumn(
             "1개월 추이 (30거래일)",
@@ -482,12 +452,9 @@ st.dataframe(
         ),
         "1M 수익률(%)": st.column_config.NumberColumn("1M 수익률", format="%.2f%%"),
         "기준 종가": st.column_config.NumberColumn("기준 종가", format="%d원"),
-        "현재가(조회)": st.column_config.NumberColumn("현재가", format="%d원"),
-        "등락률(%)": st.column_config.NumberColumn("전일대비", format="%.2f%%"),
+        "현재가": st.column_config.NumberColumn("현재가(조회)", format="%d원"),
+        "전일대비(%)": st.column_config.NumberColumn("전일대비", format="%.2f%%"),
         "외국인 연속(일)": st.column_config.NumberColumn("외국인 연속", format="%d일"),
         "기관 연속(일)": st.column_config.NumberColumn("기관 연속", format="%d일"),
         "개인 연속(일)": st.column_config.NumberColumn("개인 연속", format="%d일"),
-        "외국인 5일누적": st.column_config.NumberColumn("외국인 5일누적", format="%d"),
-        "기관 5일누적": st.column_config.NumberColumn("기관 5일누적", format="%d"),
-    },
-)
+        "외
