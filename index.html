@@ -49,9 +49,12 @@
       <!-- 검색 및 설정 -->
       <div class="flex items-center gap-2 flex-1 max-w-xs justify-end">
         <div class="relative flex-1">
-          <input id="searchInput" type="text" placeholder="종목명 또는 6자리 코드 입력"
+          <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off"
+            placeholder="종목명 또는 6자리 코드 입력"
             class="w-full pl-3 pr-8 py-1.5 text-xs bg-slate-100 border border-transparent focus:bg-white focus:border-[#03c75a] rounded-lg outline-none transition" />
-          <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <button id="clearSearchBtn" type="button" title="검색어 지우기"
+            class="hidden absolute right-7 top-1.5 text-slate-400 hover:text-slate-600 text-xs font-bold px-1">✕</button>
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
           </svg>
         </div>
@@ -212,9 +215,9 @@
 
       <!-- 하단 안내 푸터 -->
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
-        <div>• 출처: 네이버 증권(<code>finance.naver.com</code> / <code>m.stock.naver.com</code>)</div>
+        <div>• 출처: 네이버 증권(<code>finance.naver.com</code> / <code>m.stock.naver.com</code>) · 다중 프록시 자동 폴백 지원</div>
         <div class="flex items-center gap-1.5">
-          <span>• 프록시:</span>
+          <span>• 활성 프록시:</span>
           <span id="footerProxyLabel" data-proxy-label class="font-mono text-slate-500"></span>
         </div>
       </div>
@@ -328,7 +331,7 @@
         <button id="closeProxyModalBtn" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
       </div>
       <div class="space-y-2">
-        <label class="block text-xs font-semibold text-slate-700">Cloudflare Worker 프록시 URL</label>
+        <label class="block text-xs font-semibold text-slate-700">1순위 프록시 URL (실패 시 공용 프록시 자동 전환)</label>
         <input id="proxyUrlInput" type="text"
           class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg focus:border-[#03c75a] outline-none" />
         <p class="text-[11px] text-slate-500">예: <code>https://bitter-shadow-dcb2.hangijoo-b63.workers.dev/?url=</code></p>
@@ -351,12 +354,17 @@
 
   <script>
     const DEFAULT_PROXY_URL = "https://bitter-shadow-dcb2.hangijoo-b63.workers.dev/?url=";
-    const CACHE_PREFIX = "kr_stock_flow_cache_v10_";
-    const SCAN_CONCURRENCY = 30;
+    const FALLBACK_PROXIES = [
+      "https://api.allorigins.win/raw?url=",
+      "https://corsproxy.io/?"
+    ];
+    const CACHE_PREFIX = "kr_stock_flow_cache_v11_";
+    const SCAN_CONCURRENCY = 28;
     const CHART_CONCURRENCY = 16;
 
     const state = {
       proxyUrl: localStorage.getItem("kr_stock_proxy_url") || DEFAULT_PROXY_URL,
+      activeProxyUsed: "",
       cacheTtlMinutes: Number(localStorage.getItem("kr_stock_cache_ttl") ?? 20),
       scanScope: "ALL",
       selectedInvestors: new Set(),
@@ -364,6 +372,8 @@
       marketFilter: "ALL",
       minStreak: 5,
       searchQuery: "",
+      isComposing: false,
+      remoteSearchTimer: null,
       sortKey: "rank",
       sortDir: "asc",
       stocks: [],
@@ -377,7 +387,9 @@
 
     function updateFooterProxyLabel(proxyUrl = "") {
       const el = document.getElementById("footerProxyLabel") || document.querySelector("[data-proxy-label]");
-      const cleanUrl = String(proxyUrl || state.proxyUrl || DEFAULT_PROXY_URL).replace(/\?url=$/, "");
+      const cleanUrl = String(proxyUrl || state.activeProxyUsed || state.proxyUrl || DEFAULT_PROXY_URL)
+        .replace(/\?url=$/, "")
+        .replace(/\?$/, "");
       if (el) {
         el.textContent = cleanUrl || "미설정";
       }
@@ -386,15 +398,19 @@
     function normalizeProxyBase(raw) {
       let val = (raw || "").trim();
       if (!val) return DEFAULT_PROXY_URL;
-      if (!val.includes("?url=")) {
+      if (!val.includes("?")) {
         val = val.replace(/\/+$/, "") + "/?url=";
       }
       return val;
     }
 
-    function buildProxiedUrl(targetUrl) {
-      const base = normalizeProxyBase(state.proxyUrl);
-      return base + encodeURIComponent(targetUrl);
+    function getProxyCandidates() {
+      const primary = normalizeProxyBase(state.proxyUrl);
+      const list = [primary];
+      for (const fb of FALLBACK_PROXIES) {
+        if (!list.includes(fb)) list.push(fb);
+      }
+      return list;
     }
 
     function getCache(key, forceBypass = false) {
@@ -432,7 +448,7 @@
       keysToRemove.forEach((k) => localStorage.removeItem(k));
     }
 
-    async function fetchWithTimeout(url, timeoutMs = 10000) {
+    async function fetchWithTimeout(url, timeoutMs = 9000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
@@ -442,9 +458,7 @@
       }
     }
 
-    async function fetchTextViaProxy(targetUrl) {
-      const res = await fetchWithTimeout(buildProxiedUrl(targetUrl));
-      if (!res.ok) throw new Error("HTTP " + res.status);
+    async function decodeResponseBuffer(res) {
       const buf = await res.arrayBuffer();
       const ct = (res.headers.get("Content-Type") || "").toLowerCase();
       if (ct.includes("euc-kr") || ct.includes("ks_c_5601")) {
@@ -455,6 +469,29 @@
         return new TextDecoder("euc-kr").decode(buf);
       }
       return utf8;
+    }
+
+    async function fetchTextViaProxy(targetUrl) {
+      const candidates = getProxyCandidates();
+      let lastErr = null;
+      for (const proxyBase of candidates) {
+        try {
+          const proxied = proxyBase + encodeURIComponent(targetUrl);
+          const res = await fetchWithTimeout(proxied, 9000);
+          if (!res.ok) continue;
+          const text = await decodeResponseBuffer(res);
+          if (text && text.trim().length > 20 && !text.includes("Hello World!")) {
+            if (state.activeProxyUsed !== proxyBase) {
+              state.activeProxyUsed = proxyBase;
+              updateFooterProxyLabel(proxyBase);
+            }
+            return text;
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("All proxies failed");
     }
 
     async function fetchJsonViaProxy(targetUrl) {
@@ -695,6 +732,8 @@
         }
       }
 
+      syncStockListToState(allItems);
+
       let idx = 0;
       const workers = Array.from({ length: 14 }, async () => {
         while (idx < pageTasks.length) {
@@ -717,40 +756,44 @@
     }
 
     async function fetchAllStocksList(forceBypass = false, sessionId) {
-      const cacheKey = "market_list_v10_ALL";
+      const cacheKey = "market_list_v11_ALL";
       const cached = getCache(cacheKey, forceBypass);
       if (cached && Array.isArray(cached) && cached.length > 0) {
         return cached;
       }
 
-      const markets = [
-        { sosok: "0", code: "KOSPI" },
-        { sosok: "1", code: "KOSDAQ" }
-      ];
+      // 모바일 API가 JSON 구조라 HTML 인코딩 깨짐 없이 가장 안정적이므로 우선 시도
       let allItems = [];
-      const pageTasks = [];
-
       try {
-        const firstResults = await Promise.all(
-          markets.map(async (m) => {
-            const url = `https://finance.naver.com/sise/sise_market_sum.naver?sosok=${m.sosok}&page=1`;
-            const html = await fetchTextViaProxy(url);
-            return { ...m, ...parseSiseMarketSumHtml(html, m.code) };
-          })
-        );
+        allItems = await fetchFromMobileStockApi(sessionId);
+      } catch {
+        allItems = [];
+      }
 
-        if (sessionId !== state.scanSessionId) return [];
+      if (sessionId !== state.scanSessionId) return [];
 
-        for (const fr of firstResults) {
-          allItems.push(...fr.items);
-          for (let p = 2; p <= fr.maxPage; p++) {
-            pageTasks.push({ sosok: fr.sosok, code: fr.code, page: p });
+      // 모바일 API 실패 시 PC 시세 페이지로 폴백
+      if (allItems.length === 0) {
+        const markets = [
+          { sosok: "0", code: "KOSPI" },
+          { sosok: "1", code: "KOSDAQ" }
+        ];
+        const pageTasks = [];
+        try {
+          const firstResults = await Promise.all(
+            markets.map(async (m) => {
+              const url = `https://finance.naver.com/sise/sise_market_sum.naver?sosok=${m.sosok}&page=1`;
+              const html = await fetchTextViaProxy(url);
+              return { ...m, ...parseSiseMarketSumHtml(html, m.code) };
+            })
+          );
+
+          for (const fr of firstResults) {
+            allItems.push(...fr.items);
+            for (let p = 2; p <= fr.maxPage; p++) {
+              pageTasks.push({ sosok: fr.sosok, code: fr.code, page: p });
+            }
           }
-        }
-
-        if (allItems.length > 0) {
-          syncStockListToState(allItems);
-          updateProgress(8, `네이버 증권 시세 페이지 수신 중... (${allItems.length}종목)`);
 
           let taskIdx = 0;
           const workers = Array.from({ length: 12 }, async () => {
@@ -760,25 +803,16 @@
               try {
                 const url = `https://finance.naver.com/sise/sise_market_sum.naver?sosok=${t.sosok}&page=${t.page}`;
                 const html = await fetchTextViaProxy(url);
-                const parsed = parseSiseMarketSumHtml(html, t.code);
-                allItems.push(...parsed.items);
+                allItems.push(...parseSiseMarketSumHtml(html, t.code).items);
               } catch {
                 // 무시
               }
-              const pct = 8 + Math.round((taskIdx / Math.max(pageTasks.length, 1)) * 12);
-              updateProgress(pct, `전종목 시세 페이지 수신 중... (${allItems.length}종목)`);
             }
           });
           await Promise.all(workers);
+        } catch {
+          allItems = [];
         }
-      } catch {
-        allItems = [];
-      }
-
-      if (sessionId !== state.scanSessionId) return [];
-
-      if (allItems.length === 0) {
-        allItems = await fetchFromMobileStockApi(sessionId);
       }
 
       if (sessionId !== state.scanSessionId) return [];
@@ -836,9 +870,36 @@
     }
 
     async function fetchStockTrend(code, forceBypass = false) {
-      const cacheKey = `frgn_${code}`;
+      const cacheKey = `trend_v11_${code}`;
       const cached = getCache(cacheKey, forceBypass);
       if (cached && Array.isArray(cached) && cached.length > 0) return cached;
+
+      try {
+        const json = await fetchJsonViaProxy(`https://m.stock.naver.com/api/stock/${code}/trend?pageSize=12&page=1`);
+        const list = Array.isArray(json) ? json : (json.trends || json.items || []);
+        if (list.length > 0) {
+          const rows = list.map((r) => {
+            const foreign = parseNum(r.foreignerPureBuyQuant);
+            const inst = parseNum(r.organPureBuyQuant);
+            const indiv = r.individualPureBuyQuant !== undefined && r.individualPureBuyQuant !== null
+              ? parseNum(r.individualPureBuyQuant)
+              : -(foreign + inst);
+            return {
+              date: String(r.bizdate || r.localTradedAt || "").replace(/(\d{4})(\d{2})(\d{2})/, "$1.$2.$3"),
+              close: parseNum(r.closePrice),
+              foreign,
+              inst,
+              indiv
+            };
+          }).filter((r) => r.date);
+          if (rows.length > 0) {
+            setCache(cacheKey, rows);
+            return rows;
+          }
+        }
+      } catch {
+        // PC 페이지 폴백
+      }
 
       try {
         const html = await fetchTextViaProxy(`https://finance.naver.com/item/frgn.naver?code=${code}`);
@@ -892,6 +953,86 @@
       return [];
     }
 
+    // 검색어가 입력됐을 때 로컬 목록에 없으면 네이버 자동완성 API로 종목을 즉시 추가 조회
+    async function searchRemoteStockIfNeeded(query) {
+      const q = query.trim();
+      if (!q || q.length < 2) return;
+
+      const localMatches = state.stocks.filter(
+        (s) => s.name.toLowerCase().includes(q.toLowerCase()) || s.code.includes(q)
+      );
+      if (localMatches.length > 0) return;
+
+      try {
+        const url = `https://ac.stock.naver.com/ac?q=${encodeURIComponent(q)}&target=stock`;
+        const data = await fetchJsonViaProxy(url);
+        const items = data.items || [];
+        let added = false;
+
+        for (const it of items.slice(0, 10)) {
+          const code = String(it.code || "").trim();
+          const name = String(it.name || "").trim();
+          const typeCode = String(it.typeCode || "").toUpperCase();
+          if (!/^\d{6}$/.test(code) || !name) continue;
+          if (typeCode !== "KOSPI" && typeCode !== "KOSDAQ") continue;
+          if (state.stockMap.has(code)) continue;
+
+          let price = 0, diff = 0, changePct = 0;
+          try {
+            const basic = await fetchJsonViaProxy(`https://m.stock.naver.com/api/stock/${code}/basic`);
+            price = parseNum(basic.closePrice);
+            diff = parseNum(basic.compareToPreviousClosePrice);
+            changePct = parseNum(basic.fluctuationsRatio);
+            const dirCode = basic.compareToPreviousPrice?.code;
+            if ((dirCode === "4" || dirCode === "5") && diff > 0) diff = -diff;
+            if ((dirCode === "4" || dirCode === "5") && changePct > 0) changePct = -changePct;
+          } catch {
+            // 시세 조회 실패 시 기본값 유지
+          }
+
+          const rows = await fetchStockTrend(code, false);
+          const fInfo = calcConsecutiveBuyStreak(rows, "foreign");
+          const iInfo = calcConsecutiveBuyStreak(rows, "inst");
+          const pInfo = calcConsecutiveBuyStreak(rows, "indiv");
+
+          const newStock = {
+            rank: state.stocks.length + 1,
+            code,
+            name,
+            market: typeCode === "KOSPI" ? "코스피" : "코스닥",
+            marketCode: typeCode,
+            price: price || (rows[0]?.close || 0),
+            diff,
+            changePct,
+            marketValue: 0,
+            trendRows: rows,
+            foreignStreak: fInfo.streak,
+            foreign5d: fInfo.sum5d,
+            instStreak: iInfo.streak,
+            inst5d: iInfo.sum5d,
+            indivStreak: pInfo.streak,
+            indiv5d: pInfo.sum5d,
+            chartPrices: null,
+            chartLoading: false,
+            change1m: null,
+            scanned: true
+          };
+
+          state.stockMap.set(code, newStock);
+          state.stocks.push(newStock);
+          state.scannedCount = state.stocks.length;
+          state.totalTargetCount = state.stocks.length;
+          added = true;
+        }
+
+        if (added) {
+          renderTable(true);
+        }
+      } catch {
+        // 원격 검색 실패 시 무시
+      }
+    }
+
     async function hydrateVisibleCharts(visibleStocks) {
       if (state.chartQueueRunning) return;
       const pending = visibleStocks.filter((s) => !s.chartPrices && !s.chartLoading).slice(0, 60);
@@ -928,6 +1069,9 @@
 
     function matchesInvestorStreak(stock) {
       if (state.showAllStocks) return true;
+      // 검색어 입력 시에는 연속일수 조건 때문에 검색 결과가 숨겨지지 않도록 검색 일치를 우선 표시
+      if (state.searchQuery.trim().length > 0) return true;
+
       const minS = state.minStreak;
       const f = stock.foreignStreak >= minS;
       const i = stock.instStreak >= minS;
@@ -978,15 +1122,15 @@
       try {
         items = await fetchAllStocksList(forceBypass, sessionId);
       } catch {
-        updateStatus("연동 오류: 프록시 설정을 확인하세요", "rose", false);
+        updateStatus("연동 오류: 프록시 연결 실패", "rose", false);
         return;
       }
 
       if (sessionId !== state.scanSessionId) return;
 
       if (!items || items.length === 0) {
-        updateStatus("종목 목록 0건: 프록시 응답 확인 필요", "rose", false);
-        updateProgress(0, "종목 목록을 불러오지 못했습니다. 상단 설정(톱니바퀴)에서 프록시 URL을 확인해 주세요.", "조건 부합 0종목 발견");
+        updateStatus("목록 수신 실패 (상단 검색은 즉시 사용 가능)", "rose", false);
+        updateProgress(0, "전종목 목록을 불러오지 못했습니다. 상단 검색창에 종목명을 입력하면 개별 조회됩니다.", "조건 부합 0종목 발견");
         renderTable(false);
         return;
       }
@@ -1093,7 +1237,9 @@
 
       const filtered = state.stocks.filter((s) => {
         if (state.marketFilter !== "ALL" && s.marketCode !== state.marketFilter) return false;
-        if (q && !s.name.toLowerCase().includes(q) && !s.code.includes(q)) return false;
+        if (q) {
+          return s.name.toLowerCase().includes(q) || s.code.includes(q);
+        }
         return s.scanned && matchesInvestorStreak(s);
       });
 
@@ -1120,11 +1266,13 @@
         tbody.innerHTML = `
           <tr>
             <td colspan="8" class="py-14 text-center text-slate-400">
-              ${state.totalTargetCount === 0
-                ? "종목 데이터를 불러오지 못했습니다. '전체 다시 스캔' 또는 상단 톱니바퀴에서 프록시 상태를 확인해 주세요."
-                : state.scannedCount < state.totalTargetCount
-                  ? "전종목 연속 순매수 종목을 탐색하고 있습니다..."
-                  : "현재 필터 조건에 해당하는 종목이 없습니다. 투자자 선택이나 연속일수를 조정해 보세요."}
+              ${q
+                ? `'${state.searchQuery}' 검색 결과를 불러오는 중이거나 일치하는 종목이 없습니다.`
+                : state.totalTargetCount === 0
+                  ? "전종목 목록을 불러오는 중이거나 프록시 응답 대기 중입니다. 상단 검색창에서 종목명을 바로 검색할 수 있습니다."
+                  : state.scannedCount < state.totalTargetCount
+                    ? "전종목 연속 순매수 종목을 탐색하고 있습니다..."
+                    : "현재 필터 조건에 해당하는 종목이 없습니다. 투자자 선택이나 연속일수를 조정해 보세요."}
             </td>
           </tr>
         `;
@@ -1414,9 +1562,43 @@
         renderTable(true);
       });
 
-      document.getElementById("searchInput").addEventListener("input", (e) => {
-        state.searchQuery = e.target.value;
+      // 모바일 한글 입력 및 검색 이벤트
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+      const handleSearchChange = () => {
+        state.searchQuery = searchInput.value;
+        clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
         renderTable(true);
+
+        clearTimeout(state.remoteSearchTimer);
+        if (state.searchQuery.trim().length >= 2) {
+          state.remoteSearchTimer = setTimeout(() => {
+            searchRemoteStockIfNeeded(state.searchQuery);
+          }, 350);
+        }
+      };
+
+      searchInput.addEventListener("compositionstart", () => {
+        state.isComposing = true;
+      });
+      searchInput.addEventListener("compositionend", () => {
+        state.isComposing = false;
+        handleSearchChange();
+      });
+      searchInput.addEventListener("input", () => {
+        handleSearchChange();
+      });
+      searchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleSearchChange();
+        }
+      });
+      clearSearchBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        handleSearchChange();
+        searchInput.focus();
       });
 
       document.getElementById("stockTableBody").addEventListener("click", (e) => {
