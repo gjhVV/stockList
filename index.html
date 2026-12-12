@@ -79,7 +79,7 @@
               <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">연속 매집 포착</span>
             </div>
             <p id="dataMetaDesc" class="text-xs sm:text-sm text-slate-500 mt-1">
-              네이버 증권 전종목 시세·1개월 종가 추이·일별 투자자 매매동향을 분석합니다.
+              네이버 증권 페이지(<code>finance.naver.com</code>) 전종목 시세·일별 투자자 매매동향·1개월 종가 추이를 분석합니다.
             </p>
           </div>
 
@@ -103,7 +103,7 @@
         <!-- 진행률 바 -->
         <div class="mt-4">
           <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1.5 tabular-nums">
-            <span id="progressLabel">전종목 시세 목록 수신 준비...</span>
+            <span id="progressLabel">네이버 증권 시세 페이지 목록 수신 준비...</span>
             <span id="matchedSummary" class="font-semibold text-emerald-700">조건 부합 0종목 발견</span>
           </div>
           <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
@@ -203,7 +203,7 @@
           <tbody id="stockTableBody" class="divide-y divide-slate-100 text-[13px] tabular-nums">
             <tr>
               <td colspan="8" class="py-16 text-center text-slate-400">
-                네이버 증권 전종목 시세 및 수급 데이터를 불러오는 중입니다...
+                네이버 증권 페이지(<code>finance.naver.com</code>)에서 전종목 데이터를 불러오는 중입니다...
               </td>
             </tr>
           </tbody>
@@ -212,7 +212,7 @@
 
       <!-- 하단 안내 푸터 -->
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
-        <div>• 출처: 네이버 증권 정규장 종가(<code>closePrice</code>), 투자자별 일별 매매동향(<code>trend</code> / <code>frgn.naver</code>), ETF·ETN 제외 보통주 전종목 스캔</div>
+        <div>• 출처: 네이버 증권 페이지(<code>sise_market_sum.naver</code>, <code>frgn.naver</code>, <code>siseJson.naver</code>)</div>
         <div class="flex items-center gap-1.5">
           <span>• 프록시:</span>
           <span id="footerProxyLabel" data-proxy-label class="font-mono text-slate-500"></span>
@@ -313,7 +313,7 @@
       <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
         <a id="naverFinanceLink" href="https://finance.naver.com/" target="_blank" rel="noopener noreferrer"
           class="flex-1 py-2.5 rounded-xl bg-[#03c75a] hover:bg-[#02b351] text-white text-xs font-bold text-center transition">
-          네이버 증권 상세 페이지 열기 ↗
+          네이버 증권 종목 페이지 열기 ↗
         </a>
       </div>
     </aside>
@@ -351,15 +351,15 @@
 
   <script>
     const DEFAULT_PROXY_URL = "https://bitter-shadow-dcb2.hangijoo-b63.workers.dev/?url=";
-    const CACHE_PREFIX = "kr_stock_flow_cache_v8_";
-    const SCAN_CONCURRENCY = 36;
+    const CACHE_PREFIX = "kr_stock_flow_cache_v9_";
+    const SCAN_CONCURRENCY = 30;
     const CHART_CONCURRENCY = 16;
 
     const state = {
       proxyUrl: localStorage.getItem("kr_stock_proxy_url") || DEFAULT_PROXY_URL,
       cacheTtlMinutes: Number(localStorage.getItem("kr_stock_cache_ttl") ?? 20),
       scanScope: "ALL",
-      selectedInvestors: new Set(), // 비어있으면 연속 순매수 부합 전체, 선택 시 복수(AND) 조건
+      selectedInvestors: new Set(),
       showAllStocks: false,
       marketFilter: "ALL",
       minStreak: 5,
@@ -432,7 +432,7 @@
       keysToRemove.forEach((k) => localStorage.removeItem(k));
     }
 
-    async function fetchWithTimeout(url, timeoutMs = 9000) {
+    async function fetchWithTimeout(url, timeoutMs = 10000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
@@ -451,15 +451,10 @@
         return new TextDecoder("euc-kr").decode(buf);
       }
       const utf8 = new TextDecoder("utf-8").decode(buf);
-      if (utf8.includes("charset=euc-kr")) {
+      if (utf8.includes("charset=euc-kr") || utf8.includes("EUC-KR")) {
         return new TextDecoder("euc-kr").decode(buf);
       }
       return utf8;
-    }
-
-    async function fetchJsonViaProxy(targetUrl) {
-      const text = await fetchTextViaProxy(targetUrl);
-      return JSON.parse(text);
     }
 
     function parseNum(val) {
@@ -531,63 +526,96 @@
       `;
     }
 
+    // 네이버 증권 메인 페이지에서 코스피/코스닥 지수 파싱
     async function loadMarketIndices() {
-      const markets = [
-        { code: "KOSPI", priceEl: "kospiPrice", changeEl: "kospiChange" },
-        { code: "KOSDAQ", priceEl: "kosdaqPrice", changeEl: "kosdaqChange" }
-      ];
-      await Promise.all(markets.map(async (m) => {
-        try {
-          const data = await fetchJsonViaProxy(`https://m.stock.naver.com/api/index/${m.code}/basic`);
-          const price = data.closePrice || "-";
-          const diff = parseNum(data.compareToPreviousClosePrice);
-          const ratio = parseNum(data.fluctuationsRatio);
-          const dirCode = data.compareToPreviousPrice?.code;
-          const isDown = dirCode === "4" || dirCode === "5" || diff < 0;
-          const isUp = dirCode === "1" || dirCode === "2" || diff > 0;
+      try {
+        const html = await fetchTextViaProxy("https://finance.naver.com/");
+        const doc = new DOMParser().parseFromString(html, "text/html");
 
-          const pEl = document.getElementById(m.priceEl);
-          const cEl = document.getElementById(m.changeEl);
-          if (pEl) {
-            pEl.textContent = price;
+        const kospiBox = doc.querySelector(".heading_area._kospi") || doc.querySelector(".kospi_area");
+        const kosdaqBox = doc.querySelector(".heading_area._kosdaq") || doc.querySelector(".kosdaq_area");
+
+        const applyIndex = (box, priceId, changeId) => {
+          if (!box) return;
+          const numEl = box.querySelector(".num");
+          const chEl = box.querySelector(".num_quot") || box.querySelector(".quot_cnt");
+          const priceText = numEl ? numEl.textContent.trim() : "";
+          const chText = chEl ? chEl.textContent.replace(/\s+/g, " ").trim() : "";
+          const isDown = chText.includes("하락") || chText.includes("-");
+          const isUp = !isDown && (chText.includes("상승") || chText.includes("+"));
+          const ratioMatch = chText.match(/([+-]?\d+\.\d+%)/);
+          const ratioStr = ratioMatch ? ratioMatch[1] : chText;
+
+          const pEl = document.getElementById(priceId);
+          const cEl = document.getElementById(changeId);
+          if (pEl && priceText) {
+            pEl.textContent = priceText;
             pEl.className = `font-bold ${isUp ? "text-rose-600" : isDown ? "text-blue-600" : "text-slate-800"}`;
           }
-          if (cEl) {
-            cEl.textContent = `${isUp ? "+" : ""}${ratio.toFixed(2)}%`;
+          if (cEl && ratioStr) {
+            cEl.textContent = ratioStr;
             cEl.className = `font-semibold ${isUp ? "text-rose-500" : isDown ? "text-blue-500" : "text-slate-500"}`;
           }
-        } catch {
-          const pEl = document.getElementById(m.priceEl);
-          if (pEl && pEl.textContent === "로딩중") pEl.textContent = "-";
-        }
-      }));
+        };
+
+        applyIndex(kospiBox, "kospiPrice", "kospiChange");
+        applyIndex(kosdaqBox, "kosdaqPrice", "kosdaqChange");
+      } catch {
+        // 지수 파싱 실패 시 무시
+      }
     }
 
-    function parseMarketStockItems(stocks, marketCode) {
-      const result = [];
-      for (const s of stocks || []) {
-        if (s.stockEndType && s.stockEndType !== "stock") continue;
-        const code = s.itemCode;
-        const name = s.stockName;
-        if (!code || !name) continue;
-        const closePrice = parseNum(s.closePrice);
-        if (closePrice <= 0) continue;
+    // finance.naver.com/sise/sise_market_sum.naver 페이지 파싱
+    function parseSiseMarketSumHtml(html, marketCode) {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const rows = doc.querySelectorAll("table.type_2 tr");
+      const parsed = [];
+      let maxPage = 1;
 
-        let diff = parseNum(s.compareToPreviousClosePrice);
-        let ratio = parseNum(s.fluctuationsRatio);
-        const dirCode = s.compareToPreviousPrice?.code;
-        if ((dirCode === "4" || dirCode === "5") && diff > 0) diff = -diff;
-        if ((dirCode === "4" || dirCode === "5") && ratio > 0) ratio = -ratio;
+      const lastPageLink = doc.querySelector("table.Nnavi td.pgRR a");
+      if (lastPageLink) {
+        const m = (lastPageLink.getAttribute("href") || "").match(/page=(\d+)/);
+        if (m) maxPage = Number(m[1]);
+      } else {
+        doc.querySelectorAll("table.Nnavi td a").forEach((a) => {
+          const n = Number(a.textContent.trim());
+          if (n > maxPage) maxPage = n;
+        });
+      }
 
-        result.push({
+      rows.forEach((tr) => {
+        const link = tr.querySelector("a.tltle");
+        if (!link) return;
+        const href = link.getAttribute("href") || "";
+        const codeMatch = href.match(/code=(\d{6})/);
+        if (!codeMatch) return;
+
+        const tds = tr.querySelectorAll("td");
+        if (tds.length < 12) return;
+
+        const code = codeMatch[1];
+        const name = link.textContent.trim();
+        const price = parseNum(tds[2].textContent);
+        if (price <= 0) return;
+
+        let diff = parseNum(tds[3].textContent);
+        const diffCellText = tds[3].textContent;
+        if (diffCellText.includes("하락") && diff > 0) diff = -diff;
+
+        let changePct = parseNum(tds[4].textContent);
+        if (diff < 0 && changePct > 0) changePct = -changePct;
+
+        const marketValue = parseNum(tds[7].textContent);
+
+        parsed.push({
           code,
           name,
           market: marketCode === "KOSPI" ? "코스피" : "코스닥",
           marketCode,
-          price: closePrice,
+          price,
           diff,
-          changePct: ratio,
-          marketValue: parseNum(s.marketValue),
+          changePct,
+          marketValue,
           trendRows: null,
           foreignStreak: 0,
           instStreak: 0,
@@ -600,66 +628,65 @@
           change1m: null,
           scanned: false
         });
-      }
-      return result;
+      });
+
+      return { items: parsed, maxPage };
     }
 
     async function fetchAllStocksList(forceBypass = false, sessionId) {
-      const cacheKey = "market_list_ALL";
+      const cacheKey = "market_list_page_ALL";
       const cached = getCache(cacheKey, forceBypass);
       if (cached && Array.isArray(cached) && cached.length > 0) {
         return cached;
       }
 
-      const pageSize = 100;
-      const maxPerMarket = 4000;
-      const markets = ["KOSPI", "KOSDAQ"];
+      const markets = [
+        { sosok: "0", code: "KOSPI" },
+        { sosok: "1", code: "KOSDAQ" }
+      ];
       const allItems = [];
+      const pageTasks = [];
 
-      const firstPages = await Promise.all(
-        markets.map(async (mkt) => {
-          const url = `https://m.stock.naver.com/api/stocks/marketValue/${mkt}?page=1&pageSize=${pageSize}`;
-          const json = await fetchJsonViaProxy(url);
-          const totalCount = Math.min(Number(json.totalCount || 0), maxPerMarket);
-          const items = parseMarketStockItems(json.stocks, mkt);
-          return { mkt, totalCount, items };
+      const firstResults = await Promise.all(
+        markets.map(async (m) => {
+          const url = `https://finance.naver.com/sise/sise_market_sum.naver?sosok=${m.sosok}&page=1`;
+          const html = await fetchTextViaProxy(url);
+          const parsed = parseSiseMarketSumHtml(html, m.code);
+          return { ...m, ...parsed };
         })
       );
 
       if (sessionId !== state.scanSessionId) return [];
 
-      const remainingTasks = [];
-      for (const fp of firstPages) {
-        allItems.push(...fp.items);
-        const totalPages = Math.ceil(fp.totalCount / pageSize);
-        for (let p = 2; p <= totalPages; p++) {
-          remainingTasks.push({ mkt: fp.mkt, page: p });
+      for (const fr of firstResults) {
+        allItems.push(...fr.items);
+        for (let p = 2; p <= fr.maxPage; p++) {
+          pageTasks.push({ sosok: fr.sosok, code: fr.code, page: p });
         }
       }
 
       syncStockListToState(allItems);
-      updateProgress(8, `전종목 시세 목록 수신 중... (${allItems.length}종목 확보)`);
+      updateProgress(8, `네이버 증권 전종목 시세 페이지 수신 중... (${allItems.length}종목)`);
 
       let taskIdx = 0;
-      const pageWorkers = Array.from({ length: 16 }, async () => {
-        while (taskIdx < remainingTasks.length) {
+      const workers = Array.from({ length: 12 }, async () => {
+        while (taskIdx < pageTasks.length) {
           if (sessionId !== state.scanSessionId) return;
-          const idx = taskIdx++;
-          const task = remainingTasks[idx];
+          const t = pageTasks[taskIdx++];
           try {
-            const url = `https://m.stock.naver.com/api/stocks/marketValue/${task.mkt}?page=${task.page}&pageSize=${pageSize}`;
-            const json = await fetchJsonViaProxy(url);
-            const parsed = parseMarketStockItems(json.stocks, task.mkt);
-            allItems.push(...parsed);
+            const url = `https://finance.naver.com/sise/sise_market_sum.naver?sosok=${t.sosok}&page=${t.page}`;
+            const html = await fetchTextViaProxy(url);
+            const parsed = parseSiseMarketSumHtml(html, t.code);
+            allItems.push(...parsed.items);
           } catch {
             // 개별 페이지 실패 시 건너뜀
           }
-          const pct = 8 + Math.round((taskIdx / Math.max(remainingTasks.length, 1)) * 12);
-          updateProgress(pct, `전종목 시세 목록 수신 중... (${allItems.length}종목)`);
+          const pct = 8 + Math.round((taskIdx / Math.max(pageTasks.length, 1)) * 12);
+          updateProgress(pct, `전종목 시세 페이지 수신 중... (${allItems.length}종목)`);
         }
       });
 
-      await Promise.all(pageWorkers);
+      await Promise.all(workers);
       if (sessionId !== state.scanSessionId) return [];
 
       allItems.sort((a, b) => b.marketValue - a.marketValue);
@@ -680,6 +707,7 @@
           existing.price = item.price;
           existing.diff = item.diff;
           existing.changePct = item.changePct;
+          existing.marketValue = item.marketValue;
           deduped.push(existing);
         } else {
           state.stockMap.set(item.code, item);
@@ -691,63 +719,35 @@
       state.totalTargetCount = deduped.length;
     }
 
-    function parseFrgnHtmlFast(html) {
+    // finance.naver.com/item/frgn.naver 일별 매매동향 파싱
+    function parseFrgnPageHtml(html) {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const trs = doc.querySelectorAll("table.type2 tr");
       const rows = [];
-      const trRegex = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
-      let trMatch;
-      while ((trMatch = trRegex.exec(html)) !== null) {
-        const tdRegex = /<td[^>]*>([\s\S]*?)<\/td>/gi;
-        const tds = [];
-        let tdMatch;
-        while ((tdMatch = tdRegex.exec(trMatch[1])) !== null) {
-          tds.push(tdMatch[1].replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim());
+      trs.forEach((tr) => {
+        const tds = tr.querySelectorAll("td");
+        if (tds.length >= 7) {
+          const dateText = tds[0].textContent.trim();
+          if (/^\d{4}\.\d{2}\.\d{2}$/.test(dateText)) {
+            const close = parseNum(tds[1].textContent);
+            const inst = parseNum(tds[5].textContent);
+            const foreign = parseNum(tds[6].textContent);
+            const indiv = -(foreign + inst);
+            rows.push({ date: dateText, close, foreign, inst, indiv });
+          }
         }
-        if (tds.length >= 7 && /^\d{4}\.\d{2}\.\d{2}$/.test(tds[0])) {
-          const close = parseNum(tds[1]);
-          const inst = parseNum(tds[5]);
-          const foreign = parseNum(tds[6]);
-          const indiv = -(foreign + inst);
-          rows.push({ date: tds[0], close, foreign, inst, indiv });
-        }
-      }
+      });
       return rows;
     }
 
     async function fetchStockTrend(code, forceBypass = false) {
-      const cacheKey = `trend_${code}`;
+      const cacheKey = `frgn_${code}`;
       const cached = getCache(cacheKey, forceBypass);
       if (cached && Array.isArray(cached) && cached.length > 0) return cached;
 
       try {
-        const json = await fetchJsonViaProxy(`https://m.stock.naver.com/api/stock/${code}/trend?pageSize=12&page=1`);
-        const list = Array.isArray(json) ? json : (json.trends || json.items || []);
-        if (list.length > 0) {
-          const rows = list.map((r) => {
-            const foreign = parseNum(r.foreignerPureBuyQuant);
-            const inst = parseNum(r.organPureBuyQuant);
-            const indiv = r.individualPureBuyQuant !== undefined && r.individualPureBuyQuant !== null
-              ? parseNum(r.individualPureBuyQuant)
-              : -(foreign + inst);
-            return {
-              date: String(r.bizdate || r.localTradedAt || "").replace(/(\d{4})(\d{2})(\d{2})/, "$1.$2.$3"),
-              close: parseNum(r.closePrice),
-              foreign,
-              inst,
-              indiv
-            };
-          }).filter((r) => r.date);
-          if (rows.length > 0) {
-            setCache(cacheKey, rows);
-            return rows;
-          }
-        }
-      } catch {
-        // 폴백 진행
-      }
-
-      try {
         const html = await fetchTextViaProxy(`https://finance.naver.com/item/frgn.naver?code=${code}`);
-        const rows = parseFrgnHtmlFast(html);
+        const rows = parseFrgnPageHtml(html);
         if (rows.length > 0) {
           setCache(cacheKey, rows);
           return rows;
@@ -755,7 +755,6 @@
       } catch {
         // 무시
       }
-
       return [];
     }
 
@@ -876,8 +875,8 @@
       pauseBtn.classList.remove("hidden");
       pauseBtn.textContent = "일시정지";
 
-      updateStatus("전종목 시세 목록 수신 중...", "emerald", true);
-      updateProgress(4, "코스피·코스닥 전종목 시세 목록 불러오는 중...");
+      updateStatus("네이버 증권 전종목 목록 수신 중...", "emerald", true);
+      updateProgress(4, "코스피·코스닥 전종목 시세 페이지 불러오는 중...");
 
       loadMarketIndices();
 
@@ -898,11 +897,9 @@
       let cursor = 0;
       let lastUiUpdate = 0;
 
-      updateStatus(`전종목 수급 스캔 중 (0 / ${targets.length})`, "emerald", true);
-
       const flushUi = (force = false) => {
         const now = performance.now();
-        if (!force && now - lastUiUpdate < 160) return;
+        if (!force && now - lastUiUpdate < 180) return;
         lastUiUpdate = now;
 
         const pct = 20 + Math.round((state.scannedCount / Math.max(targets.length, 1)) * 80);
@@ -1232,7 +1229,6 @@
         updateStatus(state.isPaused ? "스캔 일시정지됨" : "전종목 수급 스캔 재개...", "emerald", !state.isPaused);
       });
 
-      // 투자자 복수 선택 토글
       document.querySelectorAll(".inv-multi-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.showAllStocks = false;
@@ -1260,7 +1256,6 @@
         renderTable(true);
       });
 
-      // 시장 필터
       document.querySelectorAll(".mkt-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.marketFilter = btn.dataset.market;
@@ -1272,7 +1267,6 @@
         });
       });
 
-      // 연속일수 필터
       document.querySelectorAll(".streak-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.minStreak = Number(btn.dataset.streak);
@@ -1284,7 +1278,6 @@
         });
       });
 
-      // 정렬 헤더
       document.querySelectorAll("th.sortable").forEach((th) => {
         th.addEventListener("click", () => {
           const key = th.dataset.sort;
