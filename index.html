@@ -117,7 +117,7 @@
           </div>
         </div>
 
-        <!-- 심플 투자자 복수 선택 바 -->
+        <!-- 심플 투자자 복수 선택 바 (합집합 OR 필터) -->
         <div class="mt-4 flex flex-wrap items-center gap-2 text-xs" id="investorMultiSelect">
           <span class="text-slate-500 font-semibold mr-1">투자자 (복수 선택):</span>
           <button type="button" data-inv="FOREIGN" class="inv-multi-btn px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition">외국인</button>
@@ -218,7 +218,7 @@
 
       <!-- 하단 안내 푸터 -->
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
-        <div>• 출처: 네이버 증권(<code>m.stock.naver.com</code> / <code>finance.naver.com</code>) · 캐시 자동 관리(v15)</div>
+        <div>• 출처: 네이버 증권(<code>m.stock.naver.com</code> / <code>finance.naver.com</code>) · 캐시 자동 관리(v16)</div>
         <div class="flex items-center gap-1.5">
           <span>• 프록시:</span>
           <span id="footerProxyLabel" data-proxy-label class="font-mono text-slate-500"></span>
@@ -365,7 +365,7 @@
       "https://api.allorigins.win/raw?url=",
       "https://corsproxy.io/?"
     ];
-    const CACHE_VERSION = "v15";
+    const CACHE_VERSION = "v16";
     const CACHE_PREFIX = `kr_stock_flow_cache_${CACHE_VERSION}_`;
     const SCAN_CONCURRENCY = 48;
     const CHART_CONCURRENCY = 20;
@@ -933,6 +933,8 @@
       }
     }
 
+    // 투자자 복수 선택 시 합집합(OR) 필터:
+    // 예: 외인+기관 선택 시 외인 단독, 기관 단독, 외인+기관 동시 종목 모두 포함
     function matchesInvestorStreak(stock) {
       if (state.showAllStocks) return true;
       if (state.searchQuery.trim().length > 0) return true;
@@ -945,12 +947,12 @@
       if (state.selectedInvestors.size === 0) {
         return f || i || p;
       }
-      for (const inv of state.selectedInvestors) {
-        if (inv === "FOREIGN" && !f) return false;
-        if (inv === "INST" && !i) return false;
-        if (inv === "INDIV" && !p) return false;
-      }
-      return true;
+
+      if (state.selectedInvestors.has("FOREIGN") && f) return true;
+      if (state.selectedInvestors.has("INST") && i) return true;
+      if (state.selectedInvestors.has("INDIV") && p) return true;
+
+      return false;
     }
 
     function syncInvestorMultiButtons() {
