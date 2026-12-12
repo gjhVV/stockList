@@ -16,7 +16,6 @@
     .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     th.sortable { cursor: pointer; user-select: none; transition: background-color 0.15s; }
     th.sortable:hover { background-color: #f1f5f9; }
   </style>
@@ -77,10 +76,10 @@
           <div>
             <div class="flex items-center gap-2.5 flex-wrap">
               <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">투자자별 연속 순매수 상위</h1>
-              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">5일+ 연속 매집 포착</span>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">연속 매집 포착</span>
             </div>
             <p id="dataMetaDesc" class="text-xs sm:text-sm text-slate-500 mt-1">
-              Streamlit 파이프라인 정제 데이터 및 네이버 증권 1개월 종가 추이·일별 매매동향을 연동합니다.
+              네이버 증권 전종목 시세·1개월 종가 추이·일별 투자자 매매동향을 분석합니다.
             </p>
           </div>
 
@@ -96,7 +95,7 @@
               <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
               </svg>
-              실시간 재스캔
+              전체 다시 스캔
             </button>
           </div>
         </div>
@@ -104,7 +103,7 @@
         <!-- 진행률 바 -->
         <div class="mt-4">
           <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1.5 tabular-nums">
-            <span id="progressLabel">정제 데이터 확인 중...</span>
+            <span id="progressLabel">전종목 시세 목록 수신 준비...</span>
             <span id="matchedSummary" class="font-semibold text-emerald-700">조건 부합 0종목 발견</span>
           </div>
           <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
@@ -112,14 +111,14 @@
           </div>
         </div>
 
-        <!-- 투자자 탭 -->
-        <div class="flex items-center gap-2 mt-5 overflow-x-auto pb-1 custom-scrollbar" id="investorTabs">
-          <button data-investor="ANY" class="inv-tab px-3.5 py-2 rounded-full text-xs font-bold bg-slate-900 text-white transition shrink-0">5일+ 연속 순매수 전체</button>
-          <button data-investor="FOREIGN" class="inv-tab px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition shrink-0">외국인 5일+ 연속 순매수</button>
-          <button data-investor="INST" class="inv-tab px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition shrink-0">기관 5일+ 연속 순매수</button>
-          <button data-investor="BOTH" class="inv-tab px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition shrink-0">외국인·기관 쌍끌이 5일+</button>
-          <button data-investor="INDIV" class="inv-tab px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition shrink-0">개인 5일+ 연속 순매수</button>
-          <button data-investor="ALL_STOCKS" class="inv-tab px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition shrink-0">스캔된 전체 종목 보기</button>
+        <!-- 심플 투자자 복수 선택 바 -->
+        <div class="mt-4 flex flex-wrap items-center gap-2 text-xs" id="investorMultiSelect">
+          <span class="text-slate-500 font-semibold mr-1">투자자 (복수 선택):</span>
+          <button type="button" data-inv="FOREIGN" class="inv-multi-btn px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition">외국인</button>
+          <button type="button" data-inv="INST" class="inv-multi-btn px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition">기관</button>
+          <button type="button" data-inv="INDIV" class="inv-multi-btn px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition">개인</button>
+          <button type="button" id="clearInvestorMultiBtn" class="px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition">전체(선택 해제)</button>
+          <button type="button" id="showAllStocksBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">전체 종목 보기</button>
         </div>
       </div>
 
@@ -146,14 +145,10 @@
 
           <span class="text-slate-300 hidden md:inline">|</span>
 
-          <!-- 스캔 범위 (실시간 폴백 스캔용) -->
+          <!-- 스캔범위 (전종목 전체 고정) -->
           <div class="flex items-center gap-1.5">
-            <span class="text-slate-500 font-medium">실시간 스캔범위:</span>
-            <select id="scanScopeSelect" class="px-2.5 py-1 rounded-md border border-slate-200 bg-white text-slate-700 font-semibold outline-none focus:border-[#03c75a]">
-              <option value="200" selected>시총 상위 200종목 (빠름)</option>
-              <option value="500">시총 상위 500종목</option>
-              <option value="ALL">전종목 전체 (코스피·코스닥)</option>
-            </select>
+            <span class="text-slate-500 font-medium">스캔범위:</span>
+            <span class="px-2.5 py-1 rounded-md border border-slate-200 bg-white text-slate-700 font-semibold">전종목 전체 (코스피·코스닥)</span>
           </div>
 
           <!-- 캐시 TTL -->
@@ -208,7 +203,7 @@
           <tbody id="stockTableBody" class="divide-y divide-slate-100 text-[13px] tabular-nums">
             <tr>
               <td colspan="8" class="py-16 text-center text-slate-400">
-                수급 데이터를 불러오는 중입니다...
+                네이버 증권 전종목 시세 및 수급 데이터를 불러오는 중입니다...
               </td>
             </tr>
           </tbody>
@@ -217,7 +212,7 @@
 
       <!-- 하단 안내 푸터 -->
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
-        <div>• 소스: Streamlit 정제 JSON(<code>./data/latest_flow.json</code>) 우선 연동 + 네이버 증권 실시간 보완</div>
+        <div>• 출처: 네이버 증권 정규장 종가(<code>closePrice</code>), 투자자별 일별 매매동향(<code>trend</code> / <code>frgn.naver</code>), ETF·ETN 제외 보통주 전종목 스캔</div>
         <div class="flex items-center gap-1.5">
           <span>• 프록시:</span>
           <span id="footerProxyLabel" data-proxy-label class="font-mono text-slate-500"></span>
@@ -356,16 +351,16 @@
 
   <script>
     const DEFAULT_PROXY_URL = "https://bitter-shadow-dcb2.hangijoo-b63.workers.dev/?url=";
-    const STREAMIT_JSON_URL = "./data/latest_flow.json";
-    const CACHE_PREFIX = "kr_stock_flow_cache_v7_";
+    const CACHE_PREFIX = "kr_stock_flow_cache_v8_";
     const SCAN_CONCURRENCY = 36;
     const CHART_CONCURRENCY = 16;
 
     const state = {
       proxyUrl: localStorage.getItem("kr_stock_proxy_url") || DEFAULT_PROXY_URL,
       cacheTtlMinutes: Number(localStorage.getItem("kr_stock_cache_ttl") ?? 20),
-      scanScope: localStorage.getItem("kr_stock_scan_scope") || "200",
-      investorFilter: "ANY",
+      scanScope: "ALL",
+      selectedInvestors: new Set(), // 비어있으면 연속 순매수 부합 전체, 선택 시 복수(AND) 조건
+      showAllStocks: false,
       marketFilter: "ALL",
       minStreak: 5,
       searchQuery: "",
@@ -500,47 +495,6 @@
       return { streak, sum5d };
     }
 
-    // Streamlit 정제 JSON 우선 로드
-    async function tryLoadStreamlitDataset() {
-      try {
-        const res = await fetchWithTimeout(`${STREAMIT_JSON_URL}?t=${Date.now()}`, 5000);
-        if (!res.ok) return null;
-        const json = await res.json();
-        const list = Array.isArray(json) ? json : (json.stocks || json.data || []);
-        if (!Array.isArray(list) || list.length === 0) return null;
-
-        const normalized = list.map((item, idx) => ({
-          rank: Number(item.rank || idx + 1),
-          code: String(item.code || "").trim().padStart(6, "0"),
-          name: String(item.name || "").trim(),
-          market: item.market || (item.marketCode === "KOSDAQ" ? "코스닥" : "코스피"),
-          marketCode: item.marketCode || (String(item.market).includes("코스닥") ? "KOSDAQ" : "KOSPI"),
-          price: parseNum(item.price ?? item.close),
-          diff: parseNum(item.diff),
-          changePct: parseNum(item.changePct ?? item.change_pct),
-          marketValue: parseNum(item.marketValue ?? item.market_value),
-          trendRows: null,
-          foreignStreak: parseNum(item.foreignStreak ?? item.foreign_streak),
-          instStreak: parseNum(item.instStreak ?? item.inst_streak),
-          indivStreak: parseNum(item.indivStreak ?? item.indiv_streak),
-          foreign5d: parseNum(item.foreign5d ?? item.foreign_5d),
-          inst5d: parseNum(item.inst5d ?? item.inst_5d),
-          indiv5d: parseNum(item.indiv5d ?? item.indiv_5d),
-          chartPrices: null,
-          chartLoading: false,
-          change1m: null,
-          scanned: true
-        })).filter((s) => s.code && s.name);
-
-        return {
-          stocks: normalized,
-          updatedAt: json.updatedAt || "Streamlit 정제 데이터"
-        };
-      } catch {
-        return null;
-      }
-    }
-
     function renderSparklineSvg(prices) {
       if (!prices || prices.length < 2) {
         return `<div class="h-8 flex items-center justify-center text-[11px] text-slate-400">차트 로딩중</div>`;
@@ -651,14 +605,14 @@
     }
 
     async function fetchAllStocksList(forceBypass = false, sessionId) {
-      const cacheKey = `market_list_${state.scanScope}`;
+      const cacheKey = "market_list_ALL";
       const cached = getCache(cacheKey, forceBypass);
       if (cached && Array.isArray(cached) && cached.length > 0) {
         return cached;
       }
 
       const pageSize = 100;
-      const maxPerMarket = state.scanScope === "200" ? 100 : state.scanScope === "500" ? 250 : 3000;
+      const maxPerMarket = 4000;
       const markets = ["KOSPI", "KOSDAQ"];
       const allItems = [];
 
@@ -684,7 +638,7 @@
       }
 
       syncStockListToState(allItems);
-      updateProgress(10, `시세 목록 수신 중... (${allItems.length}종목 확보)`);
+      updateProgress(8, `전종목 시세 목록 수신 중... (${allItems.length}종목 확보)`);
 
       let taskIdx = 0;
       const pageWorkers = Array.from({ length: 16 }, async () => {
@@ -700,8 +654,8 @@
           } catch {
             // 개별 페이지 실패 시 건너뜀
           }
-          const pct = 10 + Math.round((taskIdx / Math.max(remainingTasks.length, 1)) * 12);
-          updateProgress(pct, `시세 목록 수신 중... (${allItems.length}종목)`);
+          const pct = 8 + Math.round((taskIdx / Math.max(remainingTasks.length, 1)) * 12);
+          updateProgress(pct, `전종목 시세 목록 수신 중... (${allItems.length}종목)`);
         }
       });
 
@@ -879,60 +833,53 @@
     }
 
     function matchesInvestorStreak(stock) {
+      if (state.showAllStocks) return true;
       const minS = state.minStreak;
       const f = stock.foreignStreak >= minS;
       const i = stock.instStreak >= minS;
       const p = stock.indivStreak >= minS;
 
-      if (state.investorFilter === "ALL_STOCKS") return true;
-      if (state.investorFilter === "ANY") return f || i || p;
-      if (state.investorFilter === "FOREIGN") return f;
-      if (state.investorFilter === "INST") return i;
-      if (state.investorFilter === "BOTH") return f && i;
-      if (state.investorFilter === "INDIV") return p;
+      if (state.selectedInvestors.size === 0) {
+        return f || i || p;
+      }
+      for (const inv of state.selectedInvestors) {
+        if (inv === "FOREIGN" && !f) return false;
+        if (inv === "INST" && !i) return false;
+        if (inv === "INDIV" && !p) return false;
+      }
       return true;
     }
 
-    async function initDashboard(forceRealtimeScan = false) {
-      const sessionId = ++state.scanSessionId;
-      state.isPaused = false;
-      loadMarketIndices();
+    function syncInvestorMultiButtons() {
+      document.querySelectorAll(".inv-multi-btn").forEach((btn) => {
+        const inv = btn.dataset.inv;
+        const active = state.selectedInvestors.has(inv);
+        btn.className = active
+          ? "inv-multi-btn px-3 py-1.5 rounded-lg border border-emerald-500 bg-emerald-600 text-white font-bold transition"
+          : "inv-multi-btn px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition";
+      });
 
-      // 1단계: 실시간 재스캔 요청이 아니면 Streamlit 정제 JSON 우선 표시
-      if (!forceRealtimeScan) {
-        updateStatus("Streamlit 정제 데이터 확인 중...", "emerald", true);
-        updateProgress(15, "정제 데이터(./data/latest_flow.json) 로딩 중...");
-        const prebuilt = await tryLoadStreamlitDataset();
-        if (sessionId !== state.scanSessionId) return;
-
-        if (prebuilt && prebuilt.stocks.length > 0) {
-          state.stockMap.clear();
-          syncStockListToState(prebuilt.stocks);
-          state.scannedCount = prebuilt.stocks.length;
-          const matched = state.stocks.filter((s) => matchesInvestorStreak(s)).length;
-
-          document.getElementById("pauseResumeBtn").classList.add("hidden");
-          document.getElementById("dataMetaDesc").textContent =
-            `Streamlit 정제 데이터 연동 완료 (기준: ${prebuilt.updatedAt}) · 행 클릭 시 1개월 차트·일별 매매동향 상세 조회`;
-          updateStatus(`정제 데이터 연동 완료 (${state.stocks.length.toLocaleString()}종목)`, "emerald", false);
-          updateProgress(100, `Streamlit 정제 데이터 로드 완료 (${prebuilt.updatedAt})`, `조건 부합 ${matched}종목 발견`);
-          renderTable(true);
-          return;
-        }
+      const allBtn = document.getElementById("showAllStocksBtn");
+      if (allBtn) {
+        allBtn.className = state.showAllStocks
+          ? "px-2.5 py-1.5 rounded-lg border border-slate-900 bg-slate-900 text-white font-bold transition"
+          : "px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition";
       }
-
-      // 2단계: 정제 JSON이 없거나 '실시간 재스캔' 클릭 시 프록시 기반 실시간 스캔
-      await runRealtimeScan(forceRealtimeScan, sessionId);
     }
 
-    async function runRealtimeScan(forceBypass = false, sessionId) {
+    async function runFullScan(forceBypass = false) {
+      const sessionId = ++state.scanSessionId;
+      state.isPaused = false;
       state.scannedCount = 0;
+
       const pauseBtn = document.getElementById("pauseResumeBtn");
       pauseBtn.classList.remove("hidden");
       pauseBtn.textContent = "일시정지";
 
-      updateStatus("종목 시세 목록 수신 중...", "emerald", true);
-      updateProgress(4, "코스피·코스닥 시세 목록 불러오는 중...");
+      updateStatus("전종목 시세 목록 수신 중...", "emerald", true);
+      updateProgress(4, "코스피·코스닥 전종목 시세 목록 불러오는 중...");
+
+      loadMarketIndices();
 
       let items = [];
       try {
@@ -951,6 +898,8 @@
       let cursor = 0;
       let lastUiUpdate = 0;
 
+      updateStatus(`전종목 수급 스캔 중 (0 / ${targets.length})`, "emerald", true);
+
       const flushUi = (force = false) => {
         const now = performance.now();
         if (!force && now - lastUiUpdate < 160) return;
@@ -959,7 +908,7 @@
         const pct = 20 + Math.round((state.scannedCount / Math.max(targets.length, 1)) * 80);
         const matchedTotal = state.stocks.filter((s) => s.scanned && matchesInvestorStreak(s)).length;
 
-        updateStatus(`실시간 수급 스캔 중 (${state.scannedCount} / ${targets.length})`, "emerald", true);
+        updateStatus(`전종목 수급 스캔 중 (${state.scannedCount} / ${targets.length})`, "emerald", true);
         updateProgress(
           pct,
           `수급 분석 진행: ${state.scannedCount.toLocaleString()} / ${targets.length.toLocaleString()}종목 (${Math.round((state.scannedCount / Math.max(targets.length, 1)) * 100)}%)`,
@@ -1006,8 +955,8 @@
       if (sessionId === state.scanSessionId) {
         pauseBtn.classList.add("hidden");
         const matchedFinal = state.stocks.filter((s) => s.scanned && matchesInvestorStreak(s)).length;
-        updateStatus(`실시간 스캔 완료 (${targets.length.toLocaleString()}종목)`, "emerald", false);
-        updateProgress(100, `실시간 수급 스캔 완료 (${targets.length.toLocaleString()}종목)`, `조건 부합 ${matchedFinal}종목 발견`);
+        updateStatus(`전종목 스캔 완료 (${targets.length.toLocaleString()}종목)`, "emerald", false);
+        updateProgress(100, `전종목 수급 스캔 완료 (${targets.length.toLocaleString()}종목)`, `조건 부합 ${matchedFinal}종목 발견`);
         renderTable(true);
       }
     }
@@ -1044,7 +993,6 @@
       const filtered = state.stocks.filter((s) => {
         if (state.marketFilter !== "ALL" && s.marketCode !== state.marketFilter) return false;
         if (q && !s.name.toLowerCase().includes(q) && !s.code.includes(q)) return false;
-        if (state.investorFilter === "ALL_STOCKS") return true;
         return s.scanned && matchesInvestorStreak(s);
       });
 
@@ -1072,8 +1020,8 @@
           <tr>
             <td colspan="8" class="py-14 text-center text-slate-400">
               ${state.scannedCount < state.totalTargetCount
-                ? "조건에 부합하는 연속 순매수 종목을 탐색하고 있습니다..."
-                : "현재 필터 조건에 해당하는 종목이 없습니다. 연속일수(3일 이상)나 조건을 변경해 보세요."}
+                ? "전종목 연속 순매수 종목을 탐색하고 있습니다..."
+                : "현재 필터 조건에 해당하는 종목이 없습니다. 투자자 선택이나 연속일수를 조정해 보세요."}
             </td>
           </tr>
         `;
@@ -1088,13 +1036,9 @@
         const signSymbol = isUp ? "▲" : isDown ? "▼" : "";
 
         const badges = [];
-        if (s.foreignStreak >= state.minStreak && s.instStreak >= state.minStreak) {
-          badges.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">쌍끌이 ${Math.min(s.foreignStreak, s.instStreak)}일+</span>`);
-        } else {
-          if (s.foreignStreak >= state.minStreak) badges.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700">외국인 ${s.foreignStreak}일</span>`);
-          if (s.instStreak >= state.minStreak) badges.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">기관 ${s.instStreak}일</span>`);
-          if (s.indivStreak >= state.minStreak) badges.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700">개인 ${s.indivStreak}일</span>`);
-        }
+        if (s.foreignStreak >= state.minStreak) badges.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700">외국인 ${s.foreignStreak}일</span>`);
+        if (s.instStreak >= state.minStreak) badges.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">기관 ${s.instStreak}일</span>`);
+        if (s.indivStreak >= state.minStreak) badges.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700">개인 ${s.indivStreak}일</span>`);
 
         const chartHtml = s.chartPrices
           ? renderSparklineSvg(s.chartPrices.map((p) => p.close))
@@ -1266,6 +1210,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       updateFooterProxyLabel(state.proxyUrl);
+      syncInvestorMultiButtons();
 
       const ttlSelect = document.getElementById("cacheTtlSelect");
       if (ttlSelect) {
@@ -1276,38 +1221,46 @@
         });
       }
 
-      const scopeSelect = document.getElementById("scanScopeSelect");
-      if (scopeSelect) {
-        scopeSelect.value = state.scanScope;
-        scopeSelect.addEventListener("change", (e) => {
-          state.scanScope = e.target.value;
-          localStorage.setItem("kr_stock_scan_scope", state.scanScope);
-          initDashboard(true);
-        });
-      }
-
       document.getElementById("forceRefreshBtn").addEventListener("click", () => {
         clearAllStockCache();
-        initDashboard(true);
+        runFullScan(true);
       });
 
       document.getElementById("pauseResumeBtn").addEventListener("click", (e) => {
         state.isPaused = !state.isPaused;
         e.target.textContent = state.isPaused ? "재개하기" : "일시정지";
-        updateStatus(state.isPaused ? "스캔 일시정지됨" : "실시간 스캔 재개...", "emerald", !state.isPaused);
+        updateStatus(state.isPaused ? "스캔 일시정지됨" : "전종목 수급 스캔 재개...", "emerald", !state.isPaused);
       });
 
-      document.querySelectorAll(".inv-tab").forEach((btn) => {
+      // 투자자 복수 선택 토글
+      document.querySelectorAll(".inv-multi-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.investorFilter = btn.dataset.investor;
-          document.querySelectorAll(".inv-tab").forEach((b) => {
-            b.className = "inv-tab px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition shrink-0";
-          });
-          btn.className = "inv-tab px-3.5 py-2 rounded-full text-xs font-bold bg-slate-900 text-white transition shrink-0";
+          state.showAllStocks = false;
+          const inv = btn.dataset.inv;
+          if (state.selectedInvestors.has(inv)) {
+            state.selectedInvestors.delete(inv);
+          } else {
+            state.selectedInvestors.add(inv);
+          }
+          syncInvestorMultiButtons();
           renderTable(true);
         });
       });
 
+      document.getElementById("clearInvestorMultiBtn").addEventListener("click", () => {
+        state.showAllStocks = false;
+        state.selectedInvestors.clear();
+        syncInvestorMultiButtons();
+        renderTable(true);
+      });
+
+      document.getElementById("showAllStocksBtn").addEventListener("click", () => {
+        state.showAllStocks = !state.showAllStocks;
+        syncInvestorMultiButtons();
+        renderTable(true);
+      });
+
+      // 시장 필터
       document.querySelectorAll(".mkt-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.marketFilter = btn.dataset.market;
@@ -1319,6 +1272,7 @@
         });
       });
 
+      // 연속일수 필터
       document.querySelectorAll(".streak-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.minStreak = Number(btn.dataset.streak);
@@ -1330,6 +1284,7 @@
         });
       });
 
+      // 정렬 헤더
       document.querySelectorAll("th.sortable").forEach((th) => {
         th.addEventListener("click", () => {
           const key = th.dataset.sort;
@@ -1397,10 +1352,10 @@
         updateFooterProxyLabel(state.proxyUrl);
         proxyModal.classList.add("hidden");
         clearAllStockCache();
-        initDashboard(true);
+        runFullScan(true);
       });
 
-      initDashboard(false);
+      runFullScan(false);
     });
   </script>
 </body>
