@@ -218,7 +218,7 @@
 
       <!-- 하단 안내 푸터 -->
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
-        <div>• 출처: 네이버 증권(<code>m.stock.naver.com</code> / <code>finance.naver.com</code>) · 캐시 자동 관리(v16)</div>
+        <div>• 출처: 네이버 증권(<code>m.stock.naver.com</code> / <code>finance.naver.com</code>) · 캐시 자동 관리(v17)</div>
         <div class="flex items-center gap-1.5">
           <span>• 프록시:</span>
           <span id="footerProxyLabel" data-proxy-label class="font-mono text-slate-500"></span>
@@ -365,10 +365,10 @@
       "https://api.allorigins.win/raw?url=",
       "https://corsproxy.io/?"
     ];
-    const CACHE_VERSION = "v16";
+    const CACHE_VERSION = "v17";
     const CACHE_PREFIX = `kr_stock_flow_cache_${CACHE_VERSION}_`;
     const SCAN_CONCURRENCY = 48;
-    const CHART_CONCURRENCY = 20;
+    const CHART_CONCURRENCY = 24;
 
     function clearAllStockCache() {
       try {
@@ -424,7 +424,10 @@
       totalTargetCount: 0,
       isPaused: false,
       scanSessionId: 0,
-      chartQueueRunning: false
+      chartQueue: [],
+      chartQueuedCodes: new Set(),
+      activeChartWorkers: 0,
+      chartRenderTimer: null
     };
 
     function updateFooterProxyLabel(proxyUrl = "") {
@@ -663,7 +666,7 @@
           inst5d: 0,
           indiv5d: 0,
           chartPrices: null,
-          chartLoading: false,
+          chartFailed: false,
           change1m: null,
           scanned: false
         });
@@ -794,16 +797,19 @@
       return [];
     }
 
+    // 1개월 차트 이중 소스 조회 (siseJson -> 실패 시 api.stock.naver.com 모바일 일봉 폴백)
     async function fetchStockChart1M(code, forceBypass = false) {
       const cacheKey = `chart1m_${code}`;
       const cached = getCache(cacheKey, forceBypass);
       if (cached && Array.isArray(cached) && cached.length >= 2) return cached;
 
+      const end = new Date();
+      const start = new Date();
+      start.setDate(end.getDate() - 48);
+      const fmt = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+
+      // 1순위: siseJson.naver
       try {
-        const end = new Date();
-        const start = new Date();
-        start.setDate(end.getDate() - 48);
-        const fmt = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
         const url = `https://api.finance.naver.com/siseJson.naver?symbol=${code}&requestType=1&startTime=${fmt(start)}&endTime=${fmt(end)}&timeframe=day`;
         const raw = await fetchTextViaProxy(url);
         const normalized = raw.replace(/'/g, '"').replace(/,\s*\]/g, "]");
@@ -828,9 +834,78 @@
           return recent;
         }
       } catch {
+        // 2순위로 폴백
+      }
+
+      // 2순위: api.stock.naver.com 일봉 차트
+      try {
+        const url2 = `https://api.stock.naver.com/chart/domestic/item/${code}/day?startDateTime=${fmt(start)}0000&endDateTime=${fmt(end)}2359`;
+        const json2 = await fetchJsonViaProxy(url2);
+        const list = Array.isArray(json2) ? json2 : (json2.priceInfos || []);
+        const points2 = list
+          .map((item) => {
+            const dt = String(item.localDate || item.date || "").trim();
+            const close = Number(item.closePrice ?? item.close ?? 0);
+            return close > 0
+              ? { date: dt.replace(/(\d{4})(\d{2})(\d{2})/, "$1.$2.$3"), close }
+              : null;
+          })
+          .filter(Boolean)
+          .slice(-30);
+        if (points2.length >= 2) {
+          setCache(cacheKey, points2);
+          return points2;
+        }
+      } catch {
         // 무시
       }
+
       return [];
+    }
+
+    function scheduleChartTableRefresh() {
+      if (state.chartRenderTimer) return;
+      state.chartRenderTimer = setTimeout(() => {
+        state.chartRenderTimer = null;
+        renderTable(false);
+      }, 180);
+    }
+
+    // 상시 백그라운드 차트 워커 풀: 표시 중인 모든 종목(최대 200개)의 차트를 빠짐없이 채움
+    function enqueueCharts(visibleStocks) {
+      for (let i = visibleStocks.length - 1; i >= 0; i--) {
+        const s = visibleStocks[i];
+        if (!s || s.chartPrices || s.chartFailed || state.chartQueuedCodes.has(s.code)) continue;
+        state.chartQueuedCodes.add(s.code);
+        state.chartQueue.unshift(s);
+      }
+      pumpChartQueue();
+    }
+
+    function pumpChartQueue() {
+      while (state.activeChartWorkers < CHART_CONCURRENCY && state.chartQueue.length > 0) {
+        const stock = state.chartQueue.shift();
+        if (!stock) continue;
+        state.activeChartWorkers++;
+        (async () => {
+          try {
+            const pts = await fetchStockChart1M(stock.code, false);
+            if (pts && pts.length >= 2) {
+              stock.chartPrices = pts;
+              stock.change1m = ((pts[pts.length - 1].close - pts[0].close) / (pts[0].close || 1)) * 100;
+            } else {
+              stock.chartFailed = true;
+            }
+          } catch {
+            stock.chartFailed = true;
+          } finally {
+            state.chartQueuedCodes.delete(stock.code);
+            state.activeChartWorkers--;
+            scheduleChartTableRefresh();
+            pumpChartQueue();
+          }
+        })();
+      }
     }
 
     async function searchRemoteStockIfNeeded(query) {
@@ -879,7 +954,7 @@
             indivStreak: pInfo.streak,
             indiv5d: pInfo.sum5d,
             chartPrices: null,
-            chartLoading: false,
+            chartFailed: false,
             change1m: null,
             scanned: true
           };
@@ -899,42 +974,7 @@
       }
     }
 
-    async function hydrateVisibleCharts(visibleStocks) {
-      if (state.chartQueueRunning) return;
-      const pending = visibleStocks.filter((s) => !s.chartPrices && !s.chartLoading).slice(0, 60);
-      if (pending.length === 0) return;
-
-      state.chartQueueRunning = true;
-      let idx = 0;
-      let updated = false;
-
-      try {
-        const workers = Array.from({ length: CHART_CONCURRENCY }, async () => {
-          while (idx < pending.length) {
-            const s = pending[idx++];
-            if (!s || s.chartPrices || s.chartLoading) continue;
-            s.chartLoading = true;
-            try {
-              const pts = await fetchStockChart1M(s.code, false);
-              if (pts.length >= 2) {
-                s.chartPrices = pts;
-                s.change1m = ((pts[pts.length - 1].close - pts[0].close) / (pts[0].close || 1)) * 100;
-                updated = true;
-              }
-            } finally {
-              s.chartLoading = false;
-            }
-          }
-        });
-        await Promise.all(workers);
-      } finally {
-        state.chartQueueRunning = false;
-        if (updated) renderTable(false);
-      }
-    }
-
-    // 투자자 복수 선택 시 합집합(OR) 필터:
-    // 예: 외인+기관 선택 시 외인 단독, 기관 단독, 외인+기관 동시 종목 모두 포함
+    // 투자자 복수 선택 시 합집합(OR) 필터
     function matchesInvestorStreak(stock) {
       if (state.showAllStocks) return true;
       if (state.searchQuery.trim().length > 0) return true;
@@ -976,6 +1016,16 @@
       const sessionId = ++state.scanSessionId;
       state.isPaused = false;
       state.scannedCount = 0;
+      state.chartQueue = [];
+      state.chartQueuedCodes.clear();
+
+      if (forceBypass) {
+        state.stocks.forEach((s) => {
+          s.chartPrices = null;
+          s.chartFailed = false;
+          s.change1m = null;
+        });
+      }
 
       const pauseBtn = document.getElementById("pauseResumeBtn");
       pauseBtn.classList.add("hidden");
@@ -1006,7 +1056,7 @@
       pauseBtn.textContent = "일시정지";
 
       syncStockListToState(items);
-      renderTable(false);
+      renderTable(true);
 
       const targets = state.stocks;
       let cursor = 0;
@@ -1014,7 +1064,7 @@
 
       const flushUi = (force = false) => {
         const now = performance.now();
-        if (!force && now - lastUiUpdate < 120) return;
+        if (!force && now - lastUiUpdate < 160) return;
         lastUiUpdate = now;
 
         const pct = 20 + Math.round((state.scannedCount / Math.max(targets.length, 1)) * 80);
@@ -1026,7 +1076,8 @@
           `수급 분석 진행: ${state.scannedCount.toLocaleString()} / ${targets.length.toLocaleString()}종목 (${Math.round((state.scannedCount / Math.max(targets.length, 1)) * 100)}%)`,
           `조건 부합 ${matchedTotal}종목 발견`
         );
-        renderTable(false);
+        // 스캔 중에도 발견된 종목의 미니 차트를 즉시 병렬 수집
+        renderTable(true);
       };
 
       const workers = Array.from({ length: SCAN_CONCURRENCY }, async () => {
@@ -1160,7 +1211,9 @@
 
         const chartHtml = s.chartPrices
           ? renderSparklineSvg(s.chartPrices.map((p) => p.close))
-          : `<div class="text-[11px] text-slate-400">${shouldHydrateCharts ? "차트 로딩중..." : "대기중"}</div>`;
+          : s.chartFailed
+            ? `<div class="text-[11px] text-slate-300">-</div>`
+            : `<div class="text-[11px] text-slate-400 animate-pulse">차트 로딩중...</div>`;
 
         return `
           <tr data-code="${s.code}" class="stock-row hover:bg-slate-50/90 cursor-pointer transition">
@@ -1214,7 +1267,7 @@
       }).join("");
 
       if (shouldHydrateCharts) {
-        hydrateVisibleCharts(displayList);
+        enqueueCharts(displayList);
       }
     }
 
@@ -1254,6 +1307,7 @@
         const pts = await fetchStockChart1M(stock.code, false);
         if (pts.length >= 2) {
           stock.chartPrices = pts;
+          stock.chartFailed = false;
           stock.change1m = ((pts[pts.length - 1].close - pts[0].close) / (pts[0].close || 1)) * 100;
         }
       }
