@@ -327,6 +327,7 @@
       </div>
     </div>
   </div>
+
   <script>
     const DEFAULT_PROXY_URL = "https://bitter-shadow-dcb2.hangijoo-b63.workers.dev/?url=";
     const FALLBACK_PROXIES = ["https://api.allorigins.win/raw?url=", "https://corsproxy.io/?"];
@@ -667,7 +668,6 @@
       return [];
     }
 
-    // 조회 시 실시간 주가 갱신
     async function refreshLivePricesForVisible() {
       const targets = (state.lastVisibleList && state.lastVisibleList.length > 0)
         ? state.lastVisibleList.slice(0, 100)
@@ -756,7 +756,6 @@
       } catch {}
     }
 
-    // 투자자 복수 선택 합집합(OR) 필터
     function matchesInvestorStreak(stock) {
       if (state.showAllStocks || state.searchQuery.trim().length > 0) return true;
       const minS = state.minStreak;
