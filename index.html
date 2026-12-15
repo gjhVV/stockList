@@ -204,7 +204,7 @@
       </div>
 
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
-        <div>• 출처: 네이버 증권(<code>m.stock.naver.com</code> / <code>finance.naver.com</code>) · 캐시 자동 관리(v18)</div>
+        <div>• 출처: 네이버 증권(<code>m.stock.naver.com</code> / <code>finance.naver.com</code>) · 캐시 자동 관리(v19)</div>
         <div class="flex items-center gap-1.5">
           <span>• 프록시:</span>
           <span id="footerProxyLabel" data-proxy-label class="font-mono text-slate-500"></span>
@@ -239,10 +239,10 @@
         </div>
         <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
           <div class="flex items-center justify-between text-xs mb-2">
-            <span class="font-bold text-slate-700">1개월 일별 종가 추이</span>
-            <span id="drawerChartHover" class="text-slate-400 tabular-nums">최근 30거래일 종가</span>
+            <span class="font-bold text-slate-700">1개월 일봉 차트</span>
+            <span id="drawerChartHover" class="text-[11px] text-slate-500 tabular-nums">최근 30거래일 일봉</span>
           </div>
-          <div id="drawerChartContainer" class="h-40 w-full flex items-center justify-center text-xs text-slate-400">차트 로딩 중...</div>
+          <div id="drawerChartContainer" class="min-h-[168px] w-full flex items-center justify-center text-xs text-slate-400">차트 로딩 중...</div>
         </div>
         <div>
           <h3 class="text-xs font-bold text-slate-700 mb-2">최근 5거래일 누적 순매매량 및 연속일수</h3>
@@ -331,7 +331,7 @@
   <script>
     const DEFAULT_PROXY_URL = "https://bitter-shadow-dcb2.hangijoo-b63.workers.dev/?url=";
     const FALLBACK_PROXIES = ["https://api.allorigins.win/raw?url=", "https://corsproxy.io/?"];
-    const CACHE_VERSION = "v18";
+    const CACHE_VERSION = "v19";
     const CACHE_PREFIX = `kr_stock_flow_cache_${CACHE_VERSION}_`;
     const SCAN_CONCURRENCY = 48;
     const CHART_CONCURRENCY = 24;
@@ -509,6 +509,69 @@
         </div>`;
     }
 
+    function renderCandlestickChartSvg(pts) {
+      const w = 360, h = 152, padTop = 8, padBottom = 10;
+      const plotH = h - padTop - padBottom;
+      const normalized = pts.map((p) => {
+        const close = Number(p.close || 0);
+        const open = Number(p.open || close);
+        const high = Number(p.high || Math.max(open, close));
+        const low = Number(p.low || Math.min(open, close));
+        return { date: p.date, open, high, low, close };
+      });
+
+      const allHighs = normalized.map((d) => d.high);
+      const allLows = normalized.map((d) => d.low);
+      const maxPrice = Math.max(...allHighs);
+      const minPrice = Math.min(...allLows);
+      const range = maxPrice - minPrice || 1;
+      const toY = (val) => padTop + ((maxPrice - val) / range) * plotH;
+
+      const step = w / normalized.length;
+      const bodyW = Math.max(3, Math.min(8.5, step * 0.62));
+
+      const gridLines = [0, 0.5, 1].map((r) => {
+        const y = (padTop + plotH * r).toFixed(1);
+        return `<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="2,2" stroke-width="1" />`;
+      }).join("");
+
+      const candles = normalized.map((d, idx) => {
+        const cx = (idx + 0.5) * step;
+        const isBull = d.close >= d.open;
+        const color = isBull ? "#ef4444" : "#3b82f6";
+        const yHigh = toY(d.high);
+        const yLow = toY(d.low);
+        const yOpen = toY(d.open);
+        const yClose = toY(d.close);
+        const bodyTop = Math.min(yOpen, yClose);
+        const bodyH = Math.max(1.6, Math.abs(yClose - yOpen));
+        const label = `${d.date} · 시 ${d.open.toLocaleString()} / 고 ${d.high.toLocaleString()} / 저 ${d.low.toLocaleString()} / 종 ${d.close.toLocaleString()}`;
+
+        return `
+          <g class="candle-item cursor-crosshair" data-ohlc="${label}">
+            <line x1="${cx.toFixed(1)}" y1="${yHigh.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yLow.toFixed(1)}" stroke="${color}" stroke-width="1.2" />
+            <rect x="${(cx - bodyW / 2).toFixed(1)}" y="${bodyTop.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${bodyH.toFixed(1)}" rx="0.8" fill="${color}" />
+            <rect x="${(idx * step).toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${h}" fill="transparent" />
+          </g>`;
+      }).join("");
+
+      return `
+        <div class="w-full">
+          <div class="flex justify-between text-[10px] text-slate-400 mb-1 tabular-nums">
+            <span>최고 <strong class="text-rose-500 font-semibold">${maxPrice.toLocaleString()}</strong></span>
+            <span>최저 <strong class="text-blue-500 font-semibold">${minPrice.toLocaleString()}</strong></span>
+          </div>
+          <svg viewBox="0 0 ${w} ${h}" class="w-full h-36 overflow-visible select-none">
+            ${gridLines}
+            ${candles}
+          </svg>
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1 tabular-nums">
+            <span>${normalized[0].date}</span>
+            <span>${normalized[normalized.length - 1].date}</span>
+          </div>
+        </div>`;
+    }
+
     async function loadMarketIndices() {
       const markets = [
         { code: "KOSPI", priceEl: "kospiPrice", changeEl: "kospiChange" },
@@ -649,7 +712,14 @@
         const points = [];
         for (let i = 1; i < arr.length; i++) {
           if (Array.isArray(arr[i]) && arr[i].length >= 5 && Number(arr[i][4]) > 0) {
-            points.push({ date: String(arr[i][0]).trim().replace(/(\d{4})(\d{2})(\d{2})/, "$1.$2.$3"), close: Number(arr[i][4]) });
+            const close = Number(arr[i][4]);
+            const open = Number(arr[i][1]) || close;
+            const high = Number(arr[i][2]) || Math.max(open, close);
+            const low = Number(arr[i][3]) || Math.min(open, close);
+            points.push({
+              date: String(arr[i][0]).trim().replace(/(\d{4})(\d{2})(\d{2})/, "$1.$2.$3"),
+              open, high, low, close
+            });
           }
         }
         if (points.slice(-30).length >= 2) { setCache(`chart1m_${code}`, points.slice(-30)); return points.slice(-30); }
@@ -661,7 +731,11 @@
         const points2 = list.map((item) => {
           const dt = String(item.localDate || item.date || "").trim();
           const close = Number(item.closePrice ?? item.close ?? 0);
-          return close > 0 ? { date: dt.replace(/(\d{4})(\d{2})(\d{2})/, "$1.$2.$3"), close } : null;
+          if (close <= 0) return null;
+          const open = Number(item.openPrice ?? item.open ?? close) || close;
+          const high = Number(item.highPrice ?? item.high ?? Math.max(open, close)) || Math.max(open, close);
+          const low = Number(item.lowPrice ?? item.low ?? Math.min(open, close)) || Math.min(open, close);
+          return { date: dt.replace(/(\d{4})(\d{2})(\d{2})/, "$1.$2.$3"), open, high, low, close };
         }).filter(Boolean).slice(-30);
         if (points2.length >= 2) { setCache(`chart1m_${code}`, points2); return points2; }
       } catch {}
@@ -962,6 +1036,7 @@
       document.getElementById("drawerCode").textContent = stock.code;
       document.getElementById("drawerName").textContent = stock.name;
       document.getElementById("drawerPrice").textContent = `${stock.price.toLocaleString()}원`;
+      document.getElementById("drawerChartHover").textContent = "최근 30거래일 일봉";
       document.getElementById("naverMobileStockLink").href = `https://m.stock.naver.com/domestic/stock/${stock.code}/total`;
       document.getElementById("naverPcStockLink").href = `https://finance.naver.com/item/main.naver?code=${stock.code}`;
 
@@ -992,12 +1067,16 @@
 
       const chartBox = document.getElementById("drawerChartContainer");
       if (stock.chartPrices && stock.chartPrices.length >= 2) {
-        const pts = stock.chartPrices, prices = pts.map((p) => p.close), w = 360, h = 130;
-        const min = Math.min(...prices), max = Math.max(...prices), range = max - min || 1;
-        const color = prices[prices.length - 1] >= prices[0] ? "#ef4444" : "#3b82f6";
-        const poly = prices.map((p, idx) => `${((idx / (prices.length - 1)) * w).toFixed(1)},${(h - 10 - ((p - min) / range) * (h - 20)).toFixed(1)}`).join(" ");
-        chartBox.innerHTML = `<div class="w-full"><svg viewBox="0 0 ${w} ${h}" class="w-full h-32 overflow-visible"><polyline fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${poly}"></polyline></svg><div class="flex justify-between text-[10px] text-slate-400 mt-1 tabular-nums"><span>${pts[0].date}</span><span>${pts[pts.length - 1].date}</span></div></div>`;
-      } else chartBox.textContent = "1개월 종가 데이터가 없습니다.";
+        chartBox.innerHTML = renderCandlestickChartSvg(stock.chartPrices);
+        chartBox.querySelectorAll(".candle-item").forEach((g) => {
+          const updateOhlcLabel = () => {
+            const hoverEl = document.getElementById("drawerChartHover");
+            if (hoverEl) hoverEl.textContent = g.dataset.ohlc || "최근 30거래일 일봉";
+          };
+          g.addEventListener("mouseenter", updateOhlcLabel);
+          g.addEventListener("click", updateOhlcLabel);
+        });
+      } else chartBox.textContent = "1개월 일봉 데이터가 없습니다.";
 
       const setBox = (valId, strId, val, streak) => {
         const vEl = document.getElementById(valId), sEl = document.getElementById(strId);
