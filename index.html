@@ -204,7 +204,7 @@
       </div>
 
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
-        <div>• 출처: 네이버 증권(<code>finance.naver.com</code> / <code>m.stock.naver.com</code>) · 연속 순매수 전체 누적 반영(v21)</div>
+        <div>• 출처: 네이버 증권(<code>finance.naver.com</code> / <code>m.stock.naver.com</code>) · 차트 즉시 표시(v22)</div>
         <div class="flex items-center gap-1.5">
           <span>• 프록시:</span>
           <span id="footerProxyLabel" data-proxy-label class="font-mono text-slate-500"></span>
@@ -331,10 +331,10 @@
   <script>
     const DEFAULT_PROXY_URL = "https://bitter-shadow-dcb2.hangijoo-b63.workers.dev/?url=";
     const FALLBACK_PROXIES = ["https://api.allorigins.win/raw?url=", "https://corsproxy.io/?"];
-    const CACHE_VERSION = "v21";
+    const CACHE_VERSION = "v22";
     const CACHE_PREFIX = `kr_stock_flow_cache_${CACHE_VERSION}_`;
     const SCAN_CONCURRENCY = 48;
-    const CHART_CONCURRENCY = 24;
+    const CHART_CONCURRENCY = 12;
 
     function clearAllStockCache() {
       try {
@@ -439,7 +439,7 @@
       catch { clearAllStockCache(); }
     }
 
-    async function fetchWithTimeout(url, timeoutMs = 6000) {
+    async function fetchWithTimeout(url, timeoutMs = 4500) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try { return await fetch(url, { cache: "no-store", signal: controller.signal }); }
@@ -459,7 +459,7 @@
       let lastErr = null;
       for (const proxyBase of candidates) {
         try {
-          const res = await fetchWithTimeout(proxyBase + encodeURIComponent(targetUrl), 6000);
+          const res = await fetchWithTimeout(proxyBase + encodeURIComponent(targetUrl), 4500);
           if (!res.ok) continue;
           const text = await decodeResponseBuffer(res);
           if (text && text.trim().length > 10 && !text.includes("Hello World!")) {
@@ -503,7 +503,6 @@
       return `${sign}${Math.round(abs).toLocaleString()}주`;
     }
 
-    // 연속 순매수가 있으면 연속일수 전체 합산(streakSum), 없으면 최근 5일 합산(sum5d) 반환
     function calcConsecutiveBuyStreak(rows, key) {
       let streak = 0;
       let streakSum = 0;
@@ -527,8 +526,31 @@
       return { streak, streakSum, sum5d, displayTotal };
     }
 
+    // 수급 행(trendRows)에서 확보된 종가 배열로 즉시 스파크라인용 데이터 구성
+    function buildFallbackChartFromTrend(stock) {
+      const rows = (stock.trendRows || []).filter((r) => r.close > 0).slice().reverse();
+      if (rows.length >= 2) {
+        return rows.map((r) => ({ date: r.date, open: r.close, high: r.close, low: r.close, close: r.close }));
+      }
+      if (stock.price > 0) {
+        const prev = stock.price - (stock.diff || 0);
+        return [
+          { date: "", open: prev, high: Math.max(prev, stock.price), low: Math.min(prev, stock.price), close: prev > 0 ? prev : stock.price },
+          { date: "", open: stock.price, high: stock.price, low: stock.price, close: stock.price }
+        ];
+      }
+      return null;
+    }
+
+    function getEffectiveChartPrices(stock) {
+      if (stock.chartPrices && stock.chartPrices.length >= 2) return stock.chartPrices;
+      return buildFallbackChartFromTrend(stock);
+    }
+
     function renderSparklineSvg(prices) {
-      if (!prices || prices.length < 2) return `<div class="h-8 flex items-center justify-center text-[11px] text-slate-400">차트 로딩중</div>`;
+      if (!prices || prices.length < 2) {
+        return `<div class="text-[11px] text-slate-400">-</div>`;
+      }
       const w = 104, h = 30;
       const min = Math.min(...prices), max = Math.max(...prices), range = max - min || 1;
       const pct = ((prices[prices.length - 1] - prices[0]) / (prices[0] || 1)) * 100;
@@ -832,7 +854,7 @@
 
     function scheduleChartTableRefresh() {
       if (state.chartRenderTimer) return;
-      state.chartRenderTimer = setTimeout(() => { state.chartRenderTimer = null; renderTable(false); }, 180);
+      state.chartRenderTimer = setTimeout(() => { state.chartRenderTimer = null; renderTable(false); }, 220);
     }
 
     function enqueueCharts(visibleStocks) {
@@ -856,9 +878,17 @@
             if (pts && pts.length >= 2) {
               stock.chartPrices = pts;
               stock.change1m = ((pts[pts.length - 1].close - pts[0].close) / (pts[0].close || 1)) * 100;
-            } else { stock.chartFailed = true; }
-          } catch { stock.chartFailed = true; }
-          finally { state.chartQueuedCodes.delete(stock.code); state.activeChartWorkers--; scheduleChartTableRefresh(); pumpChartQueue(); }
+            } else {
+              stock.chartFailed = true;
+            }
+          } catch {
+            stock.chartFailed = true;
+          } finally {
+            state.chartQueuedCodes.delete(stock.code);
+            state.activeChartWorkers--;
+            scheduleChartTableRefresh();
+            pumpChartQueue();
+          }
         })();
       }
     }
@@ -1045,9 +1075,10 @@
         if (s.instStreak >= state.minStreak) badges.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">기관 ${s.instStreak}일</span>`);
         if (s.indivStreak >= state.minStreak) badges.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700">개인 ${s.indivStreak}일</span>`);
 
-        const chartHtml = s.chartPrices
-          ? renderSparklineSvg(s.chartPrices.map((p) => p.close))
-          : s.chartFailed ? `<div class="text-[11px] text-slate-300">-</div>` : `<div class="text-[11px] text-slate-400 animate-pulse">차트 로딩중...</div>`;
+        const effectivePts = getEffectiveChartPrices(s);
+        const chartHtml = effectivePts
+          ? renderSparklineSvg(effectivePts.map((p) => p.close))
+          : `<div class="text-[11px] text-slate-400">-</div>`;
 
         const liveDiff = s.livePrice ? (s.livePrice - s.price) : 0;
         const liveColor = liveDiff > 0 ? "text-rose-600" : liveDiff < 0 ? "text-blue-600" : "text-slate-900";
@@ -1121,15 +1152,19 @@
         if (pts.length >= 2) { stock.chartPrices = pts; stock.chartFailed = false; stock.change1m = ((pts[pts.length - 1].close - pts[0].close) / (pts[0].close || 1)) * 100; }
       }
 
+      const drawerPts = getEffectiveChartPrices(stock);
       const ret1mEl = document.getElementById("drawer1mReturn");
-      if (stock.change1m !== null) {
-        ret1mEl.textContent = `${stock.change1m >= 0 ? "+" : ""}${stock.change1m.toFixed(2)}%`;
-        ret1mEl.className = `text-sm font-bold tabular-nums ${stock.change1m >= 0 ? "text-rose-600" : "text-blue-600"}`;
-      } else ret1mEl.textContent = "-";
+      if (drawerPts && drawerPts.length >= 2) {
+        const retVal = ((drawerPts[drawerPts.length - 1].close - drawerPts[0].close) / (drawerPts[0].close || 1)) * 100;
+        ret1mEl.textContent = `${retVal >= 0 ? "+" : ""}${retVal.toFixed(2)}%`;
+        ret1mEl.className = `text-sm font-bold tabular-nums ${retVal >= 0 ? "text-rose-600" : "text-blue-600"}`;
+      } else {
+        ret1mEl.textContent = "-";
+      }
 
       const chartBox = document.getElementById("drawerChartContainer");
-      if (stock.chartPrices && stock.chartPrices.length >= 2) {
-        chartBox.innerHTML = renderCandlestickChartSvg(stock.chartPrices);
+      if (drawerPts && drawerPts.length >= 2) {
+        chartBox.innerHTML = renderCandlestickChartSvg(drawerPts);
         chartBox.querySelectorAll(".candle-item").forEach((g) => {
           const updateOhlcLabel = () => {
             const hoverEl = document.getElementById("drawerChartHover");
@@ -1138,7 +1173,9 @@
           g.addEventListener("mouseenter", updateOhlcLabel);
           g.addEventListener("click", updateOhlcLabel);
         });
-      } else chartBox.textContent = "1개월 일봉 데이터가 없습니다.";
+      } else {
+        chartBox.textContent = "1개월 일봉 데이터가 없습니다.";
+      }
 
       const setBox = (valId, strId, val, streak) => {
         const vEl = document.getElementById(valId), sEl = document.getElementById(strId);
