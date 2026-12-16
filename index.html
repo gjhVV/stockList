@@ -80,7 +80,7 @@
               <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">연속 매집 포착</span>
             </div>
             <p id="dataMetaDesc" class="text-xs sm:text-sm text-slate-500 mt-1">
-              네이버 증권 전종목 시세·일별 투자자 매매동향·1개월 종가 추이를 고속 분석합니다.
+              네이버 증권 전종목 시세·일별 투자자 매매동향·1개월 종가 추이를 분석합니다. (수량은 연속 순매수 기간 전체 누적 기준)
             </p>
           </div>
 
@@ -204,7 +204,7 @@
       </div>
 
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
-        <div>• 출처: 네이버 증권(<code>finance.naver.com</code> / <code>m.stock.naver.com</code>) · 캐시 자동 관리(v20)</div>
+        <div>• 출처: 네이버 증권(<code>finance.naver.com</code> / <code>m.stock.naver.com</code>) · 연속 순매수 전체 누적 반영(v21)</div>
         <div class="flex items-center gap-1.5">
           <span>• 프록시:</span>
           <span id="footerProxyLabel" data-proxy-label class="font-mono text-slate-500"></span>
@@ -245,28 +245,28 @@
           <div id="drawerChartContainer" class="min-h-[168px] w-full flex items-center justify-center text-xs text-slate-400">차트 로딩 중...</div>
         </div>
         <div>
-          <h3 class="text-xs font-bold text-slate-700 mb-2">최근 5거래일 누적 순매매량 및 연속일수</h3>
+          <h3 class="text-xs font-bold text-slate-700 mb-2">연속 순매수 누적 수량 (연속 없으면 최근 5일 누적)</h3>
           <div class="grid grid-cols-3 gap-2.5 text-center tabular-nums">
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
               <div class="text-[11px] text-slate-500">외국인</div>
-              <div id="drawerForeign5d" class="text-sm font-bold mt-1">-</div>
+              <div id="drawerForeignTotal" class="text-sm font-bold mt-1">-</div>
               <div id="drawerForeignStreak" class="text-[11px] text-emerald-600 font-semibold mt-0.5">-</div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
               <div class="text-[11px] text-slate-500">기관</div>
-              <div id="drawerInst5d" class="text-sm font-bold mt-1">-</div>
+              <div id="drawerInstTotal" class="text-sm font-bold mt-1">-</div>
               <div id="drawerInstStreak" class="text-[11px] text-emerald-600 font-semibold mt-0.5">-</div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
               <div class="text-[11px] text-slate-500">개인</div>
-              <div id="drawerIndiv5d" class="text-sm font-bold mt-1">-</div>
+              <div id="drawerIndivTotal" class="text-sm font-bold mt-1">-</div>
               <div id="drawerIndivStreak" class="text-[11px] text-emerald-600 font-semibold mt-0.5">-</div>
             </div>
           </div>
         </div>
         <div>
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-bold text-slate-700">최근 10거래일 투자자 매매동향</h3>
+            <h3 class="text-xs font-bold text-slate-700">최근 15거래일 투자자 매매동향</h3>
             <span class="text-[11px] text-slate-400">단위: 주</span>
           </div>
           <div class="border border-slate-200 rounded-xl overflow-hidden">
@@ -331,7 +331,7 @@
   <script>
     const DEFAULT_PROXY_URL = "https://bitter-shadow-dcb2.hangijoo-b63.workers.dev/?url=";
     const FALLBACK_PROXIES = ["https://api.allorigins.win/raw?url=", "https://corsproxy.io/?"];
-    const CACHE_VERSION = "v20";
+    const CACHE_VERSION = "v21";
     const CACHE_PREFIX = `kr_stock_flow_cache_${CACHE_VERSION}_`;
     const SCAN_CONCURRENCY = 48;
     const CHART_CONCURRENCY = 24;
@@ -406,7 +406,6 @@
       return [state.activeProxyUsed, primary, ...FALLBACK_PROXIES].filter((v, i, a) => v && a.indexOf(v) === i);
     }
 
-    // 장 마감(15:30 KST) 이후에는 15:30 이전 캐시를 자동 폐기해 당일 확정 수급 반영
     function isCacheExpiredBySessionClose(cachedTs) {
       const now = new Date();
       const kst = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
@@ -498,18 +497,34 @@
       if (num === null || num === undefined || Number.isNaN(num)) return "-";
       const abs = Math.abs(num);
       const sign = num > 0 ? "+" : num < 0 ? "-" : "";
-      return abs >= 10000 ? `${sign}${(abs / 10000).toFixed(1)}만` : `${sign}${Math.round(abs).toLocaleString()}주`;
+      if (abs >= 10000) {
+        return `${sign}${(abs / 10000).toFixed(1)}만`;
+      }
+      return `${sign}${Math.round(abs).toLocaleString()}주`;
     }
 
+    // 연속 순매수가 있으면 연속일수 전체 합산(streakSum), 없으면 최근 5일 합산(sum5d) 반환
     function calcConsecutiveBuyStreak(rows, key) {
-      let streak = 0, sum5d = 0;
+      let streak = 0;
+      let streakSum = 0;
+      let sum5d = 0;
+      let stillConsecutive = true;
+
       for (let i = 0; i < rows.length; i++) {
         const v = Number(rows[i][key] || 0);
         if (i < 5) sum5d += v;
-        if (v > 0) streak++;
-        else break;
+        if (stillConsecutive) {
+          if (v > 0) {
+            streak++;
+            streakSum += v;
+          } else {
+            stillConsecutive = false;
+          }
+        }
       }
-      return { streak, sum5d };
+
+      const displayTotal = streak > 0 ? streakSum : sum5d;
+      return { streak, streakSum, sum5d, displayTotal };
     }
 
     function renderSparklineSvg(prices) {
@@ -628,8 +643,9 @@
           market: marketCode === "KOSPI" ? "코스피" : "코스닥", marketCode,
           price: closePrice, livePrice: null, liveUpdatedAt: "",
           diff, changePct: ratio, marketValue: parseNum(s.marketValue),
-          trendRows: null, foreignStreak: 0, instStreak: 0, indivStreak: 0,
-          foreign5d: 0, inst5d: 0, indiv5d: 0,
+          trendRows: null,
+          foreignStreak: 0, instStreak: 0, indivStreak: 0,
+          foreignTotal: 0, instTotal: 0, indivTotal: 0,
           chartPrices: null, chartFailed: false, change1m: null, scanned: false
         });
       }
@@ -692,7 +708,6 @@
       state.totalTargetCount = deduped.length;
     }
 
-    // PC 네이버 증권 frgn.naver 일별 수급 파싱 (기관·외국인 순매수량 기준)
     function parseFrgnTrendHtml(html) {
       const doc = new DOMParser().parseFromString(html, "text/html");
       const rows = [];
@@ -714,7 +729,6 @@
       const cached = getCache(`trend_${code}`, forceBypass);
       if (cached && Array.isArray(cached) && cached.length > 0) return cached;
 
-      // 1순위: finance.naver.com/item/frgn.naver
       try {
         const html = await fetchTextViaProxy(`https://finance.naver.com/item/frgn.naver?code=${code}&page=1`);
         const rows = parseFrgnTrendHtml(html);
@@ -724,9 +738,8 @@
         }
       } catch {}
 
-      // 2순위: 모바일 trend API
       try {
-        const json = await fetchJsonViaProxy(`https://m.stock.naver.com/api/stock/${code}/trend?pageSize=12&page=1`);
+        const json = await fetchJsonViaProxy(`https://m.stock.naver.com/api/stock/${code}/trend?pageSize=20&page=1`);
         const list = Array.isArray(json) ? json : (json.trends || json.items || []);
         if (list.length > 0) {
           const rows = list.map((r) => {
@@ -865,8 +878,11 @@
           const newStock = {
             rank: state.stocks.length + 1, code, name, market: typeCode === "KOSPI" ? "코스피" : "코스닥", marketCode: typeCode,
             price: rows[0]?.close || 0, livePrice: null, liveUpdatedAt: "", diff: 0, changePct: 0, marketValue: 0,
-            trendRows: rows, foreignStreak: fInfo.streak, foreign5d: fInfo.sum5d, instStreak: iInfo.streak, inst5d: iInfo.sum5d,
-            indivStreak: pInfo.streak, indiv5d: pInfo.sum5d, chartPrices: null, chartFailed: false, change1m: null, scanned: true
+            trendRows: rows,
+            foreignStreak: fInfo.streak, foreignTotal: fInfo.displayTotal,
+            instStreak: iInfo.streak, instTotal: iInfo.displayTotal,
+            indivStreak: pInfo.streak, indivTotal: pInfo.displayTotal,
+            chartPrices: null, chartFailed: false, change1m: null, scanned: true
           };
           state.stockMap.set(code, newStock); state.stocks.push(newStock);
           state.scannedCount = state.stocks.length; state.totalTargetCount = state.stocks.length;
@@ -948,9 +964,9 @@
           if (sessionId !== state.scanSessionId) return;
           stock.trendRows = rows;
           const fInfo = calcConsecutiveBuyStreak(rows, "foreign"), iInfo = calcConsecutiveBuyStreak(rows, "inst"), pInfo = calcConsecutiveBuyStreak(rows, "indiv");
-          stock.foreignStreak = fInfo.streak; stock.foreign5d = fInfo.sum5d;
-          stock.instStreak = iInfo.streak; stock.inst5d = iInfo.sum5d;
-          stock.indivStreak = pInfo.streak; stock.indiv5d = pInfo.sum5d;
+          stock.foreignStreak = fInfo.streak; stock.foreignTotal = fInfo.displayTotal;
+          stock.instStreak = iInfo.streak; stock.instTotal = iInfo.displayTotal;
+          stock.indivStreak = pInfo.streak; stock.indivTotal = pInfo.displayTotal;
           stock.scanned = true;
           state.scannedCount++;
           flushUi(false);
@@ -1000,9 +1016,9 @@
           case "change1m": return ((a.change1m ?? -9999) - (b.change1m ?? -9999)) * dir;
           case "price": return (a.price - b.price) * dir;
           case "livePrice": return ((a.livePrice ?? -1) - (b.livePrice ?? -1)) * dir;
-          case "foreign": return ((a.foreignStreak * 1e12 + a.foreign5d) - (b.foreignStreak * 1e12 + b.foreign5d)) * dir;
-          case "inst": return ((a.instStreak * 1e12 + a.inst5d) - (b.instStreak * 1e12 + b.inst5d)) * dir;
-          case "indiv": return ((a.indivStreak * 1e12 + a.indiv5d) - (b.indivStreak * 1e12 + b.indiv5d)) * dir;
+          case "foreign": return ((a.foreignStreak * 1e12 + a.foreignTotal) - (b.foreignStreak * 1e12 + b.foreignTotal)) * dir;
+          case "inst": return ((a.instStreak * 1e12 + a.instTotal) - (b.instStreak * 1e12 + b.instTotal)) * dir;
+          case "indiv": return ((a.indivStreak * 1e12 + a.indivTotal) - (b.indivStreak * 1e12 + b.indivTotal)) * dir;
           default: return (a.rank - b.rank) * dir;
         }
       });
@@ -1057,15 +1073,15 @@
               <div class="text-[10px] leading-tight text-slate-400">${s.liveUpdatedAt || "조회 대기"}</div>
             </td>
             <td class="py-3.5 px-4 text-right">
-              <div class="font-bold ${s.foreign5d > 0 ? "text-rose-600" : s.foreign5d < 0 ? "text-blue-600" : "text-slate-500"}">${s.scanned ? formatShares(s.foreign5d) : "-"}</div>
+              <div class="font-bold ${s.foreignTotal > 0 ? "text-rose-600" : s.foreignTotal < 0 ? "text-blue-600" : "text-slate-500"}">${s.scanned ? formatShares(s.foreignTotal) : "-"}</div>
               <div class="text-[11px] font-semibold ${s.foreignStreak >= state.minStreak ? "text-emerald-600" : "text-slate-400"}">${s.foreignStreak > 0 ? `${s.foreignStreak}일 연속` : "-"}</div>
             </td>
             <td class="py-3.5 px-4 text-right">
-              <div class="font-bold ${s.inst5d > 0 ? "text-rose-600" : s.inst5d < 0 ? "text-blue-600" : "text-slate-500"}">${s.scanned ? formatShares(s.inst5d) : "-"}</div>
+              <div class="font-bold ${s.instTotal > 0 ? "text-rose-600" : s.instTotal < 0 ? "text-blue-600" : "text-slate-500"}">${s.scanned ? formatShares(s.instTotal) : "-"}</div>
               <div class="text-[11px] font-semibold ${s.instStreak >= state.minStreak ? "text-emerald-600" : "text-slate-400"}">${s.instStreak > 0 ? `${s.instStreak}일 연속` : "-"}</div>
             </td>
             <td class="py-3.5 px-4 text-right">
-              <div class="font-bold ${s.indiv5d > 0 ? "text-rose-600" : s.indiv5d < 0 ? "text-blue-600" : "text-slate-500"}">${s.scanned ? formatShares(s.indiv5d) : "-"}</div>
+              <div class="font-bold ${s.indivTotal > 0 ? "text-rose-600" : s.indivTotal < 0 ? "text-blue-600" : "text-slate-500"}">${s.scanned ? formatShares(s.indivTotal) : "-"}</div>
               <div class="text-[11px] font-semibold ${s.indivStreak >= state.minStreak ? "text-emerald-600" : "text-slate-400"}">${s.indivStreak > 0 ? `${s.indivStreak}일 연속` : "-"}</div>
             </td>
           </tr>`;
@@ -1095,9 +1111,9 @@
         const rows = await fetchStockTrend(stock.code, false);
         stock.trendRows = rows;
         const fInfo = calcConsecutiveBuyStreak(rows, "foreign"), iInfo = calcConsecutiveBuyStreak(rows, "inst"), pInfo = calcConsecutiveBuyStreak(rows, "indiv");
-        stock.foreignStreak = fInfo.streak; stock.foreign5d = fInfo.sum5d;
-        stock.instStreak = iInfo.streak; stock.inst5d = iInfo.sum5d;
-        stock.indivStreak = pInfo.streak; stock.indiv5d = pInfo.sum5d;
+        stock.foreignStreak = fInfo.streak; stock.foreignTotal = fInfo.displayTotal;
+        stock.instStreak = iInfo.streak; stock.instTotal = iInfo.displayTotal;
+        stock.indivStreak = pInfo.streak; stock.indivTotal = pInfo.displayTotal;
         stock.scanned = true;
       }
       if (!stock.chartPrices || stock.chartPrices.length < 2) {
@@ -1128,16 +1144,16 @@
         const vEl = document.getElementById(valId), sEl = document.getElementById(strId);
         vEl.textContent = formatShares(val);
         vEl.className = `text-sm font-bold mt-1 ${val > 0 ? "text-rose-600" : val < 0 ? "text-blue-600" : "text-slate-700"}`;
-        sEl.textContent = streak > 0 ? `${streak}일 연속 순매수` : "연속 순매수 없음";
+        sEl.textContent = streak > 0 ? `${streak}일 연속 누적` : "최근 5일 누적";
       };
-      setBox("drawerForeign5d", "drawerForeignStreak", stock.foreign5d, stock.foreignStreak);
-      setBox("drawerInst5d", "drawerInstStreak", stock.inst5d, stock.instStreak);
-      setBox("drawerIndiv5d", "drawerIndivStreak", stock.indiv5d, stock.indivStreak);
+      setBox("drawerForeignTotal", "drawerForeignStreak", stock.foreignTotal, stock.foreignStreak);
+      setBox("drawerInstTotal", "drawerInstStreak", stock.instTotal, stock.instStreak);
+      setBox("drawerIndivTotal", "drawerIndivStreak", stock.indivTotal, stock.indivStreak);
 
-      const rows10 = (stock.trendRows || []).slice(0, 10);
+      const rows15 = (stock.trendRows || []).slice(0, 15);
       const fmtCell = (n) => `<td class="py-2 px-2.5 ${n > 0 ? "text-rose-600 font-semibold" : n < 0 ? "text-blue-600" : "text-slate-500"}">${n > 0 ? "+" : ""}${Math.round(n).toLocaleString()}</td>`;
-      document.getElementById("drawerTrendBody").innerHTML = rows10.length
-        ? rows10.map((r) => `<tr><td class="py-2 px-2.5 text-left text-slate-600">${r.date}</td><td class="py-2 px-2.5 font-medium text-slate-800">${r.close ? r.close.toLocaleString() : "-"}</td>${fmtCell(r.foreign)}${fmtCell(r.inst)}${fmtCell(r.indiv)}</tr>`).join("")
+      document.getElementById("drawerTrendBody").innerHTML = rows15.length
+        ? rows15.map((r) => `<tr><td class="py-2 px-2.5 text-left text-slate-600">${r.date}</td><td class="py-2 px-2.5 font-medium text-slate-800">${r.close ? r.close.toLocaleString() : "-"}</td>${fmtCell(r.foreign)}${fmtCell(r.inst)}${fmtCell(r.indiv)}</tr>`).join("")
         : `<tr><td colspan="5" class="py-6 text-center text-slate-400">일별 매매동향 데이터가 없습니다.</td></tr>`;
     }
 
