@@ -204,7 +204,7 @@
       </div>
 
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
-        <div>• 출처: 네이버 증권(<code>m.stock.naver.com</code> / <code>finance.naver.com</code>) · 캐시 자동 관리(v19)</div>
+        <div>• 출처: 네이버 증권(<code>finance.naver.com</code> / <code>m.stock.naver.com</code>) · 캐시 자동 관리(v20)</div>
         <div class="flex items-center gap-1.5">
           <span>• 프록시:</span>
           <span id="footerProxyLabel" data-proxy-label class="font-mono text-slate-500"></span>
@@ -331,7 +331,7 @@
   <script>
     const DEFAULT_PROXY_URL = "https://bitter-shadow-dcb2.hangijoo-b63.workers.dev/?url=";
     const FALLBACK_PROXIES = ["https://api.allorigins.win/raw?url=", "https://corsproxy.io/?"];
-    const CACHE_VERSION = "v19";
+    const CACHE_VERSION = "v20";
     const CACHE_PREFIX = `kr_stock_flow_cache_${CACHE_VERSION}_`;
     const SCAN_CONCURRENCY = 48;
     const CHART_CONCURRENCY = 24;
@@ -406,13 +406,27 @@
       return [state.activeProxyUsed, primary, ...FALLBACK_PROXIES].filter((v, i, a) => v && a.indexOf(v) === i);
     }
 
+    // 장 마감(15:30 KST) 이후에는 15:30 이전 캐시를 자동 폐기해 당일 확정 수급 반영
+    function isCacheExpiredBySessionClose(cachedTs) {
+      const now = new Date();
+      const kst = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+      const closeToday = new Date(kst);
+      closeToday.setHours(15, 30, 0, 0);
+      const cachedKst = new Date(new Date(cachedTs).toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+      return kst >= closeToday && cachedKst < closeToday;
+    }
+
     function getCache(key, forceBypass = false) {
       if (forceBypass || state.cacheTtlMinutes <= 0) return null;
       try {
         const raw = localStorage.getItem(CACHE_PREFIX + key);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (Date.now() - parsed.ts > state.cacheTtlMinutes * 60 * 1000 || !parsed.data) {
+        if (
+          Date.now() - parsed.ts > state.cacheTtlMinutes * 60 * 1000 ||
+          isCacheExpiredBySessionClose(parsed.ts) ||
+          !parsed.data
+        ) {
           localStorage.removeItem(CACHE_PREFIX + key);
           return null;
         }
@@ -463,6 +477,14 @@
 
     async function fetchJsonViaProxy(targetUrl) {
       return JSON.parse(await fetchTextViaProxy(targetUrl));
+    }
+
+    function parseSignedInt(rawText) {
+      if (rawText === null || rawText === undefined) return 0;
+      const str = String(rawText).replace(/,/g, "").trim();
+      if (!str || str === "-") return 0;
+      const n = Number(str.replace(/[^\d.-]/g, ""));
+      return Number.isFinite(n) ? n : 0;
     }
 
     function parseNum(val) {
@@ -520,10 +542,8 @@
         return { date: p.date, open, high, low, close };
       });
 
-      const allHighs = normalized.map((d) => d.high);
-      const allLows = normalized.map((d) => d.low);
-      const maxPrice = Math.max(...allHighs);
-      const minPrice = Math.min(...allLows);
+      const maxPrice = Math.max(...normalized.map((d) => d.high));
+      const minPrice = Math.min(...normalized.map((d) => d.low));
       const range = maxPrice - minPrice || 1;
       const toY = (val) => padTop + ((maxPrice - val) / range) * plotH;
 
@@ -539,10 +559,7 @@
         const cx = (idx + 0.5) * step;
         const isBull = d.close >= d.open;
         const color = isBull ? "#ef4444" : "#3b82f6";
-        const yHigh = toY(d.high);
-        const yLow = toY(d.low);
-        const yOpen = toY(d.open);
-        const yClose = toY(d.close);
+        const yHigh = toY(d.high), yLow = toY(d.low), yOpen = toY(d.open), yClose = toY(d.close);
         const bodyTop = Math.min(yOpen, yClose);
         const bodyH = Math.max(1.6, Math.abs(yClose - yOpen));
         const label = `${d.date} · 시 ${d.open.toLocaleString()} / 고 ${d.high.toLocaleString()} / 저 ${d.low.toLocaleString()} / 종 ${d.close.toLocaleString()}`;
@@ -675,18 +692,47 @@
       state.totalTargetCount = deduped.length;
     }
 
+    // PC 네이버 증권 frgn.naver 일별 수급 파싱 (기관·외국인 순매수량 기준)
+    function parseFrgnTrendHtml(html) {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const rows = [];
+      doc.querySelectorAll("table.type2 tr").forEach((tr) => {
+        const tds = tr.querySelectorAll("td");
+        if (tds.length < 7) return;
+        const dateText = (tds[0]?.textContent || "").trim();
+        if (!/^\d{4}\.\d{2}\.\d{2}$/.test(dateText)) return;
+        const close = parseNum(tds[1]?.textContent);
+        const inst = parseSignedInt(tds[5]?.textContent);
+        const foreign = parseSignedInt(tds[6]?.textContent);
+        const indiv = -(foreign + inst);
+        rows.push({ date: dateText, close, foreign, inst, indiv });
+      });
+      return rows;
+    }
+
     async function fetchStockTrend(code, forceBypass = false) {
       const cached = getCache(`trend_${code}`, forceBypass);
       if (cached && Array.isArray(cached) && cached.length > 0) return cached;
+
+      // 1순위: finance.naver.com/item/frgn.naver
+      try {
+        const html = await fetchTextViaProxy(`https://finance.naver.com/item/frgn.naver?code=${code}&page=1`);
+        const rows = parseFrgnTrendHtml(html);
+        if (rows.length >= 5) {
+          setCache(`trend_${code}`, rows);
+          return rows;
+        }
+      } catch {}
+
+      // 2순위: 모바일 trend API
       try {
         const json = await fetchJsonViaProxy(`https://m.stock.naver.com/api/stock/${code}/trend?pageSize=12&page=1`);
         const list = Array.isArray(json) ? json : (json.trends || json.items || []);
         if (list.length > 0) {
           const rows = list.map((r) => {
-            const foreign = parseNum(r.foreignerPureBuyQuant);
-            const inst = parseNum(r.organPureBuyQuant);
-            const indiv = r.individualPureBuyQuant !== undefined && r.individualPureBuyQuant !== null
-              ? parseNum(r.individualPureBuyQuant) : -(foreign + inst);
+            const foreign = parseSignedInt(r.foreignerPureBuyQuant);
+            const inst = parseSignedInt(r.organPureBuyQuant);
+            const indiv = -(foreign + inst);
             return {
               date: String(r.bizdate || r.localTradedAt || "").replace(/(\d{4})(\d{2})(\d{2})/, "$1.$2.$3"),
               close: parseNum(r.closePrice), foreign, inst, indiv
