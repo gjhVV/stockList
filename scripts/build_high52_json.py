@@ -17,10 +17,10 @@ HEADERS = {
     "Referer": "https://m.stock.naver.com/",
 }
 OUT_PATH = os.path.join("data", "high52_backtest.json")
-HIGH_LOOKBACK_DAYS = 3       # 최근 3거래일 내 52주 최고가 경신 종목
-HIGH_PROXIMITY_PCT = 0.5     # 최고가 대비 -0.5% 이내 근접 허용
+HIGH_LOOKBACK_DAYS = 3
+HIGH_PROXIMITY_PCT = 0.5
 TREND_PAGE_SIZE = 60
-MAX_TREND_PAGES = 6          # 최대 360거래일 페이지네이션 + bizdate 역조회
+MAX_TREND_PAGES = 6
 
 
 def build_session(pool_size=40):
@@ -223,7 +223,6 @@ def analyze_low52_turnaround(candles, trend, low_idx):
     trend_by_date = {r["date"]: r for r in trend}
     vol_by_date = {c["date"]: (c["vol"] if c["vol"] > 0 else 1.0) for c in candles}
 
-    # D-5 ~ D-1 (저점 직전 5거래일)
     pre_f_days, pre_i_days, pre_f_net, pre_i_net, pre_vol, pre_cnt = 0, 0, 0, 0, 0.0, 0
     for offset in range(-5, 0):
         idx = low_idx + offset
@@ -242,7 +241,6 @@ def analyze_low52_turnaround(candles, trend, low_idx):
         pre_i_net += t["inst"]
         pre_vol += vol_by_date.get(dt, 1.0)
 
-    # D0 ~ D+5 (저점 당일 ~ 직후 5거래일)
     post_f_days, post_i_days, post_f_net, post_i_net, post_vol, post_cnt = 0, 0, 0, 0, 0.0, 0
     for offset in range(0, 6):
         idx = low_idx + offset
@@ -271,7 +269,6 @@ def analyze_low52_turnaround(candles, trend, low_idx):
     pre_rate = (((pre_f_days + pre_i_days) / (pre_cnt * 2)) * 100.0) if pre_cnt else 0.0
     post_rate = (((post_f_days + post_i_days) / (post_cnt * 2)) * 100.0) if post_cnt else 0.0
 
-    # 수급 전환 점수 (0~100): 저점 전 선제 유입 + 저점 직후 확인 유입 + 강도 개선폭
     pre_comp = pre_rate * 0.35
     post_comp = post_rate * 0.35
     int_comp = min(max((post_dual_int + 3.0) * 1.5, 0.0), 15.0)
@@ -300,9 +297,9 @@ def main():
     stocks = fetch_all_stocks()
     print(f"[INFO] Loaded {len(stocks)} stocks for 52W High backtest")
 
-    high_targets = []
+    all_scanned = []
 
-    def scan_high52(stock):
+    def scan_stock(stock):
         candles = fetch_1y_candles(stock["code"], start_str, end_str)
         if len(candles) < 60:
             return None
@@ -312,45 +309,55 @@ def main():
         if high52_price <= 0:
             return None
 
-        # 최근 3거래일 내 52주 최고가 경신 (또는 최고가 대비 -0.5% 이내)
         recent_slice = candles[-HIGH_LOOKBACK_DAYS:]
         recent_max_high = max(c["high"] for c in recent_slice)
-        near_high = recent_max_high >= high52_price * (1.0 - HIGH_PROXIMITY_PCT / 100.0)
-        if not near_high:
-            return None
-
-        # 최근 3일 중 최고가에 가장 가까웠던 날짜 기록
+        is_recent_high52 = recent_max_high >= high52_price * (1.0 - HIGH_PROXIMITY_PCT / 100.0)
         high_hit_candle = max(recent_slice, key=lambda c: c["high"])
         high52_date = high_hit_candle["date"]
 
         low_idx = min(range(len(candles)), key=lambda i: candles[i]["low"])
         low52_price = candles[low_idx]["low"]
         low52_date = candles[low_idx]["date"]
-        if low52_price <= 0 or low_idx >= high_idx:
+        if low52_price <= 0:
             return None
 
+        pct_from_low = round(((stock["price"] - low52_price) / low52_price) * 100.0, 1)
         rally_pct = round(((high52_price - low52_price) / low52_price) * 100.0, 1)
         sparkline = [int(c["close"]) for c in candles[-20:] if c.get("close", 0) > 0]
+
         return {
             "stock": stock,
             "candles": candles,
             "lowIdx": low_idx,
+            "highIdx": high_idx,
+            "isRecentHigh52": is_recent_high52,
             "low52Price": int(low52_price),
             "low52DateRaw": low52_date,
             "low52Date": f"{low52_date[:4]}.{low52_date[4:6]}.{low52_date[6:8]}",
             "high52Price": int(high52_price),
             "high52Date": f"{high52_date[:4]}.{high52_date[4:6]}.{high52_date[6:8]}",
+            "pctFromLow": pct_from_low,
             "rallyPct": rally_pct,
             "daysLowToHigh": max(0, high_idx - low_idx),
             "sparkline": sparkline,
         }
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=32) as ex:
-        for meta in ex.map(scan_high52, stocks):
+        for meta in ex.map(scan_stock, stocks):
             if meta:
-                high_targets.append(meta)
+                all_scanned.append(meta)
 
-    print(f"[INFO] Found {len(high_targets)} stocks hitting 52W High in last {HIGH_LOOKBACK_DAYS} trading days")
+    high_targets = [m for m in all_scanned if m["isRecentHigh52"] and m["lowIdx"] < m["highIdx"]]
+    high_codes = {m["stock"]["code"] for m in high_targets}
+
+    # 유사 패턴 탐색 대상: 최근 52주 최고가 표본이 아니면서 52주 최저가 대비 +25% 이내에 있는 저점 부근 종목
+    similar_pool = [
+        m for m in all_scanned
+        if m["stock"]["code"] not in high_codes and 0.0 <= m["pctFromLow"] <= 25.0
+    ]
+    # 속도를 위해 52주 최저가 최근순 또는 현재가 변동이 있는 종목 상위 120개만 수급 조회
+    similar_pool.sort(key=lambda m: m["lowIdx"], reverse=True)
+    similar_pool = similar_pool[:120]
 
     results = []
 
@@ -370,6 +377,7 @@ def main():
             "high52Date": meta["high52Date"],
             "low52Price": meta["low52Price"],
             "low52Date": meta["low52Date"],
+            "pctFromLow": meta["pctFromLow"],
             "rallyPct": meta["rallyPct"],
             "daysLowToHigh": meta["daysLowToHigh"],
             "sparkline": meta["sparkline"],
@@ -382,7 +390,6 @@ def main():
             if r:
                 results.append(r)
 
-    # 보통주 기준 통계 요약
     common = [x for x in results if not x["isSpac"] and not x["isPreferred"]]
     stat_basis = common if common else results
     wins = [x["eventWindow"] for x in stat_basis if x.get("eventWindow")]
@@ -401,7 +408,65 @@ def main():
     post_f_z = calc_z_score(post_f_sum, post_d_sum, p0=0.50) if post_d_sum else 0.0
     avg_delta_int = round(sum(w["deltaDualIntensity"] for w in wins) / len(wins), 2) if wins else 0.0
     avg_rally = round(sum(x["rallyPct"] for x in stat_basis) / len(stat_basis), 1) if stat_basis else 0.0
+    ref_turnaround = round(sum(w["turnaroundScore"] for w in wins) / len(wins), 1) if wins else 50.0
+    ref_pre_f_days = round(pre_f_sum / len(wins), 2) if wins else 2.0
+    ref_pre_i_days = round(pre_i_sum / len(wins), 2) if wins else 2.0
+    ref_post_f_days = round(post_f_sum / len(wins), 2) if wins else 2.5
+    ref_post_i_days = round(post_i_sum / len(wins), 2) if wins else 2.5
 
+    # 유사 패턴 종목 산출
+    similar_results = []
+
+    def enrich_similar(meta):
+        stock = meta["stock"]
+        trend = fetch_trend_for_low52(stock["code"], meta["low52DateRaw"], meta["candles"])
+        win = analyze_low52_turnaround(meta["candles"], trend, meta["lowIdx"]) if trend else None
+        if not win:
+            return None
+
+        pre_diff = (
+            abs(win["preForeignBuyDays"] - ref_pre_f_days)
+            + abs(win["preInstBuyDays"] - ref_pre_i_days)
+        )
+        post_diff = (
+            abs(win["postForeignBuyDays"] - ref_post_f_days)
+            + abs(win["postInstBuyDays"] - ref_post_i_days)
+        )
+        score_diff = abs(win["turnaroundScore"] - ref_turnaround)
+        proximity_bonus = max(0.0, 25.0 - meta["pctFromLow"]) * 0.6
+
+        sim_score = round(
+            max(0.0, min(100.0, 75.0 - pre_diff * 5.0 - post_diff * 5.0 - score_diff * 0.25 + proximity_bonus)),
+            1,
+        )
+
+        return {
+            "code": stock["code"],
+            "name": stock["name"],
+            "market": stock["market"],
+            "price": stock["price"],
+            "changePct": stock["changePct"],
+            "isSpac": stock["isSpac"],
+            "isPreferred": stock["isPreferred"],
+            "high52Price": meta["high52Price"],
+            "high52Date": meta["high52Date"],
+            "low52Price": meta["low52Price"],
+            "low52Date": meta["low52Date"],
+            "pctFromLow": meta["pctFromLow"],
+            "rallyPct": meta["rallyPct"],
+            "daysLowToHigh": meta["daysLowToHigh"],
+            "sparkline": meta["sparkline"],
+            "turnaroundScore": win["turnaroundScore"],
+            "similarityScore": sim_score,
+            "eventWindow": win,
+        }
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=20) as ex:
+        for sr in ex.map(enrich_similar, similar_pool):
+            if sr:
+                similar_results.append(sr)
+
+    similar_results.sort(key=lambda x: (x["similarityScore"], x["turnaroundScore"]), reverse=True)
     results.sort(key=lambda x: (x["turnaroundScore"], x["rallyPct"]), reverse=True)
 
     payload = {
@@ -411,22 +476,24 @@ def main():
             "totalHigh52Count": len(results),
             "commonHigh52Count": len(common),
             "matchedWindowCount": len(wins),
+            "similarCount": len(similar_results),
             "preAvgCombinedDays": pre_avg_days,
             "postAvgCombinedDays": post_avg_days,
             "preForeignZ": pre_f_z,
             "postForeignZ": post_f_z,
             "avgDeltaIntensity": avg_delta_int,
             "avgRallyPct": avg_rally,
+            "refTurnaroundScore": ref_turnaround,
         },
         "items": results,
+        "similarStocks": similar_results[:80],
     }
 
     os.makedirs("data", exist_ok=True)
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
-    print(f"[INFO] Saved {OUT_PATH} (total={len(results)}, matched={len(wins)}, avgRally={avg_rally}%)")
+    print(f"[INFO] Saved {OUT_PATH} (high52={len(results)}, similar={len(similar_results)})")
 
 
 if __name__ == "__main__":
     main()
-
