@@ -37,18 +37,22 @@
       <div class="bg-white rounded-xl border border-slate-200 p-4">
         <div class="text-xs text-slate-500">기준 업데이트</div>
         <div id="sumUpdatedAt" class="text-sm font-bold text-slate-900 mt-1">-</div>
+        <div id="sumSampleMeta" class="text-[11px] text-slate-400 mt-0.5">-</div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 p-4">
-        <div class="text-xs text-slate-500">상한가 표본 (10일 외인/기관 확률)</div>
-        <div id="sumUpperStats" class="text-sm font-bold text-rose-600 mt-1">-</div>
+        <div class="text-xs text-slate-500">저점 전 순매수 확률 (D-5~D-1)</div>
+        <div id="sumPreRate" class="text-sm font-bold text-rose-600 mt-1">-</div>
+        <div id="sumPreStat" class="text-[11px] text-slate-500 mt-0.5">-</div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 p-4">
-        <div class="text-xs text-slate-500">상한가 10일 평균 수급 강도</div>
-        <div id="sumUpperIntensity" class="text-sm font-bold text-indigo-600 mt-1">-</div>
+        <div class="text-xs text-slate-500">상한가 표본 (10일 확률/강도)</div>
+        <div id="sumUpperStats" class="text-sm font-bold text-indigo-600 mt-1">-</div>
+        <div id="sumUpperIntensity" class="text-[11px] text-slate-500 mt-0.5">-</div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 p-4">
-        <div class="text-xs text-slate-500">52주 저점 반등 후보</div>
+        <div class="text-xs text-slate-500">표시 중인 종목 수</div>
         <div id="sumCandidateCount" class="text-sm font-bold text-emerald-700 mt-1">-</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">기본: 보통주만 표시</div>
       </div>
     </section>
 
@@ -60,6 +64,15 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium cursor-pointer hover:bg-slate-100">
+            <input id="includeSpacChk" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>스팩·기업인수 포함</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium cursor-pointer hover:bg-slate-100">
+            <input id="includePrefChk" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>우선주(우) 포함</span>
+          </label>
+
           <select id="maxPctSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium">
             <option value="10">52주 최저 대비 +10% 이내</option>
             <option value="15" selected>52주 최저 대비 +15% 이내</option>
@@ -119,6 +132,22 @@
     let activeTab = "candidates";
     let sortKey = "score";
     let sortDir = "desc";
+
+    function detectIsSpac(item) {
+      if (typeof item.isSpac === "boolean") return item.isSpac;
+      return /(스팩|기업인수|SPAC)/i.test(String(item.name || ""));
+    }
+
+    function detectIsPreferred(item) {
+      if (typeof item.isPreferred === "boolean") return item.isPreferred;
+      const name = String(item.name || "").trim();
+      const code = String(item.code || "").trim().toUpperCase();
+      return (
+        /(\d*우[A-Z]?|우선주)$/.test(name) ||
+        (code.length === 6 && /^\d+$/.test(code) && code[5] !== "0") ||
+        (code.length === 6 && /[KLMGH]$/.test(code))
+      );
+    }
 
     function calc1mChangePct(prices) {
       if (!Array.isArray(prices) || prices.length < 2) return null;
@@ -196,11 +225,15 @@
     function render() {
       const q = document.getElementById("searchBox").value.trim().toLowerCase();
       const maxPct = Number(document.getElementById("maxPctSelect").value);
+      const includeSpac = document.getElementById("includeSpacChk").checked;
+      const includePref = document.getElementById("includePrefChk").checked;
       const baseList = activeTab === "candidates" ? (rawData.candidates || []) : (rawData.upperLimitSamples || []);
 
       const filtered = baseList
         .map((item, idx) => ({ item, idx }))
         .filter(({ item }) => {
+          if (!includeSpac && detectIsSpac(item)) return false;
+          if (!includePref && detectIsPreferred(item)) return false;
           if (activeTab === "candidates" && Number(item.pctFromLow) > maxPct) return false;
           if (q && !String(item.name || "").toLowerCase().includes(q) && !String(item.code || "").includes(q)) return false;
           return true;
@@ -216,6 +249,7 @@
         return (va - vb) * dir;
       });
 
+      document.getElementById("sumCandidateCount").textContent = `${filtered.length}종목`;
       updateSortHeaders();
 
       const tbody = document.getElementById("tableBody");
@@ -227,11 +261,18 @@
       tbody.innerHTML = filtered.map(({ item: s }, idx) => {
         const chColor = s.changePct > 0 ? "text-rose-600" : s.changePct < 0 ? "text-blue-600" : "text-slate-600";
         const intColor = s.dualIntensityPct > 0 ? "text-rose-600" : s.dualIntensityPct < 0 ? "text-blue-600" : "text-slate-500";
+        const tags = [];
+        if (detectIsSpac(s)) tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200">스팩</span>`);
+        if (detectIsPreferred(s)) tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">우선주</span>`);
+
         return `
           <tr class="hover:bg-slate-50 transition">
             <td class="py-3 px-4 text-center font-bold text-slate-500">${idx + 1}</td>
             <td class="py-3 px-4">
-              <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700">${s.name}</a>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700">${s.name}</a>
+                ${tags.join("")}
+              </div>
               <div class="text-[11px] text-slate-400">${s.market} · ${s.code}</div>
             </td>
             <td class="py-3 px-4 text-center">${renderMiniChartWithMetric(s.sparkline)}</td>
@@ -265,9 +306,17 @@
         rawData = await res.json();
         const sm = rawData.summary || {};
         document.getElementById("sumUpdatedAt").textContent = sm.updatedAt || "-";
-        document.getElementById("sumUpperStats").textContent = `${sm.upperLimitCount || 0}종목 (외 ${sm.upperAvgForeignProb || 0}% / 기 ${sm.upperAvgInstProb || 0}%)`;
-        document.getElementById("sumUpperIntensity").textContent = `${(sm.upperAvgDualIntensity || 0) > 0 ? "+" : ""}${sm.upperAvgDualIntensity || 0}%`;
-        document.getElementById("sumCandidateCount").textContent = `${sm.candidateCount || 0}종목`;
+        document.getElementById("sumSampleMeta").textContent = `최근 ${sm.upperLookbackDays || 5}일 상한가 ${sm.upperLimitCount || 0}종목`;
+
+        const preRate = sm.low52PreCombinedRate;
+        document.getElementById("sumPreRate").textContent = preRate !== undefined ? `${preRate}%` : "-";
+        document.getElementById("sumPreStat").textContent =
+          sm.low52PreLiftPct !== undefined
+            ? `기준 대비 ${sm.low52PreLiftPct >= 0 ? "+" : ""}${sm.low52PreLiftPct}%p · z ${sm.low52PreCombinedZ >= 0 ? "+" : ""}${sm.low52PreCombinedZ}`
+            : "상한가 표본 기준";
+
+        document.getElementById("sumUpperStats").textContent = `외 ${sm.upperAvgForeignProb || 0}% / 기 ${sm.upperAvgInstProb || 0}%`;
+        document.getElementById("sumUpperIntensity").textContent = `평균 강도 ${(sm.upperAvgDualIntensity || 0) > 0 ? "+" : ""}${sm.upperAvgDualIntensity || 0}%`;
         render();
       } catch (e) {
         document.getElementById("tableBody").innerHTML = `
@@ -308,6 +357,9 @@
       document.getElementById("tabCandidates").className = "px-3 py-1.5 rounded-md font-medium text-slate-600";
       render();
     });
+
+    document.getElementById("includeSpacChk").addEventListener("change", render);
+    document.getElementById("includePrefChk").addEventListener("change", render);
     document.getElementById("maxPctSelect").addEventListener("change", render);
     document.getElementById("searchBox").addEventListener("input", render);
 
