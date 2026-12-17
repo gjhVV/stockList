@@ -196,6 +196,7 @@ def main():
         if not is_upper_limit and pct_from_low > 25.0:
             return None
         vol10 = sum(c["vol"] for c in candles[-10:]) or 1
+        sparkline = [int(c["close"]) for c in candles[-20:] if c.get("close", 0) > 0]
         return {
             "stock": stock,
             "low52Price": int(low52_price),
@@ -203,6 +204,7 @@ def main():
             "pctFromLow": pct_from_low,
             "isUpperLimit": is_upper_limit,
             "vol10": vol10,
+            "sparkline": sparkline,
         }
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=32) as ex:
@@ -213,11 +215,19 @@ def main():
     def enrich_trend(meta):
         stock = meta["stock"]
         code = stock["code"]
+        prev = prev_map.get(code) or {}
+        sparkline = meta["sparkline"] or prev.get("sparkline") or []
         trend = fetch_trend(code, page_size=15)
+
         if len(trend) < 5:
-            prev = prev_map.get(code)
             if prev:
-                return {**prev, "price": stock["price"], "changePct": stock["changePct"], "isUpperLimit": meta["isUpperLimit"]}
+                return {
+                    **prev,
+                    "price": stock["price"],
+                    "changePct": stock["changePct"],
+                    "isUpperLimit": meta["isUpperLimit"],
+                    "sparkline": sparkline,
+                }
             return None
 
         recent10 = trend[:10]
@@ -265,6 +275,7 @@ def main():
             "low52Date": meta["low52Date"],
             "pctFromLow": meta["pctFromLow"],
             "isUpperLimit": meta["isUpperLimit"],
+            "sparkline": sparkline,
             "foreignBuyDays10": f_buy_days10,
             "instBuyDays10": i_buy_days10,
             "bothBuyDays10": both_buy_days10,
