@@ -44,6 +44,19 @@ def parse_num(val):
         return 0
 
 
+def classify_stock_type(code, name):
+    """스팩·기업인수 종목 및 우선주(우) 여부를 판별한다."""
+    n = str(name or "").strip()
+    c = str(code or "").strip().upper()
+    is_spac = bool(re.search(r"(스팩|기업인수|SPAC)", n, re.IGNORECASE))
+    is_preferred = (
+        bool(re.search(r"(\d*우[A-Z]?|우선주)$", n))
+        or (len(c) == 6 and c[-1] != "0" and c.isdigit())
+        or (len(c) == 6 and c[-1] in ("K", "L", "M", "G", "H"))
+    )
+    return is_spac, is_preferred
+
+
 def fetch_json(url, timeout=5):
     resp = SESSION.get(url, timeout=timeout)
     resp.raise_for_status()
@@ -68,6 +81,7 @@ def fetch_market_page(market, page, page_size=100):
         if dir_code in ("4", "5") and ratio > 0:
             ratio = -ratio
             diff = -diff
+        is_spac, is_preferred = classify_stock_type(code, name)
         rows.append({
             "code": code,
             "name": name,
@@ -78,6 +92,8 @@ def fetch_market_page(market, page, page_size=100):
             "changePct": round(ratio, 2),
             "marketValue": parse_num(s.get("marketValue")),
             "volume": int(parse_num(s.get("accumulatedTradingVolume"))),
+            "isSpac": is_spac,
+            "isPreferred": is_preferred,
         })
     return rows, int(data.get("totalCount", 0))
 
@@ -190,7 +206,6 @@ def summarize_low52_event_window(candles, trend, low_idx):
     trend_by_date = {r["date"]: r for r in trend}
     vol_by_date = {c["date"]: (c["vol"] if c["vol"] > 0 else 1.0) for c in candles}
 
-    # 저점 전 순매수 창: D-5 ~ D-1 (최대 5거래일)
     pre_f_days, pre_i_days, pre_f_net, pre_i_net, pre_vol, pre_cnt = 0, 0, 0, 0, 0.0, 0
     for offset in range(-5, 0):
         idx = low_idx + offset
@@ -209,7 +224,6 @@ def summarize_low52_event_window(candles, trend, low_idx):
         pre_i_net += t["inst"]
         pre_vol += vol_by_date.get(dt, 1.0)
 
-    # 저점 이후 창: D0 ~ D+5
     post_f_days, post_i_days, post_f_net, post_i_net, post_vol, post_cnt = 0, 0, 0, 0, 0.0, 0
     for offset in range(0, 6):
         idx = low_idx + offset
@@ -239,9 +253,6 @@ def summarize_low52_event_window(candles, trend, low_idx):
     pre_intensity = ((pre_f_net + pre_i_net) / pre_vol) * 100.0 if pre_vol > 0 else 0.0
     post_intensity = ((post_f_net + post_i_net) / post_vol) * 100.0 if post_vol > 0 else 0.0
 
-    pre_f_z = calc_z_score(pre_f_days, pre_cnt, p0=0.50)
-    pre_i_z = calc_z_score(pre_i_days, pre_cnt, p0=0.50)
-
     return {
         "preDays": pre_cnt,
         "postDays": post_cnt,
@@ -249,8 +260,8 @@ def summarize_low52_event_window(candles, trend, low_idx):
         "preInstBuyDays": pre_i_days,
         "preForeignRate": round(pre_f_rate, 1),
         "preInstRate": round(pre_i_rate, 1),
-        "preForeignZ": pre_f_z,
-        "preInstZ": pre_i_z,
+        "preForeignZ": calc_z_score(pre_f_days, pre_cnt, p0=0.50),
+        "preInstZ": calc_z_score(pre_i_days, pre_cnt, p0=0.50),
         "postForeignRate": round(post_f_rate, 1),
         "postInstRate": round(post_i_rate, 1),
         "deltaForeignRate": round(post_f_rate - pre_f_rate, 1),
@@ -340,6 +351,8 @@ def main():
                     "price": stock["price"],
                     "changePct": stock["changePct"],
                     "isUpperLimit": meta["isUpperLimit"],
+                    "isSpac": stock["isSpac"],
+                    "isPreferred": stock["isPreferred"],
                     "sparkline": sparkline,
                 }
             return None
@@ -379,6 +392,8 @@ def main():
             "low52Date": meta["low52Date"],
             "pctFromLow": meta["pctFromLow"],
             "isUpperLimit": meta["isUpperLimit"],
+            "isSpac": stock["isSpac"],
+            "isPreferred": stock["isPreferred"],
             "upperDate": meta["upperDate"],
             "sparkline": sparkline,
             "foreignBuyDays10": f_buy_days10,
@@ -405,22 +420,24 @@ def main():
                 raw_records.append(res)
 
     upper_samples = [x for x in raw_records if x["isUpperLimit"]]
-    win_samples = [x["eventWindow"] for x in upper_samples if x.get("eventWindow")]
+    # 통계 기준선은 보통주 상한가 표본 우선 사용 (스팩·우선주 왜곡 방지)
+    common_upper = [x for x in upper_samples if not x["isSpac"] and not x["isPreferred"]]
+    stat_basis = common_upper if common_upper else upper_samples
+    win_samples = [x["eventWindow"] for x in stat_basis if x.get("eventWindow")]
 
     ref_f_prob = (
-        sum(x["foreignProbPct"] for x in upper_samples) / len(upper_samples)
-        if upper_samples else 50.0
+        sum(x["foreignProbPct"] for x in stat_basis) / len(stat_basis)
+        if stat_basis else 50.0
     )
     ref_i_prob = (
-        sum(x["instProbPct"] for x in upper_samples) / len(upper_samples)
-        if upper_samples else 50.0
+        sum(x["instProbPct"] for x in stat_basis) / len(stat_basis)
+        if stat_basis else 50.0
     )
     ref_dual_int = (
-        sum(x["dualIntensityPct"] for x in upper_samples) / len(upper_samples)
-        if upper_samples else 0.0
+        sum(x["dualIntensityPct"] for x in stat_basis) / len(stat_basis)
+        if stat_basis else 0.0
     )
 
-    # 저점 전(-5~-1일) 수급 확률 및 유의미성(z-점수, 기준선 50% 대비 상승폭)
     pre_f_rate_avg = (
         sum(w["preForeignRate"] for w in win_samples) / len(win_samples)
         if win_samples else 50.0
@@ -478,6 +495,7 @@ def main():
         "upperLookbackDays": UPPER_LOOKBACK_DAYS,
         "totalScanned": len(stocks),
         "upperLimitCount": len(upper_samples),
+        "commonUpperCount": len(common_upper),
         "candidateCount": len(candidates),
         "upperAvgForeignProb": round(ref_f_prob, 1),
         "upperAvgInstProb": round(ref_i_prob, 1),
@@ -496,16 +514,16 @@ def main():
 
     payload = {
         "summary": summary,
-        "upperLimitSamples": upper_samples[:50],
-        "candidates": candidates[:200],
+        "upperLimitSamples": upper_samples[:80],
+        "candidates": candidates[:250],
     }
 
     os.makedirs("data", exist_ok=True)
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
     print(
-        f"[INFO] Saved {OUT_PATH} (recent_upper={len(upper_samples)}, candidates={len(candidates)}, "
-        f"preRate={pre_combined_rate}%, preZ={pre_combined_z})"
+        f"[INFO] Saved {OUT_PATH} (upper={len(upper_samples)}, common_upper={len(common_upper)}, "
+        f"candidates={len(candidates)})"
     )
 
 
