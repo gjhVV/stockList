@@ -18,7 +18,7 @@ HEADERS = {
 }
 OUT_PATH = os.path.join("data", "low52_signals.json")
 UPPER_LOOKBACK_DAYS = 5
-TOP_SURGE_EXTRA_COUNT = 5  # 상한가 종목 아래 추가로 묶을 상승 상위 종목 수
+TOP_SURGE_EXTRA_COUNT = 5
 
 
 def build_session(pool_size=40):
@@ -153,7 +153,6 @@ def fetch_1y_candles(code, start_str, end_str):
 
 
 def inspect_upper_and_return(candles, today_change_pct, lookback_days=UPPER_LOOKBACK_DAYS):
-    """최근 N거래일 내 상한가 여부 및 최근 5거래일 누적 상승률을 반환한다."""
     is_upper = today_change_pct >= 29.0
     upper_date = candles[-1]["date"] if (is_upper and candles) else ""
     ret5d = 0.0
@@ -208,7 +207,6 @@ def calc_z_score(success_count, total_count, p0=0.50):
 
 
 def summarize_low52_event_window(candles, trend, low_idx):
-    """52주 최저가 시점(low_idx) 전(-5~-1일)과 당일·후(0~+5일) 외인·기관 수급 및 확률적 강도를 집계한다."""
     if not candles or not trend or low_idx < 0 or low_idx >= len(candles):
         return None
 
@@ -271,7 +269,6 @@ def summarize_low52_event_window(candles, trend, low_idx):
     pre_i_z = calc_z_score(pre_i_days, pre_cnt, p0=0.50)
     pre_combined_rate = round((pre_f_rate + pre_i_rate) / 2.0, 1)
 
-    # 52주 최저가 당시(직전 D-5~D-1) 확률적 강도 점수 (0~100)
     prob_component = (pre_f_rate * 0.25) + (pre_i_rate * 0.20)
     z_component = (max(-2.0, min(pre_f_z, 3.0)) + 2.0) * 4.5 + (max(-2.0, min(pre_i_z, 3.0)) + 2.0) * 2.5
     int_component = min(max(pre_dual_int + 5.0, 0.0), 15.0) * 1.1
@@ -366,7 +363,6 @@ def main():
             if meta:
                 scanned_meta.append(meta)
 
-    # 상한가 종목 외에 상승 상위 5종목(ret5d 및 changePct 기준)을 추가 표본으로 선정
     non_upper_pool = [m for m in scanned_meta if not m["isUpperLimit"]]
     non_upper_pool.sort(key=lambda m: (m["ret5d"], m["stock"]["changePct"]), reverse=True)
     top5_extra_codes = {m["stock"]["code"] for m in non_upper_pool[:TOP_SURGE_EXTRA_COUNT]}
@@ -469,7 +465,6 @@ def main():
                 seen_codes.add(res["code"])
                 raw_records.append(res)
 
-    # 상한가 종목 + 상승 상위 5종목을 합친 패턴 기준 표본
     upper_only = [x for x in raw_records if x["isUpperLimit"]]
     extra5_only = [x for x in raw_records if not x["isUpperLimit"] and x.get("isTop5Surge")]
     extra5_only.sort(key=lambda x: (x.get("ret5d", 0), x.get("changePct", 0)), reverse=True)
