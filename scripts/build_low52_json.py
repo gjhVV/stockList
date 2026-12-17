@@ -17,7 +17,7 @@ HEADERS = {
     "Referer": "https://m.stock.naver.com/",
 }
 OUT_PATH = os.path.join("data", "low52_signals.json")
-UPPER_LOOKBACK_DAYS = 5  # 오늘 포함 최근 5거래일 내 상한가 이력 표본
+UPPER_LOOKBACK_DAYS = 5
 
 
 def build_session(pool_size=40):
@@ -45,7 +45,6 @@ def parse_num(val):
 
 
 def classify_stock_type(code, name):
-    """스팩·기업인수 종목 및 우선주(우) 여부를 판별한다."""
     n = str(name or "").strip()
     c = str(code or "").strip().upper()
     is_spac = bool(re.search(r"(스팩|기업인수|SPAC)", n, re.IGNORECASE))
@@ -152,20 +151,30 @@ def fetch_1y_candles(code, start_str, end_str):
         return []
 
 
-def has_recent_upper_limit(candles, today_change_pct, lookback_days=UPPER_LOOKBACK_DAYS):
-    if today_change_pct >= 29.0:
-        return True, (candles[-1]["date"] if candles else "")
-    if len(candles) < 2:
-        return False, ""
-    start_idx = max(1, len(candles) - lookback_days)
-    for i in range(start_idx, len(candles)):
-        prev_close = candles[i - 1]["close"]
-        cur_close = candles[i]["close"]
-        if prev_close > 0:
-            pct = ((cur_close - prev_close) / prev_close) * 100.0
-            if pct >= 29.0:
-                return True, candles[i]["date"]
-    return False, ""
+def inspect_surge_status(candles, today_change_pct, lookback_days=UPPER_LOOKBACK_DAYS):
+    """최근 N거래일 내 상한가 여부 및 최근 5거래일 누적 상승률을 반환한다."""
+    is_upper = today_change_pct >= 29.0
+    upper_date = candles[-1]["date"] if (is_upper and candles) else ""
+    ret5d = 0.0
+
+    if len(candles) >= 2:
+        start_idx = max(1, len(candles) - lookback_days)
+        for i in range(start_idx, len(candles)):
+            prev_close = candles[i - 1]["close"]
+            cur_close = candles[i]["close"]
+            if prev_close > 0:
+                pct = ((cur_close - prev_close) / prev_close) * 100.0
+                if pct >= 29.0:
+                    is_upper = True
+                    upper_date = candles[i]["date"]
+        base_idx = max(0, len(candles) - 1 - lookback_days)
+        base_close = candles[base_idx]["close"]
+        last_close = candles[-1]["close"]
+        if base_close > 0:
+            ret5d = ((last_close - base_close) / base_close) * 100.0
+
+    is_top_gainer = is_upper or (today_change_pct >= 15.0) or (ret5d >= 20.0)
+    return is_upper, is_top_gainer, upper_date, round(ret5d, 2)
 
 
 def fetch_trend(code, page_size=40):
@@ -199,7 +208,7 @@ def calc_z_score(success_count, total_count, p0=0.50):
 
 
 def summarize_low52_event_window(candles, trend, low_idx):
-    """52주 최저가 시점(low_idx) 전(-5~-1일), 당일(0), 후(+1~+5일) 수급 및 통계 확률 집계."""
+    """52주 최저가 시점(low_idx) 전(-5~-1일)과 당일·후(0~+5일) 외인·기관 수급 전환 통계를 집계한다."""
     if not candles or not trend or low_idx < 0 or low_idx >= len(candles):
         return None
 
@@ -250,12 +259,21 @@ def summarize_low52_event_window(candles, trend, low_idx):
     post_f_rate = (post_f_days / post_cnt) * 100.0 if post_cnt else 0.0
     post_i_rate = (post_i_days / post_cnt) * 100.0 if post_cnt else 0.0
 
-    pre_intensity = ((pre_f_net + pre_i_net) / pre_vol) * 100.0 if pre_vol > 0 else 0.0
-    post_intensity = ((post_f_net + post_i_net) / post_vol) * 100.0 if post_vol > 0 else 0.0
+    pre_f_int = (pre_f_net / pre_vol) * 100.0 if pre_vol > 0 else 0.0
+    pre_i_int = (pre_i_net / pre_vol) * 100.0 if pre_vol > 0 else 0.0
+    post_f_int = (post_f_net / post_vol) * 100.0 if post_vol > 0 else 0.0
+    post_i_int = (post_i_net / post_vol) * 100.0 if post_vol > 0 else 0.0
+
+    pre_dual_int = ((pre_f_net + pre_i_net) / pre_vol) * 100.0 if pre_vol > 0 else 0.0
+    post_dual_int = ((post_f_net + post_i_net) / post_vol) * 100.0 if post_vol > 0 else 0.0
+
+    # 최저가 이후 경과 거래일 (최근 15거래일 이내인지 여부로 상승 전환 시점 근접성 측정)
+    days_since_low = max(0, (len(candles) - 1) - low_idx)
 
     return {
         "preDays": pre_cnt,
         "postDays": post_cnt,
+        "daysSinceLow": days_since_low,
         "preForeignBuyDays": pre_f_days,
         "preInstBuyDays": pre_i_days,
         "preForeignRate": round(pre_f_rate, 1),
@@ -266,9 +284,11 @@ def summarize_low52_event_window(candles, trend, low_idx):
         "postInstRate": round(post_i_rate, 1),
         "deltaForeignRate": round(post_f_rate - pre_f_rate, 1),
         "deltaInstRate": round(post_i_rate - pre_i_rate, 1),
-        "preDualIntensity": round(pre_intensity, 2),
-        "postDualIntensity": round(post_intensity, 2),
-        "deltaDualIntensity": round(post_intensity - pre_intensity, 2),
+        "deltaForeignIntensity": round(post_f_int - pre_f_int, 2),
+        "deltaInstIntensity": round(post_i_int - pre_i_int, 2),
+        "preDualIntensity": round(pre_dual_int, 2),
+        "postDualIntensity": round(post_dual_int, 2),
+        "deltaDualIntensity": round(post_dual_int - pre_dual_int, 2),
     }
 
 
@@ -309,9 +329,11 @@ def main():
             return None
 
         pct_from_low = round(((stock["price"] - low52_price) / low52_price) * 100, 2)
-        recent_upper, upper_date = has_recent_upper_limit(candles, stock["changePct"], UPPER_LOOKBACK_DAYS)
+        is_upper, is_top_gainer, upper_date, ret5d = inspect_surge_status(
+            candles, stock["changePct"], UPPER_LOOKBACK_DAYS
+        )
 
-        if not recent_upper and pct_from_low > 25.0:
+        if not is_top_gainer and pct_from_low > 25.0:
             return None
 
         vol10 = sum(c["vol"] for c in candles[-10:]) or 1
@@ -323,8 +345,10 @@ def main():
             "low52Price": int(low52_price),
             "low52Date": f"{low52_date[:4]}.{low52_date[4:6]}.{low52_date[6:8]}",
             "pctFromLow": pct_from_low,
-            "isUpperLimit": recent_upper,
+            "isUpperLimit": is_upper,
+            "isTopGainer": is_top_gainer,
             "upperDate": upper_date,
+            "ret5d": ret5d,
             "vol10": vol10,
             "sparkline": sparkline,
         }
@@ -351,6 +375,7 @@ def main():
                     "price": stock["price"],
                     "changePct": stock["changePct"],
                     "isUpperLimit": meta["isUpperLimit"],
+                    "isTopGainer": meta["isTopGainer"],
                     "isSpac": stock["isSpac"],
                     "isPreferred": stock["isPreferred"],
                     "sparkline": sparkline,
@@ -388,10 +413,12 @@ def main():
             "market": stock["market"],
             "price": stock["price"],
             "changePct": stock["changePct"],
+            "ret5d": meta["ret5d"],
             "low52Price": meta["low52Price"],
             "low52Date": meta["low52Date"],
             "pctFromLow": meta["pctFromLow"],
             "isUpperLimit": meta["isUpperLimit"],
+            "isTopGainer": meta["isTopGainer"],
             "isSpac": stock["isSpac"],
             "isPreferred": stock["isPreferred"],
             "upperDate": meta["upperDate"],
@@ -420,9 +447,9 @@ def main():
                 raw_records.append(res)
 
     upper_samples = [x for x in raw_records if x["isUpperLimit"]]
-    # 통계 기준선은 보통주 상한가 표본 우선 사용 (스팩·우선주 왜곡 방지)
-    common_upper = [x for x in upper_samples if not x["isSpac"] and not x["isPreferred"]]
-    stat_basis = common_upper if common_upper else upper_samples
+    surge_pool = [x for x in raw_records if x["isTopGainer"]]
+    common_surge = [x for x in surge_pool if not x["isSpac"] and not x["isPreferred"]]
+    stat_basis = common_surge if common_surge else (surge_pool if surge_pool else upper_samples)
     win_samples = [x["eventWindow"] for x in stat_basis if x.get("eventWindow")]
 
     ref_f_prob = (
@@ -452,9 +479,9 @@ def main():
 
     pre_f_z = calc_z_score(pre_f_days_sum, pre_days_sum, p0=0.50) if pre_days_sum else 0.0
     pre_i_z = calc_z_score(pre_i_days_sum, pre_days_sum, p0=0.50) if pre_days_sum else 0.0
-    pre_combined_z = round((pre_f_z + pre_i_z) / 2.0, 2)
-    pre_combined_rate = round((pre_f_rate_avg + pre_i_rate_avg) / 2.0, 1)
-    pre_lift_pct = round(pre_combined_rate - 50.0, 1)
+    pre_fi_z = round((pre_f_z + pre_i_z) / 2.0, 2)
+    pre_fi_rate = round((pre_f_rate_avg + pre_i_rate_avg) / 2.0, 1)
+    pre_lift_pct = round(pre_fi_rate - 50.0, 1)
 
     ref_post_f_rate = (
         sum(w["postForeignRate"] for w in win_samples) / len(win_samples)
@@ -464,21 +491,40 @@ def main():
         sum(w["postInstRate"] for w in win_samples) / len(win_samples)
         if win_samples else ref_i_prob
     )
-    ref_delta_int = (
-        sum(w["deltaDualIntensity"] for w in win_samples) / len(win_samples)
+    ref_delta_f_int = (
+        sum(w["deltaForeignIntensity"] for w in win_samples) / len(win_samples)
         if win_samples else 0.0
     )
+    ref_delta_i_int = (
+        sum(w["deltaInstIntensity"] for w in win_samples) / len(win_samples)
+        if win_samples else 0.0
+    )
+    ref_delta_int = round((ref_delta_f_int + ref_delta_i_int) / 2.0, 2)
 
     def calc_match_score(item):
-        prob_sim = max(0.0, 100.0 - abs(item["foreignProbPct"] - ref_f_prob)) * 0.20 + max(
-            0.0, 100.0 - abs(item["instProbPct"] - ref_i_prob)
-        ) * 0.20
-        intensity_term = min(max(item["dualIntensityPct"], -5.0), 12.0) * 2.2
+        # 외인·기관 10일 순매수 확률 및 강도 매칭
+        prob_sim = (
+            max(0.0, 100.0 - abs(item["foreignProbPct"] - ref_f_prob)) * 0.22
+            + max(0.0, 100.0 - abs(item["instProbPct"] - ref_i_prob)) * 0.18
+        )
+        # 외인·기관 수급 강도 (외인 비중 약간 우위)
+        weighted_intensity = (item["foreignIntensityPct"] * 0.6) + (item["instIntensityPct"] * 0.4)
+        intensity_term = min(max(weighted_intensity, -5.0), 12.0) * 2.4
+
+        # 52주 저점 대비 위치 + 상승 전환 시점 근접성(저점 이후 0~15거래일 이내 가산)
         proximity_term = max(0.0, 25.0 - max(0.0, item["pctFromLow"])) * 0.65
-        recent5_term = ((item["foreignBuyDays5"] + item["instBuyDays5"]) / 10.0) * 8.0
+        days_since = (item.get("eventWindow") or {}).get("daysSinceLow", 20)
+        timing_term = max(0.0, 15.0 - min(days_since, 15)) * 0.8
+
+        # 최근 5일 외인·기관 순매수일 및 동반 순매수 + 표본 저점 전 외인 유의미성 반영
+        recent5_term = ((item["foreignBuyDays5"] * 1.2 + item["instBuyDays5"] * 0.8) / 10.0) * 8.5
         dual_buy_term = item["bothBuyDays10"] * 2.0
-        pre_sig_bonus = max(0.0, min(pre_combined_z, 3.0)) * 2.5 if pre_combined_rate >= 50.0 else 0.0
-        return round(prob_sim + intensity_term + proximity_term + recent5_term + dual_buy_term + pre_sig_bonus, 1)
+        pre_f_sig_bonus = max(0.0, min(pre_f_z, 3.0)) * 2.5 if pre_f_rate_avg >= 50.0 else 0.0
+
+        return round(
+            prob_sim + intensity_term + proximity_term + timing_term + recent5_term + dual_buy_term + pre_f_sig_bonus,
+            1,
+        )
 
     for rec in raw_records:
         rec["score"] = calc_match_score(rec)
@@ -495,21 +541,22 @@ def main():
         "upperLookbackDays": UPPER_LOOKBACK_DAYS,
         "totalScanned": len(stocks),
         "upperLimitCount": len(upper_samples),
-        "commonUpperCount": len(common_upper),
+        "surgeSampleCount": len(stat_basis),
+        "commonUpperCount": len([x for x in upper_samples if not x["isSpac"] and not x["isPreferred"]]),
         "candidateCount": len(candidates),
         "upperAvgForeignProb": round(ref_f_prob, 1),
         "upperAvgInstProb": round(ref_i_prob, 1),
         "upperAvgDualIntensity": round(ref_dual_int, 2),
         "low52PreForeignRate": round(pre_f_rate_avg, 1),
         "low52PreInstRate": round(pre_i_rate_avg, 1),
-        "low52PreCombinedRate": pre_combined_rate,
+        "low52PreCombinedRate": pre_fi_rate,
         "low52PreLiftPct": pre_lift_pct,
         "low52PreForeignZ": pre_f_z,
         "low52PreInstZ": pre_i_z,
-        "low52PreCombinedZ": pre_combined_z,
+        "low52PreCombinedZ": pre_fi_z,
         "low52PostForeignRate": round(ref_post_f_rate, 1),
         "low52PostInstRate": round(ref_post_i_rate, 1),
-        "low52DeltaIntensity": round(ref_delta_int, 2),
+        "low52DeltaIntensity": ref_delta_int,
     }
 
     payload = {
@@ -522,8 +569,8 @@ def main():
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
     print(
-        f"[INFO] Saved {OUT_PATH} (upper={len(upper_samples)}, common_upper={len(common_upper)}, "
-        f"candidates={len(candidates)})"
+        f"[INFO] Saved {OUT_PATH} (upper={len(upper_samples)}, surge_basis={len(stat_basis)}, "
+        f"candidates={len(candidates)}, preF={round(pre_f_rate_avg,1)}%, preFZ={pre_f_z})"
     )
 
 
