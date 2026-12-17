@@ -408,6 +408,7 @@ def main():
 
         f_buy_days5 = sum(1 for r in recent5 if r["foreign"] > 0)
         i_buy_days5 = sum(1 for r in recent5 if r["inst"] > 0)
+        both_buy_days5 = sum(1 for r in recent5 if r["foreign"] > 0 and r["inst"] > 0)
 
         f_net10 = sum(r["foreign"] for r in recent10)
         i_net10 = sum(r["inst"] for r in recent10)
@@ -448,6 +449,7 @@ def main():
             "instProbPct": i_prob10,
             "foreignBuyDays5": f_buy_days5,
             "instBuyDays5": i_buy_days5,
+            "bothBuyDays5": both_buy_days5,
             "foreignNet5": f_net5,
             "instNet5": i_net5,
             "foreignNet10": f_net10,
@@ -477,7 +479,7 @@ def main():
 
     ref_f_prob = (
         sum(x["foreignProbPct"] for x in stat_basis) / len(stat_basis)
-        if stat_basis else 50.0
+        if stat_basis else 55.0
     )
     ref_i_prob = (
         sum(x["instProbPct"] for x in stat_basis) / len(stat_basis)
@@ -527,30 +529,59 @@ def main():
         sum(w["low52StrengthScore"] for w in win_samples) / len(win_samples), 1
     ) if win_samples else 50.0
 
-    def calc_match_score(item):
-        prob_sim = (
-            max(0.0, 100.0 - abs(item["foreignProbPct"] - ref_f_prob)) * 0.22
-            + max(0.0, 100.0 - abs(item["instProbPct"] - ref_i_prob)) * 0.18
+    def calc_optimal_scores(item):
+        """상승 확률 지수(0~100)와 종합 랭킹 점수를 산출한다."""
+        ew = item.get("eventWindow") or {}
+        has_ew = bool(ew and ew.get("preDays", 0) > 0)
+
+        # 1) 저점 전(D-5~D-1) 외인·기관 선제 순매수 점수 (최대 26점)
+        if has_ew:
+            pre_f = ew.get("preForeignRate", 50.0)
+            pre_i = ew.get("preInstRate", 50.0)
+            pre_f_z_item = ew.get("preForeignZ", 0.0)
+            pre_flow_score = (pre_f * 0.16) + (pre_i * 0.08) + max(-1.0, min(pre_f_z_item, 2.5)) * 2.4
+        else:
+            pre_flow_score = 8.0
+
+        # 2) 10일 외인·기관 매집 신뢰도 + 기준 표본 유사도 (최대 28점)
+        f10 = item["foreignProbPct"]
+        i10 = item["instProbPct"]
+        sim_f = max(0.0, 100.0 - abs(f10 - ref_f_prob)) * 0.11
+        sim_i = max(0.0, 100.0 - abs(i10 - ref_i_prob)) * 0.07
+        acc_score = (f10 * 0.06) + (i10 * 0.04) + sim_f + sim_i
+
+        # 3) 거래량 대비 순매수 강도 (최대 22점)
+        weighted_int = (item["foreignIntensityPct"] * 0.65) + (item["instIntensityPct"] * 0.35)
+        int_score = min(max((weighted_int + 3.0) * 1.4, 0.0), 22.0)
+
+        # 4) 최근 5일 순매수 가속도 + 동반 매수 (최대 14점)
+        accel_score = (
+            ((item["foreignBuyDays5"] * 1.3 + item["instBuyDays5"] * 0.7) / 10.0) * 10.0
+            + item.get("bothBuyDays5", 0) * 1.0
         )
-        weighted_intensity = (item["foreignIntensityPct"] * 0.6) + (item["instIntensityPct"] * 0.4)
-        intensity_term = min(max(weighted_intensity, -5.0), 12.0) * 2.4
 
-        proximity_term = max(0.0, 25.0 - max(0.0, item["pctFromLow"])) * 0.65
-        days_since = (item.get("eventWindow") or {}).get("daysSinceLow", 20)
-        timing_term = max(0.0, 15.0 - min(days_since, 15)) * 0.8
+        # 5) 52주 저점 대비 이격 구간(0~15% 우대, 15~25% 점감, 최대 10점)
+        pct_low = max(0.0, float(item["pctFromLow"]))
+        if pct_low <= 15.0:
+            low_zone_score = 10.0 - (pct_low / 15.0) * 2.5
+        else:
+            low_zone_score = max(0.0, 7.5 - ((pct_low - 15.0) / 10.0) * 6.5)
 
-        recent5_term = ((item["foreignBuyDays5"] * 1.2 + item["instBuyDays5"] * 0.8) / 10.0) * 8.5
-        dual_buy_term = item["bothBuyDays10"] * 2.0
-        strength_sim = max(0.0, 100.0 - abs(item.get("low52StrengthScore", 50.0) - ref_strength_avg)) * 0.12
-        pre_f_sig_bonus = max(0.0, min(pre_f_z, 3.0)) * 2.5 if pre_f_rate_avg >= 50.0 else 0.0
-
-        return round(
-            prob_sim + intensity_term + proximity_term + timing_term + recent5_term + dual_buy_term + strength_sim + pre_f_sig_bonus,
+        up_prob_index = round(
+            min(100.0, max(0.0, pre_flow_score + acc_score + int_score + accel_score + low_zone_score)),
             1,
         )
 
+        days_since = ew.get("daysSinceLow", 20) if has_ew else 20
+        timing_bonus = max(0.0, 15.0 - min(days_since, 15)) * 0.6
+        pattern_bonus = max(0.0, min(pre_f_z, 3.0)) * 2.0 if pre_f_rate_avg >= 50.0 else 0.0
+        total_score = round(up_prob_index + timing_bonus + pattern_bonus, 1)
+        return up_prob_index, total_score
+
     for rec in raw_records:
-        rec["score"] = calc_match_score(rec)
+        up_idx, tot_score = calc_optimal_scores(rec)
+        rec["upwardProbIndex"] = up_idx
+        rec["score"] = tot_score
 
     upper_only.sort(key=lambda x: x["score"], reverse=True)
     sample_list = upper_only + extra5_only
@@ -598,7 +629,7 @@ def main():
         json.dump(payload, f, ensure_ascii=False, indent=2)
     print(
         f"[INFO] Saved {OUT_PATH} (upper={len(upper_only)}, extra5={len(extra5_only)}, "
-        f"candidates={len(candidates)}, avgLow52Strength={ref_strength_avg})"
+        f"candidates={len(candidates)}, preF={round(pre_f_rate_avg,1)}%)"
     )
 
 
