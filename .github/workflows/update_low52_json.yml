@@ -1,1 +1,35 @@
+name: Update 52W Low Signal JSON
 
+on:
+  schedule:
+    - cron: "20 11 * * 1-5" # 평일 20:20 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Build low52_signals.json
+        run: python scripts/build_low52_json.py
+
+      - name: Commit and push JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/low52_signals.json
+          git diff --staged --quiet || git commit -m "chore: update data/low52_signals.json"
+          git push
