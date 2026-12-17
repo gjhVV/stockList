@@ -19,6 +19,7 @@ HEADERS = {
 OUT_PATH = os.path.join("data", "low52_signals.json")
 UPPER_LOOKBACK_DAYS = 5
 TOP_SURGE_EXTRA_COUNT = 5
+TREND_HISTORY_SIZE = 260  # 약 1년치 일별 수급 확보 (과거 52주 최저가 D-5~D-1 매칭용)
 
 
 def build_session(pool_size=40):
@@ -57,7 +58,7 @@ def classify_stock_type(code, name):
     return is_spac, is_preferred
 
 
-def fetch_json(url, timeout=5):
+def fetch_json(url, timeout=6):
     resp = SESSION.get(url, timeout=timeout)
     resp.raise_for_status()
     return resp.json()
@@ -65,7 +66,7 @@ def fetch_json(url, timeout=5):
 
 def fetch_market_page(market, page, page_size=100):
     url = f"https://m.stock.naver.com/api/stocks/marketValue/{market}?page={page}&pageSize={page_size}"
-    data = fetch_json(url, timeout=5)
+    data = fetch_json(url, timeout=6)
     rows = []
     for s in data.get("stocks", []):
         if s.get("stockEndType") and s.get("stockEndType") != "stock":
@@ -137,15 +138,15 @@ def fetch_1y_candles(code, start_str, end_str):
     }
     url = f"https://api.stock.naver.com/chart/domestic/item/{code}/day?{urlencode(params)}"
     try:
-        data = fetch_json(url, timeout=5)
+        data = fetch_json(url, timeout=6)
         rows = data if isinstance(data, list) else data.get("priceInfos", [])
         candles = []
         for r in rows:
-            dt = str(r.get("localDate") or r.get("date") or "").strip()
+            dt = re.sub(r"\D", "", str(r.get("localDate") or r.get("date") or ""))[:8]
             close = parse_num(r.get("closePrice") or r.get("close"))
             low = parse_num(r.get("lowPrice") or r.get("low") or close)
             vol = parse_num(r.get("accumulatedTradingVolume") or r.get("volume"))
-            if dt and close > 0:
+            if len(dt) == 8 and close > 0:
                 candles.append({"date": dt, "close": close, "low": low, "vol": vol})
         return candles
     except Exception:
@@ -176,15 +177,15 @@ def inspect_upper_and_return(candles, today_change_pct, lookback_days=UPPER_LOOK
     return is_upper, upper_date, round(ret5d, 2)
 
 
-def fetch_trend(code, page_size=40):
+def fetch_trend(code, page_size=TREND_HISTORY_SIZE):
     url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize={page_size}&page=1"
     try:
-        data = fetch_json(url, timeout=5)
+        data = fetch_json(url, timeout=6)
         items = data if isinstance(data, list) else data.get("trends", data.get("items", []))
         rows = []
         for r in items:
-            dt = str(r.get("bizdate") or r.get("localTradedAt") or "").strip()
-            if not dt:
+            dt = re.sub(r"\D", "", str(r.get("bizdate") or r.get("localTradedAt") or ""))[:8]
+            if len(dt) != 8:
                 continue
             f_buy = int(parse_num(r.get("foreignerPureBuyQuant")))
             i_buy = int(parse_num(r.get("organPureBuyQuant")))
@@ -383,7 +384,7 @@ def main():
         code = stock["code"]
         prev = prev_map.get(code) or {}
         sparkline = meta["sparkline"] or prev.get("sparkline") or []
-        trend = fetch_trend(code, page_size=40)
+        trend = fetch_trend(code, page_size=TREND_HISTORY_SIZE)
 
         if len(trend) < 5:
             if prev:
@@ -530,11 +531,9 @@ def main():
     ) if win_samples else 50.0
 
     def calc_optimal_scores(item):
-        """상승 확률 지수(0~100)와 종합 랭킹 점수를 산출한다."""
         ew = item.get("eventWindow") or {}
         has_ew = bool(ew and ew.get("preDays", 0) > 0)
 
-        # 1) 저점 전(D-5~D-1) 외인·기관 선제 순매수 점수 (최대 26점)
         if has_ew:
             pre_f = ew.get("preForeignRate", 50.0)
             pre_i = ew.get("preInstRate", 50.0)
@@ -543,24 +542,20 @@ def main():
         else:
             pre_flow_score = 8.0
 
-        # 2) 10일 외인·기관 매집 신뢰도 + 기준 표본 유사도 (최대 28점)
         f10 = item["foreignProbPct"]
         i10 = item["instProbPct"]
         sim_f = max(0.0, 100.0 - abs(f10 - ref_f_prob)) * 0.11
         sim_i = max(0.0, 100.0 - abs(i10 - ref_i_prob)) * 0.07
         acc_score = (f10 * 0.06) + (i10 * 0.04) + sim_f + sim_i
 
-        # 3) 거래량 대비 순매수 강도 (최대 22점)
         weighted_int = (item["foreignIntensityPct"] * 0.65) + (item["instIntensityPct"] * 0.35)
         int_score = min(max((weighted_int + 3.0) * 1.4, 0.0), 22.0)
 
-        # 4) 최근 5일 순매수 가속도 + 동반 매수 (최대 14점)
         accel_score = (
             ((item["foreignBuyDays5"] * 1.3 + item["instBuyDays5"] * 0.7) / 10.0) * 10.0
             + item.get("bothBuyDays5", 0) * 1.0
         )
 
-        # 5) 52주 저점 대비 이격 구간(0~15% 우대, 15~25% 점감, 최대 10점)
         pct_low = max(0.0, float(item["pctFromLow"]))
         if pct_low <= 15.0:
             low_zone_score = 10.0 - (pct_low / 15.0) * 2.5
