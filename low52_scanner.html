@@ -45,7 +45,7 @@
         <div id="sumPreStat" class="text-[11px] text-slate-500 mt-0.5">-</div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 p-4">
-        <div class="text-xs text-slate-500">상승 표본 10일 확률 / 저점전후 강도</div>
+        <div class="text-xs text-slate-500">저점 당시 확률적 강도 평균</div>
         <div id="sumUpperStats" class="text-sm font-bold text-indigo-600 mt-1">-</div>
         <div id="sumUpperIntensity" class="text-[11px] text-slate-500 mt-0.5">-</div>
       </div>
@@ -60,7 +60,7 @@
       <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex rounded-lg bg-slate-100 p-1 text-xs">
           <button id="tabCandidates" class="px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs">저점 수급 유망 후보</button>
-          <button id="tabUpper" class="px-3 py-1.5 rounded-md font-medium text-slate-600">최근 상한가 표본</button>
+          <button id="tabUpper" class="px-3 py-1.5 rounded-md font-medium text-slate-600">최근 상한가 표본 (+상위5)</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -87,7 +87,7 @@
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[980px] text-[13px] tabular-nums">
+        <table class="w-full text-left border-collapse min-w-[1060px] text-[13px] tabular-nums">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
               <th data-sort="rank" class="sortable py-3 px-4 text-center w-16">
@@ -105,14 +105,14 @@
               <th data-sort="pctFromLow" class="sortable py-3 px-4 text-right">
                 52주 최저 / 이격 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
               </th>
+              <th data-sort="preLowProb" class="sortable py-3 px-4 text-center">
+                저점 전 확률 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
+              </th>
               <th data-sort="foreignProbPct" class="sortable py-3 px-4 text-center">
                 10일 순매수 확률 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
               </th>
-              <th data-sort="buyDays5" class="sortable py-3 px-4 text-center">
-                최근 5일 순매수일 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
-              </th>
-              <th data-sort="dualIntensityPct" class="sortable py-3 px-4 text-right">
-                10일 수급 강도 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
+              <th data-sort="low52Strength" class="sortable py-3 px-4 text-center">
+                저점 확률적 강도 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
               </th>
               <th data-sort="score" class="sortable py-3 px-4 text-center">
                 종합 점수 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
@@ -147,6 +147,18 @@
         (code.length === 6 && /^\d+$/.test(code) && code[5] !== "0") ||
         (code.length === 6 && /[KLMGH]$/.test(code))
       );
+    }
+
+    function getPreLowProb(item) {
+      const ew = item.eventWindow || {};
+      if (ew.preCombinedRate !== undefined) return Number(ew.preCombinedRate);
+      return ((Number(item.foreignProbPct || 0) + Number(item.instProbPct || 0)) / 2);
+    }
+
+    function getLow52Strength(item) {
+      if (item.low52StrengthScore !== undefined) return Number(item.low52StrengthScore);
+      const ew = item.eventWindow || {};
+      return Number(ew.low52StrengthScore || 0);
     }
 
     function calc1mChangePct(prices) {
@@ -197,9 +209,9 @@
         }
         case "price": return Number(item.price || 0);
         case "pctFromLow": return Number(item.pctFromLow || 0);
+        case "preLowProb": return getPreLowProb(item);
         case "foreignProbPct": return Number(item.foreignProbPct || 0) * 1000 + Number(item.instProbPct || 0);
-        case "buyDays5": return (Number(item.foreignBuyDays5 || 0) + Number(item.instBuyDays5 || 0)) * 100 + Number(item.foreignBuyDays5 || 0);
-        case "dualIntensityPct": return Number(item.dualIntensityPct || 0);
+        case "low52Strength": return getLow52Strength(item);
         case "score":
         default: return Number(item.score || 0);
       }
@@ -260,8 +272,17 @@
 
       tbody.innerHTML = filtered.map(({ item: s }, idx) => {
         const chColor = s.changePct > 0 ? "text-rose-600" : s.changePct < 0 ? "text-blue-600" : "text-slate-600";
-        const intColor = s.dualIntensityPct > 0 ? "text-rose-600" : s.dualIntensityPct < 0 ? "text-blue-600" : "text-slate-500";
+        const preProb = getPreLowProb(s);
+        const strength = getLow52Strength(s);
+        const ew = s.eventWindow || {};
+        const preDetail = (ew.preForeignRate !== undefined && ew.preInstRate !== undefined)
+          ? `외 ${ew.preForeignRate}% · 기 ${ew.preInstRate}%`
+          : `5일 외 ${s.foreignBuyDays5 ?? 0}/5 · 기 ${s.instBuyDays5 ?? 0}/5`;
+
         const tags = [];
+        if (!s.isUpperLimit && s.isTop5Surge) {
+          tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">상승상위</span>`);
+        }
         if (detectIsSpac(s)) tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200">스팩</span>`);
         if (detectIsPreferred(s)) tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">우선주</span>`);
 
@@ -285,13 +306,16 @@
               <div class="text-[11px] text-emerald-700 font-semibold">+${Number(s.pctFromLow || 0).toFixed(1)}% (${s.low52Date})</div>
             </td>
             <td class="py-3 px-4 text-center">
+              <div class="font-bold text-rose-600">${preProb.toFixed(1)}%</div>
+              <div class="text-[11px] text-slate-500">${preDetail}</div>
+            </td>
+            <td class="py-3 px-4 text-center">
               <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-xs font-bold">외 ${s.foreignProbPct}% (${s.foreignBuyDays10}일)</span>
               <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-xs font-bold ml-1">기 ${s.instProbPct}% (${s.instBuyDays10}일)</span>
             </td>
-            <td class="py-3 px-4 text-center text-xs font-semibold text-slate-700">
-              외 ${s.foreignBuyDays5 ?? 0}/5일 · 기 ${s.instBuyDays5 ?? 0}/5일
+            <td class="py-3 px-4 text-center">
+              <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">${strength.toFixed(1)}점</span>
             </td>
-            <td class="py-3 px-4 text-right font-bold ${intColor}">${s.dualIntensityPct > 0 ? "+" : ""}${Number(s.dualIntensityPct || 0).toFixed(2)}%</td>
             <td class="py-3 px-4 text-center">
               <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">${s.score}</span>
             </td>
@@ -307,18 +331,19 @@
         const sm = rawData.summary || {};
         document.getElementById("sumUpdatedAt").textContent = sm.updatedAt || "-";
         document.getElementById("sumSampleMeta").textContent =
-          `상한가 ${sm.upperLimitCount || 0} · 상승표본 ${sm.surgeSampleCount || 0}종목`;
+          `상한가 ${sm.upperLimitCount || 0} + 상승상위 ${sm.extraSurgeCount || 0}종목`;
 
         const preRate = sm.low52PreCombinedRate;
         document.getElementById("sumPreRate").textContent = preRate !== undefined ? `외·기 ${preRate}%` : "-";
         document.getElementById("sumPreStat").textContent =
           sm.low52PreForeignRate !== undefined
             ? `외 ${sm.low52PreForeignRate}% (z ${sm.low52PreForeignZ >= 0 ? "+" : ""}${sm.low52PreForeignZ}) · 기 ${sm.low52PreInstRate}%`
-            : "상승 표본 기준";
+            : "상한가+상위5 기준";
 
-        document.getElementById("sumUpperStats").textContent = `외 ${sm.upperAvgForeignProb || 0}% / 기 ${sm.upperAvgInstProb || 0}%`;
+        document.getElementById("sumUpperStats").textContent =
+          sm.low52AvgStrengthScore !== undefined ? `${sm.low52AvgStrengthScore}점` : "-";
         document.getElementById("sumUpperIntensity").textContent =
-          `저점전후 강도차 ${(sm.low52DeltaIntensity || 0) > 0 ? "+" : ""}${sm.low52DeltaIntensity || 0}%p`;
+          `10일 외 ${sm.upperAvgForeignProb || 0}% / 기 ${sm.upperAvgInstProb || 0}%`;
         render();
       } catch (e) {
         document.getElementById("tableBody").innerHTML = `
