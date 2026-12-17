@@ -40,7 +40,7 @@
         <div id="sumSampleMeta" class="text-[11px] text-slate-400 mt-0.5">-</div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 p-4">
-        <div class="text-xs text-slate-500">저점 전 외인·기관 순매수 (D-5~D-1)</div>
+        <div class="text-xs text-slate-500">저점 전 순매수 지수 (D-5~D-1)</div>
         <div id="sumPreRate" class="text-sm font-bold text-rose-600 mt-1">-</div>
         <div id="sumPreStat" class="text-[11px] text-slate-500 mt-0.5">-</div>
       </div>
@@ -106,10 +106,10 @@
                 52주 최저 / 이격 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
               </th>
               <th data-sort="preLowProb" class="sortable py-3 px-4 text-center min-w-[150px]">
-                저점 전 확률 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
+                저점 전 순매수일 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
               </th>
               <th data-sort="foreignProbPct" class="sortable py-3 px-4 text-center">
-                10일 순매수 확률 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
+                10일 순매수일 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
               </th>
               <th data-sort="low52Strength" class="sortable py-3 px-4 text-center">
                 저점 확률적 강도 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
@@ -149,16 +149,18 @@
       );
     }
 
-    function getPreLowProb(item) {
+    function getPreLowScore(item) {
       const ew = item.eventWindow;
-      if (ew && ew.preCombinedRate !== undefined && ew.preDays > 0) {
-        return Number(ew.preCombinedRate);
+      if (ew && Number(ew.preDays || 0) > 0) {
+        const fDays = Number(ew.preForeignBuyDays || 0);
+        const iDays = Number(ew.preInstBuyDays || 0);
+        return fDays + iDays;
       }
       return null;
     }
 
     function getLow52Strength(item) {
-      if (item.eventWindow && item.eventWindow.preDays > 0 && item.low52StrengthScore !== undefined) {
+      if (item.eventWindow && Number(item.eventWindow.preDays || 0) > 0 && item.low52StrengthScore !== undefined) {
         return Number(item.low52StrengthScore);
       }
       return null;
@@ -213,10 +215,10 @@
         case "price": return Number(item.price || 0);
         case "pctFromLow": return Number(item.pctFromLow || 0);
         case "preLowProb": {
-          const v = getPreLowProb(item);
+          const v = getPreLowScore(item);
           return v === null ? -1 : v;
         }
-        case "foreignProbPct": return Number(item.foreignProbPct || 0) * 1000 + Number(item.instProbPct || 0);
+        case "foreignProbPct": return Number(item.foreignBuyDays10 || 0) * 100 + Number(item.instBuyDays10 || 0);
         case "low52Strength": {
           const v = getLow52Strength(item);
           return v === null ? -1 : v;
@@ -281,19 +283,21 @@
 
       tbody.innerHTML = filtered.map(({ item: s }, idx) => {
         const chColor = s.changePct > 0 ? "text-rose-600" : s.changePct < 0 ? "text-blue-600" : "text-slate-600";
-        const preProb = getPreLowProb(s);
+        const preScore = getPreLowScore(s);
         const strength = getLow52Strength(s);
         const ew = s.eventWindow || {};
         const upIdx = s.upwardProbIndex !== undefined ? Number(s.upwardProbIndex).toFixed(1) : "-";
+        const fDays10 = Number(s.foreignBuyDays10 ?? 0);
+        const iDays10 = Number(s.instBuyDays10 ?? 0);
 
-        const preCellHtml = preProb !== null
-          ? `<div class="font-bold text-rose-600">${preProb.toFixed(1)}%</div>
-             <div class="text-[11px] text-slate-500 whitespace-nowrap">외 ${ew.preForeignRate}% · 기 ${ew.preInstRate}%</div>`
+        const preCellHtml = preScore !== null
+          ? `<div class="font-bold text-rose-600">${preScore}일</div>
+             <div class="text-[11px] text-slate-500 whitespace-nowrap">외 ${ew.preForeignBuyDays ?? 0}/${ew.preDays} · 기 ${ew.preInstBuyDays ?? 0}/${ew.preDays}</div>`
           : `<div class="font-bold text-slate-400">-</div>
              <div class="text-[11px] text-slate-400 whitespace-nowrap">수급 범위 밖</div>`;
 
         const strengthHtml = strength !== null
-          ? `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">${strength.toFixed(1)}점</span>`
+          ? `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">${strength.toFixed(1)}</span>`
           : `<span class="text-xs text-slate-400">-</span>`;
 
         const tags = [];
@@ -324,8 +328,8 @@
             </td>
             <td class="py-3 px-4 text-center whitespace-nowrap">${preCellHtml}</td>
             <td class="py-3 px-4 text-center whitespace-nowrap">
-              <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-xs font-bold">외 ${s.foreignProbPct}% (${s.foreignBuyDays10}일)</span>
-              <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-xs font-bold ml-1">기 ${s.instProbPct}% (${s.instBuyDays10}일)</span>
+              <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-xs font-bold">외 ${fDays10}/10</span>
+              <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-xs font-bold ml-1">기 ${iDays10}/10</span>
             </td>
             <td class="py-3 px-4 text-center">${strengthHtml}</td>
             <td class="py-3 px-4 text-center whitespace-nowrap">
@@ -347,16 +351,16 @@
           `상한가 ${sm.upperLimitCount || 0} + 상승상위 ${sm.extraSurgeCount || 0}종목`;
 
         const preRate = sm.low52PreCombinedRate;
-        document.getElementById("sumPreRate").textContent = preRate !== undefined ? `외·기 ${preRate}%` : "-";
+        document.getElementById("sumPreRate").textContent = preRate !== undefined ? `${preRate}` : "-";
         document.getElementById("sumPreStat").textContent =
           sm.low52PreForeignRate !== undefined
-            ? `외 ${sm.low52PreForeignRate}% (z ${sm.low52PreForeignZ >= 0 ? "+" : ""}${sm.low52PreForeignZ}) · 기 ${sm.low52PreInstRate}%`
+            ? `외 ${sm.low52PreForeignRate} (z ${sm.low52PreForeignZ >= 0 ? "+" : ""}${sm.low52PreForeignZ}) · 기 ${sm.low52PreInstRate}`
             : "상한가+상위5 기준";
 
         document.getElementById("sumUpperStats").textContent =
-          sm.low52AvgStrengthScore !== undefined ? `${sm.low52AvgStrengthScore}점` : "-";
+          sm.low52AvgStrengthScore !== undefined ? `${sm.low52AvgStrengthScore}` : "-";
         document.getElementById("sumUpperIntensity").textContent =
-          `10일 외 ${sm.upperAvgForeignProb || 0}% / 기 ${sm.upperAvgInstProb || 0}%`;
+          `10일 외 ${sm.upperAvgForeignProb || 0} / 기 ${sm.upperAvgInstProb || 0}`;
         render();
       } catch (e) {
         document.getElementById("tableBody").innerHTML = `
