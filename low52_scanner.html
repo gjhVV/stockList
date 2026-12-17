@@ -105,7 +105,7 @@
               <th data-sort="pctFromLow" class="sortable py-3 px-4 text-right">
                 52주 최저 / 이격 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
               </th>
-              <th data-sort="preLowProb" class="sortable py-3 px-4 text-center min-w-[140px]">
+              <th data-sort="preLowProb" class="sortable py-3 px-4 text-center min-w-[150px]">
                 저점 전 확률 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
               </th>
               <th data-sort="foreignProbPct" class="sortable py-3 px-4 text-center">
@@ -307,7 +307,7 @@
             <td class="py-3 px-4 text-center font-bold text-slate-500">${idx + 1}</td>
             <td class="py-3 px-4">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700">${s.name}</a>
+                <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700 whitespace-nowrap">${s.name}</a>
                 ${tags.join("")}
               </div>
               <div class="text-[11px] text-slate-400">${s.market} · ${s.code}</div>
@@ -321,7 +321,7 @@
               <div class="font-semibold text-slate-700">${Number(s.low52Price || 0).toLocaleString()}</div>
               <div class="text-[11px] text-emerald-700 font-semibold">+${Number(s.pctFromLow || 0).toFixed(1)}% (${s.low52Date})</div>
             </td>
-            <td class="py-3 px-4 text-center">${preCellHtml}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">${preCellHtml}</td>
             <td class="py-3 px-4 text-center whitespace-nowrap">
               <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-xs font-bold">외 ${s.foreignProbPct}% (${s.foreignBuyDays10}일)</span>
               <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-xs font-bold ml-1">기 ${s.instProbPct}% (${s.instBuyDays10}일)</span>
