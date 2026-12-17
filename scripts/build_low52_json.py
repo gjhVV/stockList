@@ -17,7 +17,7 @@ HEADERS = {
     "Referer": "https://m.stock.naver.com/",
 }
 OUT_PATH = os.path.join("data", "low52_signals.json")
-UPPER_LOOKBACK_DAYS = 5
+UPPER_LOOKBACK_DAYS = 1
 TOP_SURGE_EXTRA_COUNT = 5
 TREND_PAGE_SIZE = 60
 MAX_TREND_PAGES = 6
@@ -154,21 +154,12 @@ def fetch_1y_candles(code, start_str, end_str):
         return []
 
 
-def inspect_upper_and_return(candles, today_change_pct, lookback_days=UPPER_LOOKBACK_DAYS):
+def inspect_upper_and_return(candles, today_change_pct, lookback_days=5):
     is_upper = today_change_pct >= 29.0
     upper_date = candles[-1]["date"] if (is_upper and candles) else ""
     ret5d = 0.0
 
     if len(candles) >= 2:
-        start_idx = max(1, len(candles) - lookback_days)
-        for i in range(start_idx, len(candles)):
-            prev_close = candles[i - 1]["close"]
-            cur_close = candles[i]["close"]
-            if prev_close > 0:
-                pct = ((cur_close - prev_close) / prev_close) * 100.0
-                if pct >= 29.0:
-                    is_upper = True
-                    upper_date = candles[i]["date"]
         base_idx = max(0, len(candles) - 1 - lookback_days)
         base_close = candles[base_idx]["close"]
         last_close = candles[-1]["close"]
@@ -196,7 +187,6 @@ def _parse_trend_items(items, seen_dates, out_rows):
 
 
 def fetch_trend_for_low52(code, low52_date_str, candles):
-    """최근 10일 수급과 함께 low52_date_str 전후 수급을 확보한다."""
     all_rows = []
     seen_dates = set()
 
@@ -213,7 +203,6 @@ def fetch_trend_for_low52(code, low52_date_str, candles):
         if oldest_dt and low52_date_str and oldest_dt <= low52_date_str:
             break
 
-    # 과거 날짜가 페이지 조회에 잡히지 않은 경우 low52 이후 10거래일 시점을 bizdate로 직접 역조회
     if low52_date_str and not any(r["date"] <= low52_date_str for r in all_rows):
         anchor_dt = low52_date_str
         for idx, c in enumerate(candles):
@@ -376,9 +365,7 @@ def main():
             return None
 
         pct_from_low = round(((stock["price"] - low52_price) / low52_price) * 100, 2)
-        is_upper, upper_date, ret5d = inspect_upper_and_return(
-            candles, stock["changePct"], UPPER_LOOKBACK_DAYS
-        )
+        is_upper, upper_date, ret5d = inspect_upper_and_return(candles, stock["changePct"], 5)
 
         vol10 = sum(c["vol"] for c in candles[-10:]) or 1
         sparkline = [int(c["close"]) for c in candles[-20:] if c.get("close", 0) > 0]
@@ -402,8 +389,9 @@ def main():
             if meta:
                 scanned_meta.append(meta)
 
+    # 당일 상한가 제외 후 당일 등락률(changePct) 상위 5개 선정
     non_upper_pool = [m for m in scanned_meta if not m["isUpperLimit"]]
-    non_upper_pool.sort(key=lambda m: (m["ret5d"], m["stock"]["changePct"]), reverse=True)
+    non_upper_pool.sort(key=lambda m: m["stock"]["changePct"], reverse=True)
     top5_extra_codes = {m["stock"]["code"] for m in non_upper_pool[:TOP_SURGE_EXTRA_COUNT]}
 
     for m in scanned_meta:
@@ -508,7 +496,7 @@ def main():
 
     upper_only = [x for x in raw_records if x["isUpperLimit"]]
     extra5_only = [x for x in raw_records if not x["isUpperLimit"] and x.get("isTop5Surge")]
-    extra5_only.sort(key=lambda x: (x.get("ret5d", 0), x.get("changePct", 0)), reverse=True)
+    extra5_only.sort(key=lambda x: x.get("changePct", 0), reverse=True)
     extra5_only = extra5_only[:TOP_SURGE_EXTRA_COUNT]
 
     pattern_samples = upper_only + extra5_only
