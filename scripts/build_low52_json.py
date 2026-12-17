@@ -19,7 +19,8 @@ HEADERS = {
 OUT_PATH = os.path.join("data", "low52_signals.json")
 UPPER_LOOKBACK_DAYS = 5
 TOP_SURGE_EXTRA_COUNT = 5
-TREND_HISTORY_SIZE = 260  # 약 1년치 일별 수급 확보 (과거 52주 최저가 D-5~D-1 매칭용)
+TREND_PAGE_SIZE = 60
+MAX_TREND_PAGES = 6  # 최대 360거래일(약 1.5년)까지 페이지네이션 수집
 
 
 def build_session(pool_size=40):
@@ -177,24 +178,45 @@ def inspect_upper_and_return(candles, today_change_pct, lookback_days=UPPER_LOOK
     return is_upper, upper_date, round(ret5d, 2)
 
 
-def fetch_trend(code, page_size=TREND_HISTORY_SIZE):
-    url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize={page_size}&page=1"
-    try:
-        data = fetch_json(url, timeout=6)
+def fetch_trend_until_date(code, target_date_str):
+    """target_date_str(YYYYMMDD) 이전(최소 D-5)까지 페이지네이션으로 일별 수급을 확보한다."""
+    all_rows = []
+    seen_dates = set()
+
+    for page in range(1, MAX_TREND_PAGES + 1):
+        url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize={TREND_PAGE_SIZE}&page={page}"
+        try:
+            data = fetch_json(url, timeout=6)
+        except Exception:
+            break
+
         items = data if isinstance(data, list) else data.get("trends", data.get("items", []))
-        rows = []
+        if not items:
+            break
+
+        oldest_dt = None
         for r in items:
             dt = re.sub(r"\D", "", str(r.get("bizdate") or r.get("localTradedAt") or ""))[:8]
-            if len(dt) != 8:
+            if len(dt) != 8 or dt in seen_dates:
                 continue
+            seen_dates.add(dt)
+            if oldest_dt is None or dt < oldest_dt:
+                oldest_dt = dt
             f_buy = int(parse_num(r.get("foreignerPureBuyQuant")))
             i_buy = int(parse_num(r.get("organPureBuyQuant")))
             p_raw = r.get("individualPureBuyQuant")
             p_buy = int(parse_num(p_raw)) if p_raw is not None else -(f_buy + i_buy)
-            rows.append({"date": dt, "foreign": f_buy, "inst": i_buy, "indiv": p_buy})
-        return rows
-    except Exception:
-        return []
+            all_rows.append({"date": dt, "foreign": f_buy, "inst": i_buy, "indiv": p_buy})
+
+        # target_date보다 10일 이상 과거 데이터까지 확보했으면 중단
+        if oldest_dt and target_date_str and oldest_dt < target_date_str:
+            target_dt = datetime.strptime(target_date_str, "%Y%m%d")
+            cur_oldest_dt = datetime.strptime(oldest_dt, "%Y%m%d")
+            if (target_dt - cur_oldest_dt).days >= 12:
+                break
+
+    all_rows.sort(key=lambda x: x["date"], reverse=True)
+    return all_rows
 
 
 def calc_z_score(success_count, total_count, p0=0.50):
@@ -350,6 +372,7 @@ def main():
             "candles": candles,
             "lowIdx": low_idx,
             "low52Price": int(low52_price),
+            "low52DateRaw": low52_date,
             "low52Date": f"{low52_date[:4]}.{low52_date[4:6]}.{low52_date[6:8]}",
             "pctFromLow": pct_from_low,
             "isUpperLimit": is_upper,
@@ -384,7 +407,7 @@ def main():
         code = stock["code"]
         prev = prev_map.get(code) or {}
         sparkline = meta["sparkline"] or prev.get("sparkline") or []
-        trend = fetch_trend(code, page_size=TREND_HISTORY_SIZE)
+        trend = fetch_trend_until_date(code, meta["low52DateRaw"])
 
         if len(trend) < 5:
             if prev:
@@ -462,7 +485,7 @@ def main():
             "eventWindow": event_win,
         }
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=20) as ex:
         for res in ex.map(enrich_record, filtered_meta):
             if res and res["code"] not in seen_codes:
                 seen_codes.add(res["code"])
