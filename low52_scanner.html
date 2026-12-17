@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>페이증권 | 52주 저점 수급 확률·강도 프로토타입</title>
+  <title>페이증권 | 최적 상승 확률 저점 스크리너</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
@@ -24,7 +24,7 @@
       <div class="flex items-center gap-2.5">
         <div class="w-7 h-7 rounded-md bg-[#03c75a] flex items-center justify-center text-white font-black text-base">N</div>
         <span class="font-bold text-lg text-slate-900">페이증권</span>
-        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">외인·기관 52주 저점 수급</span>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">최적 상승 확률 로직</span>
       </div>
       <a href="./index.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
         ← 기존 연속 순매수 페이지
@@ -115,7 +115,7 @@
                 저점 확률적 강도 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
               </th>
               <th data-sort="score" class="sortable py-3 px-4 text-center">
-                종합 점수 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
+                상승확률 / 점수 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
               </th>
             </tr>
           </thead>
@@ -284,6 +284,7 @@
         const preProb = getPreLowProb(s);
         const strength = getLow52Strength(s);
         const ew = s.eventWindow || {};
+        const upIdx = s.upwardProbIndex !== undefined ? Number(s.upwardProbIndex).toFixed(1) : "-";
 
         const preCellHtml = preProb !== null
           ? `<div class="font-bold text-rose-600">${preProb.toFixed(1)}%</div>
@@ -327,8 +328,9 @@
               <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-xs font-bold ml-1">기 ${s.instProbPct}% (${s.instBuyDays10}일)</span>
             </td>
             <td class="py-3 px-4 text-center">${strengthHtml}</td>
-            <td class="py-3 px-4 text-center">
+            <td class="py-3 px-4 text-center whitespace-nowrap">
               <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">${s.score}</span>
+              <div class="text-[10px] text-slate-500 mt-0.5">상승확률 ${upIdx}</div>
             </td>
           </tr>`;
       }).join("");
