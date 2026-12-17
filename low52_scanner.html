@@ -74,7 +74,7 @@
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[920px] text-[13px] tabular-nums">
+        <table class="w-full text-left border-collapse min-w-[980px] text-[13px] tabular-nums">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
               <th data-sort="rank" class="sortable py-3 px-4 text-center w-16">
@@ -82,6 +82,9 @@
               </th>
               <th data-sort="name" class="sortable py-3 px-4">
                 종목명 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
+              </th>
+              <th data-sort="change1m" class="sortable py-3 px-4 text-center w-36">
+                1개월 추이 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
               </th>
               <th data-sort="price" class="sortable py-3 px-4 text-right">
                 현재가 <span class="sort-indicator ml-0.5 text-slate-300">↕</span>
@@ -104,7 +107,7 @@
             </tr>
           </thead>
           <tbody id="tableBody" class="divide-y divide-slate-100">
-            <tr><td colspan="8" class="py-12 text-center text-slate-400">data/low52_signals.json 로딩 중...</td></tr>
+            <tr><td colspan="9" class="py-12 text-center text-slate-400">data/low52_signals.json 로딩 중...</td></tr>
           </tbody>
         </table>
       </div>
@@ -117,16 +120,25 @@
     let sortKey = "score";
     let sortDir = "desc";
 
-    function renderMiniChartSvg(prices) {
-      if (!Array.isArray(prices) || prices.length < 2) {
-        return `<span class="inline-flex items-center justify-center w-[72px] h-[24px] rounded bg-slate-100 text-[10px] text-slate-400">차트없음</span>`;
+    function calc1mChangePct(prices) {
+      if (!Array.isArray(prices) || prices.length < 2) return null;
+      const first = Number(prices[0] || 0);
+      const last = Number(prices[prices.length - 1] || 0);
+      if (first <= 0 || last <= 0) return null;
+      return ((last - first) / first) * 100;
+    }
+
+    function renderMiniChartWithMetric(prices) {
+      const pct = calc1mChangePct(prices);
+      if (!Array.isArray(prices) || prices.length < 2 || pct === null) {
+        return `<div class="text-[11px] text-slate-400">-</div>`;
       }
-      const w = 72;
-      const h = 24;
+      const w = 96;
+      const h = 26;
       const min = Math.min(...prices);
       const max = Math.max(...prices);
       const range = max - min || 1;
-      const isUp = prices[prices.length - 1] >= prices[0];
+      const isUp = pct >= 0;
       const stroke = isUp ? "#ef4444" : "#3b82f6";
       const fill = isUp ? "rgba(239,68,68,0.12)" : "rgba(59,130,246,0.12)";
 
@@ -137,16 +149,23 @@
       });
 
       return `
-        <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="shrink-0 overflow-visible">
-          <polygon points="0,${h} ${pts.join(" ")} ${w},${h}" fill="${fill}"></polygon>
-          <polyline fill="none" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}"></polyline>
-        </svg>`;
+        <div class="flex flex-col items-center">
+          <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="overflow-visible">
+            <polygon points="0,${h} ${pts.join(" ")} ${w},${h}" fill="${fill}"></polygon>
+            <polyline fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}"></polyline>
+          </svg>
+          <span class="text-[10px] font-bold mt-0.5 ${isUp ? "text-rose-500" : "text-blue-500"}">1M ${isUp ? "+" : ""}${pct.toFixed(1)}%</span>
+        </div>`;
     }
 
     function getSortValue(item, originalIndex, key) {
       switch (key) {
         case "rank": return originalIndex;
         case "name": return String(item.name || "");
+        case "change1m": {
+          const pct = calc1mChangePct(item.sparkline);
+          return pct === null ? -999999 : pct;
+        }
         case "price": return Number(item.price || 0);
         case "pctFromLow": return Number(item.pctFromLow || 0);
         case "foreignProbPct": return Number(item.foreignProbPct || 0) * 1000 + Number(item.instProbPct || 0);
@@ -201,7 +220,7 @@
 
       const tbody = document.getElementById("tableBody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-12 text-center text-slate-400">조건에 해당하는 종목이 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-12 text-center text-slate-400">조건에 해당하는 종목이 없습니다.</td></tr>`;
         return;
       }
 
@@ -212,14 +231,10 @@
           <tr class="hover:bg-slate-50 transition">
             <td class="py-3 px-4 text-center font-bold text-slate-500">${idx + 1}</td>
             <td class="py-3 px-4">
-              <div class="flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700 truncate block">${s.name}</a>
-                  <div class="text-[11px] text-slate-400">${s.market} · ${s.code}</div>
-                </div>
-                ${renderMiniChartSvg(s.sparkline)}
-              </div>
+              <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700">${s.name}</a>
+              <div class="text-[11px] text-slate-400">${s.market} · ${s.code}</div>
             </td>
+            <td class="py-3 px-4 text-center">${renderMiniChartWithMetric(s.sparkline)}</td>
             <td class="py-3 px-4 text-right">
               <div class="font-bold text-slate-900">${Number(s.price || 0).toLocaleString()}</div>
               <div class="text-[11px] font-semibold ${chColor}">${s.changePct > 0 ? "+" : ""}${Number(s.changePct || 0).toFixed(2)}%</div>
@@ -256,7 +271,7 @@
         render();
       } catch (e) {
         document.getElementById("tableBody").innerHTML = `
-          <tr><td colspan="8" class="py-12 text-center text-rose-500">
+          <tr><td colspan="9" class="py-12 text-center text-rose-500">
             ${e.message} (GitHub Actions에서 <strong>Update 52W Low Signal JSON</strong>을 한 번 실행해 주세요.)
           </td></tr>`;
       }
