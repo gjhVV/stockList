@@ -1,1 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>페이증권 | 52주 저점 수급 확률·강도 프로토타입</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #f4f6f8;
+      color: #1e293b;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-md bg-[#03c75a] flex items-center justify-center text-white font-black text-base">N</div>
+        <span class="font-bold text-lg text-slate-900">페이증권</span>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">52주 저점 수급 프로토타입</span>
+      </div>
+      <a href="./index.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+        ← 기존 연속 순매수 페이지
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+    <!-- 요약 카드 -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-center tabular-nums">
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">기준 업데이트</div>
+        <div id="sumUpdatedAt" class="text-sm font-bold text-slate-900 mt-1">-</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">상한가 표본 (외인/기관 확률)</div>
+        <div id="sumUpperStats" class="text-sm font-bold text-rose-600 mt-1">-</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">상한가 평균 수급 강도</div>
+        <div id="sumUpperIntensity" class="text-sm font-bold text-indigo-600 mt-1">-</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">52주 저점 반등 후보</div>
+        <div id="sumCandidateCount" class="text-sm font-bold text-emerald-700 mt-1">-</div>
+      </div>
+    </section>
+
+    <!-- 탭 + 필터 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex rounded-lg bg-slate-100 p-1 text-xs">
+          <button id="tabCandidates" class="px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs">저점 수급 유망 후보</button>
+          <button id="tabUpper" class="px-3 py-1.5 rounded-md font-medium text-slate-600">오늘 상한가 표본</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="maxPctSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium">
+            <option value="10">52주 최저 대비 +10% 이내</option>
+            <option value="15" selected>52주 최저 대비 +15% 이내</option>
+            <option value="25">52주 최저 대비 +25% 이내</option>
+          </select>
+          <input id="searchBox" type="search" placeholder="종목명/코드 검색"
+            class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#03c75a]" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[820px] text-[13px] tabular-nums">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
+              <th class="py-3 px-4 text-center w-16">순위</th>
+              <th class="py-3 px-4">종목명</th>
+              <th class="py-3 px-4 text-right">현재가</th>
+              <th class="py-3 px-4 text-right">52주 최저 / 이격</th>
+              <th class="py-3 px-4 text-center">10일 순매수 확률 (외인/기관)</th>
+              <th class="py-3 px-4 text-right">외인+기관 수급 강도</th>
+              <th class="py-3 px-4 text-center">종합 점수</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100">
+            <tr><td colspan="7" class="py-12 text-center text-slate-400">data/low52_signals.json 로딩 중...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let rawData = { summary: {}, candidates: [], upperLimitSamples: [] };
+    let activeTab = "candidates";
+
+    function render() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const maxPct = Number(document.getElementById("maxPctSelect").value);
+      const list = activeTab === "candidates" ? (rawData.candidates || []) : (rawData.upperLimitSamples || []);
+
+      const filtered = list.filter((s) => {
+        if (activeTab === "candidates" && s.pctFromLow > maxPct) return false;
+        if (q && !s.name.toLowerCase().includes(q) && !s.code.includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("tableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">조건에 해당하는 종목이 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((s, idx) => {
+        const chColor = s.changePct > 0 ? "text-rose-600" : s.changePct < 0 ? "text-blue-600" : "text-slate-600";
+        const intColor = s.dualIntensityPct > 0 ? "text-rose-600" : s.dualIntensityPct < 0 ? "text-blue-600" : "text-slate-500";
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 text-center font-bold text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-4">
+              <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700">${s.name}</a>
+              <div class="text-[11px] text-slate-400">${s.market} · ${s.code}</div>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <div class="font-bold text-slate-900">${s.price.toLocaleString()}</div>
+              <div class="text-[11px] font-semibold ${chColor}">${s.changePct > 0 ? "+" : ""}${s.changePct.toFixed(2)}%</div>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <div class="font-semibold text-slate-700">${s.low52Price.toLocaleString()}</div>
+              <div class="text-[11px] text-emerald-700 font-semibold">+${s.pctFromLow.toFixed(1)}% (${s.low52Date})</div>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-xs font-bold">외 ${s.foreignProbPct}% (${s.foreignBuyDays10}일)</span>
+              <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-xs font-bold ml-1">기 ${s.instProbPct}% (${s.instBuyDays10}일)</span>
+            </td>
+            <td class="py-3 px-4 text-right font-bold ${intColor}">${s.dualIntensityPct > 0 ? "+" : ""}${s.dualIntensityPct.toFixed(2)}%</td>
+            <td class="py-3 px-4 text-center">
+              <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">${s.score}</span>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    async function load() {
+      try {
+        const res = await fetch("./data/low52_signals.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("JSON 파일이 아직 생성되지 않았습니다.");
+        rawData = await res.json();
+        const sm = rawData.summary || {};
+        document.getElementById("sumUpdatedAt").textContent = sm.updatedAt || "-";
+        document.getElementById("sumUpperStats").textContent = `${sm.upperLimitCount || 0}종목 (외 ${sm.upperAvgForeignProb || 0}% / 기 ${sm.upperAvgInstProb || 0}%)`;
+        document.getElementById("sumUpperIntensity").textContent = `${(sm.upperAvgDualIntensity || 0) > 0 ? "+" : ""}${sm.upperAvgDualIntensity || 0}%`;
+        document.getElementById("sumCandidateCount").textContent = `${sm.candidateCount || 0}종목`;
+        render();
+      } catch (e) {
+        document.getElementById("tableBody").innerHTML = `
+          <tr><td colspan="7" class="py-12 text-center text-rose-500">
+            ${e.message} (GitHub Actions에서 <strong>Update 52W Low Signal JSON</strong>을 한 번 실행해 주세요.)
+          </td></tr>`;
+      }
+    }
+
+    document.getElementById("tabCandidates").addEventListener("click", (e) => {
+      activeTab = "candidates";
+      e.target.className = "px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs";
+      document.getElementById("tabUpper").className = "px-3 py-1.5 rounded-md font-medium text-slate-600";
+      render();
+    });
+    document.getElementById("tabUpper").addEventListener("click", (e) => {
+      activeTab = "upper";
+      e.target.className = "px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs";
+      document.getElementById("tabCandidates").className = "px-3 py-1.5 rounded-md font-medium text-slate-600";
+      render();
+    });
+    document.getElementById("maxPctSelect").addEventListener("change", render);
+    document.getElementById("searchBox").addEventListener("input", render);
+
+    load();
+  </script>
+</body>
+</html>
