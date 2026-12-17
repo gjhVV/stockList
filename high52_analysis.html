@@ -1,1 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>페이증권 | 52주 최고가 종목 저점 역추적</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #f4f6f8;
+      color: #1e293b;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    th.sortable { cursor: pointer; user-select: none; transition: background-color 0.15s; }
+    th.sortable:hover { background-color: #eef2f6; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-md bg-[#03c75a] flex items-center justify-center text-white font-black text-base">N</div>
+        <span class="font-bold text-lg text-slate-900">페이증권</span>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">52주 최고가(최근3일) 저점 역추적</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./low52_scanner.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+          ← 52주 저점 스크리너
+        </a>
+        <a href="./index.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+          연속 순매수
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-center tabular-nums">
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">기준 업데이트 / 표본 수</div>
+        <div id="sumUpdatedAt" class="text-sm font-bold text-slate-900 mt-1">-</div>
+        <div id="sumCountMeta" class="text-[11px] text-slate-400 mt-0.5">-</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">저점 전 평균 순매수일 (D-5~D-1)</div>
+        <div id="sumPreDays" class="text-sm font-bold text-indigo-600 mt-1">-</div>
+        <div id="sumPreZ" class="text-[11px] text-slate-500 mt-0.5">-</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">저점 후 평균 순매수일 (D0~D+5)</div>
+        <div id="sumPostDays" class="text-sm font-bold text-rose-600 mt-1">-</div>
+        <div id="sumPostMeta" class="text-[11px] text-slate-500 mt-0.5">-</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">저점 → 최고가 평균 상승률</div>
+        <div id="sumAvgRally" class="text-sm font-bold text-emerald-700 mt-1">-</div>
+        <div id="sumVisibleCount" class="text-[11px] text-slate-400 mt-0.5">기본: 보통주만 표시</div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs font-semibold text-slate-600">
+          최근 3거래일 52주 최고가 도달 종목의 <span class="text-slate-900">52주 최저가 전후 외인·기관 수급 변화</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium cursor-pointer hover:bg-slate-100">
+            <input id="includeSpacChk" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>스팩·기업인수 포함</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium cursor-pointer hover:bg-slate-100">
+            <input id="includePrefChk" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>우선주(우) 포함</span>
+          </label>
+          <input id="searchBox" type="search" placeholder="종목명/코드 검색"
+            class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#03c75a]" />
+          <button id="resetSortBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 font-medium">
+            정렬 초기화
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[1100px] text-[13px] tabular-nums">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
+              <th data-sort="rank" class="sortable py-3 px-4 text-center w-14">순위 <span class="sort-indicator ml-0.5 text-emerald-700">▼</span></th>
+              <th data-sort="name" class="sortable py-3 px-4">종목명 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="change1m" class="sortable py-3 px-4 text-center w-36">1개월 추이 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="price" class="sortable py-3 px-4 text-right">현재가 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="high52Price" class="sortable py-3 px-4 text-right">52주 최고가 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="rallyPct" class="sortable py-3 px-4 text-right">52주 최저 / 상승률 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="preDays" class="sortable py-3 px-4 text-center min-w-[140px]">저점 전 (D-5~D-1) <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="postDays" class="sortable py-3 px-4 text-center min-w-[140px]">저점 후 (D0~D+5) <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="turnaroundScore" class="sortable py-3 px-4 text-center">수급 전환 점수 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100">
+            <tr><td colspan="9" class="py-12 text-center text-slate-400">data/high52_backtest.json 로딩 중...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let rawData = { summary: {}, items: [] };
+    let sortKey = "turnaroundScore";
+    let sortDir = "desc";
+
+    function detectIsSpac(item) {
+      if (typeof item.isSpac === "boolean") return item.isSpac;
+      return /(스팩|기업인수|SPAC)/i.test(String(item.name || ""));
+    }
+
+    function detectIsPreferred(item) {
+      if (typeof item.isPreferred === "boolean") return item.isPreferred;
+      const name = String(item.name || "").trim();
+      const code = String(item.code || "").trim().toUpperCase();
+      return (
+        /(\d*우[A-Z]?|우선주)$/.test(name) ||
+        (code.length === 6 && /^\d+$/.test(code) && code[5] !== "0") ||
+        (code.length === 6 && /[KLMGH]$/.test(code))
+      );
+    }
+
+    function calc1mChangePct(prices) {
+      if (!Array.isArray(prices) || prices.length < 2) return null;
+      const first = Number(prices[0] || 0);
+      const last = Number(prices[prices.length - 1] || 0);
+      if (first <= 0 || last <= 0) return null;
+      return ((last - first) / first) * 100;
+    }
+
+    function renderMiniChartWithMetric(prices) {
+      const pct = calc1mChangePct(prices);
+      if (!Array.isArray(prices) || prices.length < 2 || pct === null) {
+        return `<div class="text-[11px] text-slate-400">-</div>`;
+      }
+      const w = 96, h = 26;
+      const min = Math.min(...prices), max = Math.max(...prices);
+      const range = max - min || 1;
+      const isUp = pct >= 0;
+      const stroke = isUp ? "#ef4444" : "#3b82f6";
+      const fill = isUp ? "rgba(239,68,68,0.12)" : "rgba(59,130,246,0.12)";
+      const pts = prices.map((val, idx) => {
+        const x = ((idx / (prices.length - 1)) * w).toFixed(1);
+        const y = (h - 3 - ((val - min) / range) * (h - 6)).toFixed(1);
+        return `${x},${y}`;
+      });
+      return `
+        <div class="flex flex-col items-center">
+          <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="overflow-visible">
+            <polygon points="0,${h} ${pts.join(" ")} ${w},${h}" fill="${fill}"></polygon>
+            <polyline fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}"></polyline>
+          </svg>
+          <span class="text-[10px] font-bold mt-0.5 ${isUp ? "text-rose-500" : "text-blue-500"}">1M ${isUp ? "+" : ""}${pct.toFixed(1)}%</span>
+        </div>`;
+    }
+
+    function compareNullableNum(va, vb, dir) {
+      const aNull = va === null || va === undefined || Number.isNaN(va);
+      const bNull = vb === null || vb === undefined || Number.isNaN(vb);
+      if (aNull && bNull) return 0;
+      if (aNull) return 1;
+      if (bNull) return -1;
+      return (va - vb) * dir;
+    }
+
+    function getSortValue(item, idx, key) {
+      const ew = item.eventWindow;
+      switch (key) {
+        case "rank": return idx;
+        case "name": return String(item.name || "");
+        case "change1m": return calc1mChangePct(item.sparkline);
+        case "price": return Number(item.price || 0);
+        case "high52Price": return Number(item.high52Price || 0);
+        case "rallyPct": return Number(item.rallyPct || 0);
+        case "preDays":
+          return (ew && ew.preDays > 0) ? (Number(ew.preForeignBuyDays || 0) + Number(ew.preInstBuyDays || 0)) : null;
+        case "postDays":
+          return (ew && ew.postDays > 0) ? (Number(ew.postForeignBuyDays || 0) + Number(ew.postInstBuyDays || 0)) : null;
+        case "turnaroundScore":
+        default:
+          return ew ? Number(item.turnaroundScore || 0) : null;
+      }
+    }
+
+    function updateSortHeaders() {
+      document.querySelectorAll("th.sortable").forEach((th) => {
+        const key = th.dataset.sort;
+        const ind = th.querySelector(".sort-indicator");
+        if (!ind) return;
+        if (key === sortKey) {
+          ind.textContent = sortDir === "asc" ? "▲" : "▼";
+          ind.className = "sort-indicator ml-0.5 text-emerald-700";
+          th.classList.add("text-slate-900");
+        } else {
+          ind.textContent = "↕";
+          ind.className = "sort-indicator ml-0.5 text-slate-300";
+          th.classList.remove("text-slate-900");
+        }
+      });
+    }
+
+    function render() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const includeSpac = document.getElementById("includeSpacChk").checked;
+      const includePref = document.getElementById("includePrefChk").checked;
+
+      const filtered = (rawData.items || [])
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          if (!includeSpac && detectIsSpac(item)) return false;
+          if (!includePref && detectIsPreferred(item)) return false;
+          if (q && !String(item.name || "").toLowerCase().includes(q) && !String(item.code || "").includes(q)) return false;
+          return true;
+        });
+
+      const dir = sortDir === "asc" ? 1 : -1;
+      filtered.sort((a, b) => {
+        const va = getSortValue(a.item, a.idx, sortKey);
+        const vb = getSortValue(b.item, b.idx, sortKey);
+        if (sortKey === "name") return String(va).localeCompare(String(vb), "ko") * dir;
+        return compareNullableNum(va, vb, dir);
+      });
+
+      document.getElementById("sumVisibleCount").textContent = `표시: ${filtered.length}종목`;
+      updateSortHeaders();
+
+      const tbody = document.getElementById("tableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-12 text-center text-slate-400">조건에 해당하는 종목이 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(({ item: s }, idx) => {
+        const chColor = s.changePct > 0 ? "text-rose-600" : s.changePct < 0 ? "text-blue-600" : "text-slate-600";
+        const ew = s.eventWindow;
+
+        const preHtml = (ew && ew.preDays > 0)
+          ? `<div class="font-bold text-indigo-600">${ew.preForeignBuyDays + ew.preInstBuyDays}일</div>
+             <div class="text-[11px] text-slate-500 whitespace-nowrap">외 ${ew.preForeignBuyDays}/${ew.preDays} · 기 ${ew.preInstBuyDays}/${ew.preDays}</div>`
+          : `<div class="font-bold text-slate-400">-</div><div class="text-[11px] text-slate-400">수급 범위 밖</div>`;
+
+        const postHtml = (ew && ew.postDays > 0)
+          ? `<div class="font-bold text-rose-600">${ew.postForeignBuyDays + ew.postInstBuyDays}일</div>
+             <div class="text-[11px] text-slate-500 whitespace-nowrap">외 ${ew.postForeignBuyDays}/${ew.postDays} · 기 ${ew.postInstBuyDays}/${ew.postDays}</div>`
+          : `<div class="font-bold text-slate-400">-</div><div class="text-[11px] text-slate-400">수급 범위 밖</div>`;
+
+        const scoreHtml = ew
+          ? `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">${Number(s.turnaroundScore).toFixed(1)}</span>
+             <div class="text-[10px] text-slate-500 mt-0.5">Δ강도 ${ew.deltaDualIntensity >= 0 ? "+" : ""}${ew.deltaDualIntensity}</div>`
+          : `<span class="text-xs text-slate-400">-</span>`;
+
+        const tags = [];
+        if (detectIsSpac(s)) tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200">스팩</span>`);
+        if (detectIsPreferred(s)) tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">우선주</span>`);
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 text-center font-bold text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700 whitespace-nowrap">${s.name}</a>
+                ${tags.join("")}
+              </div>
+              <div class="text-[11px] text-slate-400">${s.market} · ${s.code}</div>
+            </td>
+            <td class="py-3 px-4 text-center">${renderMiniChartWithMetric(s.sparkline)}</td>
+            <td class="py-3 px-4 text-right">
+              <div class="font-bold text-slate-900">${Number(s.price || 0).toLocaleString()}</div>
+              <div class="text-[11px] font-semibold ${chColor}">${s.changePct > 0 ? "+" : ""}${Number(s.changePct || 0).toFixed(2)}%</div>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <div class="font-bold text-rose-600">${Number(s.high52Price || 0).toLocaleString()}</div>
+              <div class="text-[11px] text-slate-400">${s.high52Date}</div>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <div class="font-semibold text-slate-700">${Number(s.low52Price || 0).toLocaleString()} (${s.low52Date})</div>
+              <div class="text-[11px] text-emerald-700 font-bold">+${Number(s.rallyPct || 0).toFixed(1)}% · ${s.daysLowToHigh}거래일</div>
+            </td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">${preHtml}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">${postHtml}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">${scoreHtml}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    async function load() {
+      try {
+        const res = await fetch("./data/high52_backtest.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("data/high52_backtest.json 파일이 아직 생성되지 않았습니다.");
+        rawData = await res.json();
+        const sm = rawData.summary || {};
+        document.getElementById("sumUpdatedAt").textContent = sm.updatedAt || "-";
+        document.getElementById("sumCountMeta").textContent = `전체 ${sm.totalHigh52Count || 0} (수급매칭 ${sm.matchedWindowCount || 0})`;
+        document.getElementById("sumPreDays").textContent = `${sm.preAvgCombinedDays ?? "-"}일`;
+        document.getElementById("sumPreZ").textContent = `외국인 z ${sm.preForeignZ >= 0 ? "+" : ""}${sm.preForeignZ ?? 0}`;
+        document.getElementById("sumPostDays").textContent = `${sm.postAvgCombinedDays ?? "-"}일`;
+        document.getElementById("sumPostMeta").textContent = `외인 z ${sm.postForeignZ >= 0 ? "+" : ""}${sm.postForeignZ ?? 0} · Δ강도 ${sm.avgDeltaIntensity >= 0 ? "+" : ""}${sm.avgDeltaIntensity ?? 0}`;
+        document.getElementById("sumAvgRally").textContent = `+${sm.avgRallyPct ?? 0}%`;
+        render();
+      } catch (e) {
+        document.getElementById("tableBody").innerHTML = `<tr><td colspan="9" class="py-12 text-center text-rose-500">${e.message}</td></tr>`;
+      }
+    }
+
+    document.querySelectorAll("th.sortable").forEach((th) => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortDir = sortDir === "asc" ? "desc" : "asc";
+        else { sortKey = key; sortDir = key === "name" ? "asc" : "desc"; }
+        render();
+      });
+    });
+
+    document.getElementById("resetSortBtn").addEventListener("click", () => { sortKey = "turnaroundScore"; sortDir = "desc"; render(); });
+    document.getElementById("includeSpacChk").addEventListener("change", render);
+    document.getElementById("includePrefChk").addEventListener("change", render);
+    document.getElementById("searchBox").addEventListener("input", render);
+
+    load();
+  </script>
+</body>
+</html>
 
