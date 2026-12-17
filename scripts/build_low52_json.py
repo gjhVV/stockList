@@ -20,7 +20,7 @@ OUT_PATH = os.path.join("data", "low52_signals.json")
 UPPER_LOOKBACK_DAYS = 5
 TOP_SURGE_EXTRA_COUNT = 5
 TREND_PAGE_SIZE = 60
-MAX_TREND_PAGES = 6  # 최대 360거래일(약 1.5년)까지 페이지네이션 수집
+MAX_TREND_PAGES = 6
 
 
 def build_session(pool_size=40):
@@ -178,8 +178,25 @@ def inspect_upper_and_return(candles, today_change_pct, lookback_days=UPPER_LOOK
     return is_upper, upper_date, round(ret5d, 2)
 
 
-def fetch_trend_until_date(code, target_date_str):
-    """target_date_str(YYYYMMDD) 이전(최소 D-5)까지 페이지네이션으로 일별 수급을 확보한다."""
+def _parse_trend_items(items, seen_dates, out_rows):
+    oldest_dt = None
+    for r in items:
+        dt = re.sub(r"\D", "", str(r.get("bizdate") or r.get("localTradedAt") or ""))[:8]
+        if len(dt) != 8 or dt in seen_dates:
+            continue
+        seen_dates.add(dt)
+        if oldest_dt is None or dt < oldest_dt:
+            oldest_dt = dt
+        f_buy = int(parse_num(r.get("foreignerPureBuyQuant")))
+        i_buy = int(parse_num(r.get("organPureBuyQuant")))
+        p_raw = r.get("individualPureBuyQuant")
+        p_buy = int(parse_num(p_raw)) if p_raw is not None else -(f_buy + i_buy)
+        out_rows.append({"date": dt, "foreign": f_buy, "inst": i_buy, "indiv": p_buy})
+    return oldest_dt
+
+
+def fetch_trend_for_low52(code, low52_date_str, candles):
+    """최근 10일 수급과 함께 low52_date_str 전후 수급을 확보한다."""
     all_rows = []
     seen_dates = set()
 
@@ -189,31 +206,29 @@ def fetch_trend_until_date(code, target_date_str):
             data = fetch_json(url, timeout=6)
         except Exception:
             break
-
         items = data if isinstance(data, list) else data.get("trends", data.get("items", []))
         if not items:
             break
+        oldest_dt = _parse_trend_items(items, seen_dates, all_rows)
+        if oldest_dt and low52_date_str and oldest_dt <= low52_date_str:
+            break
 
-        oldest_dt = None
-        for r in items:
-            dt = re.sub(r"\D", "", str(r.get("bizdate") or r.get("localTradedAt") or ""))[:8]
-            if len(dt) != 8 or dt in seen_dates:
-                continue
-            seen_dates.add(dt)
-            if oldest_dt is None or dt < oldest_dt:
-                oldest_dt = dt
-            f_buy = int(parse_num(r.get("foreignerPureBuyQuant")))
-            i_buy = int(parse_num(r.get("organPureBuyQuant")))
-            p_raw = r.get("individualPureBuyQuant")
-            p_buy = int(parse_num(p_raw)) if p_raw is not None else -(f_buy + i_buy)
-            all_rows.append({"date": dt, "foreign": f_buy, "inst": i_buy, "indiv": p_buy})
-
-        # target_date보다 10일 이상 과거 데이터까지 확보했으면 중단
-        if oldest_dt and target_date_str and oldest_dt < target_date_str:
-            target_dt = datetime.strptime(target_date_str, "%Y%m%d")
-            cur_oldest_dt = datetime.strptime(oldest_dt, "%Y%m%d")
-            if (target_dt - cur_oldest_dt).days >= 12:
+    # 과거 날짜가 페이지 조회에 잡히지 않은 경우 low52 이후 10거래일 시점을 bizdate로 직접 역조회
+    if low52_date_str and not any(r["date"] <= low52_date_str for r in all_rows):
+        anchor_dt = low52_date_str
+        for idx, c in enumerate(candles):
+            if c["date"] == low52_date_str:
+                post_idx = min(len(candles) - 1, idx + 12)
+                anchor_dt = candles[post_idx]["date"]
                 break
+        url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=40&bizdate={anchor_dt}"
+        try:
+            data = fetch_json(url, timeout=6)
+            items = data if isinstance(data, list) else data.get("trends", data.get("items", []))
+            if items:
+                _parse_trend_items(items, seen_dates, all_rows)
+        except Exception:
+            pass
 
     all_rows.sort(key=lambda x: x["date"], reverse=True)
     return all_rows
@@ -407,7 +422,7 @@ def main():
         code = stock["code"]
         prev = prev_map.get(code) or {}
         sparkline = meta["sparkline"] or prev.get("sparkline") or []
-        trend = fetch_trend_until_date(code, meta["low52DateRaw"])
+        trend = fetch_trend_for_low52(code, meta["low52DateRaw"], meta["candles"])
 
         if len(trend) < 5:
             if prev:
