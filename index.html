@@ -92,6 +92,10 @@
             <button id="livePriceBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition">
               실시간 주가 조회
             </button>
+            <a href="./low52_scanner.html" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
+              52주 저점 수급 ↗
+            </a>
             <button id="pauseResumeBtn" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
               일시정지
             </button>
@@ -526,7 +530,6 @@
       return { streak, streakSum, sum5d, displayTotal };
     }
 
-    // 수급 행(trendRows)에서 확보된 종가 배열로 즉시 스파크라인용 데이터 구성
     function buildFallbackChartFromTrend(stock) {
       const rows = (stock.trendRows || []).filter((r) => r.close > 0).slice().reverse();
       if (rows.length >= 2) {
