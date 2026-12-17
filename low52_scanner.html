@@ -204,25 +204,28 @@
         </div>`;
     }
 
+    function compareNullableNum(va, vb, dir) {
+      const aNull = va === null || va === undefined || Number.isNaN(va);
+      const bNull = vb === null || vb === undefined || Number.isNaN(vb);
+      if (aNull && bNull) return 0;
+      if (aNull) return 1;
+      if (bNull) return -1;
+      return (va - vb) * dir;
+    }
+
     function getSortValue(item, originalIndex, key) {
       switch (key) {
         case "rank": return originalIndex;
         case "name": return String(item.name || "");
         case "change1m": {
           const pct = calc1mChangePct(item.sparkline);
-          return pct === null ? -999999 : pct;
+          return pct === null ? null : pct;
         }
         case "price": return Number(item.price || 0);
         case "pctFromLow": return Number(item.pctFromLow || 0);
-        case "preLowProb": {
-          const v = getPreLowScore(item);
-          return v === null ? -1 : v;
-        }
+        case "preLowProb": return getPreLowScore(item);
         case "foreignProbPct": return Number(item.foreignBuyDays10 || 0) * 100 + Number(item.instBuyDays10 || 0);
-        case "low52Strength": {
-          const v = getLow52Strength(item);
-          return v === null ? -1 : v;
-        }
+        case "low52Strength": return getLow52Strength(item);
         case "score":
         default: return Number(item.score || 0);
       }
@@ -266,10 +269,10 @@
       filtered.sort((a, b) => {
         const va = getSortValue(a.item, a.idx, sortKey);
         const vb = getSortValue(b.item, b.idx, sortKey);
-        if (typeof va === "string" || typeof vb === "string") {
+        if (sortKey === "name") {
           return String(va).localeCompare(String(vb), "ko") * dir;
         }
-        return (va - vb) * dir;
+        return compareNullableNum(va, vb, dir);
       });
 
       document.getElementById("sumCandidateCount").textContent = `${filtered.length}종목`;
