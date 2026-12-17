@@ -24,7 +24,7 @@
       <div class="flex items-center gap-2.5">
         <div class="w-7 h-7 rounded-md bg-[#03c75a] flex items-center justify-center text-white font-black text-base">N</div>
         <span class="font-bold text-lg text-slate-900">페이증권</span>
-        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">52주 저점 수급 프로토타입</span>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">외인·기관 52주 저점 수급</span>
       </div>
       <a href="./index.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
         ← 기존 연속 순매수 페이지
@@ -40,12 +40,12 @@
         <div id="sumSampleMeta" class="text-[11px] text-slate-400 mt-0.5">-</div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 p-4">
-        <div class="text-xs text-slate-500">저점 전 순매수 확률 (D-5~D-1)</div>
+        <div class="text-xs text-slate-500">저점 전 외인·기관 순매수 (D-5~D-1)</div>
         <div id="sumPreRate" class="text-sm font-bold text-rose-600 mt-1">-</div>
         <div id="sumPreStat" class="text-[11px] text-slate-500 mt-0.5">-</div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 p-4">
-        <div class="text-xs text-slate-500">상한가 표본 (10일 확률/강도)</div>
+        <div class="text-xs text-slate-500">상승 표본 10일 확률 / 저점전후 강도</div>
         <div id="sumUpperStats" class="text-sm font-bold text-indigo-600 mt-1">-</div>
         <div id="sumUpperIntensity" class="text-[11px] text-slate-500 mt-0.5">-</div>
       </div>
@@ -60,7 +60,7 @@
       <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex rounded-lg bg-slate-100 p-1 text-xs">
           <button id="tabCandidates" class="px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs">저점 수급 유망 후보</button>
-          <button id="tabUpper" class="px-3 py-1.5 rounded-md font-medium text-slate-600">오늘 상한가 표본</button>
+          <button id="tabUpper" class="px-3 py-1.5 rounded-md font-medium text-slate-600">최근 상한가 표본</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -306,17 +306,19 @@
         rawData = await res.json();
         const sm = rawData.summary || {};
         document.getElementById("sumUpdatedAt").textContent = sm.updatedAt || "-";
-        document.getElementById("sumSampleMeta").textContent = `최근 ${sm.upperLookbackDays || 5}일 상한가 ${sm.upperLimitCount || 0}종목`;
+        document.getElementById("sumSampleMeta").textContent =
+          `상한가 ${sm.upperLimitCount || 0} · 상승표본 ${sm.surgeSampleCount || 0}종목`;
 
         const preRate = sm.low52PreCombinedRate;
-        document.getElementById("sumPreRate").textContent = preRate !== undefined ? `${preRate}%` : "-";
+        document.getElementById("sumPreRate").textContent = preRate !== undefined ? `외·기 ${preRate}%` : "-";
         document.getElementById("sumPreStat").textContent =
-          sm.low52PreLiftPct !== undefined
-            ? `기준 대비 ${sm.low52PreLiftPct >= 0 ? "+" : ""}${sm.low52PreLiftPct}%p · z ${sm.low52PreCombinedZ >= 0 ? "+" : ""}${sm.low52PreCombinedZ}`
-            : "상한가 표본 기준";
+          sm.low52PreForeignRate !== undefined
+            ? `외 ${sm.low52PreForeignRate}% (z ${sm.low52PreForeignZ >= 0 ? "+" : ""}${sm.low52PreForeignZ}) · 기 ${sm.low52PreInstRate}%`
+            : "상승 표본 기준";
 
         document.getElementById("sumUpperStats").textContent = `외 ${sm.upperAvgForeignProb || 0}% / 기 ${sm.upperAvgInstProb || 0}%`;
-        document.getElementById("sumUpperIntensity").textContent = `평균 강도 ${(sm.upperAvgDualIntensity || 0) > 0 ? "+" : ""}${sm.upperAvgDualIntensity || 0}%`;
+        document.getElementById("sumUpperIntensity").textContent =
+          `저점전후 강도차 ${(sm.low52DeltaIntensity || 0) > 0 ? "+" : ""}${sm.low52DeltaIntensity || 0}%p`;
         render();
       } catch (e) {
         document.getElementById("tableBody").innerHTML = `
