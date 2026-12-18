@@ -25,7 +25,11 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            pip install requests pandas
+          fi
 
       - name: Ensure data directory exists
         run: mkdir -p data
@@ -36,15 +40,23 @@ jobs:
       - name: Run 52W high backtest script
         run: python scripts/build_high52_json.py
 
+      - name: Export latest flow JSON
+        run: python export_to_stocklist.py
+
+      - name: Verify latest_flow.json output
+        run: |
+          ls -lh data/
+          python -c "import json, os; p='data/latest_flow.json'; print(p, os.path.exists(p)); d=json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}; print('count:', d.get('count'))"
+
       - name: Commit and push updated JSON files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          git add -f data/low52_signals.json data/high52_backtest.json
           if [ -f data/latest_flow.json ]; then
-            git add data/latest_flow.json
+            git add -f data/latest_flow.json
           fi
-          git add data/low52_signals.json data/high52_backtest.json
 
           if git diff --staged --quiet; then
             echo "No changes to commit."
