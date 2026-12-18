@@ -63,8 +63,9 @@
 
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-        <div class="text-xs font-semibold text-slate-600">
-          최근 3거래일 52주 최고가 도달 종목의 <span class="text-slate-900">52주 최저가 전후 외인·기관 수급 변화</span>
+        <div class="inline-flex rounded-lg bg-slate-100 p-1 text-xs">
+          <button id="tabHigh52" class="px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs">최근 3일 52주 최고가 표본</button>
+          <button id="tabSimilar" class="px-3 py-1.5 rounded-md font-medium text-slate-600">유사 패턴 종목 찾기</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -96,7 +97,7 @@
               <th data-sort="rallyPct" class="sortable py-3 px-4 text-right">52주 최저 / 상승률 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
               <th data-sort="preDays" class="sortable py-3 px-4 text-center min-w-[140px]">저점 전 (D-5~D-1) <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
               <th data-sort="postDays" class="sortable py-3 px-4 text-center min-w-[140px]">저점 후 (D0~D+5) <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
-              <th data-sort="turnaroundScore" class="sortable py-3 px-4 text-center">수급 전환 점수 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th id="thScore" data-sort="turnaroundScore" class="sortable py-3 px-4 text-center">수급 전환 점수 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
             </tr>
           </thead>
           <tbody id="tableBody" class="divide-y divide-slate-100">
@@ -108,7 +109,8 @@
   </main>
 
   <script>
-    let rawData = { summary: {}, items: [] };
+    let rawData = { summary: {}, items: [], similarStocks: [] };
+    let activeTab = "high52";
     let sortKey = "turnaroundScore";
     let sortDir = "desc";
 
@@ -179,18 +181,22 @@
         case "change1m": return calc1mChangePct(item.sparkline);
         case "price": return Number(item.price || 0);
         case "high52Price": return Number(item.high52Price || 0);
-        case "rallyPct": return Number(item.rallyPct || 0);
+        case "rallyPct": return Number(item.pctFromLow ?? item.rallyPct ?? 0);
         case "preDays":
           return (ew && ew.preDays > 0) ? (Number(ew.preForeignBuyDays || 0) + Number(ew.preInstBuyDays || 0)) : null;
         case "postDays":
           return (ew && ew.postDays > 0) ? (Number(ew.postForeignBuyDays || 0) + Number(ew.postInstBuyDays || 0)) : null;
         case "turnaroundScore":
         default:
-          return ew ? Number(item.turnaroundScore || 0) : null;
+          return activeTab === "similar"
+            ? Number(item.similarityScore ?? 0)
+            : (ew ? Number(item.turnaroundScore || 0) : null);
       }
     }
 
     function updateSortHeaders() {
+      document.getElementById("thScore").firstChild.textContent =
+        activeTab === "similar" ? "유사도 점수 " : "수급 전환 점수 ";
       document.querySelectorAll("th.sortable").forEach((th) => {
         const key = th.dataset.sort;
         const ind = th.querySelector(".sort-indicator");
@@ -211,8 +217,9 @@
       const q = document.getElementById("searchBox").value.trim().toLowerCase();
       const includeSpac = document.getElementById("includeSpacChk").checked;
       const includePref = document.getElementById("includePrefChk").checked;
+      const baseList = activeTab === "similar" ? (rawData.similarStocks || []) : (rawData.items || []);
 
-      const filtered = (rawData.items || [])
+      const filtered = baseList
         .map((item, idx) => ({ item, idx }))
         .filter(({ item }) => {
           if (!includeSpac && detectIsSpac(item)) return false;
@@ -252,10 +259,13 @@
              <div class="text-[11px] text-slate-500 whitespace-nowrap">외 ${ew.postForeignBuyDays}/${ew.postDays} · 기 ${ew.postInstBuyDays}/${ew.postDays}</div>`
           : `<div class="font-bold text-slate-400">-</div><div class="text-[11px] text-slate-400">수급 범위 밖</div>`;
 
-        const scoreHtml = ew
-          ? `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">${Number(s.turnaroundScore).toFixed(1)}</span>
-             <div class="text-[10px] text-slate-500 mt-0.5">Δ강도 ${ew.deltaDualIntensity >= 0 ? "+" : ""}${ew.deltaDualIntensity}</div>`
-          : `<span class="text-xs text-slate-400">-</span>`;
+        const scoreHtml = activeTab === "similar"
+          ? `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">${Number(s.similarityScore ?? 0).toFixed(1)}</span>
+             <div class="text-[10px] text-slate-500 mt-0.5">전환 ${Number(s.turnaroundScore ?? 0).toFixed(1)}</div>`
+          : (ew
+              ? `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">${Number(s.turnaroundScore).toFixed(1)}</span>
+                 <div class="text-[10px] text-slate-500 mt-0.5">Δ강도 ${ew.deltaDualIntensity >= 0 ? "+" : ""}${ew.deltaDualIntensity}</div>`
+              : `<span class="text-xs text-slate-400">-</span>`);
 
         const tags = [];
         if (detectIsSpac(s)) tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200">스팩</span>`);
@@ -282,7 +292,7 @@
             </td>
             <td class="py-3 px-4 text-right">
               <div class="font-semibold text-slate-700">${Number(s.low52Price || 0).toLocaleString()} (${s.low52Date})</div>
-              <div class="text-[11px] text-emerald-700 font-bold">+${Number(s.rallyPct || 0).toFixed(1)}% · ${s.daysLowToHigh}거래일</div>
+              <div class="text-[11px] text-emerald-700 font-bold">+${Number(s.pctFromLow ?? s.rallyPct ?? 0).toFixed(1)}% · ${s.daysLowToHigh}거래일</div>
             </td>
             <td class="py-3 px-4 text-center whitespace-nowrap">${preHtml}</td>
             <td class="py-3 px-4 text-center whitespace-nowrap">${postHtml}</td>
@@ -298,7 +308,7 @@
         rawData = await res.json();
         const sm = rawData.summary || {};
         document.getElementById("sumUpdatedAt").textContent = sm.updatedAt || "-";
-        document.getElementById("sumCountMeta").textContent = `전체 ${sm.totalHigh52Count || 0} (수급매칭 ${sm.matchedWindowCount || 0})`;
+        document.getElementById("sumCountMeta").textContent = `전체 ${sm.totalHigh52Count || 0} · 유사후보 ${sm.similarCount ?? (rawData.similarStocks || []).length}`;
         document.getElementById("sumPreDays").textContent = `${sm.preAvgCombinedDays ?? "-"}일`;
         document.getElementById("sumPreZ").textContent = `외국인 z ${sm.preForeignZ >= 0 ? "+" : ""}${sm.preForeignZ ?? 0}`;
         document.getElementById("sumPostDays").textContent = `${sm.postAvgCombinedDays ?? "-"}일`;
@@ -320,6 +330,22 @@
     });
 
     document.getElementById("resetSortBtn").addEventListener("click", () => { sortKey = "turnaroundScore"; sortDir = "desc"; render(); });
+    document.getElementById("tabHigh52").addEventListener("click", (e) => {
+      activeTab = "high52";
+      e.target.className = "px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs";
+      document.getElementById("tabSimilar").className = "px-3 py-1.5 rounded-md font-medium text-slate-600";
+      sortKey = "turnaroundScore";
+      sortDir = "desc";
+      render();
+    });
+    document.getElementById("tabSimilar").addEventListener("click", (e) => {
+      activeTab = "similar";
+      e.target.className = "px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs";
+      document.getElementById("tabHigh52").className = "px-3 py-1.5 rounded-md font-medium text-slate-600";
+      sortKey = "turnaroundScore";
+      sortDir = "desc";
+      render();
+    });
     document.getElementById("includeSpacChk").addEventListener("change", render);
     document.getElementById("includePrefChk").addEventListener("change", render);
     document.getElementById("searchBox").addEventListener("input", render);
@@ -328,4 +354,3 @@
   </script>
 </body>
 </html>
-
