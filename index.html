@@ -150,16 +150,25 @@
 
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[660px] text-[12px] sm:text-[13px] tabular-nums">
+        <table class="w-full table-fixed text-left border-collapse min-w-[640px] text-[12px] sm:text-[13px] tabular-nums">
+          <colgroup>
+            <col class="w-11 sm:w-14" />
+            <col class="w-[112px] sm:w-[210px]" />
+            <col class="w-[92px] sm:w-[132px]" />
+            <col class="w-[92px] sm:w-[120px]" />
+            <col class="w-[82px] sm:w-[106px]" />
+            <col class="w-[82px] sm:w-[106px]" />
+            <col class="w-[82px] sm:w-[106px]" />
+          </colgroup>
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-[11px] sm:text-xs font-semibold text-slate-500">
-              <th data-sort="rank" class="sortable py-2.5 sm:py-3 px-2 sm:px-4 text-center w-12 sm:w-16">순위 <span class="sort-indicator ml-0.5 text-emerald-700">▲</span></th>
-              <th data-sort="name" class="sortable py-2.5 sm:py-3 px-2 sm:px-4 w-36 sm:w-56">종목명 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
-              <th data-sort="change1m" class="sortable py-2.5 sm:py-3 px-2 sm:px-4 text-center w-24 sm:w-36">1개월 추이 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
-              <th data-sort="price" class="sortable py-2.5 sm:py-3 px-2 sm:px-4 text-right w-24 sm:w-32">현재가 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
-              <th data-sort="foreignStreak" class="sortable py-2.5 sm:py-3 px-2 sm:px-4 text-right w-20 sm:w-28">외국인 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
-              <th data-sort="instStreak" class="sortable py-2.5 sm:py-3 px-2 sm:px-4 text-right w-20 sm:w-28">기관 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
-              <th data-sort="indivStreak" class="sortable py-2.5 sm:py-3 px-2 sm:px-4 text-right w-20 sm:w-28">개인 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="rank" class="sortable py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">순위 <span class="sort-indicator ml-0.5 text-emerald-700">▲</span></th>
+              <th data-sort="name" class="sortable py-2.5 sm:py-3 px-2 sm:px-3">종목명 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="change1m" class="sortable py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">1개월 추이 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="price" class="sortable py-2.5 sm:py-3 px-2 sm:px-3 text-right">현재가 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="foreignStreak" class="sortable py-2.5 sm:py-3 px-1.5 sm:px-3 text-right">외국인 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="instStreak" class="sortable py-2.5 sm:py-3 px-1.5 sm:px-3 text-right">기관 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="indivStreak" class="sortable py-2.5 sm:py-3 px-1.5 sm:px-3 text-right">개인 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
             </tr>
           </thead>
           <tbody id="tableBody" class="divide-y divide-slate-100">
@@ -171,7 +180,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v8";
+    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v9";
     const GH_OWNER = "gjhVV";
     const GH_REPO = "stockList";
     const GH_WORKFLOW = "Update_low52high52_json.yml";
@@ -234,7 +243,7 @@
         return `<div class="text-[11px] text-slate-400">-</div>`;
       }
       const isMobile = window.innerWidth < 640;
-      const w = isMobile ? 74 : 96;
+      const w = isMobile ? 70 : 96;
       const h = 24;
       const nums = prices.map((p) => toNum(p, 0));
       const min = Math.min(...nums), max = Math.max(...nums);
@@ -278,21 +287,21 @@
         ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${s.sourceTag}</span>`
         : "";
       return `
-        <td class="py-2.5 sm:py-3 px-2 sm:px-4 w-36 sm:w-56">
+        <td class="py-2.5 sm:py-3 px-2 sm:px-3 overflow-hidden">
           <div class="flex items-center gap-1 min-w-0">
-            <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" title="${s.name}" class="font-bold text-slate-900 hover:text-emerald-700 truncate block max-w-[132px] sm:max-w-[210px]">${s.name}</a>
+            <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" title="${s.name}" class="font-bold text-slate-900 hover:text-emerald-700 truncate block w-full">${s.name}</a>
             ${tagHtml}
           </div>
-          <div class="text-[10.5px] sm:text-[11px] text-slate-400 truncate">${s.market} · ${s.code}</div>
+          <div class="text-[10px] sm:text-[11px] text-slate-400 truncate">${s.market} · ${s.code}</div>
         </td>
-        <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-center w-24 sm:w-36">${s._chartHtml}</td>
-        <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-right w-24 sm:w-32">
-          <div class="font-bold text-slate-900">${s.price.toLocaleString()}</div>
-          <div class="text-[10.5px] sm:text-[11px] font-semibold ${chCls}">${ch > 0 ? "+" : ""}${ch.toFixed(2)}%</div>
+        <td class="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center overflow-hidden">${s._chartHtml}</td>
+        <td class="py-2.5 sm:py-3 px-2 sm:px-3 text-right overflow-hidden">
+          <div class="font-bold text-slate-900 truncate">${s.price.toLocaleString()}</div>
+          <div class="text-[10px] sm:text-[11px] font-semibold ${chCls}">${ch > 0 ? "+" : ""}${ch.toFixed(2)}%</div>
         </td>
-        <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-right tabular-nums w-20 sm:w-28">${renderFlowCell(s.foreignNet, s.foreignStreak)}</td>
-        <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-right tabular-nums w-20 sm:w-28">${renderFlowCell(s.instNet, s.instStreak)}</td>
-        <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-right tabular-nums w-20 sm:w-28">${renderFlowCell(s.indivNet, s.indivStreak)}</td>`;
+        <td class="py-2.5 sm:py-3 px-1.5 sm:px-3 text-right tabular-nums overflow-hidden">${renderFlowCell(s.foreignNet, s.foreignStreak)}</td>
+        <td class="py-2.5 sm:py-3 px-1.5 sm:px-3 text-right tabular-nums overflow-hidden">${renderFlowCell(s.instNet, s.instStreak)}</td>
+        <td class="py-2.5 sm:py-3 px-1.5 sm:px-3 text-right tabular-nums overflow-hidden">${renderFlowCell(s.indivNet, s.indivStreak)}</td>`;
     }
 
     function normalizeRow(raw, sourceTag) {
@@ -459,7 +468,7 @@
 
       const htmlParts = new Array(filtered.length);
       for (let i = 0; i < filtered.length; i++) {
-        htmlParts[i] = `<tr class="hover:bg-slate-50 transition"><td class="py-2.5 sm:py-3 px-2 sm:px-4 text-center font-bold text-slate-500">${i + 1}</td>${filtered[i].item._rowBodyHtml}</tr>`;
+        htmlParts[i] = `<tr class="hover:bg-slate-50 transition"><td class="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center font-bold text-slate-500">${i + 1}</td>${filtered[i].item._rowBodyHtml}</tr>`;
       }
       tableBodyEl.innerHTML = htmlParts.join("");
     }
