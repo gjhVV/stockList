@@ -295,8 +295,6 @@ def main():
     end_str = now_kst.strftime("%Y%m%d")
 
     stocks = fetch_all_stocks()
-    print(f"[INFO] Loaded {len(stocks)} stocks for 52W High backtest")
-
     all_scanned = []
 
     def scan_stock(stock):
@@ -350,12 +348,10 @@ def main():
     high_targets = [m for m in all_scanned if m["isRecentHigh52"] and m["lowIdx"] < m["highIdx"]]
     high_codes = {m["stock"]["code"] for m in high_targets}
 
-    # 유사 패턴 탐색 대상: 최근 52주 최고가 표본이 아니면서 52주 최저가 대비 +25% 이내에 있는 저점 부근 종목
     similar_pool = [
         m for m in all_scanned
         if m["stock"]["code"] not in high_codes and 0.0 <= m["pctFromLow"] <= 25.0
     ]
-    # 속도를 위해 52주 최저가 최근순 또는 현재가 변동이 있는 종목 상위 120개만 수급 조회
     similar_pool.sort(key=lambda m: m["lowIdx"], reverse=True)
     similar_pool = similar_pool[:120]
 
@@ -414,7 +410,6 @@ def main():
     ref_post_f_days = round(post_f_sum / len(wins), 2) if wins else 2.5
     ref_post_i_days = round(post_i_sum / len(wins), 2) if wins else 2.5
 
-    # 유사 패턴 종목 산출
     similar_results = []
 
     def enrich_similar(meta):
@@ -492,7 +487,6 @@ def main():
     os.makedirs("data", exist_ok=True)
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
-    print(f"[INFO] Saved {OUT_PATH} (high52={len(results)}, similar={len(similar_results)})")
 
 
 if __name__ == "__main__":
