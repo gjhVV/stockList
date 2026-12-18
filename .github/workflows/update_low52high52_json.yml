@@ -27,6 +27,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests
 
+      - name: Ensure data directory exists
+        run: mkdir -p data
+
       - name: Run 52W low scanner script
         run: python scripts/build_low52_json.py
 
@@ -37,10 +40,15 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ -f data/latest_flow.json ]; then
+            git add data/latest_flow.json
+          fi
           git add data/low52_signals.json data/high52_backtest.json
+
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: update low52 and high52 signal JSON [skip ci]"
+            git commit -m "chore: update flow, low52, and high52 JSON [skip ci]"
             git push
           fi
