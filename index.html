@@ -3,9 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
   <title>페이증권 | 투자자별 연속 순매수 상위</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -16,1273 +13,360 @@
       color: #1e293b;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     th.sortable { cursor: pointer; user-select: none; transition: background-color 0.15s; }
-    th.sortable:hover { background-color: #f1f5f9; }
+    th.sortable:hover { background-color: #eef2f6; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div class="w-7 h-7 rounded-md bg-[#03c75a] flex items-center justify-center text-white font-black text-base shadow-sm">N</div>
-        <span class="font-bold text-lg tracking-tight text-slate-900">페이증권</span>
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-md bg-[#03c75a] flex items-center justify-center text-white font-black text-base">N</div>
+        <span class="font-bold text-lg text-slate-900">페이증권</span>
         <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">국내증시 수급</span>
       </div>
-
-      <div class="hidden md:flex items-center gap-4 text-xs bg-slate-50 px-3.5 py-1.5 rounded-full border border-slate-200/80 tabular-nums">
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-500 font-medium">코스피</span>
-          <span id="kospiPrice" class="font-bold text-slate-800">로딩중</span>
-          <span id="kospiChange" class="font-semibold text-slate-400"></span>
-        </div>
-        <span class="text-slate-300">|</span>
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-500 font-medium">코스닥</span>
-          <span id="kosdaqPrice" class="font-bold text-slate-800">로딩중</span>
-          <span id="kosdaqChange" class="font-semibold text-slate-400"></span>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 flex-1 max-w-xs justify-end">
-        <div class="relative flex-1">
-          <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off"
-            placeholder="종목명 또는 6자리 코드 입력"
-            class="w-full pl-3 pr-8 py-1.5 text-xs bg-slate-100 border border-transparent focus:bg-white focus:border-[#03c75a] rounded-lg outline-none transition" />
-          <button id="clearSearchBtn" type="button" title="검색어 지우기"
-            class="hidden absolute right-7 top-1.5 text-slate-400 hover:text-slate-600 text-xs font-bold px-1">✕</button>
-          <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-          </svg>
-        </div>
-        <button id="openProxyModalBtn" title="프록시 및 캐시 설정"
-          class="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
-        </button>
-      </div>
+      <div class="text-xs text-slate-500 hidden sm:block">종목명 또는 6자리 코드로 빠르게 필터링</div>
     </div>
   </header>
 
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
-    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-
-      <div class="p-5 sm:p-6 border-b border-slate-100">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">투자자별 연속 순매수 상위</h1>
-              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">연속 매집 포착</span>
-            </div>
-            <p id="dataMetaDesc" class="text-xs sm:text-sm text-slate-500 mt-1">
-              네이버 증권 전종목 시세·일별 투자자 매매동향·1개월 종가 추이를 분석합니다. (수량은 연속 순매수 기간 전체 누적 기준)
-            </p>
-          </div>
-
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <div id="statusBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span id="statusText">초기화 중...</span>
-            </div>
-            <button id="livePriceBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition">
-              실시간 주가 조회
-            </button>
-            <a href="./low52_scanner.html" target="_blank" rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
-              52주 저점 수급 ↗
-            </a>
-            <button id="pauseResumeBtn" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
-              일시정지
-            </button>
-            <button id="forceRefreshBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition shadow-2xs">
-              전체 다시 스캔
-            </button>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">투자자별 연속 순매수 상위</h1>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">연속 매집 포착</span>
           </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            네이버 증권 전종목 시세·일별 투자자 매매동향·1개월 종가 추이를 분석합니다. (수량은 연속 순매수 기간 전체 누적 기준)
+          </p>
         </div>
 
-        <div class="mt-4">
-          <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1.5 tabular-nums">
-            <span id="progressLabel">전종목 시세 목록 수신 준비...</span>
-            <span id="matchedSummary" class="font-semibold text-emerald-700">조건 부합 0종목 발견</span>
-          </div>
-          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <div id="progressBar" class="h-full bg-[#03c75a] transition-all duration-150 rounded-full" style="width: 4%"></div>
-          </div>
-        </div>
-
-        <div class="mt-4 flex flex-wrap items-center gap-2 text-xs" id="investorMultiSelect">
-          <span class="text-slate-500 font-semibold mr-1">투자자 (복수 선택):</span>
-          <button type="button" data-inv="FOREIGN" class="inv-multi-btn px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition">외국인</button>
-          <button type="button" data-inv="INST" class="inv-multi-btn px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition">기관</button>
-          <button type="button" data-inv="INDIV" class="inv-multi-btn px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition">개인</button>
-          <button type="button" id="clearInvestorMultiBtn" class="px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition">전체(선택 해제)</button>
-          <button type="button" id="showAllStocksBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">전체 종목 보기</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="scanStatusBadge" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            ● 전종목 데이터 대기 중
+          </span>
+          <button id="refreshPricesBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+            실시간 주가 조회
+          </button>
+          <a href="./low52_scanner.html" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
+            52주 저점 수급 ↗
+          </a>
+          <a href="./high52_analysis.html" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition">
+            52주 최고가 유사패턴 ↗
+          </a>
+          <button id="rescanBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+            전체 다시 스캔
+          </button>
         </div>
       </div>
 
-      <div class="px-5 py-3 bg-slate-50/70 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div class="inline-flex rounded-lg bg-slate-200/70 p-0.5" id="marketFilters">
-            <button data-market="ALL" class="mkt-btn px-2.5 py-1 rounded-md font-bold bg-white text-slate-900 shadow-2xs transition">전체</button>
-            <button data-market="KOSPI" class="mkt-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">코스피</button>
-            <button data-market="KOSDAQ" class="mkt-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">코스닥</button>
-          </div>
+      <div class="flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 pt-3 tabular-nums">
+        <span id="progressText">데이터 로딩 중...</span>
+        <span id="matchedSummaryText" class="font-semibold text-emerald-700">-</span>
+      </div>
 
-          <span class="text-slate-300 hidden sm:inline">|</span>
-
-          <div class="flex items-center gap-1.5" id="streakFilters">
-            <span class="text-slate-500 font-medium">연속일수:</span>
-            <button data-streak="3" class="streak-btn px-2.5 py-1 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-medium transition">3일 이상</button>
-            <button data-streak="5" class="streak-btn px-2.5 py-1 rounded-md border border-emerald-300 bg-emerald-50 text-emerald-700 font-bold transition">5일 이상</button>
-            <button data-streak="7" class="streak-btn px-2.5 py-1 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-medium transition">7일 이상</button>
-            <button data-streak="9" class="streak-btn px-2.5 py-1 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-medium transition">9일 이상</button>
-          </div>
-
-          <span class="text-slate-300 hidden md:inline">|</span>
-
-          <div class="flex items-center gap-1.5">
-            <span class="text-slate-500 font-medium">스캔범위:</span>
-            <span class="px-2.5 py-1 rounded-md border border-slate-200 bg-white text-slate-700 font-semibold">전종목 전체 (코스피·코스닥)</span>
-          </div>
-
-          <div class="flex items-center gap-1.5">
-            <span class="text-slate-500 font-medium">캐시:</span>
-            <select id="cacheTtlSelect" class="px-2 py-1 rounded-md border border-slate-200 bg-white text-slate-700 font-medium outline-none focus:border-[#03c75a]">
-              <option value="20" selected>20분 유지</option>
-              <option value="10">10분 유지</option>
-              <option value="5">5분 유지</option>
-              <option value="0">사용 안 함</option>
-            </select>
-          </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-500 font-medium mr-1">투자자 (복수 선택):</span>
+          <button data-inv="foreign" class="inv-btn px-3 py-1.5 rounded-full font-bold bg-[#03c75a] text-white">외국인</button>
+          <button data-inv="inst" class="inv-btn px-3 py-1.5 rounded-full font-bold bg-[#03c75a] text-white">기관</button>
+          <button data-inv="indiv" class="inv-btn px-3 py-1.5 rounded-full font-semibold bg-slate-100 text-slate-600">개인</button>
+          <button id="toggleAllInvBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+            전체(선택 해제)
+          </button>
+          <button id="showAllStocksBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+            전체 종목 보기
+          </button>
         </div>
 
-        <div class="flex items-center gap-3 tabular-nums">
-          <span class="text-slate-500">조건 부합 <strong id="resultCount" class="text-emerald-700">0</strong>종목 (<span id="scannedCount">0</span>종목 스캔됨)</span>
-          <button id="resetSortBtn" class="text-slate-500 hover:text-slate-800 underline underline-offset-2 font-medium">정렬 초기화</button>
+        <div class="flex items-center gap-2 text-xs">
+          <input id="searchInput" type="search" placeholder="종목명 또는 6자리 코드 입력"
+            class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#03c75a] w-52" />
+          <button id="resetBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 font-medium">
+            정렬 초기화
+          </button>
         </div>
       </div>
 
-      <div class="overflow-x-auto custom-scrollbar">
-        <table class="w-full text-left border-collapse min-w-[860px]">
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs pt-2 border-t border-slate-100">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-mkt="ALL" class="mkt-btn px-3 py-1 rounded-md font-bold bg-slate-900 text-white">전체</button>
+          <button data-mkt="KOSPI" class="mkt-btn px-3 py-1 rounded-md font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">코스피</button>
+          <button data-mkt="KOSDAQ" class="mkt-btn px-3 py-1 rounded-md font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">코스닥</button>
+          <span class="text-slate-300 mx-1">|</span>
+          <span class="text-slate-500 font-medium">연속일수:</span>
+          <button data-days="3" class="days-btn px-2.5 py-1 rounded-md font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">3일 이상</button>
+          <button data-days="5" class="days-btn px-2.5 py-1 rounded-md font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">5일 이상</button>
+          <button data-days="7" class="days-btn px-2.5 py-1 rounded-md font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">7일 이상</button>
+          <button data-days="9" class="days-btn px-2.5 py-1 rounded-md font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">9일 이상</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[980px] text-[13px] tabular-nums">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50/50 text-[12px] font-semibold text-slate-500">
-              <th data-sort="rank" class="sortable py-3 px-4 w-16 text-center text-emerald-700 bg-emerald-50/40">
-                순위 <span class="sort-icon inline-block ml-0.5">▲</span>
-              </th>
-              <th data-sort="name" class="sortable py-3 px-4 min-w-[180px]">
-                종목명 <span class="sort-icon inline-block ml-0.5 text-slate-300">↕</span>
-              </th>
-              <th data-sort="change1m" class="sortable py-3 px-4 w-36 text-center">
-                1개월 추이 <span class="sort-icon inline-block ml-0.5 text-slate-300">↕</span>
-              </th>
-              <th data-sort="price" class="sortable py-3 px-4 w-32 text-right">
-                현재가 <span class="sort-icon inline-block ml-0.5 text-slate-300">↕</span>
-              </th>
-              <th data-sort="livePrice" class="sortable py-3 px-4 w-32 text-right">
-                실시간 주가 <span class="sort-icon inline-block ml-0.5 text-slate-300">↕</span>
-              </th>
-              <th data-sort="foreign" class="sortable py-3 px-4 w-32 text-right">
-                외국인 <span class="sort-icon inline-block ml-0.5 text-slate-300">↕</span>
-              </th>
-              <th data-sort="inst" class="sortable py-3 px-4 w-32 text-right">
-                기관 <span class="sort-icon inline-block ml-0.5 text-slate-300">↕</span>
-              </th>
-              <th data-sort="indiv" class="sortable py-3 px-4 w-32 text-right">
-                개인 <span class="sort-icon inline-block ml-0.5 text-slate-300">↕</span>
-              </th>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
+              <th data-sort="rank" class="sortable py-3 px-4 text-center w-16">순위 <span class="sort-indicator ml-0.5 text-emerald-700">▲</span></th>
+              <th data-sort="name" class="sortable py-3 px-4">종목명 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="change1m" class="sortable py-3 px-4 text-center w-36">1개월 추이 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="price" class="sortable py-3 px-4 text-right">현재가 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="foreignStreak" class="sortable py-3 px-4 text-right">외국인 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="instStreak" class="sortable py-3 px-4 text-right">기관 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+              <th data-sort="indivStreak" class="sortable py-3 px-4 text-right">개인 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
             </tr>
           </thead>
-          <tbody id="stockTableBody" class="divide-y divide-slate-100 text-[13px] tabular-nums">
-            <tr>
-              <td colspan="8" class="py-16 text-center text-slate-400">
-                네이버 증권에서 전종목 데이터를 불러오는 중입니다...
-              </td>
-            </tr>
+          <tbody id="tableBody" class="divide-y divide-slate-100">
+            <tr><td colspan="7" class="py-12 text-center text-slate-400">수급 데이터를 불러오는 중입니다...</td></tr>
           </tbody>
         </table>
       </div>
-
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
-        <div>• 출처: 네이버 증권(<code>finance.naver.com</code> / <code>m.stock.naver.com</code>) · 차트 즉시 표시(v22)</div>
-        <div class="flex items-center gap-1.5">
-          <span>• 프록시:</span>
-          <span id="footerProxyLabel" data-proxy-label class="font-mono text-slate-500"></span>
-        </div>
-      </div>
-    </div>
+    </section>
   </main>
 
-  <div id="detailDrawer" class="fixed inset-0 z-50 hidden">
-    <div id="drawerBackdrop" class="absolute inset-0 bg-slate-900/30 backdrop-blur-[1px]"></div>
-    <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <div class="flex items-center gap-2">
-            <span id="drawerMarketBadge" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">코스피</span>
-            <span id="drawerCode" class="text-xs font-mono text-slate-400">005930</span>
-          </div>
-          <h2 id="drawerName" class="text-lg font-bold text-slate-900 mt-0.5">종목명</h2>
-        </div>
-        <button id="closeDrawerBtn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-      <div class="p-5 overflow-y-auto flex-1 space-y-5 custom-scrollbar">
-        <div class="flex items-baseline justify-between">
-          <div>
-            <div id="drawerPrice" class="text-2xl font-extrabold text-slate-900 tabular-nums">-</div>
-            <div id="drawerChange" class="text-xs font-bold mt-0.5 tabular-nums">-</div>
-          </div>
-          <div class="text-right">
-            <div class="text-[11px] text-slate-400">1개월 수익률 (약 30거래일)</div>
-            <div id="drawer1mReturn" class="text-sm font-bold tabular-nums">-</div>
-          </div>
-        </div>
-        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
-          <div class="flex items-center justify-between text-xs mb-2">
-            <span class="font-bold text-slate-700">1개월 일봉 차트</span>
-            <span id="drawerChartHover" class="text-[11px] text-slate-500 tabular-nums">최근 30거래일 일봉</span>
-          </div>
-          <div id="drawerChartContainer" class="min-h-[168px] w-full flex items-center justify-center text-xs text-slate-400">차트 로딩 중...</div>
-        </div>
-        <div>
-          <h3 class="text-xs font-bold text-slate-700 mb-2">연속 순매수 누적 수량 (연속 없으면 최근 5일 누적)</h3>
-          <div class="grid grid-cols-3 gap-2.5 text-center tabular-nums">
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-              <div class="text-[11px] text-slate-500">외국인</div>
-              <div id="drawerForeignTotal" class="text-sm font-bold mt-1">-</div>
-              <div id="drawerForeignStreak" class="text-[11px] text-emerald-600 font-semibold mt-0.5">-</div>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-              <div class="text-[11px] text-slate-500">기관</div>
-              <div id="drawerInstTotal" class="text-sm font-bold mt-1">-</div>
-              <div id="drawerInstStreak" class="text-[11px] text-emerald-600 font-semibold mt-0.5">-</div>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-              <div class="text-[11px] text-slate-500">개인</div>
-              <div id="drawerIndivTotal" class="text-sm font-bold mt-1">-</div>
-              <div id="drawerIndivStreak" class="text-[11px] text-emerald-600 font-semibold mt-0.5">-</div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-bold text-slate-700">최근 15거래일 투자자 매매동향</h3>
-            <span class="text-[11px] text-slate-400">단위: 주</span>
-          </div>
-          <div class="border border-slate-200 rounded-xl overflow-hidden">
-            <table class="w-full text-xs text-right tabular-nums">
-              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
-                <tr>
-                  <th class="py-2 px-2.5 text-left font-semibold">날짜</th>
-                  <th class="py-2 px-2.5 font-semibold">종가</th>
-                  <th class="py-2 px-2.5 font-semibold">외국인</th>
-                  <th class="py-2 px-2.5 font-semibold">기관</th>
-                  <th class="py-2 px-2.5 font-semibold">개인</th>
-                </tr>
-              </thead>
-              <tbody id="drawerTrendBody" class="divide-y divide-slate-100">
-                <tr><td colspan="5" class="py-6 text-center text-slate-400">데이터 로딩 중...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center gap-2">
-        <a id="naverMobileStockLink" href="https://m.stock.naver.com/" target="_blank" rel="noopener noreferrer"
-          class="flex-1 py-2.5 rounded-xl bg-[#03c75a] hover:bg-[#02b351] text-white text-xs font-bold text-center transition">
-          네이버 증권 종목 페이지 열기 ↗
-        </a>
-        <a id="naverPcStockLink" href="https://finance.naver.com/" target="_blank" rel="noopener noreferrer"
-          class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold text-center transition">
-          PC화면
-        </a>
-      </div>
-    </aside>
-  </div>
-
-  <div id="proxyModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-    <div id="proxyModalBackdrop" class="absolute inset-0 bg-slate-900/40"></div>
-    <div class="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">데이터 연동 및 캐시 설정</h3>
-        <button id="closeProxyModalBtn" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
-      </div>
-      <div class="space-y-2">
-        <label class="block text-xs font-semibold text-slate-700">Cloudflare Worker 프록시 URL</label>
-        <input id="proxyUrlInput" type="text"
-          class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg focus:border-[#03c75a] outline-none" />
-      </div>
-      <div class="flex items-center justify-between pt-2 gap-2">
-        <button id="clearCacheBtn" class="px-3 py-2 rounded-lg text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
-          로컬 캐시 비우기
-        </button>
-        <div class="flex items-center gap-2">
-          <button id="resetProxyBtn" class="px-3 py-2 rounded-lg text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50">
-            기본값 복원
-          </button>
-          <button id="saveProxyBtn" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800">
-            저장 및 재스캔
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const DEFAULT_PROXY_URL = "https://bitter-shadow-dcb2.hangijoo-b63.workers.dev/?url=";
-    const FALLBACK_PROXIES = ["https://api.allorigins.win/raw?url=", "https://corsproxy.io/?"];
-    const CACHE_VERSION = "v22";
-    const CACHE_PREFIX = `kr_stock_flow_cache_${CACHE_VERSION}_`;
-    const SCAN_CONCURRENCY = 48;
-    const CHART_CONCURRENCY = 12;
+    let allStocks = [];
+    let selectedInv = new Set(["foreign", "inst"]);
+    let selectedMarket = "ALL";
+    let minDays = 3;
+    let showAllMode = false;
+    let sortKey = "foreignStreak";
+    let sortDir = "desc";
 
-    function clearAllStockCache() {
-      try {
-        const keysToRemove = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.startsWith("kr_stock_flow_cache_")) keysToRemove.push(k);
-        }
-        keysToRemove.forEach((k) => localStorage.removeItem(k));
-      } catch {}
+    function formatQty(q) {
+      const n = Number(q || 0);
+      const sign = n > 0 ? "+" : "";
+      if (Math.abs(n) >= 10000) return `${sign}${(n / 10000).toFixed(1)}만`;
+      return `${sign}${n.toLocaleString()}`;
     }
 
-    function autoCleanupStaleCache() {
-      try {
-        const keysToRemove = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.startsWith("kr_stock_flow_cache_") && !k.startsWith(CACHE_PREFIX)) keysToRemove.push(k);
-        }
-        keysToRemove.forEach((k) => localStorage.removeItem(k));
-        if (localStorage.getItem("kr_stock_app_version") !== CACHE_VERSION) {
-          clearAllStockCache();
-          localStorage.setItem("kr_stock_app_version", CACHE_VERSION);
-        }
-      } catch {}
+    function calc1mChangePct(prices) {
+      if (!Array.isArray(prices) || prices.length < 2) return null;
+      const first = Number(prices[0] || 0);
+      const last = Number(prices[prices.length - 1] || 0);
+      if (first <= 0 || last <= 0) return null;
+      return ((last - first) / first) * 100;
     }
 
-    const state = {
-      proxyUrl: localStorage.getItem("kr_stock_proxy_url") || DEFAULT_PROXY_URL,
-      activeProxyUsed: "",
-      cacheTtlMinutes: Number(localStorage.getItem("kr_stock_cache_ttl") ?? 20),
-      selectedInvestors: new Set(),
-      showAllStocks: false,
-      marketFilter: "ALL",
-      minStreak: 5,
-      searchQuery: "",
-      remoteSearchTimer: null,
-      sortKey: "rank",
-      sortDir: "asc",
-      stocks: [],
-      stockMap: new Map(),
-      scannedCount: 0,
-      totalTargetCount: 0,
-      isPaused: false,
-      scanSessionId: 0,
-      chartQueue: [],
-      chartQueuedCodes: new Set(),
-      activeChartWorkers: 0,
-      chartRenderTimer: null,
-      lastVisibleList: []
-    };
-
-    function updateFooterProxyLabel(proxyUrl = "") {
-      const el = document.getElementById("footerProxyLabel") || document.querySelector("[data-proxy-label]");
-      const cleanUrl = String(proxyUrl || state.activeProxyUsed || state.proxyUrl || DEFAULT_PROXY_URL)
-        .replace(/\?url=$/, "").replace(/\?$/, "");
-      if (el) el.textContent = cleanUrl || "미설정";
-    }
-
-    function normalizeProxyBase(raw) {
-      let val = (raw || "").trim();
-      if (!val) return DEFAULT_PROXY_URL;
-      if (!val.includes("?")) val = val.replace(/\/+$/, "") + "/?url=";
-      return val;
-    }
-
-    function getProxyCandidates() {
-      const primary = normalizeProxyBase(state.proxyUrl);
-      return [state.activeProxyUsed, primary, ...FALLBACK_PROXIES].filter((v, i, a) => v && a.indexOf(v) === i);
-    }
-
-    function isCacheExpiredBySessionClose(cachedTs) {
-      const now = new Date();
-      const kst = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
-      const closeToday = new Date(kst);
-      closeToday.setHours(15, 30, 0, 0);
-      const cachedKst = new Date(new Date(cachedTs).toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
-      return kst >= closeToday && cachedKst < closeToday;
-    }
-
-    function getCache(key, forceBypass = false) {
-      if (forceBypass || state.cacheTtlMinutes <= 0) return null;
-      try {
-        const raw = localStorage.getItem(CACHE_PREFIX + key);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (
-          Date.now() - parsed.ts > state.cacheTtlMinutes * 60 * 1000 ||
-          isCacheExpiredBySessionClose(parsed.ts) ||
-          !parsed.data
-        ) {
-          localStorage.removeItem(CACHE_PREFIX + key);
-          return null;
-        }
-        return parsed.data;
-      } catch { return null; }
-    }
-
-    function setCache(key, data) {
-      if (state.cacheTtlMinutes <= 0 || !data) return;
-      try { localStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), data })); }
-      catch { clearAllStockCache(); }
-    }
-
-    async function fetchWithTimeout(url, timeoutMs = 4500) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try { return await fetch(url, { cache: "no-store", signal: controller.signal }); }
-      finally { clearTimeout(timer); }
-    }
-
-    async function decodeResponseBuffer(res) {
-      const buf = await res.arrayBuffer();
-      const ct = (res.headers.get("Content-Type") || "").toLowerCase();
-      if (ct.includes("euc-kr") || ct.includes("ks_c_5601")) return new TextDecoder("euc-kr").decode(buf);
-      const utf8 = new TextDecoder("utf-8").decode(buf);
-      return (utf8.includes("charset=euc-kr") || utf8.includes("EUC-KR")) ? new TextDecoder("euc-kr").decode(buf) : utf8;
-    }
-
-    async function fetchTextViaProxy(targetUrl) {
-      const candidates = getProxyCandidates();
-      let lastErr = null;
-      for (const proxyBase of candidates) {
-        try {
-          const res = await fetchWithTimeout(proxyBase + encodeURIComponent(targetUrl), 4500);
-          if (!res.ok) continue;
-          const text = await decodeResponseBuffer(res);
-          if (text && text.trim().length > 10 && !text.includes("Hello World!")) {
-            if (state.activeProxyUsed !== proxyBase) {
-              state.activeProxyUsed = proxyBase;
-              updateFooterProxyLabel(proxyBase);
-            }
-            return text;
-          }
-        } catch (err) { lastErr = err; }
-      }
-      throw lastErr || new Error("Proxy fetch failed");
-    }
-
-    async function fetchJsonViaProxy(targetUrl) {
-      return JSON.parse(await fetchTextViaProxy(targetUrl));
-    }
-
-    function parseSignedInt(rawText) {
-      if (rawText === null || rawText === undefined) return 0;
-      const str = String(rawText).replace(/,/g, "").trim();
-      if (!str || str === "-") return 0;
-      const n = Number(str.replace(/[^\d.-]/g, ""));
-      return Number.isFinite(n) ? n : 0;
-    }
-
-    function parseNum(val) {
-      if (val === null || val === undefined) return 0;
-      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
-      const n = Number(String(val).replace(/,/g, "").replace(/[^\d.-]/g, ""));
-      return Number.isFinite(n) ? n : 0;
-    }
-
-    function formatShares(num) {
-      if (num === null || num === undefined || Number.isNaN(num)) return "-";
-      const abs = Math.abs(num);
-      const sign = num > 0 ? "+" : num < 0 ? "-" : "";
-      if (abs >= 10000) {
-        return `${sign}${(abs / 10000).toFixed(1)}만`;
-      }
-      return `${sign}${Math.round(abs).toLocaleString()}주`;
-    }
-
-    function calcConsecutiveBuyStreak(rows, key) {
-      let streak = 0;
-      let streakSum = 0;
-      let sum5d = 0;
-      let stillConsecutive = true;
-
-      for (let i = 0; i < rows.length; i++) {
-        const v = Number(rows[i][key] || 0);
-        if (i < 5) sum5d += v;
-        if (stillConsecutive) {
-          if (v > 0) {
-            streak++;
-            streakSum += v;
-          } else {
-            stillConsecutive = false;
-          }
-        }
-      }
-
-      const displayTotal = streak > 0 ? streakSum : sum5d;
-      return { streak, streakSum, sum5d, displayTotal };
-    }
-
-    function buildFallbackChartFromTrend(stock) {
-      const rows = (stock.trendRows || []).filter((r) => r.close > 0).slice().reverse();
-      if (rows.length >= 2) {
-        return rows.map((r) => ({ date: r.date, open: r.close, high: r.close, low: r.close, close: r.close }));
-      }
-      if (stock.price > 0) {
-        const prev = stock.price - (stock.diff || 0);
-        return [
-          { date: "", open: prev, high: Math.max(prev, stock.price), low: Math.min(prev, stock.price), close: prev > 0 ? prev : stock.price },
-          { date: "", open: stock.price, high: stock.price, low: stock.price, close: stock.price }
-        ];
-      }
-      return null;
-    }
-
-    function getEffectiveChartPrices(stock) {
-      if (stock.chartPrices && stock.chartPrices.length >= 2) return stock.chartPrices;
-      return buildFallbackChartFromTrend(stock);
-    }
-
-    function renderSparklineSvg(prices) {
-      if (!prices || prices.length < 2) {
+    function renderMiniChart(prices) {
+      const pct = calc1mChangePct(prices);
+      if (!Array.isArray(prices) || prices.length < 2 || pct === null) {
         return `<div class="text-[11px] text-slate-400">-</div>`;
       }
-      const w = 104, h = 30;
-      const min = Math.min(...prices), max = Math.max(...prices), range = max - min || 1;
-      const pct = ((prices[prices.length - 1] - prices[0]) / (prices[0] || 1)) * 100;
+      const w = 96, h = 26;
+      const min = Math.min(...prices), max = Math.max(...prices);
+      const range = max - min || 1;
       const isUp = pct >= 0;
       const stroke = isUp ? "#ef4444" : "#3b82f6";
-      const fill = isUp ? "rgba(239,68,68,0.10)" : "rgba(59,130,246,0.10)";
-      const pts = prices.map((p, idx) => `${((idx / (prices.length - 1)) * w).toFixed(1)},${(h - 3 - ((p - min) / range) * (h - 6)).toFixed(1)}`);
+      const fill = isUp ? "rgba(239,68,68,0.12)" : "rgba(59,130,246,0.12)";
+      const pts = prices.map((val, idx) => {
+        const x = ((idx / (prices.length - 1)) * w).toFixed(1);
+        const y = (h - 3 - ((val - min) / range) * (h - 6)).toFixed(1);
+        return `${x},${y}`;
+      });
       return `
         <div class="flex flex-col items-center">
           <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="overflow-visible">
             <polygon points="0,${h} ${pts.join(" ")} ${w},${h}" fill="${fill}"></polygon>
             <polyline fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}"></polyline>
           </svg>
-          <span class="text-[10px] font-bold mt-0.5 ${isUp ? "text-rose-500" : "text-blue-500"}">1M ${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%</span>
+          <span class="text-[10px] font-bold mt-0.5 ${isUp ? "text-rose-500" : "text-blue-500"}">1M ${isUp ? "+" : ""}${pct.toFixed(1)}%</span>
         </div>`;
     }
 
-    function renderCandlestickChartSvg(pts) {
-      const w = 360, h = 152, padTop = 8, padBottom = 10;
-      const plotH = h - padTop - padBottom;
-      const normalized = pts.map((p) => {
-        const close = Number(p.close || 0);
-        const open = Number(p.open || close);
-        const high = Number(p.high || Math.max(open, close));
-        const low = Number(p.low || Math.min(open, close));
-        return { date: p.date, open, high, low, close };
-      });
-
-      const maxPrice = Math.max(...normalized.map((d) => d.high));
-      const minPrice = Math.min(...normalized.map((d) => d.low));
-      const range = maxPrice - minPrice || 1;
-      const toY = (val) => padTop + ((maxPrice - val) / range) * plotH;
-
-      const step = w / normalized.length;
-      const bodyW = Math.max(3, Math.min(8.5, step * 0.62));
-
-      const gridLines = [0, 0.5, 1].map((r) => {
-        const y = (padTop + plotH * r).toFixed(1);
-        return `<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="2,2" stroke-width="1" />`;
-      }).join("");
-
-      const candles = normalized.map((d, idx) => {
-        const cx = (idx + 0.5) * step;
-        const isBull = d.close >= d.open;
-        const color = isBull ? "#ef4444" : "#3b82f6";
-        const yHigh = toY(d.high), yLow = toY(d.low), yOpen = toY(d.open), yClose = toY(d.close);
-        const bodyTop = Math.min(yOpen, yClose);
-        const bodyH = Math.max(1.6, Math.abs(yClose - yOpen));
-        const label = `${d.date} · 시 ${d.open.toLocaleString()} / 고 ${d.high.toLocaleString()} / 저 ${d.low.toLocaleString()} / 종 ${d.close.toLocaleString()}`;
-
-        return `
-          <g class="candle-item cursor-crosshair" data-ohlc="${label}">
-            <line x1="${cx.toFixed(1)}" y1="${yHigh.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yLow.toFixed(1)}" stroke="${color}" stroke-width="1.2" />
-            <rect x="${(cx - bodyW / 2).toFixed(1)}" y="${bodyTop.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${bodyH.toFixed(1)}" rx="0.8" fill="${color}" />
-            <rect x="${(idx * step).toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${h}" fill="transparent" />
-          </g>`;
-      }).join("");
-
-      return `
-        <div class="w-full">
-          <div class="flex justify-between text-[10px] text-slate-400 mb-1 tabular-nums">
-            <span>최고 <strong class="text-rose-500 font-semibold">${maxPrice.toLocaleString()}</strong></span>
-            <span>최저 <strong class="text-blue-500 font-semibold">${minPrice.toLocaleString()}</strong></span>
-          </div>
-          <svg viewBox="0 0 ${w} ${h}" class="w-full h-36 overflow-visible select-none">
-            ${gridLines}
-            ${candles}
-          </svg>
-          <div class="flex justify-between text-[10px] text-slate-400 mt-1 tabular-nums">
-            <span>${normalized[0].date}</span>
-            <span>${normalized[normalized.length - 1].date}</span>
-          </div>
-        </div>`;
-    }
-
-    async function loadMarketIndices() {
-      const markets = [
-        { code: "KOSPI", priceEl: "kospiPrice", changeEl: "kospiChange" },
-        { code: "KOSDAQ", priceEl: "kosdaqPrice", changeEl: "kosdaqChange" }
-      ];
-      await Promise.all(markets.map(async (m) => {
-        try {
-          const data = await fetchJsonViaProxy(`https://m.stock.naver.com/api/index/${m.code}/basic`);
-          const diff = parseNum(data.compareToPreviousClosePrice);
-          const ratio = parseNum(data.fluctuationsRatio);
-          const dirCode = data.compareToPreviousPrice?.code;
-          const isDown = dirCode === "4" || dirCode === "5" || diff < 0;
-          const isUp = dirCode === "1" || dirCode === "2" || diff > 0;
-          const pEl = document.getElementById(m.priceEl);
-          const cEl = document.getElementById(m.changeEl);
-          if (pEl) { pEl.textContent = data.closePrice || "-"; pEl.className = `font-bold ${isUp ? "text-rose-600" : isDown ? "text-blue-600" : "text-slate-800"}`; }
-          if (cEl) { cEl.textContent = `${isUp ? "+" : ""}${ratio.toFixed(2)}%`; cEl.className = `font-semibold ${isUp ? "text-rose-500" : isDown ? "text-blue-500" : "text-slate-500"}`; }
-        } catch {}
-      }));
-    }
-
-    function parseMobileStockJson(stocks, marketCode) {
-      const result = [];
-      for (const s of stocks || []) {
-        if (s.stockEndType && s.stockEndType !== "stock") continue;
-        const code = String(s.itemCode || "").trim();
-        const name = String(s.stockName || "").trim();
-        const closePrice = parseNum(s.closePrice);
-        if (!code || !name || closePrice <= 0) continue;
-        let diff = parseNum(s.compareToPreviousClosePrice);
-        let ratio = parseNum(s.fluctuationsRatio);
-        const dirCode = s.compareToPreviousPrice?.code;
-        if ((dirCode === "4" || dirCode === "5") && diff > 0) diff = -diff;
-        if ((dirCode === "4" || dirCode === "5") && ratio > 0) ratio = -ratio;
-        result.push({
-          code: code.padStart(6, "0"), name,
-          market: marketCode === "KOSPI" ? "코스피" : "코스닥", marketCode,
-          price: closePrice, livePrice: null, liveUpdatedAt: "",
-          diff, changePct: ratio, marketValue: parseNum(s.marketValue),
-          trendRows: null,
-          foreignStreak: 0, instStreak: 0, indivStreak: 0,
-          foreignTotal: 0, instTotal: 0, indivTotal: 0,
-          chartPrices: null, chartFailed: false, change1m: null, scanned: false
-        });
+    function getSortValue(item, idx, key) {
+      switch (key) {
+        case "rank": return idx;
+        case "name": return String(item.name || "");
+        case "change1m": return calc1mChangePct(item.sparkline) ?? -999999;
+        case "price": return Number(item.price || 0);
+        case "foreignStreak": return Number(item.foreignStreak || 0) * 1e9 + Number(item.foreignNet || 0);
+        case "instStreak": return Number(item.instStreak || 0) * 1e9 + Number(item.instNet || 0);
+        case "indivStreak":
+        default: return Number(item.indivStreak || 0) * 1e9 + Number(item.indivNet || 0);
       }
-      return result;
     }
 
-    async function fetchAllStocksList(forceBypass = false, sessionId) {
-      const cached = getCache("market_list_ALL", forceBypass);
-      if (cached && Array.isArray(cached) && cached.length > 0) return cached;
-
-      const pageSize = 100, allItems = [], pageTasks = [];
-      const firstPages = await Promise.all(["KOSPI", "KOSDAQ"].map(async (mkt) => {
-        const json = await fetchJsonViaProxy(`https://m.stock.naver.com/api/stocks/marketValue/${mkt}?page=1&pageSize=${pageSize}`);
-        return { mkt, totalCount: Math.min(Number(json.totalCount || 0), 4000), items: parseMobileStockJson(json.stocks, mkt) };
-      }));
-      if (sessionId !== state.scanSessionId) return [];
-
-      for (const fp of firstPages) {
-        allItems.push(...fp.items);
-        for (let p = 2; p <= Math.ceil(fp.totalCount / pageSize); p++) pageTasks.push({ mkt: fp.mkt, page: p });
-      }
-      syncStockListToState(allItems);
-
-      let idx = 0;
-      await Promise.all(Array.from({ length: 24 }, async () => {
-        while (idx < pageTasks.length) {
-          if (sessionId !== state.scanSessionId) return;
-          const t = pageTasks[idx++];
-          try {
-            const json = await fetchJsonViaProxy(`https://m.stock.naver.com/api/stocks/marketValue/${t.mkt}?page=${t.page}&pageSize=${pageSize}`);
-            allItems.push(...parseMobileStockJson(json.stocks, t.mkt));
-          } catch {}
-          updateProgress(8 + Math.round((idx / Math.max(pageTasks.length, 1)) * 12), `전종목 시세 목록 수신 중... (${allItems.length}종목)`);
-        }
-      }));
-      if (sessionId !== state.scanSessionId) return [];
-
-      allItems.sort((a, b) => b.marketValue - a.marketValue);
-      allItems.forEach((item, i) => { item.rank = i + 1; });
-      if (allItems.length > 0) setCache("market_list_ALL", allItems);
-      return allItems;
-    }
-
-    function syncStockListToState(items) {
-      const seen = new Set(), deduped = [];
-      for (const item of items) {
-        if (seen.has(item.code)) continue;
-        seen.add(item.code);
-        const existing = state.stockMap.get(item.code);
-        if (existing) {
-          existing.price = item.price; existing.diff = item.diff; existing.changePct = item.changePct; existing.marketValue = item.marketValue;
-          deduped.push(existing);
+    function updateSortHeaders() {
+      document.querySelectorAll("th.sortable").forEach((th) => {
+        const key = th.dataset.sort;
+        const ind = th.querySelector(".sort-indicator");
+        if (!ind) return;
+        if (key === sortKey) {
+          ind.textContent = sortDir === "asc" ? "▲" : "▼";
+          ind.className = "sort-indicator ml-0.5 text-emerald-700";
+          th.classList.add("text-slate-900");
         } else {
-          state.stockMap.set(item.code, item);
-          deduped.push(item);
+          ind.textContent = "↕";
+          ind.className = "sort-indicator ml-0.5 text-slate-300";
+          th.classList.remove("text-slate-900");
         }
-      }
-      deduped.forEach((it, idx) => { it.rank = idx + 1; });
-      state.stocks = deduped;
-      state.totalTargetCount = deduped.length;
-    }
-
-    function parseFrgnTrendHtml(html) {
-      const doc = new DOMParser().parseFromString(html, "text/html");
-      const rows = [];
-      doc.querySelectorAll("table.type2 tr").forEach((tr) => {
-        const tds = tr.querySelectorAll("td");
-        if (tds.length < 7) return;
-        const dateText = (tds[0]?.textContent || "").trim();
-        if (!/^\d{4}\.\d{2}\.\d{2}$/.test(dateText)) return;
-        const close = parseNum(tds[1]?.textContent);
-        const inst = parseSignedInt(tds[5]?.textContent);
-        const foreign = parseSignedInt(tds[6]?.textContent);
-        const indiv = -(foreign + inst);
-        rows.push({ date: dateText, close, foreign, inst, indiv });
       });
-      return rows;
     }
 
-    async function fetchStockTrend(code, forceBypass = false) {
-      const cached = getCache(`trend_${code}`, forceBypass);
-      if (cached && Array.isArray(cached) && cached.length > 0) return cached;
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = allStocks
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          if (selectedMarket !== "ALL" && item.marketCode !== selectedMarket) return false;
+          if (q && !String(item.name || "").toLowerCase().includes(q) && !String(item.code || "").includes(q)) return false;
+          if (showAllMode) return true;
+          if (selectedInv.size === 0) return true;
+          return Array.from(selectedInv).every((inv) => {
+            const streakKey = inv === "foreign" ? "foreignStreak" : inv === "inst" ? "instStreak" : "indivStreak";
+            return Number(item[streakKey] || 0) >= minDays;
+          });
+        });
 
-      try {
-        const html = await fetchTextViaProxy(`https://finance.naver.com/item/frgn.naver?code=${code}&page=1`);
-        const rows = parseFrgnTrendHtml(html);
-        if (rows.length >= 5) {
-          setCache(`trend_${code}`, rows);
-          return rows;
-        }
-      } catch {}
-
-      try {
-        const json = await fetchJsonViaProxy(`https://m.stock.naver.com/api/stock/${code}/trend?pageSize=20&page=1`);
-        const list = Array.isArray(json) ? json : (json.trends || json.items || []);
-        if (list.length > 0) {
-          const rows = list.map((r) => {
-            const foreign = parseSignedInt(r.foreignerPureBuyQuant);
-            const inst = parseSignedInt(r.organPureBuyQuant);
-            const indiv = -(foreign + inst);
-            return {
-              date: String(r.bizdate || r.localTradedAt || "").replace(/(\d{4})(\d{2})(\d{2})/, "$1.$2.$3"),
-              close: parseNum(r.closePrice), foreign, inst, indiv
-            };
-          }).filter((r) => r.date);
-          if (rows.length > 0) { setCache(`trend_${code}`, rows); return rows; }
-        }
-      } catch {}
-      return [];
-    }
-
-    async function fetchStockChart1M(code, forceBypass = false) {
-      const cached = getCache(`chart1m_${code}`, forceBypass);
-      if (cached && Array.isArray(cached) && cached.length >= 2) return cached;
-
-      const end = new Date(), start = new Date();
-      start.setDate(end.getDate() - 48);
-      const fmt = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
-
-      try {
-        const raw = await fetchTextViaProxy(`https://api.finance.naver.com/siseJson.naver?symbol=${code}&requestType=1&startTime=${fmt(start)}&endTime=${fmt(end)}&timeframe=day`);
-        const arr = JSON.parse(raw.replace(/'/g, '"').replace(/,\s*\]/g, "]"));
-        const points = [];
-        for (let i = 1; i < arr.length; i++) {
-          if (Array.isArray(arr[i]) && arr[i].length >= 5 && Number(arr[i][4]) > 0) {
-            const close = Number(arr[i][4]);
-            const open = Number(arr[i][1]) || close;
-            const high = Number(arr[i][2]) || Math.max(open, close);
-            const low = Number(arr[i][3]) || Math.min(open, close);
-            points.push({
-              date: String(arr[i][0]).trim().replace(/(\d{4})(\d{2})(\d{2})/, "$1.$2.$3"),
-              open, high, low, close
-            });
-          }
-        }
-        if (points.slice(-30).length >= 2) { setCache(`chart1m_${code}`, points.slice(-30)); return points.slice(-30); }
-      } catch {}
-
-      try {
-        const json2 = await fetchJsonViaProxy(`https://api.stock.naver.com/chart/domestic/item/${code}/day?startDateTime=${fmt(start)}0000&endDateTime=${fmt(end)}2359`);
-        const list = Array.isArray(json2) ? json2 : (json2.priceInfos || []);
-        const points2 = list.map((item) => {
-          const dt = String(item.localDate || item.date || "").trim();
-          const close = Number(item.closePrice ?? item.close ?? 0);
-          if (close <= 0) return null;
-          const open = Number(item.openPrice ?? item.open ?? close) || close;
-          const high = Number(item.highPrice ?? item.high ?? Math.max(open, close)) || Math.max(open, close);
-          const low = Number(item.lowPrice ?? item.low ?? Math.min(open, close)) || Math.min(open, close);
-          return { date: dt.replace(/(\d{4})(\d{2})(\d{2})/, "$1.$2.$3"), open, high, low, close };
-        }).filter(Boolean).slice(-30);
-        if (points2.length >= 2) { setCache(`chart1m_${code}`, points2); return points2; }
-      } catch {}
-      return [];
-    }
-
-    async function refreshLivePricesForVisible() {
-      const targets = (state.lastVisibleList && state.lastVisibleList.length > 0)
-        ? state.lastVisibleList.slice(0, 100)
-        : state.stocks.slice(0, 100);
-      if (targets.length === 0) return;
-
-      const btn = document.getElementById("livePriceBtn");
-      if (btn) btn.textContent = "실시간 조회 중...";
-
-      let idx = 0;
-      await Promise.all(Array.from({ length: 16 }, async () => {
-        while (idx < targets.length) {
-          const s = targets[idx++];
-          if (!s) continue;
-          try {
-            const basic = await fetchJsonViaProxy(`https://m.stock.naver.com/api/stock/${s.code}/basic`);
-            const lp = parseNum(basic.closePrice);
-            if (lp > 0) {
-              s.livePrice = lp;
-              s.liveUpdatedAt = new Date().toLocaleTimeString("ko-KR", { hour12: false });
-            }
-          } catch {}
-        }
-      }));
-
-      if (btn) btn.textContent = "실시간 주가 조회";
-      renderTable(false);
-    }
-
-    function scheduleChartTableRefresh() {
-      if (state.chartRenderTimer) return;
-      state.chartRenderTimer = setTimeout(() => { state.chartRenderTimer = null; renderTable(false); }, 220);
-    }
-
-    function enqueueCharts(visibleStocks) {
-      for (let i = visibleStocks.length - 1; i >= 0; i--) {
-        const s = visibleStocks[i];
-        if (!s || s.chartPrices || s.chartFailed || state.chartQueuedCodes.has(s.code)) continue;
-        state.chartQueuedCodes.add(s.code);
-        state.chartQueue.unshift(s);
-      }
-      pumpChartQueue();
-    }
-
-    function pumpChartQueue() {
-      while (state.activeChartWorkers < CHART_CONCURRENCY && state.chartQueue.length > 0) {
-        const stock = state.chartQueue.shift();
-        if (!stock) continue;
-        state.activeChartWorkers++;
-        (async () => {
-          try {
-            const pts = await fetchStockChart1M(stock.code, false);
-            if (pts && pts.length >= 2) {
-              stock.chartPrices = pts;
-              stock.change1m = ((pts[pts.length - 1].close - pts[0].close) / (pts[0].close || 1)) * 100;
-            } else {
-              stock.chartFailed = true;
-            }
-          } catch {
-            stock.chartFailed = true;
-          } finally {
-            state.chartQueuedCodes.delete(stock.code);
-            state.activeChartWorkers--;
-            scheduleChartTableRefresh();
-            pumpChartQueue();
-          }
-        })();
-      }
-    }
-
-    async function searchRemoteStockIfNeeded(query) {
-      const q = query.trim();
-      if (!q || q.length < 2) return;
-      if (state.stocks.some((s) => s.name.toLowerCase().includes(q.toLowerCase()) || s.code.includes(q))) return;
-      try {
-        const data = await fetchJsonViaProxy(`https://ac.stock.naver.com/ac?q=${encodeURIComponent(q)}&target=stock`);
-        let added = false;
-        for (const it of (data.items || []).slice(0, 8)) {
-          const code = String(it.code || "").trim(), name = String(it.name || "").trim(), typeCode = String(it.typeCode || "").toUpperCase();
-          if (!/^\d{6}$/.test(code) || !name || (typeCode !== "KOSPI" && typeCode !== "KOSDAQ") || state.stockMap.has(code)) continue;
-          const rows = await fetchStockTrend(code, false);
-          const fInfo = calcConsecutiveBuyStreak(rows, "foreign"), iInfo = calcConsecutiveBuyStreak(rows, "inst"), pInfo = calcConsecutiveBuyStreak(rows, "indiv");
-          const newStock = {
-            rank: state.stocks.length + 1, code, name, market: typeCode === "KOSPI" ? "코스피" : "코스닥", marketCode: typeCode,
-            price: rows[0]?.close || 0, livePrice: null, liveUpdatedAt: "", diff: 0, changePct: 0, marketValue: 0,
-            trendRows: rows,
-            foreignStreak: fInfo.streak, foreignTotal: fInfo.displayTotal,
-            instStreak: iInfo.streak, instTotal: iInfo.displayTotal,
-            indivStreak: pInfo.streak, indivTotal: pInfo.displayTotal,
-            chartPrices: null, chartFailed: false, change1m: null, scanned: true
-          };
-          state.stockMap.set(code, newStock); state.stocks.push(newStock);
-          state.scannedCount = state.stocks.length; state.totalTargetCount = state.stocks.length;
-          added = true;
-        }
-        if (added) renderTable(true);
-      } catch {}
-    }
-
-    function matchesInvestorStreak(stock) {
-      if (state.showAllStocks || state.searchQuery.trim().length > 0) return true;
-      const minS = state.minStreak;
-      const f = stock.foreignStreak >= minS, i = stock.instStreak >= minS, p = stock.indivStreak >= minS;
-      if (state.selectedInvestors.size === 0) return f || i || p;
-      return (state.selectedInvestors.has("FOREIGN") && f) || (state.selectedInvestors.has("INST") && i) || (state.selectedInvestors.has("INDIV") && p);
-    }
-
-    function syncInvestorMultiButtons() {
-      document.querySelectorAll(".inv-multi-btn").forEach((btn) => {
-        const active = state.selectedInvestors.has(btn.dataset.inv);
-        btn.className = active
-          ? "inv-multi-btn px-3 py-1.5 rounded-lg border border-emerald-500 bg-emerald-600 text-white font-bold transition"
-          : "inv-multi-btn px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition";
-      });
-      const allBtn = document.getElementById("showAllStocksBtn");
-      if (allBtn) {
-        allBtn.className = state.showAllStocks
-          ? "px-2.5 py-1.5 rounded-lg border border-slate-900 bg-slate-900 text-white font-bold transition"
-          : "px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition";
-      }
-    }
-
-    async function runFullScan(forceBypass = false) {
-      const sessionId = ++state.scanSessionId;
-      state.isPaused = false; state.scannedCount = 0; state.chartQueue = []; state.chartQueuedCodes.clear();
-      if (forceBypass) state.stocks.forEach((s) => { s.chartPrices = null; s.chartFailed = false; s.change1m = null; s.livePrice = null; s.liveUpdatedAt = ""; });
-
-      document.getElementById("pauseResumeBtn").classList.add("hidden");
-      updateStatus("전종목 시세 목록 수신 중...", "emerald", true);
-      updateProgress(4, "코스피·코스닥 전종목 시세 목록 불러오는 중...");
-      loadMarketIndices();
-
-      let items = [];
-      try { items = await fetchAllStocksList(forceBypass, sessionId); }
-      catch { updateStatus("연동 오류: 프록시 연결 실패", "rose", false); return; }
-      if (sessionId !== state.scanSessionId) return;
-
-      if (!items || items.length === 0) {
-        updateStatus("목록 수신 실패", "rose", false);
-        updateProgress(0, "전종목 목록을 불러오지 못했습니다. '전체 다시 스캔'을 눌러보세요.", "조건 부합 0종목 발견");
-        renderTable(false); return;
-      }
-
-      const pauseBtn = document.getElementById("pauseResumeBtn");
-      pauseBtn.classList.remove("hidden"); pauseBtn.textContent = "일시정지";
-      syncStockListToState(items);
-      renderTable(true);
-
-      const targets = state.stocks;
-      let cursor = 0, lastUiUpdate = 0;
-      const flushUi = (force = false) => {
-        const now = performance.now();
-        if (!force && now - lastUiUpdate < 160) return;
-        lastUiUpdate = now;
-        const pct = 20 + Math.round((state.scannedCount / Math.max(targets.length, 1)) * 80);
-        const matchedTotal = state.stocks.filter((s) => s.scanned && matchesInvestorStreak(s)).length;
-        updateStatus(`전종목 수급 스캔 중 (${state.scannedCount} / ${targets.length})`, "emerald", true);
-        updateProgress(pct, `수급 분석 진행: ${state.scannedCount.toLocaleString()} / ${targets.length.toLocaleString()}종목 (${Math.round((state.scannedCount / Math.max(targets.length, 1)) * 100)}%)`, `조건 부합 ${matchedTotal}종목 발견`);
-        renderTable(true);
-      };
-
-      await Promise.all(Array.from({ length: SCAN_CONCURRENCY }, async () => {
-        while (cursor < targets.length) {
-          if (sessionId !== state.scanSessionId) return;
-          while (state.isPaused) { await new Promise((r) => setTimeout(r, 150)); if (sessionId !== state.scanSessionId) return; }
-          const stock = targets[cursor++];
-          if (!stock) continue;
-          const rows = await fetchStockTrend(stock.code, forceBypass);
-          if (sessionId !== state.scanSessionId) return;
-          stock.trendRows = rows;
-          const fInfo = calcConsecutiveBuyStreak(rows, "foreign"), iInfo = calcConsecutiveBuyStreak(rows, "inst"), pInfo = calcConsecutiveBuyStreak(rows, "indiv");
-          stock.foreignStreak = fInfo.streak; stock.foreignTotal = fInfo.displayTotal;
-          stock.instStreak = iInfo.streak; stock.instTotal = iInfo.displayTotal;
-          stock.indivStreak = pInfo.streak; stock.indivTotal = pInfo.displayTotal;
-          stock.scanned = true;
-          state.scannedCount++;
-          flushUi(false);
-        }
-      }));
-
-      if (sessionId === state.scanSessionId) {
-        pauseBtn.classList.add("hidden");
-        const matchedFinal = state.stocks.filter((s) => s.scanned && matchesInvestorStreak(s)).length;
-        updateStatus(`전종목 스캔 완료 (${targets.length.toLocaleString()}종목)`, "emerald", false);
-        updateProgress(100, `전종목 수급 스캔 완료 (${targets.length.toLocaleString()}종목)`, `조건 부합 ${matchedFinal}종목 발견`);
-        renderTable(true);
-      }
-    }
-
-    function updateStatus(text, color = "emerald", pulse = false) {
-      const badge = document.getElementById("statusBadge"), dot = document.getElementById("statusDot"), txt = document.getElementById("statusText");
-      if (!badge || !dot || !txt) return;
-      txt.textContent = text;
-      badge.className = color === "rose"
-        ? "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200"
-        : "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
-      dot.className = color === "rose" ? "w-2 h-2 rounded-full bg-rose-500" : `w-2 h-2 rounded-full bg-emerald-500 ${pulse ? "animate-pulse" : ""}`;
-    }
-
-    function updateProgress(pct, label, summary) {
-      const bar = document.getElementById("progressBar"), lbl = document.getElementById("progressLabel"), sum = document.getElementById("matchedSummary");
-      if (bar) bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-      if (lbl && label) lbl.textContent = label;
-      if (sum && summary) sum.textContent = summary;
-    }
-
-    function renderTable(shouldHydrateCharts = true) {
-      const tbody = document.getElementById("stockTableBody");
-      const q = state.searchQuery.trim().toLowerCase();
-
-      const filtered = state.stocks.filter((s) => {
-        if (state.marketFilter !== "ALL" && s.marketCode !== state.marketFilter) return false;
-        if (q) return s.name.toLowerCase().includes(q) || s.code.includes(q);
-        return s.scanned && matchesInvestorStreak(s);
-      });
-
-      const dir = state.sortDir === "asc" ? 1 : -1;
+      const dir = sortDir === "asc" ? 1 : -1;
       filtered.sort((a, b) => {
-        switch (state.sortKey) {
-          case "name": return a.name.localeCompare(b.name, "ko") * dir;
-          case "change1m": return ((a.change1m ?? -9999) - (b.change1m ?? -9999)) * dir;
-          case "price": return (a.price - b.price) * dir;
-          case "livePrice": return ((a.livePrice ?? -1) - (b.livePrice ?? -1)) * dir;
-          case "foreign": return ((a.foreignStreak * 1e12 + a.foreignTotal) - (b.foreignStreak * 1e12 + b.foreignTotal)) * dir;
-          case "inst": return ((a.instStreak * 1e12 + a.instTotal) - (b.instStreak * 1e12 + b.instTotal)) * dir;
-          case "indiv": return ((a.indivStreak * 1e12 + a.indivTotal) - (b.indivStreak * 1e12 + b.indivTotal)) * dir;
-          default: return (a.rank - b.rank) * dir;
-        }
+        const va = getSortValue(a.item, a.idx, sortKey);
+        const vb = getSortValue(b.item, b.idx, sortKey);
+        if (sortKey === "name") return String(va).localeCompare(String(vb), "ko") * dir;
+        return (va - vb) * dir;
       });
 
-      document.getElementById("resultCount").textContent = filtered.length.toLocaleString();
-      document.getElementById("scannedCount").textContent = state.scannedCount.toLocaleString();
+      document.getElementById("matchedSummaryText").textContent = `조건 부합 ${filtered.length.toLocaleString()}종목 발견`;
+      updateSortHeaders();
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-14 text-center text-slate-400">조건에 해당하는 종목이 없습니다.</td></tr>`;
-        state.lastVisibleList = [];
+      const tbody = document.getElementById("tableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">조건에 맞는 종목이 없습니다.</td></tr>`;
         return;
       }
 
-      const displayList = filtered.slice(0, 200);
-      state.lastVisibleList = displayList;
-
-      tbody.innerHTML = displayList.map((s) => {
-        const isUp = s.diff > 0, isDown = s.diff < 0;
-        const priceColor = isUp ? "text-rose-600" : isDown ? "text-blue-600" : "text-slate-800";
-        const signSymbol = isUp ? "▲" : isDown ? "▼" : "";
-
-        const badges = [];
-        if (s.foreignStreak >= state.minStreak) badges.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700">외국인 ${s.foreignStreak}일</span>`);
-        if (s.instStreak >= state.minStreak) badges.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">기관 ${s.instStreak}일</span>`);
-        if (s.indivStreak >= state.minStreak) badges.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700">개인 ${s.indivStreak}일</span>`);
-
-        const effectivePts = getEffectiveChartPrices(s);
-        const chartHtml = effectivePts
-          ? renderSparklineSvg(effectivePts.map((p) => p.close))
-          : `<div class="text-[11px] text-slate-400">-</div>`;
-
-        const liveDiff = s.livePrice ? (s.livePrice - s.price) : 0;
-        const liveColor = liveDiff > 0 ? "text-rose-600" : liveDiff < 0 ? "text-blue-600" : "text-slate-900";
-
+      tbody.innerHTML = filtered.map(({ item: s }, idx) => {
+        const diff = Number(s.diff || 0);
+        const diffCls = diff > 0 ? "text-rose-600" : diff < 0 ? "text-blue-600" : "text-slate-500";
+        const diffSign = diff > 0 ? "▲" : diff < 0 ? "▼" : "";
         return `
-          <tr data-code="${s.code}" class="stock-row hover:bg-slate-50/90 cursor-pointer transition">
-            <td class="py-3.5 px-4 text-center">
-              <span class="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-md text-xs font-bold ${s.rank <= 10 ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}">${s.rank}</span>
-            </td>
-            <td class="py-3.5 px-4">
-              <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-slate-900">${s.name}</span>${badges.join("")}</div>
-              <div class="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5">
-                <span class="font-semibold ${s.marketCode === "KOSPI" ? "text-indigo-500" : "text-teal-600"}">${s.market}</span><span>${s.code}</span>
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 text-center font-bold text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700 whitespace-nowrap">${s.name}</a>
+                ${Number(s.instStreak || 0) >= 3 ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">기관 ${s.instStreak}일</span>` : ""}
+                ${Number(s.indivStreak || 0) >= 3 ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">개인 ${s.indivStreak}일</span>` : ""}
               </div>
+              <div class="text-[11px] text-slate-400">${s.market} ${s.code}</div>
             </td>
-            <td class="py-3.5 px-4 text-center">${chartHtml}</td>
-            <td class="py-3.5 px-4 text-right">
-              <div class="font-bold text-slate-900">${s.price.toLocaleString()}</div>
-              <div class="text-[11px] leading-tight font-semibold ${priceColor}">${signSymbol} ${Math.abs(s.diff).toLocaleString()} (${s.changePct > 0 ? "+" : ""}${s.changePct.toFixed(2)}%)</div>
+            <td class="py-3 px-4 text-center">${renderMiniChart(s.sparkline)}</td>
+            <td class="py-3 px-4 text-right">
+              <div class="font-bold text-slate-900">${Number(s.price || 0).toLocaleString()}</div>
+              <div class="text-[11px] font-semibold ${diffCls}">${diffSign} ${Math.abs(diff).toLocaleString()} (${Number(s.changePct || 0) > 0 ? "+" : ""}${Number(s.changePct || 0).toFixed(2)}%)</div>
             </td>
-            <td class="py-3.5 px-4 text-right">
-              <div class="font-bold ${s.livePrice ? liveColor : "text-slate-400"}">${s.livePrice ? s.livePrice.toLocaleString() : "-"}</div>
-              <div class="text-[10px] leading-tight text-slate-400">${s.liveUpdatedAt || "조회 대기"}</div>
+            <td class="py-3 px-4 text-right">
+              <div class="font-bold ${Number(s.foreignNet || 0) >= 0 ? "text-rose-600" : "text-blue-600"}">${formatQty(s.foreignNet)}</div>
+              <div class="text-[11px] text-slate-400">${Number(s.foreignStreak || 0) > 0 ? `${s.foreignStreak}일 연속` : "-"}</div>
             </td>
-            <td class="py-3.5 px-4 text-right">
-              <div class="font-bold ${s.foreignTotal > 0 ? "text-rose-600" : s.foreignTotal < 0 ? "text-blue-600" : "text-slate-500"}">${s.scanned ? formatShares(s.foreignTotal) : "-"}</div>
-              <div class="text-[11px] font-semibold ${s.foreignStreak >= state.minStreak ? "text-emerald-600" : "text-slate-400"}">${s.foreignStreak > 0 ? `${s.foreignStreak}일 연속` : "-"}</div>
+            <td class="py-3 px-4 text-right">
+              <div class="font-bold ${Number(s.instNet || 0) >= 0 ? "text-rose-600" : "text-blue-600"}">${formatQty(s.instNet)}</div>
+              <div class="text-[11px] text-slate-400">${Number(s.instStreak || 0) > 0 ? `${s.instStreak}일 연속` : "-"}</div>
             </td>
-            <td class="py-3.5 px-4 text-right">
-              <div class="font-bold ${s.instTotal > 0 ? "text-rose-600" : s.instTotal < 0 ? "text-blue-600" : "text-slate-500"}">${s.scanned ? formatShares(s.instTotal) : "-"}</div>
-              <div class="text-[11px] font-semibold ${s.instStreak >= state.minStreak ? "text-emerald-600" : "text-slate-400"}">${s.instStreak > 0 ? `${s.instStreak}일 연속` : "-"}</div>
-            </td>
-            <td class="py-3.5 px-4 text-right">
-              <div class="font-bold ${s.indivTotal > 0 ? "text-rose-600" : s.indivTotal < 0 ? "text-blue-600" : "text-slate-500"}">${s.scanned ? formatShares(s.indivTotal) : "-"}</div>
-              <div class="text-[11px] font-semibold ${s.indivStreak >= state.minStreak ? "text-emerald-600" : "text-slate-400"}">${s.indivStreak > 0 ? `${s.indivStreak}일 연속` : "-"}</div>
+            <td class="py-3 px-4 text-right">
+              <div class="font-bold ${Number(s.indivNet || 0) >= 0 ? "text-rose-600" : "text-blue-600"}">${formatQty(s.indivNet)}</div>
+              <div class="text-[11px] text-slate-400">${Number(s.indivStreak || 0) > 0 ? `${s.indivStreak}일 연속` : "-"}</div>
             </td>
           </tr>`;
       }).join("");
-
-      if (shouldHydrateCharts) enqueueCharts(displayList);
     }
 
-    async function openStockDrawer(code) {
-      const stock = state.stockMap.get(code);
-      if (!stock) return;
-      document.getElementById("detailDrawer").classList.remove("hidden");
-      document.getElementById("drawerMarketBadge").textContent = stock.market;
-      document.getElementById("drawerCode").textContent = stock.code;
-      document.getElementById("drawerName").textContent = stock.name;
-      document.getElementById("drawerPrice").textContent = `${stock.price.toLocaleString()}원`;
-      document.getElementById("drawerChartHover").textContent = "최근 30거래일 일봉";
-      document.getElementById("naverMobileStockLink").href = `https://m.stock.naver.com/domestic/stock/${stock.code}/total`;
-      document.getElementById("naverPcStockLink").href = `https://finance.naver.com/item/main.naver?code=${stock.code}`;
-
-      const isUp = stock.diff > 0, isDown = stock.diff < 0;
-      const chEl = document.getElementById("drawerChange");
-      chEl.textContent = `${isUp ? "▲" : isDown ? "▼" : ""} ${Math.abs(stock.diff).toLocaleString()} (${stock.changePct > 0 ? "+" : ""}${stock.changePct.toFixed(2)}%)`;
-      chEl.className = `text-xs font-bold mt-0.5 tabular-nums ${isUp ? "text-rose-600" : isDown ? "text-blue-600" : "text-slate-500"}`;
-
-      if (!stock.trendRows || stock.trendRows.length === 0) {
-        const rows = await fetchStockTrend(stock.code, false);
-        stock.trendRows = rows;
-        const fInfo = calcConsecutiveBuyStreak(rows, "foreign"), iInfo = calcConsecutiveBuyStreak(rows, "inst"), pInfo = calcConsecutiveBuyStreak(rows, "indiv");
-        stock.foreignStreak = fInfo.streak; stock.foreignTotal = fInfo.displayTotal;
-        stock.instStreak = iInfo.streak; stock.instTotal = iInfo.displayTotal;
-        stock.indivStreak = pInfo.streak; stock.indivTotal = pInfo.displayTotal;
-        stock.scanned = true;
+    async function loadInitialData() {
+      try {
+        const res = await fetch("./data/latest_flow.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("수급 데이터 파일을 찾을 수 없습니다.");
+        const json = await res.json();
+        allStocks = Array.isArray(json.stocks) ? json.stocks : (Array.isArray(json) ? json : []);
+        document.getElementById("scanStatusBadge").textContent = `● 전종목 스캔 완료 (${allStocks.length.toLocaleString()}종목)`;
+        document.getElementById("progressText").textContent = `전종목 수급 스캔 완료 (${allStocks.length.toLocaleString()}종목 · ${json.updatedAt || ""})`;
+        render();
+      } catch (err) {
+        document.getElementById("progressText").textContent = err.message;
+        document.getElementById("tableBody").innerHTML = `<tr><td colspan="7" class="py-12 text-center text-rose-500">${err.message}</td></tr>`;
       }
-      if (!stock.chartPrices || stock.chartPrices.length < 2) {
-        const pts = await fetchStockChart1M(stock.code, false);
-        if (pts.length >= 2) { stock.chartPrices = pts; stock.chartFailed = false; stock.change1m = ((pts[pts.length - 1].close - pts[0].close) / (pts[0].close || 1)) * 100; }
-      }
-
-      const drawerPts = getEffectiveChartPrices(stock);
-      const ret1mEl = document.getElementById("drawer1mReturn");
-      if (drawerPts && drawerPts.length >= 2) {
-        const retVal = ((drawerPts[drawerPts.length - 1].close - drawerPts[0].close) / (drawerPts[0].close || 1)) * 100;
-        ret1mEl.textContent = `${retVal >= 0 ? "+" : ""}${retVal.toFixed(2)}%`;
-        ret1mEl.className = `text-sm font-bold tabular-nums ${retVal >= 0 ? "text-rose-600" : "text-blue-600"}`;
-      } else {
-        ret1mEl.textContent = "-";
-      }
-
-      const chartBox = document.getElementById("drawerChartContainer");
-      if (drawerPts && drawerPts.length >= 2) {
-        chartBox.innerHTML = renderCandlestickChartSvg(drawerPts);
-        chartBox.querySelectorAll(".candle-item").forEach((g) => {
-          const updateOhlcLabel = () => {
-            const hoverEl = document.getElementById("drawerChartHover");
-            if (hoverEl) hoverEl.textContent = g.dataset.ohlc || "최근 30거래일 일봉";
-          };
-          g.addEventListener("mouseenter", updateOhlcLabel);
-          g.addEventListener("click", updateOhlcLabel);
-        });
-      } else {
-        chartBox.textContent = "1개월 일봉 데이터가 없습니다.";
-      }
-
-      const setBox = (valId, strId, val, streak) => {
-        const vEl = document.getElementById(valId), sEl = document.getElementById(strId);
-        vEl.textContent = formatShares(val);
-        vEl.className = `text-sm font-bold mt-1 ${val > 0 ? "text-rose-600" : val < 0 ? "text-blue-600" : "text-slate-700"}`;
-        sEl.textContent = streak > 0 ? `${streak}일 연속 누적` : "최근 5일 누적";
-      };
-      setBox("drawerForeignTotal", "drawerForeignStreak", stock.foreignTotal, stock.foreignStreak);
-      setBox("drawerInstTotal", "drawerInstStreak", stock.instTotal, stock.instStreak);
-      setBox("drawerIndivTotal", "drawerIndivStreak", stock.indivTotal, stock.indivStreak);
-
-      const rows15 = (stock.trendRows || []).slice(0, 15);
-      const fmtCell = (n) => `<td class="py-2 px-2.5 ${n > 0 ? "text-rose-600 font-semibold" : n < 0 ? "text-blue-600" : "text-slate-500"}">${n > 0 ? "+" : ""}${Math.round(n).toLocaleString()}</td>`;
-      document.getElementById("drawerTrendBody").innerHTML = rows15.length
-        ? rows15.map((r) => `<tr><td class="py-2 px-2.5 text-left text-slate-600">${r.date}</td><td class="py-2 px-2.5 font-medium text-slate-800">${r.close ? r.close.toLocaleString() : "-"}</td>${fmtCell(r.foreign)}${fmtCell(r.inst)}${fmtCell(r.indiv)}</tr>`).join("")
-        : `<tr><td colspan="5" class="py-6 text-center text-slate-400">일별 매매동향 데이터가 없습니다.</td></tr>`;
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      autoCleanupStaleCache();
-      updateFooterProxyLabel(state.proxyUrl);
-      syncInvestorMultiButtons();
-
-      const ttlSelect = document.getElementById("cacheTtlSelect");
-      if (ttlSelect) {
-        ttlSelect.value = String(state.cacheTtlMinutes);
-        ttlSelect.addEventListener("change", (e) => { state.cacheTtlMinutes = Number(e.target.value); localStorage.setItem("kr_stock_cache_ttl", String(state.cacheTtlMinutes)); });
-      }
-
-      document.getElementById("livePriceBtn").addEventListener("click", () => refreshLivePricesForVisible());
-      document.getElementById("forceRefreshBtn").addEventListener("click", () => { clearAllStockCache(); runFullScan(true); });
-      document.getElementById("pauseResumeBtn").addEventListener("click", (e) => {
-        state.isPaused = !state.isPaused;
-        e.target.textContent = state.isPaused ? "재개하기" : "일시정지";
-        updateStatus(state.isPaused ? "스캔 일시정지됨" : "전종목 수급 스캔 재개...", "emerald", !state.isPaused);
-      });
-
-      document.querySelectorAll(".inv-multi-btn").forEach((btn) => btn.addEventListener("click", () => {
-        state.showAllStocks = false;
+    document.querySelectorAll(".inv-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showAllMode = false;
         const inv = btn.dataset.inv;
-        state.selectedInvestors.has(inv) ? state.selectedInvestors.delete(inv) : state.selectedInvestors.add(inv);
-        syncInvestorMultiButtons(); renderTable(true);
-      }));
-      document.getElementById("clearInvestorMultiBtn").addEventListener("click", () => { state.showAllStocks = false; state.selectedInvestors.clear(); syncInvestorMultiButtons(); renderTable(true); });
-      document.getElementById("showAllStocksBtn").addEventListener("click", () => { state.showAllStocks = !state.showAllStocks; syncInvestorMultiButtons(); renderTable(true); });
-
-      document.querySelectorAll(".mkt-btn").forEach((btn) => btn.addEventListener("click", () => {
-        state.marketFilter = btn.dataset.market;
-        document.querySelectorAll(".mkt-btn").forEach((b) => b.className = "mkt-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 transition");
-        btn.className = "mkt-btn px-2.5 py-1 rounded-md font-bold bg-white text-slate-900 shadow-2xs transition";
-        renderTable(true);
-      }));
-
-      document.querySelectorAll(".streak-btn").forEach((btn) => btn.addEventListener("click", () => {
-        state.minStreak = Number(btn.dataset.streak);
-        document.querySelectorAll(".streak-btn").forEach((b) => b.className = "streak-btn px-2.5 py-1 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-medium transition");
-        btn.className = "streak-btn px-2.5 py-1 rounded-md border border-emerald-300 bg-emerald-50 text-emerald-700 font-bold transition";
-        renderTable(true);
-      }));
-
-      document.querySelectorAll("th.sortable").forEach((th) => th.addEventListener("click", () => {
-        const key = th.dataset.sort;
-        state.sortDir = state.sortKey === key ? (state.sortDir === "asc" ? "desc" : "asc") : (key === "rank" || key === "name" ? "asc" : "desc");
-        state.sortKey = key;
-        renderTable(true);
-      }));
-
-      document.getElementById("resetSortBtn").addEventListener("click", () => { state.sortKey = "rank"; state.sortDir = "asc"; renderTable(true); });
-
-      const searchInput = document.getElementById("searchInput"), clearSearchBtn = document.getElementById("clearSearchBtn");
-      const handleSearchChange = () => {
-        state.searchQuery = searchInput.value;
-        clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
-        renderTable(true);
-        clearTimeout(state.remoteSearchTimer);
-        if (state.searchQuery.trim().length >= 2) state.remoteSearchTimer = setTimeout(() => searchRemoteStockIfNeeded(state.searchQuery), 350);
-      };
-      searchInput.addEventListener("input", handleSearchChange);
-      searchInput.addEventListener("change", handleSearchChange);
-      searchInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); handleSearchChange(); } });
-      clearSearchBtn.addEventListener("click", () => { searchInput.value = ""; handleSearchChange(); searchInput.focus(); });
-
-      document.getElementById("stockTableBody").addEventListener("click", (e) => { const row = e.target.closest("tr.stock-row"); if (row?.dataset.code) openStockDrawer(row.dataset.code); });
-      document.getElementById("closeDrawerBtn").addEventListener("click", () => document.getElementById("detailDrawer").classList.add("hidden"));
-      document.getElementById("drawerBackdrop").addEventListener("click", () => document.getElementById("detailDrawer").classList.add("hidden"));
-
-      const proxyModal = document.getElementById("proxyModal");
-      document.getElementById("openProxyModalBtn").addEventListener("click", () => { document.getElementById("proxyUrlInput").value = state.proxyUrl; proxyModal.classList.remove("hidden"); });
-      document.getElementById("closeProxyModalBtn").addEventListener("click", () => proxyModal.classList.add("hidden"));
-      document.getElementById("proxyModalBackdrop").addEventListener("click", () => proxyModal.classList.add("hidden"));
-      document.getElementById("resetProxyBtn").addEventListener("click", () => { document.getElementById("proxyUrlInput").value = DEFAULT_PROXY_URL; });
-      document.getElementById("clearCacheBtn").addEventListener("click", () => { clearAllStockCache(); alert("로컬 캐시가 삭제되었습니다."); });
-      document.getElementById("saveProxyBtn").addEventListener("click", () => {
-        state.proxyUrl = normalizeProxyBase(document.getElementById("proxyUrlInput").value);
-        state.activeProxyUsed = "";
-        localStorage.setItem("kr_stock_proxy_url", state.proxyUrl);
-        updateFooterProxyLabel(state.proxyUrl);
-        proxyModal.classList.add("hidden");
-        clearAllStockCache();
-        runFullScan(true);
+        if (selectedInv.has(inv)) {
+          selectedInv.delete(inv);
+          btn.className = "inv-btn px-3 py-1.5 rounded-full font-semibold bg-slate-100 text-slate-600";
+        } else {
+          selectedInv.add(inv);
+          btn.className = "inv-btn px-3 py-1.5 rounded-full font-bold bg-[#03c75a] text-white";
+        }
+        render();
       });
-
-      runFullScan(false);
     });
+
+    document.getElementById("toggleAllInvBtn").addEventListener("click", () => {
+      showAllMode = false;
+      if (selectedInv.size === 3) {
+        selectedInv.clear();
+        document.querySelectorAll(".inv-btn").forEach((b) => { b.className = "inv-btn px-3 py-1.5 rounded-full font-semibold bg-slate-100 text-slate-600"; });
+      } else {
+        ["foreign", "inst", "indiv"].forEach((k) => selectedInv.add(k));
+        document.querySelectorAll(".inv-btn").forEach((b) => { b.className = "inv-btn px-3 py-1.5 rounded-full font-bold bg-[#03c75a] text-white"; });
+      }
+      render();
+    });
+
+    document.getElementById("showAllStocksBtn").addEventListener("click", () => {
+      showAllMode = !showAllMode;
+      render();
+    });
+
+    document.querySelectorAll(".mkt-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedMarket = btn.dataset.mkt;
+        document.querySelectorAll(".mkt-btn").forEach((b) => {
+          b.className = b.dataset.mkt === selectedMarket
+            ? "mkt-btn px-3 py-1 rounded-md font-bold bg-slate-900 text-white"
+            : "mkt-btn px-3 py-1 rounded-md font-medium bg-slate-100 text-slate-600 hover:bg-slate-200";
+        });
+        render();
+      });
+    });
+
+    document.querySelectorAll(".days-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showAllMode = false;
+        minDays = Number(btn.dataset.days);
+        document.querySelectorAll(".days-btn").forEach((b) => {
+          b.className = Number(b.dataset.days) === minDays
+            ? "days-btn px-2.5 py-1 rounded-md font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
+            : "days-btn px-2.5 py-1 rounded-md font-medium bg-slate-100 text-slate-600 hover:bg-slate-200";
+        });
+        render();
+      });
+    });
+
+    document.querySelectorAll("th.sortable").forEach((th) => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortDir = sortDir === "asc" ? "desc" : "asc";
+        else { sortKey = key; sortDir = key === "name" ? "asc" : "desc"; }
+        render();
+      });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      sortKey = "foreignStreak";
+      sortDir = "desc";
+      render();
+    });
+
+    document.getElementById("refreshPricesBtn").addEventListener("click", loadInitialData);
+    document.getElementById("rescanBtn").addEventListener("click", loadInitialData);
+    document.getElementById("searchInput").addEventListener("input", render);
+
+    loadInitialData();
   </script>
 </body>
 </html>
