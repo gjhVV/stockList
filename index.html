@@ -135,8 +135,9 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v15", GH_OWNER = "gjhVV", GH_REPO = "stockList", GH_WORKFLOW = "Update_low52high52_json.yml", GH_REF = "main", TOKEN_SESSION_KEY = "gjhvv_gh_actions_pat";
+    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v16", GH_OWNER = "gjhVV", GH_REPO = "stockList", GH_WORKFLOW = "Update_low52high52_json.yml", GH_REF = "main", TOKEN_SESSION_KEY = "gjhvv_gh_actions_pat";
     const ETF_PREFIX_RE = /^(KODEX|TIGER|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|TIMEFOLIO|KIWOOM|BNK|FOCUS|HERO|WOORI|KBSTAR|WON|1Q|KoAct|VITA|TREX|SMART|TRUSTON|KINDEX|UNICORN|MIGHTY|ITF|마이티|마이다스|에셋플러스|파워|히어로즈)\b|\b(ETF|ETN)\b/i;
+    const RATE_PRODUCT_RE = /(CD금리|KOFR|머니마켓|단기채|통안채|회사채|국고채|초단기)/i;
     let allStocks = [], selectedInv = new Set(), selectedMarket = "ALL", minDays = 0, showAllMode = true, sortKey = "rank", sortDir = "asc", searchTimer = null, pollTimer = null, pollStartedAt = 0, resizeTimer = null, isMobileChart = window.innerWidth < 640;
 
     const searchInputEl = document.getElementById("searchInput"), tableBodyEl = document.getElementById("tableBody"), matchedSummaryEl = document.getElementById("matchedSummaryText"), statusBadgeEl = document.getElementById("scanStatusBadge"), progressTextEl = document.getElementById("progressText"), tokenBarEl = document.getElementById("tokenBar"), ghTokenInputEl = document.getElementById("ghTokenInput"), workflowStateEl = document.getElementById("workflowStateText"), runWorkflowBtnEl = document.getElementById("runWorkflowBtn");
@@ -148,9 +149,10 @@
 
     function detectIsHalted(item) {
       if (typeof item.isHalted === "boolean") return item.isHalted;
+      const name = String(item.name || "");
       const statusText = String(item.status ?? item.marketStatus ?? item.tradeStatus ?? item.stockEndType ?? "").toLowerCase();
       if (/(halt|stop|suspend|거래정지|정리매매)/i.test(statusText)) return true;
-      if (/(거래정지|정리매매)/i.test(String(item.name || ""))) return true;
+      if (/(거래정지|정리매매)/i.test(name)) return true;
 
       const price = toNum(item.price ?? item.closePrice ?? item.currentPrice ?? item.close, 0);
       if (price <= 0) return true;
@@ -158,8 +160,6 @@
       const sp = Array.isArray(item.sparkline)
         ? item.sparkline.map((v) => toNum(v, 0)).filter((v) => v > 0)
         : [];
-      const isFlatSparkline = sp.length >= 10 && Math.min(...sp) === Math.max(...sp);
-
       const diff = toNum(item.diff, 0);
       const chg = toNum(item.changePct ?? item.fluctuationsRatio ?? item.change_pct, 0);
       const fNet = toNum(item.foreignNet ?? item.foreign5d, 0);
@@ -167,7 +167,20 @@
       const pNet = toNum(item.indivNet ?? item.indiv5d, 0);
       const allZeroFlow = fNet === 0 && iNet === 0 && pNet === 0;
 
+      const isFlatSparkline = sp.length >= 10 && Math.min(...sp) === Math.max(...sp);
       if (isFlatSparkline && diff === 0 && chg === 0 && allZeroFlow) return true;
+
+      const streaksZero =
+        toNum(item.foreignStreak ?? item.foreign_streak, 0) === 0 &&
+        toNum(item.instStreak ?? item.inst_streak, 0) === 0 &&
+        toNum(item.indivStreak ?? item.indiv_streak, 0) === 0;
+      if (!RATE_PRODUCT_RE.test(name) && sp.length >= 15 && streaksZero && allZeroFlow) {
+        const min = Math.min(...sp);
+        const max = Math.max(...sp);
+        if (min > 0 && ((max - min) / min) < 0.002 && Math.abs(chg) < 0.05) {
+          return true;
+        }
+      }
 
       const vol = item.volume !== undefined ? toNum(item.volume, -1) : -1;
       if (vol === 0 && chg === 0 && sp.length < 2) return true;
