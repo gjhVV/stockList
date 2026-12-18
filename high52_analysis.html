@@ -28,7 +28,7 @@
       </div>
       <div class="flex items-center gap-2">
         <a href="./low52_scanner.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
-          ← 52주 저점 스크리너
+          ← 52주 저점 수급
         </a>
         <a href="./index.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
           연속 순매수
@@ -71,11 +71,19 @@
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium cursor-pointer hover:bg-slate-100">
             <input id="includeSpacChk" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            <span>스팩·기업인수 포함</span>
+            <span>스팩 포함</span>
           </label>
           <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium cursor-pointer hover:bg-slate-100">
             <input id="includePrefChk" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            <span>우선주(우) 포함</span>
+            <span>우선주 포함</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium cursor-pointer hover:bg-slate-100">
+            <input id="includeReitChk" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>리츠 포함</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium cursor-pointer hover:bg-slate-100">
+            <input id="includeEtfChk" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>ETF·기타 포함</span>
           </label>
           <input id="searchBox" type="search" placeholder="종목명/코드 검색"
             class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#03c75a]" />
@@ -109,6 +117,8 @@
   </main>
 
   <script>
+    const ETF_OTHER_RE = /^(KODEX|TIGER|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|TIMEFOLIO|KIWOOM|BNK|FOCUS|HERO|WOORI|KBSTAR|WON|1Q|KoAct|VITA|TREX|SMART|TRUSTON|KINDEX|UNICORN|MIGHTY|ITF|마이티|마이다스|에셋플러스|파워|히어로즈)\b|\b(ETF|ETN)\b|X클래스|크레딧/i;
+
     let rawData = { summary: {}, items: [], similarStocks: [] };
     let activeTab = "high52";
     let sortKey = "turnaroundScore";
@@ -119,12 +129,22 @@
       return /(스팩|기업인수|SPAC)/i.test(String(item.name || ""));
     }
 
+    function detectIsReit(item) {
+      if (typeof item.isReit === "boolean") return item.isReit;
+      return /(리츠|REIT)/i.test(String(item.name || ""));
+    }
+
+    function detectIsEtfOrOther(item) {
+      if (typeof item.isEtf === "boolean" && item.isEtf) return true;
+      return ETF_OTHER_RE.test(String(item.name || "").trim());
+    }
+
     function detectIsPreferred(item) {
       if (typeof item.isPreferred === "boolean") return item.isPreferred;
       const name = String(item.name || "").trim();
       const code = String(item.code || "").trim().toUpperCase();
       return (
-        /(\d*우[A-Z]?|우선주)$/.test(name) ||
+        /(\d*우[A-Z]?|우\(전환\)|우선주)$/.test(name) ||
         (code.length === 6 && /^\d+$/.test(code) && code[5] !== "0") ||
         (code.length === 6 && /[KLMGH]$/.test(code))
       );
@@ -186,6 +206,8 @@
           return (ew && ew.preDays > 0) ? (Number(ew.preForeignBuyDays || 0) + Number(ew.preInstBuyDays || 0)) : null;
         case "postDays":
           return (ew && ew.postDays > 0) ? (Number(ew.postForeignBuyDays || 0) + Number(ew.postInstBuyDays || 0)) : null;
+        case "similarityScore":
+          return Number(item.similarityScore ?? 0);
         case "turnaroundScore":
         default:
           return activeTab === "similar"
@@ -195,8 +217,10 @@
     }
 
     function updateSortHeaders() {
-      document.getElementById("thScore").firstChild.textContent =
-        activeTab === "similar" ? "유사도 점수 " : "수급 전환 점수 ";
+      const thScore = document.getElementById("thScore");
+      thScore.dataset.sort = activeTab === "similar" ? "similarityScore" : "turnaroundScore";
+      thScore.firstChild.textContent = activeTab === "similar" ? "유사도 점수 " : "수급 전환 점수 ";
+
       document.querySelectorAll("th.sortable").forEach((th) => {
         const key = th.dataset.sort;
         const ind = th.querySelector(".sort-indicator");
@@ -217,13 +241,19 @@
       const q = document.getElementById("searchBox").value.trim().toLowerCase();
       const includeSpac = document.getElementById("includeSpacChk").checked;
       const includePref = document.getElementById("includePrefChk").checked;
+      const includeReit = document.getElementById("includeReitChk").checked;
+      const includeEtf = document.getElementById("includeEtfChk").checked;
       const baseList = activeTab === "similar" ? (rawData.similarStocks || []) : (rawData.items || []);
 
       const filtered = baseList
         .map((item, idx) => ({ item, idx }))
         .filter(({ item }) => {
-          if (!includeSpac && detectIsSpac(item)) return false;
-          if (!includePref && detectIsPreferred(item)) return false;
+          if (!q) {
+            if (!includeSpac && detectIsSpac(item)) return false;
+            if (!includePref && detectIsPreferred(item)) return false;
+            if (!includeReit && detectIsReit(item)) return false;
+            if (!includeEtf && detectIsEtfOrOther(item)) return false;
+          }
           if (q && !String(item.name || "").toLowerCase().includes(q) && !String(item.code || "").includes(q)) return false;
           return true;
         });
@@ -270,6 +300,8 @@
         const tags = [];
         if (detectIsSpac(s)) tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200">스팩</span>`);
         if (detectIsPreferred(s)) tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">우선주</span>`);
+        if (detectIsReit(s)) tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">리츠</span>`);
+        if (detectIsEtfOrOther(s)) tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">ETF/기타</span>`);
 
         return `
           <tr class="hover:bg-slate-50 transition">
@@ -329,7 +361,12 @@
       });
     });
 
-    document.getElementById("resetSortBtn").addEventListener("click", () => { sortKey = "turnaroundScore"; sortDir = "desc"; render(); });
+    document.getElementById("resetSortBtn").addEventListener("click", () => {
+      sortKey = activeTab === "similar" ? "similarityScore" : "turnaroundScore";
+      sortDir = "desc";
+      render();
+    });
+
     document.getElementById("tabHigh52").addEventListener("click", (e) => {
       activeTab = "high52";
       e.target.className = "px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs";
@@ -338,16 +375,19 @@
       sortDir = "desc";
       render();
     });
+
     document.getElementById("tabSimilar").addEventListener("click", (e) => {
       activeTab = "similar";
       e.target.className = "px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs";
       document.getElementById("tabHigh52").className = "px-3 py-1.5 rounded-md font-medium text-slate-600";
-      sortKey = "turnaroundScore";
+      sortKey = "similarityScore";
       sortDir = "desc";
       render();
     });
-    document.getElementById("includeSpacChk").addEventListener("change", render);
-    document.getElementById("includePrefChk").addEventListener("change", render);
+
+    ["includeSpacChk", "includePrefChk", "includeReitChk", "includeEtfChk"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", render);
+    });
     document.getElementById("searchBox").addEventListener("input", render);
 
     load();
