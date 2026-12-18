@@ -17,10 +17,18 @@ HEADERS = {
     "Referer": "https://m.stock.naver.com/",
 }
 OUT_PATH = os.path.join("data", "high52_backtest.json")
+
 HIGH_LOOKBACK_DAYS = 3
 HIGH_PROXIMITY_PCT = 0.5
+MAX_PCT_FROM_LOW = 25.0
+MIN_POST_DAYS = 1
 TREND_PAGE_SIZE = 60
 MAX_TREND_PAGES = 6
+
+ETF_OTHER_RE = re.compile(
+    r"^(KODEX|TIGER|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|TIMEFOLIO|KIWOOM|BNK|FOCUS|HERO|WOORI|KBSTAR|WON|1Q|KoAct|VITA|TREX|SMART|TRUSTON|KINDEX|UNICORN|MIGHTY|ITF|마이티|마이다스|에셋플러스|파워|히어로즈)\b|\b(ETF|ETN)\b|X클래스|크레딧",
+    re.IGNORECASE,
+)
 
 
 def build_session(pool_size=40):
@@ -37,26 +45,33 @@ SESSION = build_session(pool_size=40)
 
 def parse_num(val):
     if val is None:
-        return 0
+        return 0.0
     if isinstance(val, (int, float)):
         return float(val)
     cleaned = re.sub(r"[^\d.\-]", "", str(val).replace(",", ""))
     try:
         return float(cleaned)
     except ValueError:
-        return 0
+        return 0.0
 
 
 def classify_stock_type(code, name):
     n = str(name or "").strip()
     c = str(code or "").strip().upper()
     is_spac = bool(re.search(r"(스팩|기업인수|SPAC)", n, re.IGNORECASE))
+    is_reit = bool(re.search(r"(리츠|REIT)", n, re.IGNORECASE))
+    is_etf = bool(ETF_OTHER_RE.search(n))
     is_preferred = (
-        bool(re.search(r"(\d*우[A-Z]?|우선주)$", n))
-        or (len(c) == 6 and c[-1] != "0" and c.isdigit())
-        or (len(c) == 6 and c[-1] in ("K", "L", "M", "G", "H"))
+        not is_spac
+        and not is_reit
+        and not is_etf
+        and (
+            bool(re.search(r"(\d*우[A-Z]?|우\(전환\)|우선주)$", n))
+            or (len(c) == 6 and c[-1] != "0" and c.isdigit())
+            or (len(c) == 6 and c[-1] in ("K", "L", "M", "G", "H"))
+        )
     )
-    return is_spac, is_preferred
+    return is_spac, is_preferred, is_reit, is_etf
 
 
 def fetch_json(url, timeout=6):
@@ -83,7 +98,7 @@ def fetch_market_page(market, page, page_size=100):
         if dir_code in ("4", "5") and ratio > 0:
             ratio = -ratio
             diff = -diff
-        is_spac, is_preferred = classify_stock_type(code, name)
+        is_spac, is_preferred, is_reit, is_etf = classify_stock_type(code, name)
         rows.append({
             "code": code,
             "name": name,
@@ -93,6 +108,8 @@ def fetch_market_page(market, page, page_size=100):
             "changePct": round(ratio, 2),
             "isSpac": is_spac,
             "isPreferred": is_preferred,
+            "isReit": is_reit,
+            "isEtf": is_etf,
         })
     return rows, int(data.get("totalCount", 0))
 
@@ -108,9 +125,8 @@ def fetch_all_stocks():
         except Exception:
             continue
         items.extend(first_rows)
-        capped_total = min(total_count, 3000)
-        total_pages = (capped_total + page_size - 1) // page_size
-        for page in range(2, total_pages + 1):
+        total_pages = max(1, (int(total_count) + page_size - 1) // page_size)
+        for page in range(2, min(total_pages, 50) + 1):
             page_tasks.append((market, page))
 
     if page_tasks:
@@ -211,9 +227,7 @@ def calc_z_score(success_count, total_count, p0=0.50):
         return 0.0
     p_hat = success_count / total_count
     denom = math.sqrt(p0 * (1.0 - p0) / total_count)
-    if denom <= 0:
-        return 0.0
-    return round((p_hat - p0) / denom, 2)
+    return round((p_hat - p0) / denom, 2) if denom > 0 else 0.0
 
 
 def analyze_low52_turnaround(candles, trend, low_idx):
@@ -223,7 +237,8 @@ def analyze_low52_turnaround(candles, trend, low_idx):
     trend_by_date = {r["date"]: r for r in trend}
     vol_by_date = {c["date"]: (c["vol"] if c["vol"] > 0 else 1.0) for c in candles}
 
-    pre_f_days, pre_i_days, pre_f_net, pre_i_net, pre_vol, pre_cnt = 0, 0, 0, 0, 0.0, 0
+    pre_f_days = pre_i_days = pre_cnt = 0
+    pre_f_net = pre_i_net = pre_vol = 0.0
     for offset in range(-5, 0):
         idx = low_idx + offset
         if idx < 0 or idx >= len(candles):
@@ -241,7 +256,8 @@ def analyze_low52_turnaround(candles, trend, low_idx):
         pre_i_net += t["inst"]
         pre_vol += vol_by_date.get(dt, 1.0)
 
-    post_f_days, post_i_days, post_f_net, post_i_net, post_vol, post_cnt = 0, 0, 0, 0, 0.0, 0
+    post_f_days = post_i_days = post_cnt = 0
+    post_f_net = post_i_net = post_vol = 0.0
     for offset in range(0, 6):
         idx = low_idx + offset
         if idx < 0 or idx >= len(candles):
@@ -259,7 +275,7 @@ def analyze_low52_turnaround(candles, trend, low_idx):
         post_i_net += t["inst"]
         post_vol += vol_by_date.get(dt, 1.0)
 
-    if pre_cnt == 0 and post_cnt == 0:
+    if pre_cnt == 0 or post_cnt < MIN_POST_DAYS:
         return None
 
     pre_dual_int = ((pre_f_net + pre_i_net) / pre_vol) * 100.0 if pre_vol > 0 else 0.0
@@ -282,6 +298,10 @@ def analyze_low52_turnaround(candles, trend, low_idx):
         "preInstBuyDays": pre_i_days,
         "postForeignBuyDays": post_f_days,
         "postInstBuyDays": post_i_days,
+        "preForeignRate": round((pre_f_days / pre_cnt) * 100.0, 1),
+        "preInstRate": round((pre_i_days / pre_cnt) * 100.0, 1),
+        "postForeignRate": round((post_f_days / post_cnt) * 100.0, 1),
+        "postInstRate": round((post_i_days / post_cnt) * 100.0, 1),
         "preDualIntensity": round(pre_dual_int, 2),
         "postDualIntensity": round(post_dual_int, 2),
         "deltaDualIntensity": round(delta_dual_int, 2),
@@ -289,12 +309,37 @@ def analyze_low52_turnaround(candles, trend, low_idx):
     }
 
 
+def build_vector(win):
+    return [
+        float(win.get("preForeignRate", 0.0)) / 100.0,
+        float(win.get("preInstRate", 0.0)) / 100.0,
+        float(win.get("postForeignRate", 0.0)) / 100.0,
+        float(win.get("postInstRate", 0.0)) / 100.0,
+        math.tanh(float(win.get("preDualIntensity", 0.0)) / 10.0),
+        math.tanh(float(win.get("postDualIntensity", 0.0)) / 10.0),
+        math.tanh(float(win.get("deltaDualIntensity", 0.0)) / 10.0),
+    ]
+
+
+def cosine_similarity(a, b):
+    dot = sum(x * y for x, y in zip(a, b))
+    na = math.sqrt(sum(x * x for x in a))
+    nb = math.sqrt(sum(y * y for y in b))
+    if na <= 1e-9 or nb <= 1e-9:
+        return 0.0
+    return max(0.0, min(1.0, dot / (na * nb)))
+
+
 def main():
     now_kst = datetime.now(KST)
     start_str = (now_kst - timedelta(days=366)).strftime("%Y%m%d")
     end_str = now_kst.strftime("%Y%m%d")
 
-    stocks = fetch_all_stocks()
+    all_stocks = fetch_all_stocks()
+    clean_stocks = [
+        s for s in all_stocks
+        if not s["isSpac"] and not s["isPreferred"] and not s["isReit"] and not s["isEtf"]
+    ]
     all_scanned = []
 
     def scan_stock(stock):
@@ -341,7 +386,7 @@ def main():
         }
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=32) as ex:
-        for meta in ex.map(scan_stock, stocks):
+        for meta in ex.map(scan_stock, clean_stocks):
             if meta:
                 all_scanned.append(meta)
 
@@ -350,10 +395,10 @@ def main():
 
     similar_pool = [
         m for m in all_scanned
-        if m["stock"]["code"] not in high_codes and 0.0 <= m["pctFromLow"] <= 25.0
+        if m["stock"]["code"] not in high_codes and 0.0 <= m["pctFromLow"] <= MAX_PCT_FROM_LOW
     ]
-    similar_pool.sort(key=lambda m: m["lowIdx"], reverse=True)
-    similar_pool = similar_pool[:120]
+    similar_pool.sort(key=lambda m: (m["pctFromLow"], -m["lowIdx"]))
+    similar_pool = similar_pool[:160]
 
     results = []
 
@@ -361,14 +406,18 @@ def main():
         stock = meta["stock"]
         trend = fetch_trend_for_low52(stock["code"], meta["low52DateRaw"], meta["candles"])
         win = analyze_low52_turnaround(meta["candles"], trend, meta["lowIdx"]) if trend else None
+        if not win:
+            return None
         return {
             "code": stock["code"],
             "name": stock["name"],
             "market": stock["market"],
             "price": stock["price"],
             "changePct": stock["changePct"],
-            "isSpac": stock["isSpac"],
-            "isPreferred": stock["isPreferred"],
+            "isSpac": False,
+            "isPreferred": False,
+            "isReit": False,
+            "isEtf": False,
             "high52Price": meta["high52Price"],
             "high52Date": meta["high52Date"],
             "low52Price": meta["low52Price"],
@@ -377,7 +426,7 @@ def main():
             "rallyPct": meta["rallyPct"],
             "daysLowToHigh": meta["daysLowToHigh"],
             "sparkline": meta["sparkline"],
-            "turnaroundScore": win["turnaroundScore"] if win else 0.0,
+            "turnaroundScore": win["turnaroundScore"],
             "eventWindow": win,
         }
 
@@ -386,9 +435,13 @@ def main():
             if r:
                 results.append(r)
 
-    common = [x for x in results if not x["isSpac"] and not x["isPreferred"]]
-    stat_basis = common if common else results
-    wins = [x["eventWindow"] for x in stat_basis if x.get("eventWindow")]
+    wins = [x["eventWindow"] for x in results if x.get("eventWindow")]
+    ref_vectors = [build_vector(w) for w in wins]
+    if ref_vectors:
+        vlen = len(ref_vectors[0])
+        ref_centroid = [sum(v[i] for v in ref_vectors) / len(ref_vectors) for i in range(vlen)]
+    else:
+        ref_centroid = [0.55, 0.50, 0.60, 0.55, 0.2, 0.3, 0.15]
 
     pre_f_sum = sum(w["preForeignBuyDays"] for w in wins)
     pre_i_sum = sum(w["preInstBuyDays"] for w in wins)
@@ -403,12 +456,8 @@ def main():
     pre_f_z = calc_z_score(pre_f_sum, pre_d_sum, p0=0.50) if pre_d_sum else 0.0
     post_f_z = calc_z_score(post_f_sum, post_d_sum, p0=0.50) if post_d_sum else 0.0
     avg_delta_int = round(sum(w["deltaDualIntensity"] for w in wins) / len(wins), 2) if wins else 0.0
-    avg_rally = round(sum(x["rallyPct"] for x in stat_basis) / len(stat_basis), 1) if stat_basis else 0.0
+    avg_rally = round(sum(x["rallyPct"] for x in results) / len(results), 1) if results else 0.0
     ref_turnaround = round(sum(w["turnaroundScore"] for w in wins) / len(wins), 1) if wins else 50.0
-    ref_pre_f_days = round(pre_f_sum / len(wins), 2) if wins else 2.0
-    ref_pre_i_days = round(pre_i_sum / len(wins), 2) if wins else 2.0
-    ref_post_f_days = round(post_f_sum / len(wins), 2) if wins else 2.5
-    ref_post_i_days = round(post_i_sum / len(wins), 2) if wins else 2.5
 
     similar_results = []
 
@@ -419,21 +468,9 @@ def main():
         if not win:
             return None
 
-        pre_diff = (
-            abs(win["preForeignBuyDays"] - ref_pre_f_days)
-            + abs(win["preInstBuyDays"] - ref_pre_i_days)
-        )
-        post_diff = (
-            abs(win["postForeignBuyDays"] - ref_post_f_days)
-            + abs(win["postInstBuyDays"] - ref_post_i_days)
-        )
-        score_diff = abs(win["turnaroundScore"] - ref_turnaround)
-        proximity_bonus = max(0.0, 25.0 - meta["pctFromLow"]) * 0.6
-
-        sim_score = round(
-            max(0.0, min(100.0, 75.0 - pre_diff * 5.0 - post_diff * 5.0 - score_diff * 0.25 + proximity_bonus)),
-            1,
-        )
+        sim = cosine_similarity(build_vector(win), ref_centroid)
+        proximity_bonus = max(0.0, MAX_PCT_FROM_LOW - meta["pctFromLow"]) * 0.25
+        sim_score = round(min(100.0, sim * 92.0 + proximity_bonus), 1)
 
         return {
             "code": stock["code"],
@@ -441,8 +478,10 @@ def main():
             "market": stock["market"],
             "price": stock["price"],
             "changePct": stock["changePct"],
-            "isSpac": stock["isSpac"],
-            "isPreferred": stock["isPreferred"],
+            "isSpac": False,
+            "isPreferred": False,
+            "isReit": False,
+            "isEtf": False,
             "high52Price": meta["high52Price"],
             "high52Date": meta["high52Date"],
             "low52Price": meta["low52Price"],
@@ -468,8 +507,10 @@ def main():
         "summary": {
             "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
             "highLookbackDays": HIGH_LOOKBACK_DAYS,
+            "totalScanned": len(all_stocks),
+            "cleanEquityCount": len(clean_stocks),
             "totalHigh52Count": len(results),
-            "commonHigh52Count": len(common),
+            "commonHigh52Count": len(results),
             "matchedWindowCount": len(wins),
             "similarCount": len(similar_results),
             "preAvgCombinedDays": pre_avg_days,
