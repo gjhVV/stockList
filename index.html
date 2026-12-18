@@ -15,6 +15,7 @@
     .tabular-nums { font-variant-numeric: tabular-nums; }
     th.sortable { cursor: pointer; user-select: none; transition: background-color 0.15s; }
     th.sortable:hover { background-color: #eef2f6; }
+    tbody tr { content-visibility: auto; contain-intrinsic-size: 58px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -138,6 +139,13 @@
     let showAllMode = true;
     let sortKey = "rank";
     let sortDir = "asc";
+    let searchTimer = null;
+
+    const searchInputEl = document.getElementById("searchInput");
+    const tableBodyEl = document.getElementById("tableBody");
+    const matchedSummaryEl = document.getElementById("matchedSummaryText");
+    const statusBadgeEl = document.getElementById("scanStatusBadge");
+    const progressTextEl = document.getElementById("progressText");
 
     function toNum(v, fallback = 0) {
       if (typeof v === "number") return Number.isFinite(v) ? v : fallback;
@@ -161,7 +169,7 @@
       return ((last - first) / first) * 100;
     }
 
-    function renderMiniChart(prices) {
+    function buildMiniChartHtml(prices) {
       const pct = calc1mChangePct(prices);
       if (!Array.isArray(prices) || prices.length < 2 || pct === null) {
         return `<div class="text-[11px] text-slate-400">-</div>`;
@@ -188,16 +196,48 @@
         </div>`;
     }
 
+    function buildRowBodyHtml(s) {
+      const ch = s.changePct;
+      const chCls = ch > 0 ? "text-rose-600" : ch < 0 ? "text-blue-600" : "text-slate-500";
+      return `
+        <td class="py-3 px-4">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700 whitespace-nowrap">${s.name}</a>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${s.sourceTag}</span>
+          </div>
+          <div class="text-[11px] text-slate-400">${s.market} · ${s.code}</div>
+        </td>
+        <td class="py-3 px-4 text-center">${s._chartHtml}</td>
+        <td class="py-3 px-4 text-right">
+          <div class="font-bold text-slate-900">${s.price.toLocaleString()}</div>
+          <div class="text-[11px] font-semibold ${chCls}">${ch > 0 ? "+" : ""}${ch.toFixed(2)}%</div>
+        </td>
+        <td class="py-3 px-4 text-right">
+          <div class="font-bold ${s.foreignNet >= 0 ? "text-rose-600" : "text-blue-600"}">${formatQty(s.foreignNet)}</div>
+          <div class="text-[11px] text-slate-400">${s.foreignStreak > 0 ? `${s.foreignStreak}일` : "-"}</div>
+        </td>
+        <td class="py-3 px-4 text-right">
+          <div class="font-bold ${s.instNet >= 0 ? "text-rose-600" : "text-blue-600"}">${formatQty(s.instNet)}</div>
+          <div class="text-[11px] text-slate-400">${s.instStreak > 0 ? `${s.instStreak}일` : "-"}</div>
+        </td>
+        <td class="py-3 px-4 text-right">
+          <div class="font-bold ${s.indivNet >= 0 ? "text-rose-600" : "text-blue-600"}">${formatQty(s.indivNet)}</div>
+          <div class="text-[11px] text-slate-400">${s.indivStreak > 0 ? `${s.indivStreak}일` : "-"}</div>
+        </td>`;
+    }
+
     function normalizeRow(raw, sourceTag) {
       const mkt = String(raw.market || raw.marketName || "");
       const mktCode = raw.marketCode || (mkt.includes("닥") ? "KOSDAQ" : "KOSPI");
       const ew = raw.eventWindow || {};
       const codeRaw = String(raw.code ?? raw.itemCode ?? raw.ticker ?? "").trim();
       const code = codeRaw ? codeRaw.padStart(6, "0") : "";
-      return {
+      const name = String(raw.name ?? raw.stockName ?? "").trim();
+      const sparkline = Array.isArray(raw.sparkline) ? raw.sparkline : [];
+      const row = {
         rank: toNum(raw.rank, 999999),
         code,
-        name: String(raw.name ?? raw.stockName ?? "").trim(),
+        name,
         market: mkt || (mktCode === "KOSDAQ" ? "코스닥" : "코스피"),
         marketCode: mktCode,
         price: toNum(raw.price ?? raw.closePrice ?? raw.currentPrice ?? raw.close, 0),
@@ -209,9 +249,15 @@
         foreignStreak: toNum(raw.foreignStreak ?? raw.foreign_streak ?? ew.preForeignBuyDays ?? 0, 0),
         instStreak: toNum(raw.instStreak ?? raw.inst_streak ?? ew.preInstBuyDays ?? 0, 0),
         indivStreak: toNum(raw.indivStreak ?? raw.indiv_streak ?? 0, 0),
-        sparkline: Array.isArray(raw.sparkline) ? raw.sparkline : [],
+        sparkline,
         sourceTag: sourceTag || raw.sourceTag || "JSON",
+        _nameLower: name.toLowerCase(),
+        _codeLower: code.toLowerCase(),
+        _change1m: calc1mChangePct(sparkline) ?? -999999,
       };
+      row._chartHtml = buildMiniChartHtml(sparkline);
+      row._rowBodyHtml = buildRowBodyHtml(row);
+      return row;
     }
 
     async function fetchJsonSafe(path) {
@@ -228,7 +274,7 @@
       switch (key) {
         case "rank": return item.rank !== 999999 ? item.rank : idx;
         case "name": return item.name;
-        case "change1m": return calc1mChangePct(item.sparkline) ?? -999999;
+        case "change1m": return item._change1m;
         case "price": return item.price;
         case "foreignStreak": return item.foreignStreak * 1e9 + item.foreignNet;
         case "instStreak": return item.instStreak * 1e9 + item.instNet;
@@ -253,22 +299,33 @@
     }
 
     function render() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = allStocks
-        .map((item, idx) => ({ item, idx }))
-        .filter(({ item }) => {
-          if (!item.code || !item.name) return false;
-          if (selectedMarket !== "ALL" && item.marketCode !== selectedMarket) return false;
-          if (q && !item.name.toLowerCase().includes(q) && !item.code.toLowerCase().includes(q)) return false;
-          if (showAllMode || (selectedInv.size === 0 && minDays === 0)) return true;
-          if (selectedInv.size > 0) {
-            return Array.from(selectedInv).every((inv) => {
+      const q = searchInputEl.value.trim().toLowerCase();
+      const hasInv = selectedInv.size > 0;
+      const invArr = hasInv ? Array.from(selectedInv) : null;
+      const bypassFlowFilter = showAllMode || (!hasInv && minDays === 0);
+
+      const filtered = [];
+      for (let i = 0; i < allStocks.length; i++) {
+        const item = allStocks[i];
+        if (!item.code || !item.name) continue;
+        if (selectedMarket !== "ALL" && item.marketCode !== selectedMarket) continue;
+        if (q && !item._nameLower.includes(q) && !item._codeLower.includes(q)) continue;
+        if (!bypassFlowFilter) {
+          if (hasInv) {
+            const reqDays = Math.max(1, minDays);
+            let ok = true;
+            for (let k = 0; k < invArr.length; k++) {
+              const inv = invArr[k];
               const streak = inv === "foreign" ? item.foreignStreak : inv === "inst" ? item.instStreak : item.indivStreak;
-              return streak >= Math.max(1, minDays);
-            });
+              if (streak < reqDays) { ok = false; break; }
+            }
+            if (!ok) continue;
+          } else if (Math.max(item.foreignStreak, item.instStreak, item.indivStreak) < minDays) {
+            continue;
           }
-          return Math.max(item.foreignStreak, item.instStreak, item.indivStreak) >= minDays;
-        });
+        }
+        filtered.push({ item, idx: i });
+      }
 
       const dir = sortDir === "asc" ? 1 : -1;
       filtered.sort((a, b) => {
@@ -278,47 +335,19 @@
         return (va - vb) * dir;
       });
 
-      document.getElementById("matchedSummaryText").textContent = `검색/필터 결과 ${filtered.length.toLocaleString()}종목`;
+      matchedSummaryEl.textContent = `검색/필터 결과 ${filtered.length.toLocaleString()}종목`;
       updateSortHeaders();
 
-      const tbody = document.getElementById("tableBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">검색 조건에 맞는 종목이 없습니다.</td></tr>`;
+        tableBodyEl.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">검색 조건에 맞는 종목이 없습니다.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtered.map(({ item: s }, idx) => {
-        const ch = s.changePct;
-        const chCls = ch > 0 ? "text-rose-600" : ch < 0 ? "text-blue-600" : "text-slate-500";
-        return `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="py-3 px-4 text-center font-bold text-slate-500">${idx + 1}</td>
-            <td class="py-3 px-4">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700 whitespace-nowrap">${s.name}</a>
-                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${s.sourceTag}</span>
-              </div>
-              <div class="text-[11px] text-slate-400">${s.market} · ${s.code}</div>
-            </td>
-            <td class="py-3 px-4 text-center">${renderMiniChart(s.sparkline)}</td>
-            <td class="py-3 px-4 text-right">
-              <div class="font-bold text-slate-900">${s.price.toLocaleString()}</div>
-              <div class="text-[11px] font-semibold ${chCls}">${ch > 0 ? "+" : ""}${ch.toFixed(2)}%</div>
-            </td>
-            <td class="py-3 px-4 text-right">
-              <div class="font-bold ${s.foreignNet >= 0 ? "text-rose-600" : "text-blue-600"}">${formatQty(s.foreignNet)}</div>
-              <div class="text-[11px] text-slate-400">${s.foreignStreak > 0 ? `${s.foreignStreak}일` : "-"}</div>
-            </td>
-            <td class="py-3 px-4 text-right">
-              <div class="font-bold ${s.instNet >= 0 ? "text-rose-600" : "text-blue-600"}">${formatQty(s.instNet)}</div>
-              <div class="text-[11px] text-slate-400">${s.instStreak > 0 ? `${s.instStreak}일` : "-"}</div>
-            </td>
-            <td class="py-3 px-4 text-right">
-              <div class="font-bold ${s.indivNet >= 0 ? "text-rose-600" : "text-blue-600"}">${formatQty(s.indivNet)}</div>
-              <div class="text-[11px] text-slate-400">${s.indivStreak > 0 ? `${s.indivStreak}일` : "-"}</div>
-            </td>
-          </tr>`;
-      }).join("");
+      const htmlParts = new Array(filtered.length);
+      for (let i = 0; i < filtered.length; i++) {
+        htmlParts[i] = `<tr class="hover:bg-slate-50 transition"><td class="py-3 px-4 text-center font-bold text-slate-500">${i + 1}</td>${filtered[i].item._rowBodyHtml}</tr>`;
+      }
+      tableBodyEl.innerHTML = htmlParts.join("");
     }
 
     function saveCache(stocks, label) {
@@ -348,8 +377,8 @@
           const updated = flowJson?.updatedAt || flowJson?.generatedAt || "";
           const label = `${path} 기준${updated ? " · " + updated : ""}`;
           saveCache(allStocks, label);
-          document.getElementById("scanStatusBadge").textContent = `● 수급 JSON 로드 (${allStocks.length.toLocaleString()}종목)`;
-          document.getElementById("progressText").textContent = label;
+          statusBadgeEl.textContent = `● 수급 JSON 로드 (${allStocks.length.toLocaleString()}종목)`;
+          progressTextEl.textContent = label;
           render();
           return;
         }
@@ -379,8 +408,8 @@
         const updated = lowJson?.summary?.updatedAt || highJson?.summary?.updatedAt || "";
         const label = `저점·최고가 JSON 병합 검색${updated ? " · " + updated : ""}`;
         saveCache(allStocks, label);
-        document.getElementById("scanStatusBadge").textContent = `● 시그널 JSON 연동 (${allStocks.length.toLocaleString()}종목)`;
-        document.getElementById("progressText").textContent = label;
+        statusBadgeEl.textContent = `● 시그널 JSON 연동 (${allStocks.length.toLocaleString()}종목)`;
+        progressTextEl.textContent = label;
         render();
         return;
       }
@@ -388,15 +417,15 @@
       const cached = loadCache();
       if (cached) {
         allStocks = cached.stocks.map((r) => normalizeRow(r, r.sourceTag || "캐시"));
-        document.getElementById("scanStatusBadge").textContent = `● 로컬 캐시 (${allStocks.length.toLocaleString()}종목)`;
-        document.getElementById("progressText").textContent = `${cached.label || "이전 저장 캐시"}`;
+        statusBadgeEl.textContent = `● 로컬 캐시 (${allStocks.length.toLocaleString()}종목)`;
+        progressTextEl.textContent = `${cached.label || "이전 저장 캐시"}`;
         render();
         return;
       }
 
-      document.getElementById("scanStatusBadge").textContent = "● 데이터 확인 필요";
-      document.getElementById("progressText").textContent = "data/ 폴더의 JSON 파일을 불러오지 못했습니다.";
-      document.getElementById("tableBody").innerHTML = `<tr><td colspan="7" class="py-12 text-center text-rose-500">data/low52_signals.json 및 data/high52_backtest.json 접근을 확인해 주세요.</td></tr>`;
+      statusBadgeEl.textContent = "● 데이터 확인 필요";
+      progressTextEl.textContent = "data/ 폴더의 JSON 파일을 불러오지 못했습니다.";
+      tableBodyEl.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-rose-500">data/low52_signals.json 및 data/high52_backtest.json 접근을 확인해 주세요.</td></tr>`;
     }
 
     document.querySelectorAll(".inv-btn").forEach((btn) => {
@@ -485,7 +514,10 @@
     });
 
     document.getElementById("refreshPricesBtn").addEventListener("click", loadInitialData);
-    document.getElementById("searchInput").addEventListener("input", render);
+    searchInputEl.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(render, 60);
+    });
 
     loadInitialData();
   </script>
