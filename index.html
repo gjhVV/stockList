@@ -16,6 +16,19 @@
     th.sortable { cursor: pointer; user-select: none; transition: background-color 0.15s; }
     th.sortable:hover { background-color: #eef2f6; }
     tbody tr { content-visibility: auto; contain-intrinsic-size: 54px; }
+    .flow-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+    @media (max-width: 639px) {
+      .flow-table th,
+      .flow-table td {
+        width: 14.2857%;
+        padding-left: 2px;
+        padding-right: 2px;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -54,7 +67,7 @@
           <button id="runWorkflowBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition">
             액션 실행
           </button>
-          <button id="toggleTokenBarBtn" type="button" class="px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
+          <button id="toggleTokenBarBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
             토큰 설정
           </button>
           <a href="./low52_scanner.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
@@ -77,7 +90,7 @@
           <button id="saveTokenBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">
             저장
           </button>
-          <button id="clearTokenBtn" type="button" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-100">
+          <button id="clearTokenBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-100">
             삭제
           </button>
         </div>
@@ -148,25 +161,25 @@
 
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full table-fixed text-left border-collapse min-w-[480px] text-[10.5px] sm:text-[13px] tabular-nums">
+        <table class="flow-table text-left sm:min-w-[680px] text-[10px] sm:text-[13px] tabular-nums">
           <colgroup>
-            <col class="w-8 sm:w-12" />
-            <col class="w-[96px] sm:w-[210px]" />
-            <col class="w-[66px] sm:w-[126px]" />
-            <col class="w-[68px] sm:w-[114px]" />
-            <col class="w-[57px] sm:w-[98px]" />
-            <col class="w-[57px] sm:w-[98px]" />
-            <col class="w-[57px] sm:w-[98px]" />
+            <col class="sm:w-12" />
+            <col class="sm:w-[130px]" />
+            <col class="sm:w-[126px]" />
+            <col class="sm:w-[114px]" />
+            <col class="sm:w-[98px]" />
+            <col class="sm:w-[98px]" />
+            <col class="sm:w-[98px]" />
           </colgroup>
           <thead>
-            <tr class="bg-slate-50 border-b border-slate-200 text-[9.5px] sm:text-xs font-semibold text-slate-500">
-              <th data-sort="rank" class="sortable py-2 sm:py-3 px-0.5 sm:px-2 text-center"># <span class="sort-indicator text-emerald-700">▲</span></th>
-              <th data-sort="name" class="sortable py-2 sm:py-3 px-1.5 sm:px-3">종목명 <span class="sort-indicator text-slate-300">↕</span></th>
-              <th data-sort="change1m" class="sortable py-2 sm:py-3 px-0.5 sm:px-2 text-center">1개월 <span class="sort-indicator text-slate-300">↕</span></th>
-              <th data-sort="price" class="sortable py-2 sm:py-3 px-1 sm:px-2.5 text-right">현재가 <span class="sort-indicator text-slate-300">↕</span></th>
-              <th data-sort="foreignStreak" class="sortable py-2 sm:py-3 px-0.5 sm:px-2 text-right">외인 <span class="sort-indicator text-slate-300">↕</span></th>
-              <th data-sort="instStreak" class="sortable py-2 sm:py-3 px-0.5 sm:px-2 text-right">기관 <span class="sort-indicator text-slate-300">↕</span></th>
-              <th data-sort="indivStreak" class="sortable py-2 sm:py-3 px-0.5 sm:px-2 text-right">개인 <span class="sort-indicator text-slate-300">↕</span></th>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[9px] sm:text-xs font-semibold text-slate-500">
+              <th data-sort="rank" class="sortable py-2 sm:py-3 text-center"># <span class="sort-indicator text-emerald-700">▲</span></th>
+              <th data-sort="name" class="sortable py-2 sm:py-3 text-left">종목명 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-sort="change1m" class="sortable py-2 sm:py-3 text-center">1개월 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-sort="price" class="sortable py-2 sm:py-3 text-right">현재가 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-sort="foreignStreak" class="sortable py-2 sm:py-3 text-right">외인 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-sort="instStreak" class="sortable py-2 sm:py-3 text-right">기관 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-sort="indivStreak" class="sortable py-2 sm:py-3 text-right">개인 <span class="sort-indicator text-slate-300">↕</span></th>
             </tr>
           </thead>
           <tbody id="tableBody" class="divide-y divide-slate-100">
@@ -178,7 +191,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v11";
+    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v12";
     const GH_OWNER = "gjhVV";
     const GH_REPO = "stockList";
     const GH_WORKFLOW = "Update_low52high52_json.yml";
@@ -241,11 +254,11 @@
     function buildMiniChartHtml(prices) {
       const pct = calc1mChangePct(prices);
       if (!Array.isArray(prices) || prices.length < 2 || pct === null) {
-        return `<div class="text-[9.5px] text-slate-400">-</div>`;
+        return `<div class="text-[9px] text-slate-400">-</div>`;
       }
       const isMobile = window.innerWidth < 640;
-      const w = isMobile ? 50 : 90;
-      const h = 20;
+      const w = isMobile ? 42 : 90;
+      const h = 18;
       const nums = prices.map((p) => toNum(p, 0));
       const min = Math.min(...nums), max = Math.max(...nums);
       const range = max - min || 1;
@@ -261,9 +274,9 @@
         <div class="flex flex-col items-center">
           <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="overflow-visible">
             <polygon points="0,${h} ${pts.join(" ")} ${w},${h}" fill="${fill}"></polygon>
-            <polyline fill="none" stroke="${stroke}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}"></polyline>
+            <polyline fill="none" stroke="${stroke}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}"></polyline>
           </svg>
-          <span class="text-[9px] sm:text-[10px] font-bold mt-0.5 whitespace-nowrap ${isUp ? "text-rose-500" : "text-blue-500"}">${isUp ? "+" : ""}${pct.toFixed(1)}%</span>
+          <span class="text-[8.5px] sm:text-[10px] font-bold mt-0.5 whitespace-nowrap ${isUp ? "text-rose-500" : "text-blue-500"}">${isUp ? "+" : ""}${pct.toFixed(1)}%</span>
         </div>`;
     }
 
@@ -271,7 +284,7 @@
       const n = toNum(qty, 0);
       const d = toNum(days, 0);
       if (!n && !d) {
-        return `<div class="text-slate-400">-</div><div class="text-[9px] text-transparent select-none">-</div>`;
+        return `<div class="text-slate-400">-</div><div class="text-[8.5px] text-transparent select-none">-</div>`;
       }
       const qtyText = n !== 0 ? formatQty(n) : "-";
       const qtyClass = n > 0 ? "text-rose-600 font-bold" : n < 0 ? "text-blue-600 font-bold" : "text-slate-500";
@@ -279,7 +292,7 @@
       const daysClass = d > 0 ? "text-slate-500 font-medium" : "text-transparent select-none";
       return `
         <div class="${qtyClass} whitespace-nowrap">${qtyText}</div>
-        <div class="text-[9px] sm:text-[10px] ${daysClass} whitespace-nowrap">${daysText}</div>
+        <div class="text-[8.5px] sm:text-[10px] ${daysClass} whitespace-nowrap">${daysText}</div>
       `;
     }
 
@@ -288,24 +301,24 @@
       const chCls = ch > 0 ? "text-rose-600" : ch < 0 ? "text-blue-600" : "text-slate-500";
       const showTag = s.sourceTag && !["JSON", "수급JSON", "캐시"].includes(s.sourceTag);
       const tagHtml = showTag
-        ? `<span class="text-[9px] font-semibold px-1 py-0.5 rounded bg-slate-100 text-slate-600">${s.sourceTag}</span>`
+        ? `<span class="text-[8.5px] font-semibold px-1 rounded bg-slate-100 text-slate-600">${s.sourceTag}</span>`
         : "";
       return `
-        <td class="py-2 sm:py-2.5 px-1 sm:px-3 overflow-hidden">
+        <td class="py-2 sm:py-2.5 sm:px-3 overflow-hidden">
           <div class="flex items-center gap-0.5 min-w-0">
             <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" title="${s.name}" class="font-bold text-slate-900 hover:text-emerald-700 truncate block w-full">${s.name}</a>
             ${tagHtml}
           </div>
-          <div class="text-[9px] sm:text-[11px] text-slate-400 truncate">${s.code}</div>
+          <div class="text-[8.5px] sm:text-[11px] text-slate-400 truncate">${s.code}</div>
         </td>
-        <td class="py-2 sm:py-2.5 px-0.5 sm:px-2 text-center overflow-hidden">${s._chartHtml}</td>
-        <td class="py-2 sm:py-2.5 px-1 sm:px-2.5 text-right overflow-hidden">
+        <td class="py-2 sm:py-2.5 sm:px-2 text-center overflow-hidden">${s._chartHtml}</td>
+        <td class="py-2 sm:py-2.5 sm:px-2.5 text-right overflow-hidden">
           <div class="font-bold text-slate-900 whitespace-nowrap">${s.price.toLocaleString()}</div>
-          <div class="text-[9px] sm:text-[11px] font-semibold whitespace-nowrap ${chCls}">${ch > 0 ? "+" : ""}${ch.toFixed(1)}%</div>
+          <div class="text-[8.5px] sm:text-[11px] font-semibold whitespace-nowrap ${chCls}">${ch > 0 ? "+" : ""}${ch.toFixed(1)}%</div>
         </td>
-        <td class="py-2 sm:py-2.5 px-0.5 sm:px-2 text-right tabular-nums overflow-hidden">${renderFlowCell(s.foreignNet, s.foreignStreak)}</td>
-        <td class="py-2 sm:py-2.5 px-0.5 sm:px-2 text-right tabular-nums overflow-hidden">${renderFlowCell(s.instNet, s.instStreak)}</td>
-        <td class="py-2 sm:py-2.5 px-0.5 sm:px-2 text-right tabular-nums overflow-hidden">${renderFlowCell(s.indivNet, s.indivStreak)}</td>`;
+        <td class="py-2 sm:py-2.5 sm:px-2 text-right tabular-nums overflow-hidden">${renderFlowCell(s.foreignNet, s.foreignStreak)}</td>
+        <td class="py-2 sm:py-2.5 sm:px-2 text-right tabular-nums overflow-hidden">${renderFlowCell(s.instNet, s.instStreak)}</td>
+        <td class="py-2 sm:py-2.5 sm:px-2 text-right tabular-nums overflow-hidden">${renderFlowCell(s.indivNet, s.indivStreak)}</td>`;
     }
 
     function normalizeRow(raw, sourceTag) {
@@ -472,7 +485,7 @@
 
       const htmlParts = new Array(filtered.length);
       for (let i = 0; i < filtered.length; i++) {
-        htmlParts[i] = `<tr class="hover:bg-slate-50 transition"><td class="py-2 sm:py-2.5 px-0.5 sm:px-2 text-center font-bold text-slate-500">${i + 1}</td>${filtered[i].item._rowBodyHtml}</tr>`;
+        htmlParts[i] = `<tr class="hover:bg-slate-50 transition"><td class="py-2 sm:py-2.5 sm:px-2 text-center font-bold text-slate-500">${i + 1}</td>${filtered[i].item._rowBodyHtml}</tr>`;
       }
       tableBodyEl.innerHTML = htmlParts.join("");
     }
