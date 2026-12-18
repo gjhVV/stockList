@@ -17,10 +17,19 @@ HEADERS = {
     "Referer": "https://m.stock.naver.com/",
 }
 OUT_PATH = os.path.join("data", "low52_signals.json")
-UPPER_LOOKBACK_DAYS = 1
+
+SAMPLE_LOOKBACK_DAYS = 4  # D-3, D-2, D-1, 오늘
 TOP_SURGE_EXTRA_COUNT = 5
+MAX_PCT_FROM_LOW = 25.0
+CORE_LOW_PCT = 15.0
+MIN_SIMILARITY_SCORE = 35.0
 TREND_PAGE_SIZE = 60
 MAX_TREND_PAGES = 6
+
+ETF_BRAND_RE = re.compile(
+    r"^(KODEX|TIGER|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|TIMEFOLIO|KIWOOM|BNK|FOCUS|HERO|WOORI|KBSTAR|WON|1Q|KoAct|VITA|TREX|SMART|TRUSTON|KINDEX|UNICORN|MIGHTY|ITF|마이티|마이다스|에셋플러스|파워|히어로즈)\b|\b(ETF|ETN)\b",
+    re.IGNORECASE,
+)
 
 
 def build_session(pool_size=40):
@@ -37,26 +46,33 @@ SESSION = build_session(pool_size=40)
 
 def parse_num(val):
     if val is None:
-        return 0
+        return 0.0
     if isinstance(val, (int, float)):
         return float(val)
     cleaned = re.sub(r"[^\d.\-]", "", str(val).replace(",", ""))
     try:
         return float(cleaned)
     except ValueError:
-        return 0
+        return 0.0
 
 
 def classify_stock_type(code, name):
     n = str(name or "").strip()
     c = str(code or "").strip().upper()
     is_spac = bool(re.search(r"(스팩|기업인수|SPAC)", n, re.IGNORECASE))
+    is_reit = bool(re.search(r"(리츠|REIT)", n, re.IGNORECASE))
+    is_etf = bool(ETF_BRAND_RE.search(n))
     is_preferred = (
-        bool(re.search(r"(\d*우[A-Z]?|우선주)$", n))
-        or (len(c) == 6 and c[-1] != "0" and c.isdigit())
-        or (len(c) == 6 and c[-1] in ("K", "L", "M", "G", "H"))
+        not is_spac
+        and not is_reit
+        and not is_etf
+        and (
+            bool(re.search(r"(\d*우[A-Z]?|우\(전환\)|우선주)$", n))
+            or (len(c) == 6 and c[-1] != "0" and c.isdigit())
+            or (len(c) == 6 and c[-1] in ("K", "L", "M", "G", "H"))
+        )
     )
-    return is_spac, is_preferred
+    return is_spac, is_preferred, is_etf, is_reit
 
 
 def fetch_json(url, timeout=6):
@@ -83,7 +99,7 @@ def fetch_market_page(market, page, page_size=100):
         if dir_code in ("4", "5") and ratio > 0:
             ratio = -ratio
             diff = -diff
-        is_spac, is_preferred = classify_stock_type(code, name)
+        is_spac, is_preferred, is_etf, is_reit = classify_stock_type(code, name)
         rows.append({
             "code": code,
             "name": name,
@@ -96,6 +112,8 @@ def fetch_market_page(market, page, page_size=100):
             "volume": int(parse_num(s.get("accumulatedTradingVolume"))),
             "isSpac": is_spac,
             "isPreferred": is_preferred,
+            "isEtf": is_etf,
+            "isReit": is_reit,
         })
     return rows, int(data.get("totalCount", 0))
 
@@ -111,9 +129,8 @@ def fetch_all_stocks():
         except Exception:
             continue
         items.extend(first_rows)
-        capped_total = min(total_count, 3000)
-        total_pages = (capped_total + page_size - 1) // page_size
-        for page in range(2, total_pages + 1):
+        total_pages = max(1, (int(total_count) + page_size - 1) // page_size)
+        for page in range(2, min(total_pages, 50) + 1):
             page_tasks.append((market, page))
 
     if page_tasks:
@@ -154,19 +171,29 @@ def fetch_1y_candles(code, start_str, end_str):
         return []
 
 
-def inspect_upper_and_return(candles, today_change_pct, lookback_days=5):
-    is_upper = today_change_pct >= 29.0
-    upper_date = candles[-1]["date"] if (is_upper and candles) else ""
-    ret5d = 0.0
+def inspect_window_metrics(candles, today_change_pct, lookback_days=SAMPLE_LOOKBACK_DAYS):
+    if not candles:
+        return False, "", 0.0
 
-    if len(candles) >= 2:
-        base_idx = max(0, len(candles) - 1 - lookback_days)
-        base_close = candles[base_idx]["close"]
-        last_close = candles[-1]["close"]
-        if base_close > 0:
-            ret5d = ((last_close - base_close) / base_close) * 100.0
+    window = candles[-lookback_days:]
+    has_upper = today_change_pct >= 29.0
+    upper_date = candles[-1]["date"] if has_upper else ""
 
-    return is_upper, upper_date, round(ret5d, 2)
+    for i in range(len(window) - 1):
+        prev_c = window[i]["close"]
+        curr_c = window[i + 1]["close"]
+        if prev_c > 0:
+            step_pct = ((curr_c - prev_c) / prev_c) * 100.0
+            if step_pct >= 29.0:
+                has_upper = True
+                if not upper_date:
+                    upper_date = window[i + 1]["date"]
+
+    base_idx = max(0, len(candles) - lookback_days)
+    base_close = candles[base_idx]["close"]
+    last_close = candles[-1]["close"]
+    ret_window = ((last_close - base_close) / base_close) * 100.0 if base_close > 0 else 0.0
+    return has_upper, upper_date, round(ret_window, 2)
 
 
 def _parse_trend_items(items, seen_dates, out_rows):
@@ -228,9 +255,7 @@ def calc_z_score(success_count, total_count, p0=0.50):
         return 0.0
     p_hat = success_count / total_count
     denom = math.sqrt(p0 * (1.0 - p0) / total_count)
-    if denom <= 0:
-        return 0.0
-    return round((p_hat - p0) / denom, 2)
+    return round((p_hat - p0) / denom, 2) if denom > 0 else 0.0
 
 
 def summarize_low52_event_window(candles, trend, low_idx):
@@ -240,58 +265,41 @@ def summarize_low52_event_window(candles, trend, low_idx):
     trend_by_date = {r["date"]: r for r in trend}
     vol_by_date = {c["date"]: (c["vol"] if c["vol"] > 0 else 1.0) for c in candles}
 
-    pre_f_days, pre_i_days, pre_f_net, pre_i_net, pre_vol, pre_cnt = 0, 0, 0, 0, 0.0, 0
-    for offset in range(-5, 0):
-        idx = low_idx + offset
-        if idx < 0 or idx >= len(candles):
-            continue
-        dt = candles[idx]["date"]
-        t = trend_by_date.get(dt)
-        if not t:
-            continue
-        pre_cnt += 1
-        if t["foreign"] > 0:
-            pre_f_days += 1
-        if t["inst"] > 0:
-            pre_i_days += 1
-        pre_f_net += t["foreign"]
-        pre_i_net += t["inst"]
-        pre_vol += vol_by_date.get(dt, 1.0)
+    def collect_range(offsets):
+        f_days = i_days = cnt = 0
+        f_net = i_net = 0.0
+        vol_sum = 0.0
+        for off in offsets:
+            idx = low_idx + off
+            if idx < 0 or idx >= len(candles):
+                continue
+            dt = candles[idx]["date"]
+            t = trend_by_date.get(dt)
+            if not t:
+                continue
+            cnt += 1
+            if t["foreign"] > 0:
+                f_days += 1
+            if t["inst"] > 0:
+                i_days += 1
+            f_net += t["foreign"]
+            i_net += t["inst"]
+            vol_sum += vol_by_date.get(dt, 1.0)
+        f_rate = (f_days / cnt) * 100.0 if cnt else 0.0
+        i_rate = (i_days / cnt) * 100.0 if cnt else 0.0
+        f_int = (f_net / vol_sum) * 100.0 if vol_sum > 0 else 0.0
+        i_int = (i_net / vol_sum) * 100.0 if vol_sum > 0 else 0.0
+        return cnt, f_days, i_days, f_rate, i_rate, f_int, i_int
 
-    post_f_days, post_i_days, post_f_net, post_i_net, post_vol, post_cnt = 0, 0, 0, 0, 0.0, 0
-    for offset in range(0, 6):
-        idx = low_idx + offset
-        if idx < 0 or idx >= len(candles):
-            continue
-        dt = candles[idx]["date"]
-        t = trend_by_date.get(dt)
-        if not t:
-            continue
-        post_cnt += 1
-        if t["foreign"] > 0:
-            post_f_days += 1
-        if t["inst"] > 0:
-            post_i_days += 1
-        post_f_net += t["foreign"]
-        post_i_net += t["inst"]
-        post_vol += vol_by_date.get(dt, 1.0)
+    pre_cnt, pre_f_days, pre_i_days, pre_f_rate, pre_i_rate, pre_f_int, pre_i_int = collect_range(range(-5, 0))
+    post_cnt, post_f_days, post_i_days, post_f_rate, post_i_rate, post_f_int, post_i_int = collect_range(range(0, 6))
+    _, _, _, d3_f_rate, d3_i_rate, d3_f_int, d3_i_int = collect_range(range(-3, 1))
 
     if pre_cnt == 0 and post_cnt == 0:
         return None
 
-    pre_f_rate = (pre_f_days / pre_cnt) * 100.0 if pre_cnt else 0.0
-    pre_i_rate = (pre_i_days / pre_cnt) * 100.0 if pre_cnt else 0.0
-    post_f_rate = (post_f_days / post_cnt) * 100.0 if post_cnt else 0.0
-    post_i_rate = (post_i_days / post_cnt) * 100.0 if post_cnt else 0.0
-
-    pre_f_int = (pre_f_net / pre_vol) * 100.0 if pre_vol > 0 else 0.0
-    pre_i_int = (pre_i_net / pre_vol) * 100.0 if pre_vol > 0 else 0.0
-    post_f_int = (post_f_net / post_vol) * 100.0 if post_vol > 0 else 0.0
-    post_i_int = (post_i_net / post_vol) * 100.0 if post_vol > 0 else 0.0
-
-    pre_dual_int = ((pre_f_net + pre_i_net) / pre_vol) * 100.0 if pre_vol > 0 else 0.0
-    post_dual_int = ((post_f_net + post_i_net) / post_vol) * 100.0 if post_vol > 0 else 0.0
-
+    pre_dual_int = pre_f_int + pre_i_int
+    post_dual_int = post_f_int + post_i_int
     pre_f_z = calc_z_score(pre_f_days, pre_cnt, p0=0.50)
     pre_i_z = calc_z_score(pre_i_days, pre_cnt, p0=0.50)
     pre_combined_rate = round((pre_f_rate + pre_i_rate) / 2.0, 1)
@@ -324,23 +332,35 @@ def summarize_low52_event_window(candles, trend, low_idx):
         "preDualIntensity": round(pre_dual_int, 2),
         "postDualIntensity": round(post_dual_int, 2),
         "deltaDualIntensity": round(post_dual_int - pre_dual_int, 2),
+        "d3ForeignRate": round(d3_f_rate, 1),
+        "d3InstRate": round(d3_i_rate, 1),
+        "d3ForeignIntensity": round(d3_f_int, 2),
+        "d3InstIntensity": round(d3_i_int, 2),
         "low52StrengthScore": low52_strength,
     }
 
 
-def load_previous_by_code():
-    if not os.path.exists(OUT_PATH):
-        return {}
-    try:
-        with open(OUT_PATH, "r", encoding="utf-8") as f:
-            prev = json.load(f)
-        mapping = {}
-        for item in prev.get("candidates", []) + prev.get("upperLimitSamples", []):
-            if item.get("code"):
-                mapping[item["code"]] = item
-        return mapping
-    except Exception:
-        return {}
+def build_flow_vector(rec):
+    ew = rec.get("eventWindow") or {}
+    return [
+        float(ew.get("preForeignRate", rec.get("foreignProbPct", 0.0))) / 100.0,
+        float(ew.get("preInstRate", rec.get("instProbPct", 0.0))) / 100.0,
+        float(ew.get("postForeignRate", rec.get("foreignProbPct", 0.0))) / 100.0,
+        float(ew.get("postInstRate", rec.get("instProbPct", 0.0))) / 100.0,
+        math.tanh(float(ew.get("preDualIntensity", rec.get("dualIntensityPct", 0.0))) / 8.0),
+        math.tanh(float(ew.get("deltaDualIntensity", 0.0)) / 8.0),
+        math.tanh(float(ew.get("d3ForeignIntensity", rec.get("foreignIntensityPct", 0.0))) / 8.0),
+        math.tanh(float(ew.get("d3InstIntensity", rec.get("instIntensityPct", 0.0))) / 8.0),
+    ]
+
+
+def cosine_similarity(vec_a, vec_b):
+    dot = sum(a * b for a, b in zip(vec_a, vec_b))
+    norm_a = math.sqrt(sum(a * a for a in vec_a))
+    norm_b = math.sqrt(sum(b * b for b in vec_b))
+    if norm_a <= 1e-9 or norm_b <= 1e-9:
+        return 0.0
+    return max(0.0, min(1.0, dot / (norm_a * norm_b)))
 
 
 def main():
@@ -348,9 +368,12 @@ def main():
     start_str = (now_kst - timedelta(days=366)).strftime("%Y%m%d")
     end_str = now_kst.strftime("%Y%m%d")
 
-    stocks = fetch_all_stocks()
-    prev_map = load_previous_by_code()
-    print(f"[INFO] Loaded {len(stocks)} stocks")
+    all_stocks = fetch_all_stocks()
+    clean_stocks = [
+        s for s in all_stocks
+        if not s["isSpac"] and not s["isPreferred"] and not s["isEtf"] and not s["isReit"]
+    ]
+    print(f"[INFO] Loaded {len(all_stocks)} stocks -> {len(clean_stocks)} clean equities")
 
     scanned_meta = []
 
@@ -364,11 +387,11 @@ def main():
         if low52_price <= 0:
             return None
 
-        pct_from_low = round(((stock["price"] - low52_price) / low52_price) * 100, 2)
-        is_upper, upper_date, ret5d = inspect_upper_and_return(candles, stock["changePct"], 5)
-
-        vol10 = sum(c["vol"] for c in candles[-10:]) or 1
+        pct_from_low = round(((stock["price"] - low52_price) / low52_price) * 100.0, 2)
+        has_upper, upper_date, ret_window = inspect_window_metrics(candles, stock["changePct"], SAMPLE_LOOKBACK_DAYS)
+        vol10 = sum(c["vol"] for c in candles[-10:]) or 1.0
         sparkline = [int(c["close"]) for c in candles[-20:] if c.get("close", 0) > 0]
+
         return {
             "stock": stock,
             "candles": candles,
@@ -377,29 +400,28 @@ def main():
             "low52DateRaw": low52_date,
             "low52Date": f"{low52_date[:4]}.{low52_date[4:6]}.{low52_date[6:8]}",
             "pctFromLow": pct_from_low,
-            "isUpperLimit": is_upper,
+            "isUpperLimit": has_upper,
             "upperDate": upper_date,
-            "ret5d": ret5d,
+            "retWindow": ret_window,
             "vol10": vol10,
             "sparkline": sparkline,
         }
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=32) as ex:
-        for meta in ex.map(scan_stock, stocks):
+        for meta in ex.map(scan_stock, clean_stocks):
             if meta:
                 scanned_meta.append(meta)
 
-    # 당일 상한가 제외 후 당일 등락률(changePct) 상위 5개 선정
     non_upper_pool = [m for m in scanned_meta if not m["isUpperLimit"]]
-    non_upper_pool.sort(key=lambda m: m["stock"]["changePct"], reverse=True)
-    top5_extra_codes = {m["stock"]["code"] for m in non_upper_pool[:TOP_SURGE_EXTRA_COUNT]}
+    non_upper_pool.sort(key=lambda m: (m["retWindow"], m["stock"]["changePct"]), reverse=True)
+    top5_codes = {m["stock"]["code"] for m in non_upper_pool[:TOP_SURGE_EXTRA_COUNT]}
 
     for m in scanned_meta:
-        m["isTop5Surge"] = m["stock"]["code"] in top5_extra_codes
+        m["isTop5Surge"] = m["stock"]["code"] in top5_codes
 
-    filtered_meta = [
+    target_meta = [
         m for m in scanned_meta
-        if m["isUpperLimit"] or m["isTop5Surge"] or m["pctFromLow"] <= 25.0
+        if m["isUpperLimit"] or m["isTop5Surge"] or (0.0 <= m["pctFromLow"] <= MAX_PCT_FROM_LOW)
     ]
 
     raw_records = []
@@ -408,26 +430,13 @@ def main():
     def enrich_record(meta):
         stock = meta["stock"]
         code = stock["code"]
-        prev = prev_map.get(code) or {}
-        sparkline = meta["sparkline"] or prev.get("sparkline") or []
         trend = fetch_trend_for_low52(code, meta["low52DateRaw"], meta["candles"])
-
         if len(trend) < 5:
-            if prev:
-                return {
-                    **prev,
-                    "price": stock["price"],
-                    "changePct": stock["changePct"],
-                    "isUpperLimit": meta["isUpperLimit"],
-                    "isTop5Surge": meta["isTop5Surge"],
-                    "isSpac": stock["isSpac"],
-                    "isPreferred": stock["isPreferred"],
-                    "sparkline": sparkline,
-                }
             return None
 
         recent10 = trend[:10]
         recent5 = trend[:5]
+        vol10 = meta["vol10"]
 
         f_buy_days10 = sum(1 for r in recent10 if r["foreign"] > 0)
         i_buy_days10 = sum(1 for r in recent10 if r["inst"] > 0)
@@ -441,17 +450,14 @@ def main():
         i_net10 = sum(r["inst"] for r in recent10)
         f_net5 = sum(r["foreign"] for r in recent5)
         i_net5 = sum(r["inst"] for r in recent5)
-        vol10 = meta["vol10"]
 
-        f_intensity10 = round((f_net10 / vol10) * 100, 2)
-        i_intensity10 = round((i_net10 / vol10) * 100, 2)
-        dual_intensity10 = round(((f_net10 + i_net10) / vol10) * 100, 2)
-
-        f_prob10 = round((f_buy_days10 / len(recent10)) * 100)
-        i_prob10 = round((i_buy_days10 / len(recent10)) * 100)
+        f_int10 = round((f_net10 / vol10) * 100.0, 2)
+        i_int10 = round((i_net10 / vol10) * 100.0, 2)
+        dual_int10 = round(((f_net10 + i_net10) / vol10) * 100.0, 2)
 
         event_win = summarize_low52_event_window(meta["candles"], trend, meta["lowIdx"])
-        low52_strength = event_win["low52StrengthScore"] if event_win else 0.0
+        if not event_win:
+            return None
 
         return {
             "code": code,
@@ -459,21 +465,21 @@ def main():
             "market": stock["market"],
             "price": stock["price"],
             "changePct": stock["changePct"],
-            "ret5d": meta["ret5d"],
+            "ret5d": meta["retWindow"],
             "low52Price": meta["low52Price"],
             "low52Date": meta["low52Date"],
             "pctFromLow": meta["pctFromLow"],
             "isUpperLimit": meta["isUpperLimit"],
             "isTop5Surge": meta["isTop5Surge"],
             "upperDate": meta["upperDate"],
-            "isSpac": stock["isSpac"],
-            "isPreferred": stock["isPreferred"],
-            "sparkline": sparkline,
+            "isSpac": False,
+            "isPreferred": False,
+            "sparkline": meta["sparkline"],
             "foreignBuyDays10": f_buy_days10,
             "instBuyDays10": i_buy_days10,
             "bothBuyDays10": both_buy_days10,
-            "foreignProbPct": f_prob10,
-            "instProbPct": i_prob10,
+            "foreignProbPct": round((f_buy_days10 / len(recent10)) * 100.0),
+            "instProbPct": round((i_buy_days10 / len(recent10)) * 100.0),
             "foreignBuyDays5": f_buy_days5,
             "instBuyDays5": i_buy_days5,
             "bothBuyDays5": both_buy_days5,
@@ -481,167 +487,87 @@ def main():
             "instNet5": i_net5,
             "foreignNet10": f_net10,
             "instNet10": i_net10,
-            "foreignIntensityPct": f_intensity10,
-            "instIntensityPct": i_intensity10,
-            "dualIntensityPct": dual_intensity10,
-            "low52StrengthScore": low52_strength,
+            "foreignIntensityPct": f_int10,
+            "instIntensityPct": i_int10,
+            "dualIntensityPct": dual_int10,
+            "low52StrengthScore": event_win["low52StrengthScore"],
             "eventWindow": event_win,
         }
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=20) as ex:
-        for res in ex.map(enrich_record, filtered_meta):
+        for res in ex.map(enrich_record, target_meta):
             if res and res["code"] not in seen_codes:
                 seen_codes.add(res["code"])
                 raw_records.append(res)
 
-    upper_only = [x for x in raw_records if x["isUpperLimit"]]
-    extra5_only = [x for x in raw_records if not x["isUpperLimit"] and x.get("isTop5Surge")]
-    extra5_only.sort(key=lambda x: x.get("changePct", 0), reverse=True)
-    extra5_only = extra5_only[:TOP_SURGE_EXTRA_COUNT]
+    upper_samples = [x for x in raw_records if x["isUpperLimit"]]
+    extra5_samples = [x for x in raw_records if not x["isUpperLimit"] and x["isTop5Surge"]]
+    extra5_samples.sort(key=lambda x: x["ret5d"], reverse=True)
+    extra5_samples = extra5_samples[:TOP_SURGE_EXTRA_COUNT]
 
-    pattern_samples = upper_only + extra5_only
-    common_pattern = [x for x in pattern_samples if not x["isSpac"] and not x["isPreferred"]]
-    stat_basis = common_pattern if common_pattern else pattern_samples
-    win_samples = [x["eventWindow"] for x in stat_basis if x.get("eventWindow")]
+    ref_samples = upper_samples + extra5_samples
+    ref_vectors = [build_flow_vector(x) for x in ref_samples]
+    if ref_vectors:
+        vec_len = len(ref_vectors[0])
+        ref_centroid = [sum(v[i] for v in ref_vectors) / len(ref_vectors) for i in range(vec_len)]
+    else:
+        ref_centroid = [0.55, 0.50, 0.55, 0.50, 0.2, 0.1, 0.15, 0.15]
 
-    ref_f_prob = (
-        sum(x["foreignProbPct"] for x in stat_basis) / len(stat_basis)
-        if stat_basis else 55.0
-    )
-    ref_i_prob = (
-        sum(x["instProbPct"] for x in stat_basis) / len(stat_basis)
-        if stat_basis else 50.0
-    )
-    ref_dual_int = (
-        sum(x["dualIntensityPct"] for x in stat_basis) / len(stat_basis)
-        if stat_basis else 0.0
-    )
+    ref_codes = {x["code"] for x in ref_samples}
+    candidates = []
 
-    pre_f_rate_avg = (
-        sum(w["preForeignRate"] for w in win_samples) / len(win_samples)
-        if win_samples else 50.0
-    )
-    pre_i_rate_avg = (
-        sum(w["preInstRate"] for w in win_samples) / len(win_samples)
-        if win_samples else 50.0
-    )
+    for rec in raw_records:
+        sim = round(cosine_similarity(build_flow_vector(rec), ref_centroid) * 100.0, 1)
+        ew = rec["eventWindow"]
+        pct_low = float(rec["pctFromLow"])
+        days_since = int(ew.get("daysSinceLow", 30))
+
+        zone_score = 20.0 if pct_low <= CORE_LOW_PCT else max(0.0, 20.0 - ((pct_low - CORE_LOW_PCT) / 10.0) * 14.0)
+        recency_score = max(0.0, 15.0 - min(days_since, 30) * 0.5)
+        flow_score = min(15.0, max(0.0, (ew["preCombinedRate"] / 100.0) * 10.0 + max(0.0, ew["preDualIntensity"]) * 0.8))
+
+        rec["similarityScore"] = sim
+        rec["score"] = round(sim * 0.50 + zone_score + recency_score + flow_score, 1)
+
+        if rec["code"] not in ref_codes and 0.0 <= pct_low <= MAX_PCT_FROM_LOW and sim >= MIN_SIMILARITY_SCORE:
+            candidates.append(rec)
+
+    ref_samples.sort(key=lambda x: (x["isUpperLimit"], x["ret5d"]), reverse=True)
+    candidates.sort(key=lambda x: (x["similarityScore"], x["score"]), reverse=True)
+
+    win_samples = [x["eventWindow"] for x in ref_samples if x.get("eventWindow")]
+    pre_f_rate_avg = sum(w["preForeignRate"] for w in win_samples) / len(win_samples) if win_samples else 50.0
+    pre_i_rate_avg = sum(w["preInstRate"] for w in win_samples) / len(win_samples) if win_samples else 50.0
     pre_f_days_sum = sum(w["preForeignBuyDays"] for w in win_samples)
     pre_i_days_sum = sum(w["preInstBuyDays"] for w in win_samples)
     pre_days_sum = sum(w["preDays"] for w in win_samples)
 
     pre_f_z = calc_z_score(pre_f_days_sum, pre_days_sum, p0=0.50) if pre_days_sum else 0.0
     pre_i_z = calc_z_score(pre_i_days_sum, pre_days_sum, p0=0.50) if pre_days_sum else 0.0
-    pre_fi_z = round((pre_f_z + pre_i_z) / 2.0, 2)
     pre_fi_rate = round((pre_f_rate_avg + pre_i_rate_avg) / 2.0, 1)
-    pre_lift_pct = round(pre_fi_rate - 50.0, 1)
-
-    ref_post_f_rate = (
-        sum(w["postForeignRate"] for w in win_samples) / len(win_samples)
-        if win_samples else ref_f_prob
-    )
-    ref_post_i_rate = (
-        sum(w["postInstRate"] for w in win_samples) / len(win_samples)
-        if win_samples else ref_i_prob
-    )
-    ref_delta_f_int = (
-        sum(w["deltaForeignIntensity"] for w in win_samples) / len(win_samples)
-        if win_samples else 0.0
-    )
-    ref_delta_i_int = (
-        sum(w["deltaInstIntensity"] for w in win_samples) / len(win_samples)
-        if win_samples else 0.0
-    )
-    ref_delta_int = round((ref_delta_f_int + ref_delta_i_int) / 2.0, 2)
-    ref_strength_avg = round(
-        sum(w["low52StrengthScore"] for w in win_samples) / len(win_samples), 1
-    ) if win_samples else 50.0
-
-    def calc_optimal_scores(item):
-        ew = item.get("eventWindow") or {}
-        has_ew = bool(ew and ew.get("preDays", 0) > 0)
-
-        if has_ew:
-            pre_f = ew.get("preForeignRate", 50.0)
-            pre_i = ew.get("preInstRate", 50.0)
-            pre_f_z_item = ew.get("preForeignZ", 0.0)
-            pre_flow_score = (pre_f * 0.16) + (pre_i * 0.08) + max(-1.0, min(pre_f_z_item, 2.5)) * 2.4
-        else:
-            pre_flow_score = 8.0
-
-        f10 = item["foreignProbPct"]
-        i10 = item["instProbPct"]
-        sim_f = max(0.0, 100.0 - abs(f10 - ref_f_prob)) * 0.11
-        sim_i = max(0.0, 100.0 - abs(i10 - ref_i_prob)) * 0.07
-        acc_score = (f10 * 0.06) + (i10 * 0.04) + sim_f + sim_i
-
-        weighted_int = (item["foreignIntensityPct"] * 0.65) + (item["instIntensityPct"] * 0.35)
-        int_score = min(max((weighted_int + 3.0) * 1.4, 0.0), 22.0)
-
-        accel_score = (
-            ((item["foreignBuyDays5"] * 1.3 + item["instBuyDays5"] * 0.7) / 10.0) * 10.0
-            + item.get("bothBuyDays5", 0) * 1.0
-        )
-
-        pct_low = max(0.0, float(item["pctFromLow"]))
-        if pct_low <= 15.0:
-            low_zone_score = 10.0 - (pct_low / 15.0) * 2.5
-        else:
-            low_zone_score = max(0.0, 7.5 - ((pct_low - 15.0) / 10.0) * 6.5)
-
-        up_prob_index = round(
-            min(100.0, max(0.0, pre_flow_score + acc_score + int_score + accel_score + low_zone_score)),
-            1,
-        )
-
-        days_since = ew.get("daysSinceLow", 20) if has_ew else 20
-        timing_bonus = max(0.0, 15.0 - min(days_since, 15)) * 0.6
-        pattern_bonus = max(0.0, min(pre_f_z, 3.0)) * 2.0 if pre_f_rate_avg >= 50.0 else 0.0
-        total_score = round(up_prob_index + timing_bonus + pattern_bonus, 1)
-        return up_prob_index, total_score
-
-    for rec in raw_records:
-        up_idx, tot_score = calc_optimal_scores(rec)
-        rec["upwardProbIndex"] = up_idx
-        rec["score"] = tot_score
-
-    upper_only.sort(key=lambda x: x["score"], reverse=True)
-    sample_list = upper_only + extra5_only
-
-    sample_codes = {x["code"] for x in sample_list}
-    candidates = [
-        x for x in raw_records
-        if x["code"] not in sample_codes and 0 <= x["pctFromLow"] <= 25.0
-    ]
-    candidates.sort(key=lambda x: x["score"], reverse=True)
 
     summary = {
         "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
-        "upperLookbackDays": UPPER_LOOKBACK_DAYS,
-        "extraSurgeCount": len(extra5_only),
-        "totalScanned": len(stocks),
-        "upperLimitCount": len(upper_only),
-        "sampleTotalCount": len(sample_list),
-        "surgeSampleCount": len(stat_basis),
+        "upperLookbackDays": SAMPLE_LOOKBACK_DAYS,
+        "extraSurgeCount": len(extra5_samples),
+        "totalScanned": len(all_stocks),
+        "cleanEquityCount": len(clean_stocks),
+        "upperLimitCount": len(upper_samples),
+        "sampleTotalCount": len(ref_samples),
         "candidateCount": len(candidates),
-        "upperAvgForeignProb": round(ref_f_prob, 1),
-        "upperAvgInstProb": round(ref_i_prob, 1),
-        "upperAvgDualIntensity": round(ref_dual_int, 2),
+        "minSimilarityScore": MIN_SIMILARITY_SCORE,
         "low52PreForeignRate": round(pre_f_rate_avg, 1),
         "low52PreInstRate": round(pre_i_rate_avg, 1),
         "low52PreCombinedRate": pre_fi_rate,
-        "low52PreLiftPct": pre_lift_pct,
+        "low52PreLiftPct": round(pre_fi_rate - 50.0, 1),
         "low52PreForeignZ": pre_f_z,
         "low52PreInstZ": pre_i_z,
-        "low52PreCombinedZ": pre_fi_z,
-        "low52PostForeignRate": round(ref_post_f_rate, 1),
-        "low52PostInstRate": round(ref_post_i_rate, 1),
-        "low52DeltaIntensity": ref_delta_int,
-        "low52AvgStrengthScore": ref_strength_avg,
+        "low52PreCombinedZ": round((pre_f_z + pre_i_z) / 2.0, 2),
     }
 
     payload = {
         "summary": summary,
-        "upperLimitSamples": sample_list[:85],
+        "upperLimitSamples": ref_samples[:85],
         "candidates": candidates[:250],
     }
 
@@ -649,8 +575,8 @@ def main():
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
     print(
-        f"[INFO] Saved {OUT_PATH} (upper={len(upper_only)}, extra5={len(extra5_only)}, "
-        f"candidates={len(candidates)}, preF={round(pre_f_rate_avg,1)}%)"
+        f"[INFO] Saved {OUT_PATH} (ref={len(ref_samples)}, upper={len(upper_samples)}, "
+        f"extra5={len(extra5_samples)}, candidates={len(candidates)})"
     )
 
 
