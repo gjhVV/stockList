@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>페이증권 | 퀀트 턴어라운드 스크리너 (확장 검증판)</title>
+  <title>페이증권 | 퀀트 턴어라운드 스크리너 (구간 검증판)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
@@ -25,7 +25,7 @@
       <div class="flex items-center gap-2.5">
         <div class="w-7 h-7 rounded-md bg-slate-900 flex items-center justify-center text-white font-black text-sm">Q</div>
         <span class="font-bold text-lg text-slate-900">페이증권</span>
-        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">독립 실험실 · 상위20 벤치마크 검증</span>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">독립 실험실 · 구간 검증</span>
       </div>
       <div class="flex items-center gap-2 text-xs">
         <a href="./index.html" class="px-2.5 py-1.5 rounded-lg font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">연속 순매수</a>
@@ -36,7 +36,6 @@
   </header>
 
   <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5 flex-1">
-    <!-- 요약 카드 -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-center tabular-nums">
       <div class="bg-white rounded-xl border border-slate-200 p-4">
         <div class="text-xs text-slate-500">기준 업데이트</div>
@@ -56,11 +55,10 @@
       <div class="bg-white rounded-xl border border-slate-200 p-4">
         <div class="text-xs text-slate-500">③ 새 공식 누적 승률 / α</div>
         <div id="sumWinRate" class="text-sm font-bold text-indigo-600 mt-1">-</div>
-        <div id="sumSnapshotMeta" class="text-[11px] text-slate-400 mt-0.5">스냅샷 저장 시 자동 추적</div>
+        <div id="sumSnapshotMeta" class="text-[11px] text-slate-400 mt-0.5">GitHub JSON · 로컬 동기화</div>
       </div>
     </section>
 
-    <!-- 메인 패널 -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex rounded-lg bg-slate-100 p-1 text-xs">
@@ -84,12 +82,11 @@
           </select>
           <input id="searchBox" type="search" placeholder="종목명/코드 검색" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-slate-900" />
           <button id="saveSnapBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">
-            오늘 상위20 + 비교군 저장
+            수동 갱신 저장
           </button>
         </div>
       </div>
 
-      <!-- 후보 테이블 -->
       <div id="screenerWrap" class="overflow-x-auto">
         <table class="w-full text-left border-collapse min-w-[1020px] text-[13px] tabular-nums">
           <thead>
@@ -110,7 +107,6 @@
         </table>
       </div>
 
-      <!-- 벤치마크 성과 검증 탭 -->
       <div id="backtestWrap" class="hidden p-4 space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-center tabular-nums">
           <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5">
@@ -130,21 +126,39 @@
           </div>
         </div>
 
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-center tabular-nums">
+          <div class="rounded-xl border border-slate-200 bg-white p-3">
+            <div class="text-xs font-semibold text-slate-600">단기 구간 (경과 ≤5일)</div>
+            <div id="horizonShortStat" class="text-base font-extrabold text-slate-900 mt-1">-</div>
+            <div id="horizonShortMeta" class="text-[11px] text-slate-500 mt-0.5">표본 -건</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white p-3">
+            <div class="text-xs font-semibold text-slate-600">중기 구간 (경과 6일+)</div>
+            <div id="horizonMidStat" class="text-base font-extrabold text-slate-900 mt-1">-</div>
+            <div id="horizonMidMeta" class="text-[11px] text-slate-500 mt-0.5">표본 -건</div>
+          </div>
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-          <div class="inline-flex rounded-lg bg-slate-100 p-1">
+          <div class="inline-flex flex-wrap rounded-lg bg-slate-100 p-1 gap-1">
             <button id="logNewBtn" class="px-2.5 py-1 rounded-md font-bold bg-white text-slate-900 shadow-2xs">신규 공식 로그</button>
             <button id="logLegacyBtn" class="px-2.5 py-1 rounded-md font-medium text-slate-600">기존 공식 로그</button>
+            <span class="text-slate-300 px-1 self-center">|</span>
+            <button data-horizon="ALL" class="hz-btn px-2 py-1 rounded-md font-bold bg-slate-900 text-white">전체</button>
+            <button data-horizon="SHORT" class="hz-btn px-2 py-1 rounded-md font-medium text-slate-600">≤5일</button>
+            <button data-horizon="MID" class="hz-btn px-2 py-1 rounded-md font-medium text-slate-600">6일+</button>
           </div>
           <button id="clearSnapBtn" type="button" class="px-2.5 py-1 rounded border border-rose-200 bg-rose-50 text-rose-700 font-semibold hover:bg-rose-100">
-            스냅샷 초기화
+            로컬 스냅샷 초기화
           </button>
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[780px] text-[13px] tabular-nums border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse min-w-[840px] text-[13px] tabular-nums border border-slate-200 rounded-xl overflow-hidden">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
                 <th class="py-2.5 px-3">저장 일자</th>
+                <th class="py-2.5 px-3 text-center">경과</th>
                 <th class="py-2.5 px-3">종목명</th>
                 <th class="py-2.5 px-3 text-right">진입가</th>
                 <th class="py-2.5 px-3 text-right">현재가</th>
@@ -154,7 +168,7 @@
               </tr>
             </thead>
             <tbody id="backtestBody" class="divide-y divide-slate-100">
-              <tr><td colspan="7" class="py-10 text-center text-slate-400">저장된 스냅샷이 없습니다. [오늘 상위20 + 비교군 저장] 버튼을 눌러 추적을 시작하세요.</td></tr>
+              <tr><td colspan="8" class="py-10 text-center text-slate-400">저장된 스냅샷이 없습니다.</td></tr>
             </tbody>
           </table>
         </div>
@@ -164,6 +178,7 @@
 
   <script>
     const SNAP_KEY = "gjhvv_quant_snapshots_v2";
+    const AUTO_SNAP_META_KEY = "gjhvv_quant_auto_snap_tag_v2";
     const SNAP_LIMIT = 20;
     const RATE_RE = /(CD금리|KOFR|머니마켓|단기채|통안채|회사채|국고채|초단기|스팩|기업인수|SPAC|리츠|REIT)/i;
 
@@ -172,13 +187,24 @@
     let currentFiltered = [];
     let activeTab = "screener";
     let logView = "new";
+    let horizonFilter = "ALL";
     let sortKey = "newScore";
     let sortDir = "desc";
+    let lastLoadedMetaTag = "";
 
     const num = (v, f = 0) => {
       const n = Number(v);
       return Number.isFinite(n) ? n : f;
     };
+
+    function elapsedDaysFrom(dateStr) {
+      const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return 0;
+      const entry = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const now = new Date();
+      const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      return Math.max(0, Math.floor((today - entry) / 86400000));
+    }
 
     function isHaltedOrFlat(s) {
       const sp = Array.isArray(s.sparkline) ? s.sparkline.filter((v) => num(v) > 0) : [];
@@ -308,8 +334,35 @@
       }).join("");
     }
 
-    function loadSnapshots() {
+    function loadLocalSnapshots() {
       try { return JSON.parse(localStorage.getItem(SNAP_KEY) || "[]"); } catch (_) { return []; }
+    }
+
+    function saveSnapshotNow(tag, isAuto = false, forceOverwrite = false) {
+      const dateKey = String(tag || new Date().toISOString().slice(0, 10)).slice(0, 10);
+      const snaps = loadLocalSnapshots();
+      if (!forceOverwrite && snaps.some((s) => s.date === dateKey || s.tag === tag)) return false;
+
+      const cleanPool = allItems.filter((s) => !s._excluded && !s._halted);
+      const baseList = currentFiltered.length ? currentFiltered : cleanPool;
+      const newItems = baseList.slice(0, SNAP_LIMIT).map((s) => ({
+        code: s.code, name: s.name, entryPrice: num(s.price, 0), score: s._metrics.newScore,
+      }));
+      if (!newItems.length) return false;
+
+      const legacyItems = [...cleanPool]
+        .sort((a, b) => num(b.score ?? b.similarityScore, 0) - num(a.score ?? a.similarityScore, 0))
+        .slice(0, SNAP_LIMIT)
+        .map((s) => ({
+          code: s.code, name: s.name, entryPrice: num(s.price, 0), score: num(s.score ?? s.similarityScore, 0),
+        }));
+      const benchmark = cleanPool.map((s) => ({ code: s.code, entryPrice: num(s.price, 0) }));
+
+      const nextSnaps = snaps.filter((x) => x.date !== dateKey);
+      nextSnaps.unshift({ date: dateKey, tag, auto: isAuto, newItems, legacyItems, benchmark });
+      localStorage.setItem(SNAP_KEY, JSON.stringify(nextSnaps.slice(0, 120)));
+      localStorage.setItem(AUTO_SNAP_META_KEY, tag);
+      return true;
     }
 
     function calcGroupStats(snaps, field) {
@@ -317,8 +370,9 @@
       const rows = [];
       const seen = new Set();
       for (const snap of snaps) {
-        const list = snap[field] || [];
-        for (const it of list) {
+        const elapsed = elapsedDaysFrom(snap.date);
+        const horizon = elapsed <= 5 ? "SHORT" : "MID";
+        for (const it of (snap[field] || [])) {
           const key = `${snap.date}_${it.code}`;
           if (seen.has(key)) continue;
           seen.add(key);
@@ -327,23 +381,23 @@
           total++;
           retSum += ret;
           if (ret > 0) wins++;
-          rows.push({ date: snap.date, ...it, cur, ret });
+          rows.push({ date: snap.date, elapsed, horizon, ...it, cur, ret });
         }
       }
-      return {
-        total,
-        wins,
-        winRate: total ? (wins / total) * 100 : 0,
-        avgRet: total ? retSum / total : 0,
-        rows,
-      };
+      return { total, wins, winRate: total ? (wins / total) * 100 : 0, avgRet: total ? retSum / total : 0, rows };
+    }
+
+    function calcBucket(rows) {
+      if (!rows.length) return { count: 0, wins: 0, winRate: 0, avgRet: 0 };
+      const wins = rows.filter((r) => r.ret > 0).length;
+      const avgRet = rows.reduce((acc, r) => acc + r.ret, 0) / rows.length;
+      return { count: rows.length, wins, winRate: (wins / rows.length) * 100, avgRet };
     }
 
     function calcBenchmarkRet(snaps) {
       let total = 0, retSum = 0;
       for (const snap of snaps) {
-        const pool = snap.benchmark || [];
-        for (const b of pool) {
+        for (const b of (snap.benchmark || [])) {
           const cur = priceMap.get(b.code) ?? b.entryPrice;
           if (b.entryPrice > 0) {
             retSum += ((cur - b.entryPrice) / b.entryPrice) * 100;
@@ -354,16 +408,18 @@
       return total ? retSum / total : 0;
     }
 
-    function renderBacktest() {
-      const snaps = loadSnapshots();
+    function renderBacktest(statusNote = "") {
+      const snaps = loadLocalSnapshots();
       const tbody = document.getElementById("backtestBody");
       if (!snaps.length) {
         document.getElementById("sumWinRate").textContent = "-";
-        document.getElementById("sumSnapshotMeta").textContent = "스냅샷 없음";
+        document.getElementById("sumSnapshotMeta").textContent = statusNote || "스냅샷 없음";
         document.getElementById("cmpNewRet").textContent = "-";
         document.getElementById("cmpLegacyRet").textContent = "-";
         document.getElementById("cmpAlpha").textContent = "-";
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">저장된 스냅샷이 없습니다. [오늘 상위20 + 비교군 저장] 버튼을 눌러 추적을 시작하세요.</td></tr>`;
+        document.getElementById("horizonShortStat").textContent = "-";
+        document.getElementById("horizonMidStat").textContent = "-";
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">저장된 스냅샷이 없습니다.</td></tr>`;
         return;
       }
 
@@ -373,8 +429,12 @@
       const alphaVsLegacy = newStat.avgRet - legStat.avgRet;
       const alphaVsBench = newStat.avgRet - benchRet;
 
+      const activeStat = logView === "new" ? newStat : legStat;
+      const shortBucket = calcBucket(activeStat.rows.filter((r) => r.horizon === "SHORT"));
+      const midBucket = calcBucket(activeStat.rows.filter((r) => r.horizon === "MID"));
+
       document.getElementById("sumWinRate").textContent = `${newStat.winRate.toFixed(1)}% / α ${alphaVsLegacy >= 0 ? "+" : ""}${alphaVsLegacy.toFixed(2)}%p`;
-      document.getElementById("sumSnapshotMeta").textContent = `${snaps.length}일치 · 누적 ${newStat.total}건`;
+      document.getElementById("sumSnapshotMeta").textContent = statusNote || `${snaps.length}일치 · 누적 ${newStat.total}건`;
 
       document.getElementById("cmpNewRet").textContent = `${newStat.avgRet >= 0 ? "+" : ""}${newStat.avgRet.toFixed(2)}%`;
       document.getElementById("cmpNewMeta").textContent = `승률 ${newStat.winRate.toFixed(1)}% · 누적 ${newStat.total}건`;
@@ -383,9 +443,30 @@
       document.getElementById("cmpAlpha").textContent = `${alphaVsLegacy >= 0 ? "+" : ""}${alphaVsLegacy.toFixed(2)}%p`;
       document.getElementById("cmpBenchMeta").textContent = `전체 후보 평균 대비 ${alphaVsBench >= 0 ? "+" : ""}${alphaVsBench.toFixed(2)}%p`;
 
-      const viewRows = logView === "new" ? newStat.rows : legStat.rows;
+      document.getElementById("horizonShortStat").textContent = shortBucket.count
+        ? `승률 ${shortBucket.winRate.toFixed(1)}% · 평균 ${shortBucket.avgRet >= 0 ? "+" : ""}${shortBucket.avgRet.toFixed(2)}%`
+        : "-";
+      document.getElementById("horizonShortMeta").textContent = `표본 ${shortBucket.count}건 (${shortBucket.wins}승)`;
+
+      document.getElementById("horizonMidStat").textContent = midBucket.count
+        ? `승률 ${midBucket.winRate.toFixed(1)}% · 평균 ${midBucket.avgRet >= 0 ? "+" : ""}${midBucket.avgRet.toFixed(2)}%`
+        : "-";
+      document.getElementById("horizonMidMeta").textContent = `표본 ${midBucket.count}건 (${midBucket.wins}승)`;
+
+      const viewRows = horizonFilter === "ALL"
+        ? activeStat.rows
+        : activeStat.rows.filter((r) => r.horizon === horizonFilter);
+
+      if (!viewRows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">해당 경과 구간에 쌓인 종목이 아직 없습니다.</td></tr>`;
+        return;
+      }
+
       tbody.innerHTML = viewRows.map((r) => {
         const retCls = r.ret > 0 ? "text-rose-600 font-bold" : r.ret < 0 ? "text-blue-600 font-bold" : "text-slate-500";
+        const hzBadge = r.horizon === "SHORT"
+          ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px] font-bold">단기 ${r.elapsed}d</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">중기 ${r.elapsed}d</span>`;
         const badge = r.ret > 0
           ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[11px] font-bold">수익</span>`
           : r.ret < 0
@@ -394,6 +475,7 @@
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-3 text-xs text-slate-500">${r.date}</td>
+            <td class="py-2.5 px-3 text-center">${hzBadge}</td>
             <td class="py-2.5 px-3 font-bold text-slate-900">${r.name} <span class="text-[11px] text-slate-400 font-normal">${r.code}</span></td>
             <td class="py-2.5 px-3 text-right">${num(r.entryPrice).toLocaleString()}</td>
             <td class="py-2.5 px-3 text-right font-semibold">${num(r.cur).toLocaleString()}</td>
@@ -404,11 +486,23 @@
       }).join("");
     }
 
+    async function loadGithubSnapshots() {
+      try {
+        const res = await fetch(`./data/quant_snapshots.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return null;
+        const json = await res.json();
+        return Array.isArray(json?.snapshots) ? json.snapshots : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
     async function load() {
       try {
         const res = await fetch(`./data/low52_signals.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("low52_signals.json 로드 실패");
         const data = await res.json();
+        lastLoadedMetaTag = String(data.summary?.updatedAt || new Date().toISOString().slice(0, 10));
         document.getElementById("sumUpdatedAt").textContent = data.summary?.updatedAt || "-";
 
         const map = new Map();
@@ -429,37 +523,43 @@
         }
         allItems = Array.from(map.values());
         renderScreener();
-        renderBacktest();
+
+        const ghSnaps = await loadGithubSnapshots();
+        if (ghSnaps && ghSnaps.length) {
+          localStorage.setItem(SNAP_KEY, JSON.stringify(ghSnaps));
+          renderBacktest(`GitHub 동기화 (${ghSnaps.length}일치)`);
+        } else {
+          const savedAuto = saveSnapshotNow(lastLoadedMetaTag, true, false);
+          renderBacktest(savedAuto ? "로컬 스냅샷 자동 저장됨" : "");
+        }
       } catch (e) {
         document.getElementById("tableBody").innerHTML = `<tr><td colspan="8" class="py-12 text-center text-rose-500">${e.message}</td></tr>`;
       }
     }
 
     document.getElementById("saveSnapBtn").addEventListener("click", () => {
-      const newItems = currentFiltered.slice(0, SNAP_LIMIT).map((s) => ({
-        code: s.code, name: s.name, entryPrice: num(s.price, 0), score: s._metrics.newScore,
-      }));
-      const cleanPool = allItems.filter((s) => !s._excluded && !s._halted);
-      const legacyItems = [...cleanPool]
-        .sort((a, b) => num(b.score ?? b.similarityScore, 0) - num(a.score ?? a.similarityScore, 0))
-        .slice(0, SNAP_LIMIT)
-        .map((s) => ({
-          code: s.code, name: s.name, entryPrice: num(s.price, 0), score: num(s.score ?? s.similarityScore, 0),
-        }));
-      const benchmark = cleanPool.map((s) => ({ code: s.code, entryPrice: num(s.price, 0) }));
-
-      if (!newItems.length) return alert("저장할 후보 종목이 없습니다.");
-      const today = new Date().toISOString().slice(0, 10);
-      const snaps = loadSnapshots().filter((x) => x.date !== today);
-      snaps.unshift({ date: today, newItems, legacyItems, benchmark });
-      localStorage.setItem(SNAP_KEY, JSON.stringify(snaps.slice(0, 60)));
-      renderBacktest();
-      alert(`${today} 기준 신규 ${newItems.length} · 기존 ${legacyItems.length} · 벤치마크 ${benchmark.length}종목 저장 완료.`);
+      const ok = saveSnapshotNow(lastLoadedMetaTag || new Date().toISOString().slice(0, 10), false, true);
+      if (!ok) return alert("저장할 후보 종목이 없습니다.");
+      renderBacktest("로컬 수동 갱신 완료");
+      alert("현재 필터 기준으로 오늘 로컬 스냅샷을 갱신 저장했습니다.");
     });
 
     document.getElementById("clearSnapBtn").addEventListener("click", () => {
       localStorage.removeItem(SNAP_KEY);
+      localStorage.removeItem(AUTO_SNAP_META_KEY);
       renderBacktest();
+    });
+
+    document.querySelectorAll(".hz-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        horizonFilter = btn.dataset.horizon;
+        document.querySelectorAll(".hz-btn").forEach((b) => {
+          b.className = b.dataset.horizon === horizonFilter
+            ? "hz-btn px-2 py-1 rounded-md font-bold bg-slate-900 text-white"
+            : "hz-btn px-2 py-1 rounded-md font-medium text-slate-600";
+        });
+        renderBacktest();
+      });
     });
 
     document.getElementById("logNewBtn").addEventListener("click", (e) => {
