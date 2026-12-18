@@ -2,20 +2,25 @@ import json
 import os
 import re
 import time
-from typing import Dict, List, Tuple
+from typing import Dict, List
 
 import pandas as pd
 import requests
 
 OUTPUT_PATH = os.path.join("data", "latest_flow.json")
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-    "Referer": "https://finance.naver.com/",
+    "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
+    "Referer": "https://m.stock.naver.com/",
+    "Accept": "application/json, text/plain, */*",
 }
 
 
-def _to_float(text: str, default: float = 0.0) -> float:
-    cleaned = re.sub(r"[^0-9.\-]", "", str(text or ""))
+def _to_float(value, default: float = 0.0) -> float:
+    if value is None or value == "":
+        return default
+    if isinstance(value, (int, float)):
+        return default if pd.isna(value) else float(value)
+    cleaned = re.sub(r"[^0-9.\-]", "", str(value))
     if not cleaned or cleaned in ("-", "."):
         return default
     try:
@@ -47,7 +52,18 @@ def _load_existing_enrichment() -> Dict[str, dict]:
                 if not code or code == "000000":
                     continue
                 ew = item.get("eventWindow") or {}
-                cur = enrich.setdefault(code, {})
+                cur = enrich.setdefault(
+                    code,
+                    {
+                        "name": str(item.get("name", "")).strip(),
+                        "market": str(item.get("market", "KOSPI")).strip(),
+                        "price": _to_float(item.get("price", 0)),
+                        "changePct": _to_float(item.get("changePct", 0)),
+                        "foreignStreak": 0,
+                        "instStreak": 0,
+                        "sparkline": [],
+                    },
+                )
                 cur["foreignStreak"] = max(
                     int(cur.get("foreignStreak", 0) or 0),
                     int(_to_float(item.get("foreignStreak", ew.get("preForeignBuyDays", 0)))),
@@ -61,82 +77,70 @@ def _load_existing_enrichment() -> Dict[str, dict]:
     return enrich
 
 
-def _fetch_market_pages(sosok: int, market_label: str, market_code: str) -> List[dict]:
+def _fetch_market_json(market_code: str, market_label: str) -> List[dict]:
     session = requests.Session()
     session.headers.update(HEADERS)
     rows: List[dict] = []
-    seen_codes = set()
+    seen = set()
     page = 1
-    max_pages = 60
+    page_size = 100
+    max_pages = 40
 
     while page <= max_pages:
-        url = f"https://finance.naver.com/sise/sise_market_sum.naver?sosok={sosok}&page={page}"
-        res = session.get(url, timeout=15)
-        res.raise_for_status()
-        res.encoding = "euc-kr"
-
-        tables = pd.read_html(res.text)
-        target = None
-        for df in tables:
-            if "종목명" in df.columns and "현재가" in df.columns:
-                target = df
+        url = f"https://m.stock.naver.com/api/stocks/marketValue/{market_code}?page={page}&pageSize={page_size}"
+        try:
+            res = session.get(url, timeout=15)
+            res.raise_for_status()
+            text = res.text.lstrip()
+            if text.startswith("<"):
+                print(f"[WARN] {market_code} page={page}: HTML response received, stop API loop.")
                 break
-        if target is None or target.empty:
+            payload = res.json()
+        except Exception as exc:
+            print(f"[WARN] {market_code} page={page} fetch failed: {exc}")
             break
 
-        page_added = 0
-        for _, r in target.iterrows():
-            name = str(r.get("종목명", "") or "").strip()
-            if not name or name == "nan":
-                continue
+        items = []
+        if isinstance(payload, dict):
+            for key in ("stocks", "items", "result"):
+                val = payload.get(key)
+                if isinstance(val, list):
+                    items = val
+                    break
+                if isinstance(val, dict) and isinstance(val.get("stocks"), list):
+                    items = val["stocks"]
+                    break
+        elif isinstance(payload, list):
+            items = payload
 
-            # HTML에서 종목코드 추출
-            code = ""
-            m_iter = re.finditer(r'href="/item/main\.naver\?code=([0-9A-Za-z]{6})"', res.text)
-            codes_in_page = [m.group(1) for m in m_iter]
-            if page_added < len(codes_in_page):
-                pass
+        if not items:
+            break
+
+        added = 0
+        for raw in items:
+            if not isinstance(raw, dict):
+                continue
+            code = str(raw.get("itemCode") or raw.get("code") or raw.get("ticker") or "").strip().zfill(6)
+            name = str(raw.get("stockName") or raw.get("name") or "").strip()
+            if not code or not name or code in seen:
+                continue
+            seen.add(code)
             rows.append(
                 {
+                    "code": code,
                     "name": name,
                     "market": market_label,
                     "marketCode": market_code,
-                    "price": _to_float(r.get("현재가", 0)),
-                    "diff": _to_float(r.get("전일비", 0)),
-                    "changePct": _to_float(r.get("등락률", 0)),
-                    "marketValue": _to_float(r.get("시가총액", 0)),
-                    "_raw_row": r,
+                    "price": _to_float(raw.get("closePrice") or raw.get("price") or raw.get("currentPrice")),
+                    "diff": _to_float(raw.get("compareToPreviousClosePrice") or raw.get("diff")),
+                    "changePct": _to_float(raw.get("fluctuationsRatio") or raw.get("changePct")),
+                    "marketValue": _to_float(raw.get("marketValue")),
                 }
             )
-            page_added += 1
+            added += 1
 
-        # 실제 링크 순서대로 코드 매핑
-        ordered_codes: List[str] = []
-        for c in re.findall(r'href="/item/main\.naver\?code=([0-9A-Za-z]{6})"', res.text):
-            if c not in ordered_codes:
-                ordered_codes.append(c)
-
-        start_idx = len(rows) - page_added
-        valid_page_rows = []
-        for i in range(page_added):
-            item = rows[start_idx + i]
-            code = ordered_codes[i] if i < len(ordered_codes) else ""
-            if not code or code in seen_codes:
-                continue
-            seen_codes.add(code)
-            item.pop("_raw_row", None)
-            item["code"] = code
-            valid_page_rows.append(item)
-
-        rows = rows[:start_idx] + valid_page_rows
-        if len(valid_page_rows) == 0:
+        if added < page_size:
             break
-
-        # 마지막 페이지 감지
-        last_page_match = re.search(r'class="pgRR"[\s\S]*?page=(\d+)', res.text)
-        if last_page_match:
-            max_pages = min(max_pages, int(last_page_match.group(1)))
-
         page += 1
         time.sleep(0.15)
 
@@ -147,38 +151,67 @@ def main() -> None:
     os.makedirs(os.path.dirname(os.path.abspath(OUTPUT_PATH)), exist_ok=True)
     enrich = _load_existing_enrichment()
 
-    kospi = _fetch_market_pages(0, "코스피", "KOSPI")
-    kosdaq = _fetch_market_pages(1, "코스닥", "KOSDAQ")
+    kospi = _fetch_market_json("KOSPI", "코스피")
+    kosdaq = _fetch_market_json("KOSDAQ", "코스닥")
     combined = kospi + kosdaq
 
     stocks = []
-    for idx, item in enumerate(combined, start=1):
-        code = item["code"]
-        extra = enrich.get(code, {})
-        stocks.append(
-            {
-                "rank": idx,
-                "code": code,
-                "name": item["name"],
-                "market": item["market"],
-                "marketCode": item["marketCode"],
-                "price": item["price"],
-                "diff": item["diff"],
-                "changePct": item["changePct"],
-                "marketValue": item["marketValue"],
-                "foreignStreak": int(extra.get("foreignStreak", 0) or 0),
-                "instStreak": int(extra.get("instStreak", 0) or 0),
-                "indivStreak": 0,
-                "foreign5d": 0.0,
-                "inst5d": 0.0,
-                "indiv5d": 0.0,
-                "foreignNet": 0.0,
-                "instNet": 0.0,
-                "indivNet": 0.0,
-                "sparkline": extra.get("sparkline", []),
-                "scanned": True,
-            }
-        )
+    if combined:
+        for idx, item in enumerate(combined, start=1):
+            code = item["code"]
+            extra = enrich.get(code, {})
+            stocks.append(
+                {
+                    "rank": idx,
+                    "code": code,
+                    "name": item["name"],
+                    "market": item["market"],
+                    "marketCode": item["marketCode"],
+                    "price": item["price"],
+                    "diff": item["diff"],
+                    "changePct": item["changePct"],
+                    "marketValue": item["marketValue"],
+                    "foreignStreak": int(extra.get("foreignStreak", 0) or 0),
+                    "instStreak": int(extra.get("instStreak", 0) or 0),
+                    "indivStreak": 0,
+                    "foreign5d": 0.0,
+                    "inst5d": 0.0,
+                    "indiv5d": 0.0,
+                    "foreignNet": 0.0,
+                    "instNet": 0.0,
+                    "indivNet": 0.0,
+                    "sparkline": extra.get("sparkline", []),
+                    "scanned": True,
+                }
+            )
+    else:
+        for idx, (code, extra) in enumerate(enrich.items(), start=1):
+            mkt_raw = str(extra.get("market", "KOSPI")).upper()
+            is_kq = "KQ" in mkt_raw or "코스닥" in mkt_raw or "KOSDAQ" in mkt_raw
+            stocks.append(
+                {
+                    "rank": idx,
+                    "code": code,
+                    "name": extra.get("name", ""),
+                    "market": "코스닥" if is_kq else "코스피",
+                    "marketCode": "KOSDAQ" if is_kq else "KOSPI",
+                    "price": extra.get("price", 0.0),
+                    "diff": 0.0,
+                    "changePct": extra.get("changePct", 0.0),
+                    "marketValue": 0.0,
+                    "foreignStreak": int(extra.get("foreignStreak", 0) or 0),
+                    "instStreak": int(extra.get("instStreak", 0) or 0),
+                    "indivStreak": 0,
+                    "foreign5d": 0.0,
+                    "inst5d": 0.0,
+                    "indiv5d": 0.0,
+                    "foreignNet": 0.0,
+                    "instNet": 0.0,
+                    "indivNet": 0.0,
+                    "sparkline": extra.get("sparkline", []),
+                    "scanned": True,
+                }
+            )
 
     payload = {
         "updatedAt": pd.Timestamp.now(tz="Asia/Seoul").strftime("%Y-%m-%d %H:%M:%S KST"),
@@ -194,4 +227,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
