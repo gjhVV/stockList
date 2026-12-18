@@ -40,7 +40,7 @@
             <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">연속 매집 포착</span>
           </div>
           <p class="text-xs sm:text-sm text-slate-500 mt-1">
-            저장소 수급·52주 저점·52주 최고가 데이터를 통합해 종목명·코드 검색과 필터를 제공합니다.
+            저장소 수급 JSON(`latest_flow.json`) 및 52주 시그널 JSON을 기반으로 전종목 검색·필터·정렬을 제공합니다.
           </p>
         </div>
 
@@ -130,7 +130,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "gjhvv_stocklist_last_stocks_v2";
+    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v3";
 
     let allStocks = [];
     let selectedInv = new Set();
@@ -139,6 +139,7 @@
     let showAllMode = true;
     let sortKey = "rank";
     let sortDir = "asc";
+    let searchTimer = null;
 
     const searchInputEl = document.getElementById("searchInput");
     const tableBodyEl = document.getElementById("tableBody");
@@ -195,7 +196,7 @@
         </div>`;
     }
 
-    function renderCell(qty, days) {
+    function renderFlowCell(qty, days) {
       const n = toNum(qty, 0);
       const d = toNum(days, 0);
       if (!n && !d) return `<div class="text-slate-400">-</div>`;
@@ -224,9 +225,9 @@
           <div class="font-bold text-slate-900">${s.price.toLocaleString()}</div>
           <div class="text-[11px] font-semibold ${chCls}">${ch > 0 ? "+" : ""}${ch.toFixed(2)}%</div>
         </td>
-        <td class="py-3 px-4 text-right tabular-nums">${renderCell(s.foreignNet, s.foreignStreak)}</td>
-        <td class="py-3 px-4 text-right tabular-nums">${renderCell(s.instNet, s.instStreak)}</td>
-        <td class="py-3 px-4 text-right tabular-nums">${renderCell(s.indivNet, s.indivStreak)}</td>`;
+        <td class="py-3 px-4 text-right tabular-nums">${renderFlowCell(s.foreignNet, s.foreignStreak)}</td>
+        <td class="py-3 px-4 text-right tabular-nums">${renderFlowCell(s.instNet, s.instStreak)}</td>
+        <td class="py-3 px-4 text-right tabular-nums">${renderFlowCell(s.indivNet, s.indivStreak)}</td>`;
     }
 
     function normalizeRow(raw, sourceTag) {
@@ -238,10 +239,8 @@
       const name = String(raw.name ?? raw.stockName ?? "").trim();
       const sparkline = Array.isArray(raw.sparkline) ? raw.sparkline : [];
 
-      const preForeign = toNum(ew.preForeignBuyDays, 0);
-      const preInst = toNum(ew.preInstBuyDays, 0);
-      const fStreak = toNum(raw.foreignStreak ?? raw.foreign_streak ?? preForeign, 0);
-      const iStreak = toNum(raw.instStreak ?? raw.inst_streak ?? preInst, 0);
+      const fStreak = toNum(raw.foreignStreak ?? raw.foreign_streak ?? ew.preForeignBuyDays ?? 0, 0);
+      const iStreak = toNum(raw.instStreak ?? raw.inst_streak ?? ew.preInstBuyDays ?? 0, 0);
       const pStreak = toNum(raw.indivStreak ?? raw.indiv_streak ?? 0, 0);
 
       const fNet = toNum(raw.foreignNet ?? raw.foreign_net ?? raw.foreign5d ?? 0, 0);
@@ -429,7 +428,7 @@
       allStocks = Array.from(merged.values());
       if (allStocks.length > 0) {
         const updated = lowJson?.summary?.updatedAt || highJson?.summary?.updatedAt || "";
-        const label = `latest_flow.json 미생성 · 저점·최고가 JSON ${allStocks.length.toLocaleString()}종목 검색${updated ? " · " + updated : ""}`;
+        const label = `latest_flow.json 미생성 · 시그널 JSON ${allStocks.length.toLocaleString()}종목 검색${updated ? " · " + updated : ""}`;
         saveCache(allStocks, label);
         statusBadgeEl.textContent = `● 시그널 JSON 연동 (${allStocks.length.toLocaleString()}종목)`;
         progressTextEl.textContent = label;
@@ -448,7 +447,7 @@
 
       statusBadgeEl.textContent = "● 데이터 확인 필요";
       progressTextEl.textContent = "data/ 폴더의 JSON 파일을 불러오지 못했습니다.";
-      tableBodyEl.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-rose-500">data/low52_signals.json 및 data/high52_backtest.json 접근을 확인해 주세요.</td></tr>`;
+      tableBodyEl.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-rose-500">data/latest_flow.json 또는 시그널 JSON 접근을 확인해 주세요.</td></tr>`;
     }
 
     document.querySelectorAll(".inv-btn").forEach((btn) => {
@@ -537,8 +536,10 @@
     });
 
     document.getElementById("refreshPricesBtn").addEventListener("click", loadInitialData);
-    searchInputEl.addEventListener("input", render);
-    searchInputEl.addEventListener("keyup", render);
+    searchInputEl.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(render, 50);
+    });
 
     loadInitialData();
   </script>
