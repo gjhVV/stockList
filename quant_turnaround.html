@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>페이증권 | 퀀트 턴어라운드 스크리너 (독립 실험실)</title>
+  <title>페이증권 | 퀀트 턴어라운드 스크리너 (확장 검증판)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
@@ -25,7 +25,7 @@
       <div class="flex items-center gap-2.5">
         <div class="w-7 h-7 rounded-md bg-slate-900 flex items-center justify-center text-white font-black text-sm">Q</div>
         <span class="font-bold text-lg text-slate-900">페이증권</span>
-        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">독립 실험실 · 3가지 개선 공식</span>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">독립 실험실 · 상위20 벤치마크 검증</span>
       </div>
       <div class="flex items-center gap-2 text-xs">
         <a href="./index.html" class="px-2.5 py-1.5 rounded-lg font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">연속 순매수</a>
@@ -54,7 +54,7 @@
         <div class="text-[11px] text-slate-500 mt-0.5">저점 전 대비 후 순매수 강도 변화</div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 p-4">
-        <div class="text-xs text-slate-500">③ 누적 검증 승률 (스냅샷)</div>
+        <div class="text-xs text-slate-500">③ 새 공식 누적 승률 / α</div>
         <div id="sumWinRate" class="text-sm font-bold text-indigo-600 mt-1">-</div>
         <div id="sumSnapshotMeta" class="text-[11px] text-slate-400 mt-0.5">스냅샷 저장 시 자동 추적</div>
       </div>
@@ -65,7 +65,7 @@
       <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex rounded-lg bg-slate-100 p-1 text-xs">
           <button id="tabScreener" class="px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs">턴어라운드 후보 (새 공식)</button>
-          <button id="tabBacktest" class="px-3 py-1.5 rounded-md font-medium text-slate-600">③ 성과 검증 로그 (Forward Return)</button>
+          <button id="tabBacktest" class="px-3 py-1.5 rounded-md font-medium text-slate-600">③ 벤치마크 성과 검증 (상위20)</button>
         </div>
 
         <div id="screenerControls" class="flex flex-wrap items-center gap-2 text-xs">
@@ -83,8 +83,8 @@
             <option value="100">전체 이격률</option>
           </select>
           <input id="searchBox" type="search" placeholder="종목명/코드 검색" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-slate-900" />
-          <button id="saveSnapBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">
-            오늘 상위10 스냅샷 저장
+          <button id="saveSnapBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">
+            오늘 상위20 + 비교군 저장
           </button>
         </div>
       </div>
@@ -110,42 +110,68 @@
         </table>
       </div>
 
-      <!-- 성과 검증 로그 테이블 -->
-      <div id="backtestWrap" class="hidden overflow-x-auto p-4 space-y-3">
-        <div class="flex items-center justify-between text-xs text-slate-500">
-          <span>브라우저에 저장된 스냅샷 종목들의 진입가 대비 현재가 수익률을 추적합니다.</span>
+      <!-- 벤치마크 성과 검증 탭 -->
+      <div id="backtestWrap" class="hidden p-4 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-center tabular-nums">
+          <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+            <div class="text-xs font-semibold text-indigo-700">신규 턴어라운드 상위20</div>
+            <div id="cmpNewRet" class="text-lg font-extrabold text-slate-900 mt-1">-</div>
+            <div id="cmpNewMeta" class="text-[11px] text-slate-600 mt-0.5">승률 - · 누적 -건</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <div class="text-xs font-semibold text-slate-600">기존 점수 상위20 (비교군)</div>
+            <div id="cmpLegacyRet" class="text-lg font-extrabold text-slate-900 mt-1">-</div>
+            <div id="cmpLegacyMeta" class="text-[11px] text-slate-600 mt-0.5">승률 - · 누적 -건</div>
+          </div>
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
+            <div class="text-xs font-semibold text-emerald-700">초과수익 α (신규 − 기존)</div>
+            <div id="cmpAlpha" class="text-lg font-extrabold text-emerald-700 mt-1">-</div>
+            <div id="cmpBenchMeta" class="text-[11px] text-slate-600 mt-0.5">전체 후보 평균 대비 -</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div class="inline-flex rounded-lg bg-slate-100 p-1">
+            <button id="logNewBtn" class="px-2.5 py-1 rounded-md font-bold bg-white text-slate-900 shadow-2xs">신규 공식 로그</button>
+            <button id="logLegacyBtn" class="px-2.5 py-1 rounded-md font-medium text-slate-600">기존 공식 로그</button>
+          </div>
           <button id="clearSnapBtn" type="button" class="px-2.5 py-1 rounded border border-rose-200 bg-rose-50 text-rose-700 font-semibold hover:bg-rose-100">
             스냅샷 초기화
           </button>
         </div>
-        <table class="w-full text-left border-collapse min-w-[760px] text-[13px] tabular-nums border border-slate-200 rounded-xl overflow-hidden">
-          <thead>
-            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
-              <th class="py-2.5 px-3">저장 일자</th>
-              <th class="py-2.5 px-3">종목명</th>
-              <th class="py-2.5 px-3 text-right">진입가</th>
-              <th class="py-2.5 px-3 text-right">현재가</th>
-              <th class="py-2.5 px-3 text-right">수익률</th>
-              <th class="py-2.5 px-3 text-center">당시 새 점수</th>
-              <th class="py-2.5 px-3 text-center">판정</th>
-            </tr>
-          </thead>
-          <tbody id="backtestBody" class="divide-y divide-slate-100">
-            <tr><td colspan="7" class="py-10 text-center text-slate-400">저장된 스냅샷이 없습니다. [오늘 상위10 스냅샷 저장] 버튼을 눌러 추적을 시작하세요.</td></tr>
-          </tbody>
-        </table>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[780px] text-[13px] tabular-nums border border-slate-200 rounded-xl overflow-hidden">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
+                <th class="py-2.5 px-3">저장 일자</th>
+                <th class="py-2.5 px-3">종목명</th>
+                <th class="py-2.5 px-3 text-right">진입가</th>
+                <th class="py-2.5 px-3 text-right">현재가</th>
+                <th class="py-2.5 px-3 text-right">수익률</th>
+                <th class="py-2.5 px-3 text-center">당시 점수</th>
+                <th class="py-2.5 px-3 text-center">판정</th>
+              </tr>
+            </thead>
+            <tbody id="backtestBody" class="divide-y divide-slate-100">
+              <tr><td colspan="7" class="py-10 text-center text-slate-400">저장된 스냅샷이 없습니다. [오늘 상위20 + 비교군 저장] 버튼을 눌러 추적을 시작하세요.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
 
   <script>
-    const SNAP_KEY = "gjhvv_quant_snapshots_v1";
+    const SNAP_KEY = "gjhvv_quant_snapshots_v2";
+    const SNAP_LIMIT = 20;
     const RATE_RE = /(CD금리|KOFR|머니마켓|단기채|통안채|회사채|국고채|초단기|스팩|기업인수|SPAC|리츠|REIT)/i;
 
     let allItems = [];
     let priceMap = new Map();
     let currentFiltered = [];
     let activeTab = "screener";
+    let logView = "new";
     let sortKey = "newScore";
     let sortDir = "desc";
 
@@ -183,42 +209,23 @@
       return `<div class="flex flex-col items-center"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polygon points="0,${h} ${pts.join(" ")} ${w},${h}" fill="${fill}"></polygon><polyline fill="none" stroke="${stroke}" stroke-width="1.5" points="${pts.join(" ")}"></polyline></svg><span class="text-[10px] font-bold ${up ? "text-rose-500" : "text-blue-500"}">${up ? "+" : ""}${pct.toFixed(1)}%</span></div>`;
     }
 
-    // 새 점수 공식: (1) 저점 전 투매(역발상) + (2) 저점 후 수급 전환(Δ강도) + (3) 최근 10일 실수급 강도
     function computeNewScore(s) {
       const ew = s.eventWindow || {};
       const preInt = num(ew.preDualIntensity, 0);
       const postInt = num(ew.postDualIntensity, 0);
       const deltaInt = num(ew.deltaDualIntensity, postInt - preInt);
       const curDualInt = num(s.dualIntensityPct, 0);
-      const fNet10 = num(s.foreignNet10, 0);
-      const iNet10 = num(s.instNet10, 0);
-      const netSum10 = fNet10 + iNet10;
-
-      // ① 먼지 수급 여부 판별 (10일 합산 순매수 절대값 >= 10,000주 또는 현재 강도 >= 1.0%)
+      const netSum10 = num(s.foreignNet10, 0) + num(s.instNet10, 0);
       const isMeaningfulFlow = Math.abs(netSum10) >= 10000 || Math.abs(curDualInt) >= 1.0 || Math.abs(deltaInt) >= 3.0;
 
-      // ② 투매 -> 전환 점수 (최대 45점)
       const deltaScore = Math.max(0, Math.min(45, (deltaInt + 5) * 1.4));
-
-      // ② 저점 전 투매(역발상) 보너스 (최대 20점: -15% ~ 0% 구간에 가점)
       const capitulationScore = preInt < 0 ? Math.max(0, Math.min(20, Math.abs(preInt) * 1.1)) : 0;
-
-      // ③ 현재 10일 실수급 강도 점수 (최대 25점)
       const curIntScore = Math.max(0, Math.min(25, (curDualInt + 3) * 1.6));
+      const proxScore = Math.max(0, Math.min(10, (25 - num(s.pctFromLow, 50)) * 0.45));
 
-      // 하방 경직성 보너스 (저점 이격 15% 이내 최대 10점)
-      const pctFromLow = num(s.pctFromLow, 50);
-      const proxScore = Math.max(0, Math.min(10, (25 - pctFromLow) * 0.45));
-
-      const total = Math.round(Math.min(100, deltaScore + capitulationScore + curIntScore + proxScore) * 10) / 10;
       return {
-        newScore: total,
-        deltaInt,
-        preInt,
-        postInt,
-        curDualInt,
-        netSum10,
-        isMeaningfulFlow,
+        newScore: Math.round(Math.min(100, deltaScore + capitulationScore + curIntScore + proxScore) * 10) / 10,
+        deltaInt, preInt, postInt, curDualInt, netSum10, isMeaningfulFlow,
       };
     }
 
@@ -252,9 +259,7 @@
       });
 
       currentFiltered = filtered;
-      const avgDelta = filtered.length
-        ? filtered.reduce((acc, x) => acc + x._metrics.deltaInt, 0) / filtered.length
-        : 0;
+      const avgDelta = filtered.length ? filtered.reduce((acc, x) => acc + x._metrics.deltaInt, 0) / filtered.length : 0;
       document.getElementById("sumFilteredCount").textContent = `${filtered.length}종목`;
       document.getElementById("sumNoiseCut").textContent = `전체 ${allItems.length} 중 노이즈·정지 제외`;
       document.getElementById("sumAvgDelta").textContent = `${avgDelta >= 0 ? "+" : ""}${avgDelta.toFixed(1)}%p`;
@@ -266,8 +271,7 @@
       }
 
       tbody.innerHTML = filtered.map((s, idx) => {
-        const m = s._metrics;
-        const ch = num(s.changePct, 0);
+        const m = s._metrics, ch = num(s.changePct, 0);
         const chCls = ch > 0 ? "text-rose-600" : ch < 0 ? "text-blue-600" : "text-slate-500";
         const netCls = m.netSum10 > 0 ? "text-rose-600 font-bold" : m.netSum10 < 0 ? "text-blue-600 font-bold" : "text-slate-400";
         const dCls = m.deltaInt > 0 ? "text-emerald-700 font-bold" : "text-slate-500";
@@ -308,45 +312,96 @@
       try { return JSON.parse(localStorage.getItem(SNAP_KEY) || "[]"); } catch (_) { return []; }
     }
 
+    function calcGroupStats(snaps, field) {
+      let wins = 0, total = 0, retSum = 0;
+      const rows = [];
+      const seen = new Set();
+      for (const snap of snaps) {
+        const list = snap[field] || [];
+        for (const it of list) {
+          const key = `${snap.date}_${it.code}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const cur = priceMap.get(it.code) ?? it.entryPrice;
+          const ret = it.entryPrice > 0 ? ((cur - it.entryPrice) / it.entryPrice) * 100 : 0;
+          total++;
+          retSum += ret;
+          if (ret > 0) wins++;
+          rows.push({ date: snap.date, ...it, cur, ret });
+        }
+      }
+      return {
+        total,
+        wins,
+        winRate: total ? (wins / total) * 100 : 0,
+        avgRet: total ? retSum / total : 0,
+        rows,
+      };
+    }
+
+    function calcBenchmarkRet(snaps) {
+      let total = 0, retSum = 0;
+      for (const snap of snaps) {
+        const pool = snap.benchmark || [];
+        for (const b of pool) {
+          const cur = priceMap.get(b.code) ?? b.entryPrice;
+          if (b.entryPrice > 0) {
+            retSum += ((cur - b.entryPrice) / b.entryPrice) * 100;
+            total++;
+          }
+        }
+      }
+      return total ? retSum / total : 0;
+    }
+
     function renderBacktest() {
       const snaps = loadSnapshots();
       const tbody = document.getElementById("backtestBody");
       if (!snaps.length) {
         document.getElementById("sumWinRate").textContent = "-";
         document.getElementById("sumSnapshotMeta").textContent = "스냅샷 없음";
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">저장된 스냅샷이 없습니다. [오늘 상위10 스냅샷 저장] 버튼을 눌러 추적을 시작하세요.</td></tr>`;
+        document.getElementById("cmpNewRet").textContent = "-";
+        document.getElementById("cmpLegacyRet").textContent = "-";
+        document.getElementById("cmpAlpha").textContent = "-";
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">저장된 스냅샷이 없습니다. [오늘 상위20 + 비교군 저장] 버튼을 눌러 추적을 시작하세요.</td></tr>`;
         return;
       }
-      let wins = 0, total = 0;
-      const rows = [];
-      for (const snap of snaps) {
-        for (const it of snap.items) {
-          const cur = priceMap.get(it.code) ?? it.entryPrice;
-          const ret = it.entryPrice > 0 ? ((cur - it.entryPrice) / it.entryPrice) * 100 : 0;
-          total++;
-          if (ret > 0) wins++;
-          const retCls = ret > 0 ? "text-rose-600 font-bold" : ret < 0 ? "text-blue-600 font-bold" : "text-slate-500";
-          const badge = ret > 0
-            ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[11px] font-bold">수익</span>`
-            : ret < 0
-              ? `<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[11px] font-bold">손실</span>`
-              : `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[11px]">보합</span>`;
-          rows.push(`
-            <tr class="hover:bg-slate-50">
-              <td class="py-2.5 px-3 text-xs text-slate-500">${snap.date}</td>
-              <td class="py-2.5 px-3 font-bold text-slate-900">${it.name} <span class="text-[11px] text-slate-400 font-normal">${it.code}</span></td>
-              <td class="py-2.5 px-3 text-right">${num(it.entryPrice).toLocaleString()}</td>
-              <td class="py-2.5 px-3 text-right font-semibold">${num(cur).toLocaleString()}</td>
-              <td class="py-2.5 px-3 text-right ${retCls}">${ret > 0 ? "+" : ""}${ret.toFixed(2)}%</td>
-              <td class="py-2.5 px-3 text-center font-bold">${num(it.score).toFixed(1)}</td>
-              <td class="py-2.5 px-3 text-center">${badge}</td>
-            </tr>`);
-        }
-      }
-      const winRate = total ? (wins / total) * 100 : 0;
-      document.getElementById("sumWinRate").textContent = `${winRate.toFixed(1)}% (${wins}/${total})`;
-      document.getElementById("sumSnapshotMeta").textContent = `${snaps.length}일치 스냅샷 추적 중`;
-      tbody.innerHTML = rows.join("");
+
+      const newStat = calcGroupStats(snaps, "newItems");
+      const legStat = calcGroupStats(snaps, "legacyItems");
+      const benchRet = calcBenchmarkRet(snaps);
+      const alphaVsLegacy = newStat.avgRet - legStat.avgRet;
+      const alphaVsBench = newStat.avgRet - benchRet;
+
+      document.getElementById("sumWinRate").textContent = `${newStat.winRate.toFixed(1)}% / α ${alphaVsLegacy >= 0 ? "+" : ""}${alphaVsLegacy.toFixed(2)}%p`;
+      document.getElementById("sumSnapshotMeta").textContent = `${snaps.length}일치 · 누적 ${newStat.total}건`;
+
+      document.getElementById("cmpNewRet").textContent = `${newStat.avgRet >= 0 ? "+" : ""}${newStat.avgRet.toFixed(2)}%`;
+      document.getElementById("cmpNewMeta").textContent = `승률 ${newStat.winRate.toFixed(1)}% · 누적 ${newStat.total}건`;
+      document.getElementById("cmpLegacyRet").textContent = `${legStat.avgRet >= 0 ? "+" : ""}${legStat.avgRet.toFixed(2)}%`;
+      document.getElementById("cmpLegacyMeta").textContent = `승률 ${legStat.winRate.toFixed(1)}% · 누적 ${legStat.total}건`;
+      document.getElementById("cmpAlpha").textContent = `${alphaVsLegacy >= 0 ? "+" : ""}${alphaVsLegacy.toFixed(2)}%p`;
+      document.getElementById("cmpBenchMeta").textContent = `전체 후보 평균 대비 ${alphaVsBench >= 0 ? "+" : ""}${alphaVsBench.toFixed(2)}%p`;
+
+      const viewRows = logView === "new" ? newStat.rows : legStat.rows;
+      tbody.innerHTML = viewRows.map((r) => {
+        const retCls = r.ret > 0 ? "text-rose-600 font-bold" : r.ret < 0 ? "text-blue-600 font-bold" : "text-slate-500";
+        const badge = r.ret > 0
+          ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[11px] font-bold">수익</span>`
+          : r.ret < 0
+            ? `<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[11px] font-bold">손실</span>`
+            : `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[11px]">보합</span>`;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 text-xs text-slate-500">${r.date}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${r.name} <span class="text-[11px] text-slate-400 font-normal">${r.code}</span></td>
+            <td class="py-2.5 px-3 text-right">${num(r.entryPrice).toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-right font-semibold">${num(r.cur).toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-right ${retCls}">${r.ret > 0 ? "+" : ""}${r.ret.toFixed(2)}%</td>
+            <td class="py-2.5 px-3 text-center font-bold">${num(r.score).toFixed(1)}</td>
+            <td class="py-2.5 px-3 text-center">${badge}</td>
+          </tr>`;
+      }).join("");
     }
 
     async function load() {
@@ -381,23 +436,43 @@
     }
 
     document.getElementById("saveSnapBtn").addEventListener("click", () => {
-      const top10 = currentFiltered.slice(0, 10).map((s) => ({
-        code: s.code,
-        name: s.name,
-        entryPrice: num(s.price, 0),
-        score: s._metrics.newScore,
+      const newItems = currentFiltered.slice(0, SNAP_LIMIT).map((s) => ({
+        code: s.code, name: s.name, entryPrice: num(s.price, 0), score: s._metrics.newScore,
       }));
-      if (!top10.length) return alert("저장할 후보 종목이 없습니다.");
+      const cleanPool = allItems.filter((s) => !s._excluded && !s._halted);
+      const legacyItems = [...cleanPool]
+        .sort((a, b) => num(b.score ?? b.similarityScore, 0) - num(a.score ?? a.similarityScore, 0))
+        .slice(0, SNAP_LIMIT)
+        .map((s) => ({
+          code: s.code, name: s.name, entryPrice: num(s.price, 0), score: num(s.score ?? s.similarityScore, 0),
+        }));
+      const benchmark = cleanPool.map((s) => ({ code: s.code, entryPrice: num(s.price, 0) }));
+
+      if (!newItems.length) return alert("저장할 후보 종목이 없습니다.");
       const today = new Date().toISOString().slice(0, 10);
       const snaps = loadSnapshots().filter((x) => x.date !== today);
-      snaps.unshift({ date: today, items: top10 });
-      localStorage.setItem(SNAP_KEY, JSON.stringify(snaps.slice(0, 30)));
+      snaps.unshift({ date: today, newItems, legacyItems, benchmark });
+      localStorage.setItem(SNAP_KEY, JSON.stringify(snaps.slice(0, 60)));
       renderBacktest();
-      alert(`${today} 기준 상위 ${top10.length}종목 스냅샷을 저장했습니다.`);
+      alert(`${today} 기준 신규 ${newItems.length} · 기존 ${legacyItems.length} · 벤치마크 ${benchmark.length}종목 저장 완료.`);
     });
 
     document.getElementById("clearSnapBtn").addEventListener("click", () => {
       localStorage.removeItem(SNAP_KEY);
+      renderBacktest();
+    });
+
+    document.getElementById("logNewBtn").addEventListener("click", (e) => {
+      logView = "new";
+      e.target.className = "px-2.5 py-1 rounded-md font-bold bg-white text-slate-900 shadow-2xs";
+      document.getElementById("logLegacyBtn").className = "px-2.5 py-1 rounded-md font-medium text-slate-600";
+      renderBacktest();
+    });
+
+    document.getElementById("logLegacyBtn").addEventListener("click", (e) => {
+      logView = "legacy";
+      e.target.className = "px-2.5 py-1 rounded-md font-bold bg-white text-slate-900 shadow-2xs";
+      document.getElementById("logNewBtn").className = "px-2.5 py-1 rounded-md font-medium text-slate-600";
       renderBacktest();
     });
 
