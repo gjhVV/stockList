@@ -15,7 +15,7 @@
     .tabular-nums { font-variant-numeric: tabular-nums; }
     th.sortable { cursor: pointer; user-select: none; transition: background-color 0.15s; }
     th.sortable:hover { background-color: #eef2f6; }
-    tbody tr { content-visibility: auto; contain-intrinsic-size: 58px; }
+    tbody tr { content-visibility: auto; contain-intrinsic-size: 56px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -31,8 +31,8 @@
     </div>
   </header>
 
-  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-5 flex-1">
-    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5 flex-1">
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5 sm:space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -150,25 +150,25 @@
 
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full table-fixed text-left border-collapse min-w-[640px] text-[12px] sm:text-[13px] tabular-nums">
+        <table class="w-full table-fixed text-left border-collapse min-w-[560px] text-[11px] sm:text-[13px] tabular-nums">
           <colgroup>
-            <col class="w-11 sm:w-14" />
-            <col class="w-[112px] sm:w-[210px]" />
-            <col class="w-[92px] sm:w-[132px]" />
-            <col class="w-[92px] sm:w-[120px]" />
-            <col class="w-[82px] sm:w-[106px]" />
-            <col class="w-[82px] sm:w-[106px]" />
-            <col class="w-[82px] sm:w-[106px]" />
+            <col class="w-9 sm:w-14" />
+            <col class="w-[94px] sm:w-[205px]" />
+            <col class="w-[74px] sm:w-[128px]" />
+            <col class="w-[76px] sm:w-[116px]" />
+            <col class="w-[66px] sm:w-[102px]" />
+            <col class="w-[66px] sm:w-[102px]" />
+            <col class="w-[66px] sm:w-[102px]" />
           </colgroup>
           <thead>
-            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] sm:text-xs font-semibold text-slate-500">
-              <th data-sort="rank" class="sortable py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">순위 <span class="sort-indicator ml-0.5 text-emerald-700">▲</span></th>
-              <th data-sort="name" class="sortable py-2.5 sm:py-3 px-2 sm:px-3">종목명 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
-              <th data-sort="change1m" class="sortable py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">1개월 추이 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
-              <th data-sort="price" class="sortable py-2.5 sm:py-3 px-2 sm:px-3 text-right">현재가 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
-              <th data-sort="foreignStreak" class="sortable py-2.5 sm:py-3 px-1.5 sm:px-3 text-right">외국인 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
-              <th data-sort="instStreak" class="sortable py-2.5 sm:py-3 px-1.5 sm:px-3 text-right">기관 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
-              <th data-sort="indivStreak" class="sortable py-2.5 sm:py-3 px-1.5 sm:px-3 text-right">개인 <span class="sort-indicator ml-0.5 text-slate-300">↕</span></th>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[10px] sm:text-xs font-semibold text-slate-500">
+              <th data-sort="rank" class="sortable py-2.5 sm:py-3 px-1 sm:px-3 text-center">순위 <span class="sort-indicator text-emerald-700">▲</span></th>
+              <th data-sort="name" class="sortable py-2.5 sm:py-3 px-1.5 sm:px-3">종목명 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-sort="change1m" class="sortable py-2.5 sm:py-3 px-1 sm:px-3 text-center">1개월 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-sort="price" class="sortable py-2.5 sm:py-3 px-1.5 sm:px-3 text-right">현재가 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-sort="foreignStreak" class="sortable py-2.5 sm:py-3 px-1 sm:px-3 text-right">외국인 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-sort="instStreak" class="sortable py-2.5 sm:py-3 px-1 sm:px-3 text-right">기관 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-sort="indivStreak" class="sortable py-2.5 sm:py-3 px-1 sm:px-3 text-right">개인 <span class="sort-indicator text-slate-300">↕</span></th>
             </tr>
           </thead>
           <tbody id="tableBody" class="divide-y divide-slate-100">
@@ -180,7 +180,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v9";
+    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v10";
     const GH_OWNER = "gjhVV";
     const GH_REPO = "stockList";
     const GH_WORKFLOW = "Update_low52high52_json.yml";
@@ -224,9 +224,11 @@
     function formatQty(q) {
       const n = toNum(q, 0);
       if (!n) return "-";
-      const sign = n > 0 ? "+" : "";
-      if (Math.abs(n) >= 10000) return `${sign}${(n / 10000).toFixed(1)}만`;
-      return `${sign}${n.toLocaleString()}`;
+      const sign = n > 0 ? "+" : "-";
+      const abs = Math.abs(n);
+      if (abs >= 1000000) return `${sign}${(abs / 10000).toFixed(0)}만`;
+      if (abs >= 10000) return `${sign}${(abs / 10000).toFixed(1)}만`;
+      return `${sign}${abs.toLocaleString()}`;
     }
 
     function calc1mChangePct(prices) {
@@ -240,11 +242,11 @@
     function buildMiniChartHtml(prices) {
       const pct = calc1mChangePct(prices);
       if (!Array.isArray(prices) || prices.length < 2 || pct === null) {
-        return `<div class="text-[11px] text-slate-400">-</div>`;
+        return `<div class="text-[10px] text-slate-400">-</div>`;
       }
       const isMobile = window.innerWidth < 640;
-      const w = isMobile ? 70 : 96;
-      const h = 24;
+      const w = isMobile ? 58 : 92;
+      const h = 22;
       const nums = prices.map((p) => toNum(p, 0));
       const min = Math.min(...nums), max = Math.max(...nums);
       const range = max - min || 1;
@@ -253,29 +255,32 @@
       const fill = isUp ? "rgba(239,68,68,0.12)" : "rgba(59,130,246,0.12)";
       const pts = nums.map((val, idx) => {
         const x = ((idx / (nums.length - 1)) * w).toFixed(1);
-        const y = (h - 3 - ((val - min) / range) * (h - 6)).toFixed(1);
+        const y = (h - 2 - ((val - min) / range) * (h - 4)).toFixed(1);
         return `${x},${y}`;
       });
       return `
         <div class="flex flex-col items-center">
           <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="overflow-visible">
             <polygon points="0,${h} ${pts.join(" ")} ${w},${h}" fill="${fill}"></polygon>
-            <polyline fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}"></polyline>
+            <polyline fill="none" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}"></polyline>
           </svg>
-          <span class="text-[10px] font-bold mt-0.5 ${isUp ? "text-rose-500" : "text-blue-500"}">1M ${isUp ? "+" : ""}${pct.toFixed(1)}%</span>
+          <span class="text-[9.5px] sm:text-[10px] font-bold mt-0.5 whitespace-nowrap ${isUp ? "text-rose-500" : "text-blue-500"}">${isUp ? "+" : ""}${pct.toFixed(1)}%</span>
         </div>`;
     }
 
     function renderFlowCell(qty, days) {
       const n = toNum(qty, 0);
       const d = toNum(days, 0);
-      if (!n && !d) return `<div class="text-slate-400">-</div>`;
+      if (!n && !d) {
+        return `<div class="text-slate-400">-</div><div class="text-[9.5px] text-transparent select-none">-</div>`;
+      }
       const qtyText = n !== 0 ? formatQty(n) : "-";
       const qtyClass = n > 0 ? "text-rose-600 font-bold" : n < 0 ? "text-blue-600 font-bold" : "text-slate-500";
-      const daysText = d > 0 ? `${d}일` : "";
+      const daysText = d > 0 ? `${d}일` : "-";
+      const daysClass = d > 0 ? "text-slate-500 font-medium" : "text-transparent select-none";
       return `
-        <div class="${qtyClass}">${qtyText}</div>
-        ${daysText ? `<div class="text-[10px] text-slate-500 font-medium">${daysText}</div>` : ""}
+        <div class="${qtyClass} whitespace-nowrap">${qtyText}</div>
+        <div class="text-[9.5px] sm:text-[10px] ${daysClass} whitespace-nowrap">${daysText}</div>
       `;
     }
 
@@ -284,24 +289,24 @@
       const chCls = ch > 0 ? "text-rose-600" : ch < 0 ? "text-blue-600" : "text-slate-500";
       const showTag = s.sourceTag && !["JSON", "수급JSON", "캐시"].includes(s.sourceTag);
       const tagHtml = showTag
-        ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${s.sourceTag}</span>`
+        ? `<span class="text-[9.5px] font-semibold px-1 py-0.5 rounded bg-slate-100 text-slate-600">${s.sourceTag}</span>`
         : "";
       return `
-        <td class="py-2.5 sm:py-3 px-2 sm:px-3 overflow-hidden">
+        <td class="py-2 sm:py-2.5 px-1.5 sm:px-3 overflow-hidden">
           <div class="flex items-center gap-1 min-w-0">
             <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" title="${s.name}" class="font-bold text-slate-900 hover:text-emerald-700 truncate block w-full">${s.name}</a>
             ${tagHtml}
           </div>
-          <div class="text-[10px] sm:text-[11px] text-slate-400 truncate">${s.market} · ${s.code}</div>
+          <div class="text-[9.5px] sm:text-[11px] text-slate-400 truncate">${s.code}</div>
         </td>
-        <td class="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center overflow-hidden">${s._chartHtml}</td>
-        <td class="py-2.5 sm:py-3 px-2 sm:px-3 text-right overflow-hidden">
-          <div class="font-bold text-slate-900 truncate">${s.price.toLocaleString()}</div>
-          <div class="text-[10px] sm:text-[11px] font-semibold ${chCls}">${ch > 0 ? "+" : ""}${ch.toFixed(2)}%</div>
+        <td class="py-2 sm:py-2.5 px-1 sm:px-3 text-center overflow-hidden">${s._chartHtml}</td>
+        <td class="py-2 sm:py-2.5 px-1.5 sm:px-3 text-right overflow-hidden">
+          <div class="font-bold text-slate-900 whitespace-nowrap">${s.price.toLocaleString()}</div>
+          <div class="text-[9.5px] sm:text-[11px] font-semibold whitespace-nowrap ${chCls}">${ch > 0 ? "+" : ""}${ch.toFixed(1)}%</div>
         </td>
-        <td class="py-2.5 sm:py-3 px-1.5 sm:px-3 text-right tabular-nums overflow-hidden">${renderFlowCell(s.foreignNet, s.foreignStreak)}</td>
-        <td class="py-2.5 sm:py-3 px-1.5 sm:px-3 text-right tabular-nums overflow-hidden">${renderFlowCell(s.instNet, s.instStreak)}</td>
-        <td class="py-2.5 sm:py-3 px-1.5 sm:px-3 text-right tabular-nums overflow-hidden">${renderFlowCell(s.indivNet, s.indivStreak)}</td>`;
+        <td class="py-2 sm:py-2.5 px-1 sm:px-3 text-right tabular-nums overflow-hidden">${renderFlowCell(s.foreignNet, s.foreignStreak)}</td>
+        <td class="py-2 sm:py-2.5 px-1 sm:px-3 text-right tabular-nums overflow-hidden">${renderFlowCell(s.instNet, s.instStreak)}</td>
+        <td class="py-2 sm:py-2.5 px-1 sm:px-3 text-right tabular-nums overflow-hidden">${renderFlowCell(s.indivNet, s.indivStreak)}</td>`;
     }
 
     function normalizeRow(raw, sourceTag) {
@@ -389,10 +394,10 @@
         if (!ind) return;
         if (key === sortKey) {
           ind.textContent = sortDir === "asc" ? "▲" : "▼";
-          ind.className = "sort-indicator ml-0.5 text-emerald-700";
+          ind.className = "sort-indicator text-emerald-700";
         } else {
           ind.textContent = "↕";
-          ind.className = "sort-indicator ml-0.5 text-slate-300";
+          ind.className = "sort-indicator text-slate-300";
         }
       });
     }
@@ -468,7 +473,7 @@
 
       const htmlParts = new Array(filtered.length);
       for (let i = 0; i < filtered.length; i++) {
-        htmlParts[i] = `<tr class="hover:bg-slate-50 transition"><td class="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center font-bold text-slate-500">${i + 1}</td>${filtered[i].item._rowBodyHtml}</tr>`;
+        htmlParts[i] = `<tr class="hover:bg-slate-50 transition"><td class="py-2 sm:py-2.5 px-1 sm:px-3 text-center font-bold text-slate-500">${i + 1}</td>${filtered[i].item._rowBodyHtml}</tr>`;
       }
       tableBodyEl.innerHTML = htmlParts.join("");
     }
