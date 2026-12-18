@@ -53,6 +53,7 @@
           <button id="toggleTokenBarBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">토큰 설정</button>
           <a href="./low52_scanner.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">52주 저점 수급 ↗</a>
           <a href="./high52_analysis.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition">52주 최고가 저점 역추적 ↗</a>
+          <a href="./quant_turnaround.html" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 transition">턴어라운드 실험실 ↗</a>
           <button id="rescanBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">전체 종목 보기 전환</button>
         </div>
       </div>
@@ -154,52 +155,29 @@
       const code = String(item.code ?? item.itemCode ?? item.ticker ?? "").trim().padStart(6, "0");
       if (externalHaltedCodes.has(code)) return true;
       if (typeof item.isHalted === "boolean") return item.isHalted;
-
       const name = String(item.name || "");
       const statusText = String(item.status ?? item.marketStatus ?? item.tradeStatus ?? item.stockEndType ?? "").toLowerCase();
       if (/(halt|stop|suspend|거래정지|정리매매)/i.test(statusText)) return true;
       if (/(거래정지|정리매매)/i.test(name)) return true;
-
       const price = toNum(item.price ?? item.closePrice ?? item.currentPrice ?? item.close, 0);
       if (price <= 0) return true;
-
-      const sp = Array.isArray(item.sparkline)
-        ? item.sparkline.map((v) => toNum(v, 0)).filter((v) => v > 0)
-        : [];
-      const diff = toNum(item.diff, 0);
-      const chg = toNum(item.changePct ?? item.fluctuationsRatio ?? item.change_pct, 0);
-      const fNet = toNum(item.foreignNet ?? item.foreign5d, 0);
-      const iNet = toNum(item.instNet ?? item.inst5d, 0);
-      const pNet = toNum(item.indivNet ?? item.indiv5d, 0);
+      const sp = Array.isArray(item.sparkline) ? item.sparkline.map((v) => toNum(v, 0)).filter((v) => v > 0) : [];
+      const diff = toNum(item.diff, 0), chg = toNum(item.changePct ?? item.fluctuationsRatio ?? item.change_pct, 0);
+      const fNet = toNum(item.foreignNet ?? item.foreign5d, 0), iNet = toNum(item.instNet ?? item.inst5d, 0), pNet = toNum(item.indivNet ?? item.indiv5d, 0);
       const allZeroFlow = fNet === 0 && iNet === 0 && pNet === 0;
-
-      // 1) 완전 평탄 + 당일 무변동 + 수급 공백
       if (sp.length >= 10 && Math.min(...sp) === Math.max(...sp) && diff === 0 && chg === 0 && allZeroFlow) return true;
-
-      // 2) 최근 5거래일 종가 완전 고정(정지 직후·병합·회생 정지 대응)
       const isRateProduct = RATE_PRODUCT_RE.test(name);
       if (!isRateProduct && sp.length >= 5) {
         const tail5 = sp.slice(-5);
-        if (Math.min(...tail5) === Math.max(...tail5) && diff === 0 && Math.abs(chg) < 0.05) {
-          return true;
-        }
+        if (Math.min(...tail5) === Math.max(...tail5) && diff === 0 && Math.abs(chg) < 0.05) return true;
       }
-
-      // 3) 20일 변동폭 0.2% 미만 + 연속일수·수급 전부 0
-      const streaksZero =
-        toNum(item.foreignStreak ?? item.foreign_streak, 0) === 0 &&
-        toNum(item.instStreak ?? item.inst_streak, 0) === 0 &&
-        toNum(item.indivStreak ?? item.indiv_streak, 0) === 0;
+      const streaksZero = toNum(item.foreignStreak ?? item.foreign_streak, 0) === 0 && toNum(item.instStreak ?? item.inst_streak, 0) === 0 && toNum(item.indivStreak ?? item.indiv_streak, 0) === 0;
       if (!isRateProduct && sp.length >= 15 && streaksZero && allZeroFlow) {
         const min = Math.min(...sp), max = Math.max(...sp);
-        if (min > 0 && ((max - min) / min) < 0.002 && Math.abs(chg) < 0.05) {
-          return true;
-        }
+        if (min > 0 && ((max - min) / min) < 0.002 && Math.abs(chg) < 0.05) return true;
       }
-
       const vol = item.volume !== undefined ? toNum(item.volume, -1) : -1;
       if (vol === 0 && chg === 0 && sp.length < 2) return true;
-
       return false;
     }
 
@@ -302,21 +280,16 @@
       const cached = loadCache();
       if (cached) applyRows(cached.stocks.map((r) => normalizeRow(r, r.sourceTag || "캐시")), `● 캐시 표시 (${cached.stocks.length.toLocaleString()}종목)`, `${cached.label || "이전 저장 캐시"} · 동기화 중`, false);
 
-      // 선택적 거래정지 코드 목록(data/halted_codes.json) 로드
       const haltedJson = await fetchJsonSafe("./data/halted_codes.json");
-      if (Array.isArray(haltedJson)) {
-        externalHaltedCodes = new Set(haltedJson.map((c) => String(c).trim().padStart(6, "0")));
-      } else if (Array.isArray(haltedJson?.codes)) {
-        externalHaltedCodes = new Set(haltedJson.codes.map((c) => String(c).trim().padStart(6, "0")));
-      }
+      if (Array.isArray(haltedJson)) externalHaltedCodes = new Set(haltedJson.map((c) => String(c).trim().padStart(6, "0")));
+      else if (Array.isArray(haltedJson?.codes)) externalHaltedCodes = new Set(haltedJson.codes.map((c) => String(c).trim().padStart(6, "0")));
 
       for (const path of ["./data/latest_flow.json", "./data/flow_latest.json", "./data/stocks_flow.json"]) {
         const flowJson = await fetchJsonSafe(path);
         const flowList = Array.isArray(flowJson) ? flowJson : (flowJson?.stocks || flowJson?.items || flowJson?.data || []);
         if (Array.isArray(flowList) && flowList.length > 0) {
           const updated = flowJson?.updatedAt || flowJson?.generatedAt || "";
-          const label = `${path} 기준${updated ? " · " + updated : ""}`;
-          applyRows(flowList.map((r) => normalizeRow(r, "JSON")), `● 전종목 수급 연동 (${flowList.length.toLocaleString()}종목)`, label, true);
+          applyRows(flowList.map((r) => normalizeRow(r, "JSON")), `● 전종목 수급 연동 (${flowList.length.toLocaleString()}종목)`, `${path} 기준${updated ? " · " + updated : ""}`, true);
           return;
         }
       }
