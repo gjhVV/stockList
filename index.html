@@ -135,9 +135,12 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v16", GH_OWNER = "gjhVV", GH_REPO = "stockList", GH_WORKFLOW = "Update_low52high52_json.yml", GH_REF = "main", TOKEN_SESSION_KEY = "gjhvv_gh_actions_pat";
+    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v17";
+    const GH_OWNER = "gjhVV", GH_REPO = "stockList", GH_WORKFLOW = "Update_low52high52_json.yml", GH_REF = "main", TOKEN_SESSION_KEY = "gjhvv_gh_actions_pat";
     const ETF_PREFIX_RE = /^(KODEX|TIGER|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|TIMEFOLIO|KIWOOM|BNK|FOCUS|HERO|WOORI|KBSTAR|WON|1Q|KoAct|VITA|TREX|SMART|TRUSTON|KINDEX|UNICORN|MIGHTY|ITF|마이티|마이다스|에셋플러스|파워|히어로즈)\b|\b(ETF|ETN)\b/i;
     const RATE_PRODUCT_RE = /(CD금리|KOFR|머니마켓|단기채|통안채|회사채|국고채|초단기)/i;
+
+    let externalHaltedCodes = new Set();
     let allStocks = [], selectedInv = new Set(), selectedMarket = "ALL", minDays = 0, showAllMode = true, sortKey = "rank", sortDir = "asc", searchTimer = null, pollTimer = null, pollStartedAt = 0, resizeTimer = null, isMobileChart = window.innerWidth < 640;
 
     const searchInputEl = document.getElementById("searchInput"), tableBodyEl = document.getElementById("tableBody"), matchedSummaryEl = document.getElementById("matchedSummaryText"), statusBadgeEl = document.getElementById("scanStatusBadge"), progressTextEl = document.getElementById("progressText"), tokenBarEl = document.getElementById("tokenBar"), ghTokenInputEl = document.getElementById("ghTokenInput"), workflowStateEl = document.getElementById("workflowStateText"), runWorkflowBtnEl = document.getElementById("runWorkflowBtn");
@@ -148,7 +151,10 @@
     function calc1mChangePct(prices) { if (!Array.isArray(prices) || prices.length < 2) return null; const first = toNum(prices[0], 0), last = toNum(prices[prices.length - 1], 0); return first > 0 && last > 0 ? ((last - first) / first) * 100 : null; }
 
     function detectIsHalted(item) {
+      const code = String(item.code ?? item.itemCode ?? item.ticker ?? "").trim().padStart(6, "0");
+      if (externalHaltedCodes.has(code)) return true;
       if (typeof item.isHalted === "boolean") return item.isHalted;
+
       const name = String(item.name || "");
       const statusText = String(item.status ?? item.marketStatus ?? item.tradeStatus ?? item.stockEndType ?? "").toLowerCase();
       if (/(halt|stop|suspend|거래정지|정리매매)/i.test(statusText)) return true;
@@ -167,16 +173,25 @@
       const pNet = toNum(item.indivNet ?? item.indiv5d, 0);
       const allZeroFlow = fNet === 0 && iNet === 0 && pNet === 0;
 
-      const isFlatSparkline = sp.length >= 10 && Math.min(...sp) === Math.max(...sp);
-      if (isFlatSparkline && diff === 0 && chg === 0 && allZeroFlow) return true;
+      // 1) 완전 평탄 + 당일 무변동 + 수급 공백
+      if (sp.length >= 10 && Math.min(...sp) === Math.max(...sp) && diff === 0 && chg === 0 && allZeroFlow) return true;
 
+      // 2) 최근 5거래일 종가 완전 고정(정지 직후·병합·회생 정지 대응)
+      const isRateProduct = RATE_PRODUCT_RE.test(name);
+      if (!isRateProduct && sp.length >= 5) {
+        const tail5 = sp.slice(-5);
+        if (Math.min(...tail5) === Math.max(...tail5) && diff === 0 && Math.abs(chg) < 0.05) {
+          return true;
+        }
+      }
+
+      // 3) 20일 변동폭 0.2% 미만 + 연속일수·수급 전부 0
       const streaksZero =
         toNum(item.foreignStreak ?? item.foreign_streak, 0) === 0 &&
         toNum(item.instStreak ?? item.inst_streak, 0) === 0 &&
         toNum(item.indivStreak ?? item.indiv_streak, 0) === 0;
-      if (!RATE_PRODUCT_RE.test(name) && sp.length >= 15 && streaksZero && allZeroFlow) {
-        const min = Math.min(...sp);
-        const max = Math.max(...sp);
+      if (!isRateProduct && sp.length >= 15 && streaksZero && allZeroFlow) {
+        const min = Math.min(...sp), max = Math.max(...sp);
         if (min > 0 && ((max - min) / min) < 0.002 && Math.abs(chg) < 0.05) {
           return true;
         }
@@ -286,6 +301,14 @@
     async function loadInitialData() {
       const cached = loadCache();
       if (cached) applyRows(cached.stocks.map((r) => normalizeRow(r, r.sourceTag || "캐시")), `● 캐시 표시 (${cached.stocks.length.toLocaleString()}종목)`, `${cached.label || "이전 저장 캐시"} · 동기화 중`, false);
+
+      // 선택적 거래정지 코드 목록(data/halted_codes.json) 로드
+      const haltedJson = await fetchJsonSafe("./data/halted_codes.json");
+      if (Array.isArray(haltedJson)) {
+        externalHaltedCodes = new Set(haltedJson.map((c) => String(c).trim().padStart(6, "0")));
+      } else if (Array.isArray(haltedJson?.codes)) {
+        externalHaltedCodes = new Set(haltedJson.codes.map((c) => String(c).trim().padStart(6, "0")));
+      }
 
       for (const path of ["./data/latest_flow.json", "./data/flow_latest.json", "./data/stocks_flow.json"]) {
         const flowJson = await fetchJsonSafe(path);
