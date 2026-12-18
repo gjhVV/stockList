@@ -108,19 +108,19 @@
         <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
           <span class="text-slate-400 font-medium">제외 필터:</span>
           <label class="inline-flex items-center gap-1 cursor-pointer select-none">
-            <input id="exclSpac" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <input id="exclSpac" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
             <span>스팩·기업인수</span>
           </label>
           <label class="inline-flex items-center gap-1 cursor-pointer select-none">
-            <input id="exclPref" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <input id="exclPref" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
             <span>우선주</span>
           </label>
           <label class="inline-flex items-center gap-1 cursor-pointer select-none">
-            <input id="exclEtf" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <input id="exclEtf" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
             <span>ETF·ETN</span>
           </label>
           <label class="inline-flex items-center gap-1 cursor-pointer select-none">
-            <input id="exclReit" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <input id="exclReit" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
             <span>리츠</span>
           </label>
         </div>
@@ -150,7 +150,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v5";
+    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v6";
 
     const ETF_PREFIX_RE = /^(KODEX|TIGER|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|TIMEFOLIO|KIWOOM|BNK|FOCUS|HERO|WOORI|KBSTAR|WON|1Q|KoAct|VITA|TREX|SMART|TRUSTON|KINDEX|UNICORN|MIGHTY|ITF|마이티|마이다스|에셋플러스|파워|히어로즈)\b|\b(ETF|ETN)\b/i;
 
@@ -239,11 +239,15 @@
     function buildRowBodyHtml(s) {
       const ch = s.changePct;
       const chCls = ch > 0 ? "text-rose-600" : ch < 0 ? "text-blue-600" : "text-slate-500";
+      const showTag = s.sourceTag && !["JSON", "수급JSON", "캐시"].includes(s.sourceTag);
+      const tagHtml = showTag
+        ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${s.sourceTag}</span>`
+        : "";
       return `
         <td class="py-3 px-4">
           <div class="flex items-center gap-1.5 flex-wrap">
             <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700 whitespace-nowrap">${s.name}</a>
-            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${s.sourceTag}</span>
+            ${tagHtml}
           </div>
           <div class="text-[11px] text-slate-400">${s.market} · ${s.code}</div>
         </td>
@@ -449,7 +453,7 @@
         const flowJson = await fetchJsonSafe(path);
         const flowList = Array.isArray(flowJson) ? flowJson : (flowJson?.stocks || flowJson?.items || flowJson?.data || []);
         if (Array.isArray(flowList) && flowList.length > 0) {
-          allStocks = flowList.map((r) => normalizeRow(r, "수급JSON"));
+          allStocks = flowList.map((r) => normalizeRow(r, "JSON"));
           const updated = flowJson?.updatedAt || flowJson?.generatedAt || "";
           const label = `${path} 기준${updated ? " · " + updated : ""}`;
           saveCache(allStocks, label);
