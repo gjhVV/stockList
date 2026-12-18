@@ -104,6 +104,7 @@
           <label class="inline-flex items-center gap-1 cursor-pointer select-none"><input id="exclPref" type="checkbox" checked class="rounded border-slate-300 text-emerald-600" /><span>우선주 제외</span></label>
           <label class="inline-flex items-center gap-1 cursor-pointer select-none"><input id="exclEtf" type="checkbox" checked class="rounded border-slate-300 text-emerald-600" /><span>ETF 제외</span></label>
           <label class="inline-flex items-center gap-1 cursor-pointer select-none"><input id="exclReit" type="checkbox" checked class="rounded border-slate-300 text-emerald-600" /><span>리츠 제외</span></label>
+          <label class="inline-flex items-center gap-1 cursor-pointer select-none"><input id="exclHalted" type="checkbox" checked class="rounded border-slate-300 text-emerald-600" /><span>거래정지 제외</span></label>
         </div>
       </div>
     </section>
@@ -134,16 +135,29 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v13", GH_OWNER = "gjhVV", GH_REPO = "stockList", GH_WORKFLOW = "Update_low52high52_json.yml", GH_REF = "main", TOKEN_SESSION_KEY = "gjhvv_gh_actions_pat";
+    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v14", GH_OWNER = "gjhVV", GH_REPO = "stockList", GH_WORKFLOW = "Update_low52high52_json.yml", GH_REF = "main", TOKEN_SESSION_KEY = "gjhvv_gh_actions_pat";
     const ETF_PREFIX_RE = /^(KODEX|TIGER|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|TIMEFOLIO|KIWOOM|BNK|FOCUS|HERO|WOORI|KBSTAR|WON|1Q|KoAct|VITA|TREX|SMART|TRUSTON|KINDEX|UNICORN|MIGHTY|ITF|마이티|마이다스|에셋플러스|파워|히어로즈)\b|\b(ETF|ETN)\b/i;
     let allStocks = [], selectedInv = new Set(), selectedMarket = "ALL", minDays = 0, showAllMode = true, sortKey = "rank", sortDir = "asc", searchTimer = null, pollTimer = null, pollStartedAt = 0, resizeTimer = null, isMobileChart = window.innerWidth < 640;
 
     const searchInputEl = document.getElementById("searchInput"), tableBodyEl = document.getElementById("tableBody"), matchedSummaryEl = document.getElementById("matchedSummaryText"), statusBadgeEl = document.getElementById("scanStatusBadge"), progressTextEl = document.getElementById("progressText"), tokenBarEl = document.getElementById("tokenBar"), ghTokenInputEl = document.getElementById("ghTokenInput"), workflowStateEl = document.getElementById("workflowStateText"), runWorkflowBtnEl = document.getElementById("runWorkflowBtn");
-    const exclSpacEl = document.getElementById("exclSpac"), exclPrefEl = document.getElementById("exclPref"), exclEtfEl = document.getElementById("exclEtf"), exclReitEl = document.getElementById("exclReit");
+    const exclSpacEl = document.getElementById("exclSpac"), exclPrefEl = document.getElementById("exclPref"), exclEtfEl = document.getElementById("exclEtf"), exclReitEl = document.getElementById("exclReit"), exclHaltedEl = document.getElementById("exclHalted");
 
     const toNum = (v, f = 0) => { if (typeof v === "number") return Number.isFinite(v) ? v : f; const n = Number(String(v ?? "").replace(/[^\d.\-]/g, "")); return Number.isFinite(n) ? n : f; };
     function formatQty(q) { const n = toNum(q, 0); if (!n) return "-"; const sign = n > 0 ? "+" : "-", abs = Math.abs(n); if (abs >= 10000000) return `${sign}${(abs / 10000).toFixed(0)}만`; if (abs >= 10000) return `${sign}${(abs / 10000).toFixed(1)}만`; if (abs >= 1000) return `${sign}${(abs / 1000).toFixed(1)}k`; return `${sign}${abs.toLocaleString()}`; }
     function calc1mChangePct(prices) { if (!Array.isArray(prices) || prices.length < 2) return null; const first = toNum(prices[0], 0), last = toNum(prices[prices.length - 1], 0); return first > 0 && last > 0 ? ((last - first) / first) * 100 : null; }
+
+    function detectIsHalted(item) {
+      if (typeof item.isHalted === "boolean") return item.isHalted;
+      const sp = Array.isArray(item.sparkline) ? item.sparkline.filter((v) => toNum(v, 0) > 0).map((v) => toNum(v, 0)) : [];
+      if (sp.length >= 10) {
+        const min = Math.min(...sp), max = Math.max(...sp);
+        if (min === max) return true;
+      }
+      if (item.volume !== undefined && toNum(item.volume, -1) === 0 && toNum(item.changePct ?? item.fluctuationsRatio ?? item.change_pct, 0) === 0) {
+        return true;
+      }
+      return false;
+    }
 
     function buildMiniChartHtml(prices) {
       const pct = calc1mChangePct(prices);
@@ -164,7 +178,8 @@
     function buildRowBodyHtml(s) {
       const ch = s.changePct, chCls = ch > 0 ? "text-rose-600" : ch < 0 ? "text-blue-600" : "text-slate-500";
       const tagHtml = (s.sourceTag && !["JSON", "수급JSON", "캐시"].includes(s.sourceTag)) ? `<span class="text-[8.5px] font-semibold px-1 rounded bg-slate-100 text-slate-600">${s.sourceTag}</span>` : "";
-      return `<td class="py-2 sm:py-2.5 sm:px-3 overflow-hidden"><div class="flex items-center gap-0.5 min-w-0"><a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" title="${s.name}" class="font-bold text-slate-900 hover:text-emerald-700 truncate block w-full">${s.name}</a>${tagHtml}</div><div class="text-[8.5px] sm:text-[11px] text-slate-400 truncate">${s.code}</div></td><td class="py-2 sm:py-2.5 sm:px-2 text-center overflow-hidden">${s._chartHtml}</td><td class="py-2 sm:py-2.5 sm:px-2.5 text-right overflow-hidden"><div class="font-bold text-slate-900 whitespace-nowrap">${s.price.toLocaleString()}</div><div class="text-[8.5px] sm:text-[11px] font-semibold whitespace-nowrap ${chCls}">${ch > 0 ? "+" : ""}${ch.toFixed(1)}%</div></td><td class="py-2 sm:py-2.5 sm:px-2 text-right tabular-nums overflow-hidden">${renderFlowCell(s.foreignNet, s.foreignStreak)}</td><td class="py-2 sm:py-2.5 sm:px-2 text-right tabular-nums overflow-hidden">${renderFlowCell(s.instNet, s.instStreak)}</td><td class="py-2 sm:py-2.5 sm:px-2 text-right tabular-nums overflow-hidden">${renderFlowCell(s.indivNet, s.indivStreak)}</td>`;
+      const haltedTag = s._isHalted ? `<span class="text-[8.5px] font-bold px-1 rounded bg-slate-200 text-slate-600">정지</span>` : "";
+      return `<td class="py-2 sm:py-2.5 sm:px-3 overflow-hidden"><div class="flex items-center gap-0.5 min-w-0"><a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" title="${s.name}" class="font-bold text-slate-900 hover:text-emerald-700 truncate block w-full">${s.name}</a>${haltedTag}${tagHtml}</div><div class="text-[8.5px] sm:text-[11px] text-slate-400 truncate">${s.code}</div></td><td class="py-2 sm:py-2.5 sm:px-2 text-center overflow-hidden">${s._chartHtml}</td><td class="py-2 sm:py-2.5 sm:px-2.5 text-right overflow-hidden"><div class="font-bold text-slate-900 whitespace-nowrap">${s.price.toLocaleString()}</div><div class="text-[8.5px] sm:text-[11px] font-semibold whitespace-nowrap ${chCls}">${ch > 0 ? "+" : ""}${ch.toFixed(1)}%</div></td><td class="py-2 sm:py-2.5 sm:px-2 text-right tabular-nums overflow-hidden">${renderFlowCell(s.foreignNet, s.foreignStreak)}</td><td class="py-2 sm:py-2.5 sm:px-2 text-right tabular-nums overflow-hidden">${renderFlowCell(s.instNet, s.instStreak)}</td><td class="py-2 sm:py-2.5 sm:px-2 text-right tabular-nums overflow-hidden">${renderFlowCell(s.indivNet, s.indivStreak)}</td>`;
     }
 
     function normalizeRow(raw, sourceTag) {
@@ -173,12 +188,14 @@
       const sparkline = Array.isArray(raw.sparkline) ? raw.sparkline : [];
       const isSpac = /스팩|기업인수|SPAC/i.test(name), isReit = /리츠|REIT/i.test(name), isEtf = ETF_PREFIX_RE.test(name);
       const isPref = !isSpac && !isReit && !isEtf && (/^\d{5}[5-9KLMN]$/i.test(code) || /(\d?우B?|\d?우\(전환\))$/.test(name));
+      const isHalted = detectIsHalted(raw);
       const row = {
         rank: toNum(raw.rank, 999999), code, name, market: mkt || (mktCode === "KOSDAQ" ? "코스닥" : "코스피"), marketCode: mktCode,
         price: toNum(raw.price ?? raw.closePrice ?? raw.currentPrice ?? raw.close, 0), diff: toNum(raw.diff ?? 0, 0), changePct: toNum(raw.changePct ?? raw.fluctuationsRatio ?? raw.change_pct ?? 0, 0),
+        volume: raw.volume !== undefined ? toNum(raw.volume, -1) : undefined,
         foreignNet: toNum(raw.foreignNet ?? raw.foreign_net ?? raw.foreign5d ?? 0, 0), instNet: toNum(raw.instNet ?? raw.inst_net ?? raw.inst5d ?? 0, 0), indivNet: toNum(raw.indivNet ?? raw.indiv_net ?? raw.indiv5d ?? 0, 0),
         foreignStreak: toNum(raw.foreignStreak ?? raw.foreign_streak ?? ew.preForeignBuyDays ?? 0, 0), instStreak: toNum(raw.instStreak ?? raw.inst_streak ?? ew.preInstBuyDays ?? 0, 0), indivStreak: toNum(raw.indivStreak ?? raw.indiv_streak ?? 0, 0),
-        sparkline, sourceTag: sourceTag || raw.sourceTag || "JSON", _isSpac: isSpac, _isPref: isPref, _isEtf: isEtf, _isReit: isReit,
+        sparkline, sourceTag: sourceTag || raw.sourceTag || "JSON", _isSpac: isSpac, _isPref: isPref, _isEtf: isEtf, _isReit: isReit, _isHalted: isHalted,
         _nameLower: name.toLowerCase(), _codeLower: code.toLowerCase(), _change1m: calc1mChangePct(sparkline) ?? -999999,
       };
       row._chartHtml = buildMiniChartHtml(sparkline);
@@ -203,12 +220,12 @@
 
     function render() {
       const qRaw = searchInputEl.value.trim().toLowerCase(), qDigits = qRaw.replace(/\D/g, ""), isSearching = qRaw.length > 0;
-      const exclSpac = exclSpacEl.checked, exclPref = exclPrefEl.checked, exclEtf = exclEtfEl.checked, exclReit = exclReitEl.checked;
+      const exclSpac = exclSpacEl.checked, exclPref = exclPrefEl.checked, exclEtf = exclEtfEl.checked, exclReit = exclReitEl.checked, exclHalted = exclHaltedEl.checked;
       const hasInv = selectedInv.size > 0, invArr = hasInv ? Array.from(selectedInv) : null, bypassFlowFilter = isSearching || showAllMode || (!hasInv && minDays === 0);
       const filtered = [];
       for (let i = 0; i < allStocks.length; i++) {
         const item = allStocks[i]; if (!item.code || !item.name) continue;
-        if (!isSearching && ((selectedMarket !== "ALL" && item.marketCode !== selectedMarket) || (exclSpac && item._isSpac) || (exclPref && item._isPref) || (exclEtf && item._isEtf) || (exclReit && item._isReit))) continue;
+        if (!isSearching && ((selectedMarket !== "ALL" && item.marketCode !== selectedMarket) || (exclSpac && item._isSpac) || (exclPref && item._isPref) || (exclEtf && item._isEtf) || (exclReit && item._isReit) || (exclHalted && item._isHalted))) continue;
         if (isSearching) { if (!item._nameLower.includes(qRaw) && !item._codeLower.includes(qRaw) && !(qDigits.length >= 2 && item._codeLower.includes(qDigits))) continue; }
         else if (!bypassFlowFilter) {
           if (hasInv) { const reqDays = Math.max(1, minDays); let ok = false; for (let k = 0; k < invArr.length; k++) { const s = invArr[k] === "foreign" ? item.foreignStreak : invArr[k] === "inst" ? item.instStreak : item.indivStreak; if (s >= reqDays) { ok = true; break; } } if (!ok) continue; }
@@ -309,7 +326,7 @@
     document.getElementById("rescanBtn").addEventListener("click", () => { showAllMode = !showAllMode; render(); });
     document.querySelectorAll(".mkt-btn").forEach((btn) => btn.addEventListener("click", () => { selectedMarket = btn.dataset.mkt; document.querySelectorAll(".mkt-btn").forEach((b) => b.className = b.dataset.mkt === selectedMarket ? "mkt-btn px-2.5 py-1 rounded-md font-bold bg-slate-900 text-white" : "mkt-btn px-2.5 py-1 rounded-md font-medium bg-slate-100 text-slate-600 hover:bg-slate-200"); render(); }));
     document.querySelectorAll(".days-btn").forEach((btn) => btn.addEventListener("click", () => { showAllMode = false; minDays = Number(btn.dataset.days); document.querySelectorAll(".days-btn").forEach((b) => b.className = Number(b.dataset.days) === minDays ? "days-btn px-2 py-1 rounded-md font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" : "days-btn px-2 py-1 rounded-md font-medium bg-slate-100 text-slate-600 hover:bg-slate-200"); render(); }));
-    [exclSpacEl, exclPrefEl, exclEtfEl, exclReitEl].forEach((el) => el.addEventListener("change", render));
+    [exclSpacEl, exclPrefEl, exclEtfEl, exclReitEl, exclHaltedEl].forEach((el) => el.addEventListener("change", render));
     document.querySelectorAll("th.sortable").forEach((th) => th.addEventListener("click", () => { const k = th.dataset.sort; if (sortKey === k) sortDir = sortDir === "asc" ? "desc" : "asc"; else { sortKey = k; sortDir = k === "name" ? "asc" : "desc"; } render(); }));
     document.getElementById("resetBtn").addEventListener("click", () => { sortKey = "rank"; sortDir = "asc"; render(); });
     document.getElementById("refreshPricesBtn").addEventListener("click", loadInitialData);
