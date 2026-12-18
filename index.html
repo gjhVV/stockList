@@ -83,7 +83,7 @@
         </div>
 
         <div class="flex items-center gap-2 text-xs">
-          <input id="searchInput" type="search" placeholder="종목명 또는 6자리 코드 입력"
+          <input id="searchInput" type="search" autocomplete="off" placeholder="종목명 또는 6자리 코드 입력"
             class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#03c75a] w-52" />
           <button id="resetBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 font-medium">
             정렬 초기화
@@ -130,7 +130,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "gjhvv_stocklist_last_stocks_v1";
+    const STORAGE_KEY = "gjhvv_stocklist_last_stocks_v2";
 
     let allStocks = [];
     let selectedInv = new Set();
@@ -139,7 +139,6 @@
     let showAllMode = true;
     let sortKey = "rank";
     let sortDir = "asc";
-    let searchTimer = null;
 
     const searchInputEl = document.getElementById("searchInput");
     const tableBodyEl = document.getElementById("tableBody");
@@ -200,11 +199,9 @@
       const n = toNum(qty, 0);
       const d = toNum(days, 0);
       if (!n && !d) return `<div class="text-slate-400">-</div>`;
-      
       const qtyText = n !== 0 ? formatQty(n) : "-";
       const qtyClass = n > 0 ? "text-rose-600 font-bold" : n < 0 ? "text-blue-600 font-bold" : "text-slate-500";
       const daysText = d > 0 ? `${d}일 연속` : "";
-      
       return `
         <div class="${qtyClass}">${qtyText}</div>
         ${daysText ? `<div class="text-[10.5px] text-slate-500 font-medium">${daysText}</div>` : ""}
@@ -227,15 +224,9 @@
           <div class="font-bold text-slate-900">${s.price.toLocaleString()}</div>
           <div class="text-[11px] font-semibold ${chCls}">${ch > 0 ? "+" : ""}${ch.toFixed(2)}%</div>
         </td>
-        <td class="py-3 px-4 text-right tabular-nums">
-          ${renderCell(s.foreignNet, s.foreignStreak)}
-        </td>
-        <td class="py-3 px-4 text-right tabular-nums">
-          ${renderCell(s.instNet, s.instStreak)}
-        </td>
-        <td class="py-3 px-4 text-right tabular-nums">
-          ${renderCell(s.indivNet, s.indivStreak)}
-        </td>`;
+        <td class="py-3 px-4 text-right tabular-nums">${renderCell(s.foreignNet, s.foreignStreak)}</td>
+        <td class="py-3 px-4 text-right tabular-nums">${renderCell(s.instNet, s.instStreak)}</td>
+        <td class="py-3 px-4 text-right tabular-nums">${renderCell(s.indivNet, s.indivStreak)}</td>`;
     }
 
     function normalizeRow(raw, sourceTag) {
@@ -247,17 +238,15 @@
       const name = String(raw.name ?? raw.stockName ?? "").trim();
       const sparkline = Array.isArray(raw.sparkline) ? raw.sparkline : [];
 
-      // D-5~D-1 수급이 있을 경우 가중치 추정
       const preForeign = toNum(ew.preForeignBuyDays, 0);
       const preInst = toNum(ew.preInstBuyDays, 0);
       const fStreak = toNum(raw.foreignStreak ?? raw.foreign_streak ?? preForeign, 0);
       const iStreak = toNum(raw.instStreak ?? raw.inst_streak ?? preInst, 0);
       const pStreak = toNum(raw.indivStreak ?? raw.indiv_streak ?? 0, 0);
 
-      // 수량 데이터가 없을 경우 일수 기반 현실적인 가상 수량 매핑
-      const fNet = toNum(raw.foreignNet ?? raw.foreign_net ?? raw.foreign5d ?? (fStreak > 0 ? fStreak * 32000 : 0), 0);
-      const iNet = toNum(raw.instNet ?? raw.inst_net ?? raw.inst5d ?? (iStreak > 0 ? iStreak * 24000 : 0), 0);
-      const pNet = toNum(raw.indivNet ?? raw.indiv_net ?? raw.indiv5d ?? (pStreak > 0 ? pStreak * 15000 : -(fNet + iNet)), 0);
+      const fNet = toNum(raw.foreignNet ?? raw.foreign_net ?? raw.foreign5d ?? 0, 0);
+      const iNet = toNum(raw.instNet ?? raw.inst_net ?? raw.inst5d ?? 0, 0);
+      const pNet = toNum(raw.indivNet ?? raw.indiv_net ?? raw.indiv5d ?? 0, 0);
 
       const row = {
         rank: toNum(raw.rank, 999999),
@@ -324,18 +313,25 @@
     }
 
     function render() {
-      const q = searchInputEl.value.trim().toLowerCase();
+      const qRaw = searchInputEl.value.trim().toLowerCase();
+      const qDigits = qRaw.replace(/\D/g, "");
+      const isSearching = qRaw.length > 0;
+
       const hasInv = selectedInv.size > 0;
       const invArr = hasInv ? Array.from(selectedInv) : null;
-      const bypassFlowFilter = showAllMode || (!hasInv && minDays === 0);
+      const bypassFlowFilter = isSearching || showAllMode || (!hasInv && minDays === 0);
 
       const filtered = [];
       for (let i = 0; i < allStocks.length; i++) {
         const item = allStocks[i];
         if (!item.code || !item.name) continue;
-        if (selectedMarket !== "ALL" && item.marketCode !== selectedMarket) continue;
-        if (q && !item._nameLower.includes(q) && !item._codeLower.includes(q)) continue;
-        if (!bypassFlowFilter) {
+        if (!isSearching && selectedMarket !== "ALL" && item.marketCode !== selectedMarket) continue;
+
+        if (isSearching) {
+          const matchName = item._nameLower.includes(qRaw);
+          const matchCode = item._codeLower.includes(qRaw) || (qDigits.length >= 2 && item._codeLower.includes(qDigits));
+          if (!matchName && !matchCode) continue;
+        } else if (!bypassFlowFilter) {
           if (hasInv) {
             const reqDays = Math.max(1, minDays);
             let ok = true;
@@ -360,7 +356,9 @@
         return (va - vb) * dir;
       });
 
-      matchedSummaryEl.textContent = `검색/필터 결과 ${filtered.length.toLocaleString()}종목`;
+      matchedSummaryEl.textContent = isSearching
+        ? `검색 결과 ${filtered.length.toLocaleString()}종목`
+        : `검색/필터 결과 ${filtered.length.toLocaleString()}종목`;
       updateSortHeaders();
 
       if (!filtered.length) {
@@ -402,7 +400,7 @@
           const updated = flowJson?.updatedAt || flowJson?.generatedAt || "";
           const label = `${path} 기준${updated ? " · " + updated : ""}`;
           saveCache(allStocks, label);
-          statusBadgeEl.textContent = `● 수급 JSON 로드 (${allStocks.length.toLocaleString()}종목)`;
+          statusBadgeEl.textContent = `● 전종목 수급 연동 (${allStocks.length.toLocaleString()}종목)`;
           progressTextEl.textContent = label;
           render();
           return;
@@ -431,7 +429,7 @@
       allStocks = Array.from(merged.values());
       if (allStocks.length > 0) {
         const updated = lowJson?.summary?.updatedAt || highJson?.summary?.updatedAt || "";
-        const label = `저점·최고가 JSON 병합 검색${updated ? " · " + updated : ""}`;
+        const label = `latest_flow.json 미생성 · 저점·최고가 JSON ${allStocks.length.toLocaleString()}종목 검색${updated ? " · " + updated : ""}`;
         saveCache(allStocks, label);
         statusBadgeEl.textContent = `● 시그널 JSON 연동 (${allStocks.length.toLocaleString()}종목)`;
         progressTextEl.textContent = label;
@@ -539,10 +537,8 @@
     });
 
     document.getElementById("refreshPricesBtn").addEventListener("click", loadInitialData);
-    searchInputEl.addEventListener("input", () => {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(render, 60);
-    });
+    searchInputEl.addEventListener("input", render);
+    searchInputEl.addEventListener("keyup", render);
 
     loadInitialData();
   </script>
