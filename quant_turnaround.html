@@ -1,1 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>페이증권 | 퀀트 턴어라운드 스크리너 (독립 실험실)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #f4f6f8;
+      color: #1e293b;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    th.sortable { cursor: pointer; user-select: none; transition: background-color 0.15s; }
+    th.sortable:hover { background-color: #eef2f6; }
+    tbody tr { content-visibility: auto; contain-intrinsic-size: 62px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-md bg-slate-900 flex items-center justify-center text-white font-black text-sm">Q</div>
+        <span class="font-bold text-lg text-slate-900">페이증권</span>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">독립 실험실 · 3가지 개선 공식</span>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <a href="./index.html" class="px-2.5 py-1.5 rounded-lg font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">연속 순매수</a>
+        <a href="./low52_scanner.html" class="px-2.5 py-1.5 rounded-lg font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">52주 저점</a>
+        <a href="./high52_analysis.html" class="px-2.5 py-1.5 rounded-lg font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">52주 최고가</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5 flex-1">
+    <!-- 요약 카드 -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-center tabular-nums">
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">기준 업데이트</div>
+        <div id="sumUpdatedAt" class="text-sm font-bold text-slate-900 mt-1">-</div>
+        <div id="sumSourceMeta" class="text-[11px] text-slate-400 mt-0.5">기존 JSON 읽기 전용</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">① 노이즈 제거 후 종목 수</div>
+        <div id="sumFilteredCount" class="text-sm font-bold text-emerald-700 mt-1">-</div>
+        <div id="sumNoiseCut" class="text-[11px] text-slate-500 mt-0.5">-</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">② 평균 Δ수급 강도 (전환)</div>
+        <div id="sumAvgDelta" class="text-sm font-bold text-rose-600 mt-1">-</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">저점 전 대비 후 순매수 강도 변화</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500">③ 누적 검증 승률 (스냅샷)</div>
+        <div id="sumWinRate" class="text-sm font-bold text-indigo-600 mt-1">-</div>
+        <div id="sumSnapshotMeta" class="text-[11px] text-slate-400 mt-0.5">스냅샷 저장 시 자동 추적</div>
+      </div>
+    </section>
+
+    <!-- 메인 패널 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex rounded-lg bg-slate-100 p-1 text-xs">
+          <button id="tabScreener" class="px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs">턴어라운드 후보 (새 공식)</button>
+          <button id="tabBacktest" class="px-3 py-1.5 rounded-md font-medium text-slate-600">③ 성과 검증 로그 (Forward Return)</button>
+        </div>
+
+        <div id="screenerControls" class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 font-semibold cursor-pointer">
+            <input id="noiseFilterChk" type="checkbox" checked class="rounded border-emerald-400 text-emerald-600" />
+            <span>① 먼지 수급 제거</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-800 font-semibold cursor-pointer">
+            <input id="turnaroundOnlyChk" type="checkbox" checked class="rounded border-indigo-400 text-indigo-600" />
+            <span>② Δ강도 양전환만</span>
+          </label>
+          <select id="maxPctSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium">
+            <option value="15">저점 대비 +15% 이내</option>
+            <option value="25" selected>저점 대비 +25% 이내</option>
+            <option value="100">전체 이격률</option>
+          </select>
+          <input id="searchBox" type="search" placeholder="종목명/코드 검색" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-slate-900" />
+          <button id="saveSnapBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">
+            오늘 상위10 스냅샷 저장
+          </button>
+        </div>
+      </div>
+
+      <!-- 후보 테이블 -->
+      <div id="screenerWrap" class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[1020px] text-[13px] tabular-nums">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
+              <th data-sort="rank" class="sortable py-3 px-4 text-center w-14">순위</th>
+              <th data-sort="name" class="sortable py-3 px-4">종목명</th>
+              <th data-sort="change1m" class="sortable py-3 px-4 text-center w-32">1개월 추이</th>
+              <th data-sort="price" class="sortable py-3 px-4 text-right">현재가</th>
+              <th data-sort="pctFromLow" class="sortable py-3 px-4 text-right">52주 최저 / 이격</th>
+              <th data-sort="netFlow" class="sortable py-3 px-4 text-right">① 최근 10일 실수급</th>
+              <th data-sort="deltaInt" class="sortable py-3 px-4 text-center">② 수급 전환 (Δ강도)</th>
+              <th data-sort="newScore" class="sortable py-3 px-4 text-center">새 턴어라운드 점수</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100">
+            <tr><td colspan="8" class="py-12 text-center text-slate-400">기존 JSON 데이터를 불러와 새 공식을 계산 중입니다...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 성과 검증 로그 테이블 -->
+      <div id="backtestWrap" class="hidden overflow-x-auto p-4 space-y-3">
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span>브라우저에 저장된 스냅샷 종목들의 진입가 대비 현재가 수익률을 추적합니다.</span>
+          <button id="clearSnapBtn" type="button" class="px-2.5 py-1 rounded border border-rose-200 bg-rose-50 text-rose-700 font-semibold hover:bg-rose-100">
+            스냅샷 초기화
+          </button>
+        </div>
+        <table class="w-full text-left border-collapse min-w-[760px] text-[13px] tabular-nums border border-slate-200 rounded-xl overflow-hidden">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
+              <th class="py-2.5 px-3">저장 일자</th>
+              <th class="py-2.5 px-3">종목명</th>
+              <th class="py-2.5 px-3 text-right">진입가</th>
+              <th class="py-2.5 px-3 text-right">현재가</th>
+              <th class="py-2.5 px-3 text-right">수익률</th>
+              <th class="py-2.5 px-3 text-center">당시 새 점수</th>
+              <th class="py-2.5 px-3 text-center">판정</th>
+            </tr>
+          </thead>
+          <tbody id="backtestBody" class="divide-y divide-slate-100">
+            <tr><td colspan="7" class="py-10 text-center text-slate-400">저장된 스냅샷이 없습니다. [오늘 상위10 스냅샷 저장] 버튼을 눌러 추적을 시작하세요.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SNAP_KEY = "gjhvv_quant_snapshots_v1";
+    const RATE_RE = /(CD금리|KOFR|머니마켓|단기채|통안채|회사채|국고채|초단기|스팩|기업인수|SPAC|리츠|REIT)/i;
+
+    let allItems = [];
+    let priceMap = new Map();
+    let currentFiltered = [];
+    let activeTab = "screener";
+    let sortKey = "newScore";
+    let sortDir = "desc";
+
+    const num = (v, f = 0) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : f;
+    };
+
+    function isHaltedOrFlat(s) {
+      const sp = Array.isArray(s.sparkline) ? s.sparkline.filter((v) => num(v) > 0) : [];
+      if (sp.length >= 10 && Math.min(...sp) === Math.max(...sp)) return true;
+      return false;
+    }
+
+    function isExcludedType(s) {
+      const n = String(s.name || "");
+      const c = String(s.code || "");
+      if (s.isSpac || s.isPreferred || s.isReit || s.isEtf) return true;
+      if (RATE_RE.test(n)) return true;
+      if (/(\d*우[A-Z]?|우선주)$/.test(n) || (c.length === 6 && c[5] !== "0" && /^\d+$/.test(c))) return true;
+      return false;
+    }
+
+    function calc1mPct(prices) {
+      if (!Array.isArray(prices) || prices.length < 2) return null;
+      const a = num(prices[0]), b = num(prices[prices.length - 1]);
+      return a > 0 && b > 0 ? ((b - a) / a) * 100 : null;
+    }
+
+    function miniChart(prices, pct) {
+      if (!Array.isArray(prices) || prices.length < 2 || pct === null) return `<span class="text-xs text-slate-400">-</span>`;
+      const w = 84, h = 22, min = Math.min(...prices), max = Math.max(...prices), range = max - min || 1;
+      const up = pct >= 0, stroke = up ? "#ef4444" : "#3b82f6", fill = up ? "rgba(239,68,68,0.12)" : "rgba(59,130,246,0.12)";
+      const pts = prices.map((v, i) => `${((i / (prices.length - 1)) * w).toFixed(1)},${(h - 2 - ((v - min) / range) * (h - 4)).toFixed(1)}`);
+      return `<div class="flex flex-col items-center"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polygon points="0,${h} ${pts.join(" ")} ${w},${h}" fill="${fill}"></polygon><polyline fill="none" stroke="${stroke}" stroke-width="1.5" points="${pts.join(" ")}"></polyline></svg><span class="text-[10px] font-bold ${up ? "text-rose-500" : "text-blue-500"}">${up ? "+" : ""}${pct.toFixed(1)}%</span></div>`;
+    }
+
+    // 새 점수 공식: (1) 저점 전 투매(역발상) + (2) 저점 후 수급 전환(Δ강도) + (3) 최근 10일 실수급 강도
+    function computeNewScore(s) {
+      const ew = s.eventWindow || {};
+      const preInt = num(ew.preDualIntensity, 0);
+      const postInt = num(ew.postDualIntensity, 0);
+      const deltaInt = num(ew.deltaDualIntensity, postInt - preInt);
+      const curDualInt = num(s.dualIntensityPct, 0);
+      const fNet10 = num(s.foreignNet10, 0);
+      const iNet10 = num(s.instNet10, 0);
+      const netSum10 = fNet10 + iNet10;
+
+      // ① 먼지 수급 여부 판별 (10일 합산 순매수 절대값 >= 10,000주 또는 현재 강도 >= 1.0%)
+      const isMeaningfulFlow = Math.abs(netSum10) >= 10000 || Math.abs(curDualInt) >= 1.0 || Math.abs(deltaInt) >= 3.0;
+
+      // ② 투매 -> 전환 점수 (최대 45점)
+      const deltaScore = Math.max(0, Math.min(45, (deltaInt + 5) * 1.4));
+
+      // ② 저점 전 투매(역발상) 보너스 (최대 20점: -15% ~ 0% 구간에 가점)
+      const capitulationScore = preInt < 0 ? Math.max(0, Math.min(20, Math.abs(preInt) * 1.1)) : 0;
+
+      // ③ 현재 10일 실수급 강도 점수 (최대 25점)
+      const curIntScore = Math.max(0, Math.min(25, (curDualInt + 3) * 1.6));
+
+      // 하방 경직성 보너스 (저점 이격 15% 이내 최대 10점)
+      const pctFromLow = num(s.pctFromLow, 50);
+      const proxScore = Math.max(0, Math.min(10, (25 - pctFromLow) * 0.45));
+
+      const total = Math.round(Math.min(100, deltaScore + capitulationScore + curIntScore + proxScore) * 10) / 10;
+      return {
+        newScore: total,
+        deltaInt,
+        preInt,
+        postInt,
+        curDualInt,
+        netSum10,
+        isMeaningfulFlow,
+      };
+    }
+
+    function renderScreener() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const useNoise = document.getElementById("noiseFilterChk").checked;
+      const onlyTurn = document.getElementById("turnaroundOnlyChk").checked;
+      const maxPct = num(document.getElementById("maxPctSelect").value, 25);
+
+      const filtered = allItems.filter((s) => {
+        if (s._excluded || s._halted) return false;
+        if (num(s.pctFromLow, 999) > maxPct) return false;
+        if (useNoise && !s._metrics.isMeaningfulFlow) return false;
+        if (onlyTurn && s._metrics.deltaInt <= 0) return false;
+        if (q && !s._nameLower.includes(q) && !s._codeLower.includes(q)) return false;
+        return true;
+      });
+
+      const dir = sortDir === "asc" ? 1 : -1;
+      filtered.sort((a, b) => {
+        switch (sortKey) {
+          case "name": return a.name.localeCompare(b.name, "ko") * dir;
+          case "change1m": return (num(a._pct1m, -999) - num(b._pct1m, -999)) * dir;
+          case "price": return (num(a.price) - num(b.price)) * dir;
+          case "pctFromLow": return (num(a.pctFromLow) - num(b.pctFromLow)) * dir;
+          case "netFlow": return (a._metrics.netSum10 - b._metrics.netSum10) * dir;
+          case "deltaInt": return (a._metrics.deltaInt - b._metrics.deltaInt) * dir;
+          case "newScore":
+          default: return (a._metrics.newScore - b._metrics.newScore) * dir;
+        }
+      });
+
+      currentFiltered = filtered;
+      const avgDelta = filtered.length
+        ? filtered.reduce((acc, x) => acc + x._metrics.deltaInt, 0) / filtered.length
+        : 0;
+      document.getElementById("sumFilteredCount").textContent = `${filtered.length}종목`;
+      document.getElementById("sumNoiseCut").textContent = `전체 ${allItems.length} 중 노이즈·정지 제외`;
+      document.getElementById("sumAvgDelta").textContent = `${avgDelta >= 0 ? "+" : ""}${avgDelta.toFixed(1)}%p`;
+
+      const tbody = document.getElementById("tableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-12 text-center text-slate-400">조건에 맞는 턴어라운드 종목이 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((s, idx) => {
+        const m = s._metrics;
+        const ch = num(s.changePct, 0);
+        const chCls = ch > 0 ? "text-rose-600" : ch < 0 ? "text-blue-600" : "text-slate-500";
+        const netCls = m.netSum10 > 0 ? "text-rose-600 font-bold" : m.netSum10 < 0 ? "text-blue-600 font-bold" : "text-slate-400";
+        const dCls = m.deltaInt > 0 ? "text-emerald-700 font-bold" : "text-slate-500";
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 text-center font-bold text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-1.5">
+                <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700">${s.name}</a>
+              </div>
+              <div class="text-[11px] text-slate-400">${s.market} · ${s.code}</div>
+            </td>
+            <td class="py-3 px-4 text-center">${s._chart}</td>
+            <td class="py-3 px-4 text-right">
+              <div class="font-bold text-slate-900">${num(s.price).toLocaleString()}</div>
+              <div class="text-[11px] font-semibold ${chCls}">${ch > 0 ? "+" : ""}${ch.toFixed(2)}%</div>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <div class="font-semibold text-slate-700">${num(s.low52Price).toLocaleString()}</div>
+              <div class="text-[11px] text-emerald-700 font-semibold">+${num(s.pctFromLow).toFixed(1)}%</div>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <div class="${netCls}">${m.netSum10 > 0 ? "+" : ""}${Math.round(m.netSum10).toLocaleString()}주</div>
+              <div class="text-[11px] text-slate-400">강도 ${m.curDualInt >= 0 ? "+" : ""}${m.curDualInt.toFixed(1)}%</div>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <div class="${dCls}">${m.deltaInt >= 0 ? "+" : ""}${m.deltaInt.toFixed(1)}%p</div>
+              <div class="text-[10px] text-slate-400">전 ${m.preInt.toFixed(1)} → 후 ${m.postInt.toFixed(1)}</div>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-900 text-white">${m.newScore.toFixed(1)}</span>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function loadSnapshots() {
+      try { return JSON.parse(localStorage.getItem(SNAP_KEY) || "[]"); } catch (_) { return []; }
+    }
+
+    function renderBacktest() {
+      const snaps = loadSnapshots();
+      const tbody = document.getElementById("backtestBody");
+      if (!snaps.length) {
+        document.getElementById("sumWinRate").textContent = "-";
+        document.getElementById("sumSnapshotMeta").textContent = "스냅샷 없음";
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">저장된 스냅샷이 없습니다. [오늘 상위10 스냅샷 저장] 버튼을 눌러 추적을 시작하세요.</td></tr>`;
+        return;
+      }
+      let wins = 0, total = 0;
+      const rows = [];
+      for (const snap of snaps) {
+        for (const it of snap.items) {
+          const cur = priceMap.get(it.code) ?? it.entryPrice;
+          const ret = it.entryPrice > 0 ? ((cur - it.entryPrice) / it.entryPrice) * 100 : 0;
+          total++;
+          if (ret > 0) wins++;
+          const retCls = ret > 0 ? "text-rose-600 font-bold" : ret < 0 ? "text-blue-600 font-bold" : "text-slate-500";
+          const badge = ret > 0
+            ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[11px] font-bold">수익</span>`
+            : ret < 0
+              ? `<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[11px] font-bold">손실</span>`
+              : `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[11px]">보합</span>`;
+          rows.push(`
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 text-xs text-slate-500">${snap.date}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900">${it.name} <span class="text-[11px] text-slate-400 font-normal">${it.code}</span></td>
+              <td class="py-2.5 px-3 text-right">${num(it.entryPrice).toLocaleString()}</td>
+              <td class="py-2.5 px-3 text-right font-semibold">${num(cur).toLocaleString()}</td>
+              <td class="py-2.5 px-3 text-right ${retCls}">${ret > 0 ? "+" : ""}${ret.toFixed(2)}%</td>
+              <td class="py-2.5 px-3 text-center font-bold">${num(it.score).toFixed(1)}</td>
+              <td class="py-2.5 px-3 text-center">${badge}</td>
+            </tr>`);
+        }
+      }
+      const winRate = total ? (wins / total) * 100 : 0;
+      document.getElementById("sumWinRate").textContent = `${winRate.toFixed(1)}% (${wins}/${total})`;
+      document.getElementById("sumSnapshotMeta").textContent = `${snaps.length}일치 스냅샷 추적 중`;
+      tbody.innerHTML = rows.join("");
+    }
+
+    async function load() {
+      try {
+        const res = await fetch(`./data/low52_signals.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("low52_signals.json 로드 실패");
+        const data = await res.json();
+        document.getElementById("sumUpdatedAt").textContent = data.summary?.updatedAt || "-";
+
+        const map = new Map();
+        for (const s of [...(data.candidates || []), ...(data.upperLimitSamples || [])]) {
+          if (!s.code || map.has(s.code)) continue;
+          priceMap.set(s.code, num(s.price, 0));
+          const pct1m = calc1mPct(s.sparkline);
+          map.set(s.code, {
+            ...s,
+            _excluded: isExcludedType(s),
+            _halted: isHaltedOrFlat(s),
+            _pct1m: pct1m,
+            _chart: miniChart(s.sparkline, pct1m),
+            _metrics: computeNewScore(s),
+            _nameLower: String(s.name || "").toLowerCase(),
+            _codeLower: String(s.code || "").toLowerCase(),
+          });
+        }
+        allItems = Array.from(map.values());
+        renderScreener();
+        renderBacktest();
+      } catch (e) {
+        document.getElementById("tableBody").innerHTML = `<tr><td colspan="8" class="py-12 text-center text-rose-500">${e.message}</td></tr>`;
+      }
+    }
+
+    document.getElementById("saveSnapBtn").addEventListener("click", () => {
+      const top10 = currentFiltered.slice(0, 10).map((s) => ({
+        code: s.code,
+        name: s.name,
+        entryPrice: num(s.price, 0),
+        score: s._metrics.newScore,
+      }));
+      if (!top10.length) return alert("저장할 후보 종목이 없습니다.");
+      const today = new Date().toISOString().slice(0, 10);
+      const snaps = loadSnapshots().filter((x) => x.date !== today);
+      snaps.unshift({ date: today, items: top10 });
+      localStorage.setItem(SNAP_KEY, JSON.stringify(snaps.slice(0, 30)));
+      renderBacktest();
+      alert(`${today} 기준 상위 ${top10.length}종목 스냅샷을 저장했습니다.`);
+    });
+
+    document.getElementById("clearSnapBtn").addEventListener("click", () => {
+      localStorage.removeItem(SNAP_KEY);
+      renderBacktest();
+    });
+
+    document.getElementById("tabScreener").addEventListener("click", (e) => {
+      activeTab = "screener";
+      e.target.className = "px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs";
+      document.getElementById("tabBacktest").className = "px-3 py-1.5 rounded-md font-medium text-slate-600";
+      document.getElementById("screenerWrap").classList.remove("hidden");
+      document.getElementById("screenerControls").classList.remove("hidden");
+      document.getElementById("backtestWrap").classList.add("hidden");
+    });
+
+    document.getElementById("tabBacktest").addEventListener("click", (e) => {
+      activeTab = "backtest";
+      e.target.className = "px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs";
+      document.getElementById("tabScreener").className = "px-3 py-1.5 rounded-md font-medium text-slate-600";
+      document.getElementById("screenerWrap").classList.add("hidden");
+      document.getElementById("screenerControls").classList.add("hidden");
+      document.getElementById("backtestWrap").classList.remove("hidden");
+      renderBacktest();
+    });
+
+    document.querySelectorAll("th.sortable").forEach((th) => {
+      th.addEventListener("click", () => {
+        const k = th.dataset.sort;
+        if (sortKey === k) sortDir = sortDir === "asc" ? "desc" : "asc";
+        else { sortKey = k; sortDir = k === "name" ? "asc" : "desc"; }
+        renderScreener();
+      });
+    });
+
+    ["noiseFilterChk", "turnaroundOnlyChk", "maxPctSelect"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", renderScreener);
+    });
+    document.getElementById("searchBox").addEventListener("input", renderScreener);
+
+    load();
+  </script>
+</body>
+</html>
