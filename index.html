@@ -70,7 +70,7 @@
 
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="text-slate-500 font-medium mr-1">투자자 (복수 선택):</span>
+          <span class="text-slate-500 font-medium mr-1">투자자 (복수 선택 · 합집합):</span>
           <button data-inv="foreign" class="inv-btn px-3 py-1.5 rounded-full font-semibold bg-slate-100 text-slate-600">외국인</button>
           <button data-inv="inst" class="inv-btn px-3 py-1.5 rounded-full font-semibold bg-slate-100 text-slate-600">기관</button>
           <button data-inv="indiv" class="inv-btn px-3 py-1.5 rounded-full font-semibold bg-slate-100 text-slate-600">개인</button>
@@ -130,7 +130,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v3";
+    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v4";
 
     let allStocks = [];
     let selectedInv = new Set();
@@ -333,11 +333,14 @@
         } else if (!bypassFlowFilter) {
           if (hasInv) {
             const reqDays = Math.max(1, minDays);
-            let ok = true;
+            let ok = false;
             for (let k = 0; k < invArr.length; k++) {
               const inv = invArr[k];
               const streak = inv === "foreign" ? item.foreignStreak : inv === "inst" ? item.instStreak : item.indivStreak;
-              if (streak < reqDays) { ok = false; break; }
+              if (streak >= reqDays) {
+                ok = true;
+                break;
+              }
             }
             if (!ok) continue;
           } else if (Math.max(item.foreignStreak, item.instStreak, item.indivStreak) < minDays) {
