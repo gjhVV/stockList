@@ -177,6 +177,28 @@
         </div>`;
     }
 
+    function normalizeRow(raw) {
+      const fStreak = raw.foreignStreak ?? raw.foreign_streak ?? raw.fStreak ?? 0;
+      const iStreak = raw.instStreak ?? raw.inst_streak ?? raw.organStreak ?? 0;
+      const pStreak = raw.indivStreak ?? raw.indiv_streak ?? raw.personalStreak ?? 0;
+      return {
+        code: String(raw.code ?? raw.itemCode ?? raw.ticker ?? "").padStart(6, "0"),
+        name: raw.name ?? raw.stockName ?? "",
+        market: raw.market ?? raw.marketName ?? "",
+        marketCode: raw.marketCode ?? (raw.market === "코스피" ? "KOSPI" : raw.market === "코스닥" ? "KOSDAQ" : ""),
+        price: Number(raw.price ?? raw.closePrice ?? raw.currentPrice ?? 0),
+        diff: Number(raw.diff ?? raw.compareToPreviousClosePrice ?? 0),
+        changePct: Number(raw.changePct ?? raw.fluctuationsRatio ?? 0),
+        foreignNet: Number(raw.foreignNet ?? raw.foreign_net ?? raw.foreignSum ?? 0),
+        instNet: Number(raw.instNet ?? raw.inst_net ?? raw.organSum ?? 0),
+        indivNet: Number(raw.indivNet ?? raw.indiv_net ?? raw.personalSum ?? 0),
+        foreignStreak: Number(fStreak),
+        instStreak: Number(iStreak),
+        indivStreak: Number(pStreak),
+        sparkline: raw.sparkline ?? raw.prices1m ?? raw.closes ?? [],
+      };
+    }
+
     function getSortValue(item, idx, key) {
       switch (key) {
         case "rank": return idx;
@@ -212,8 +234,7 @@
       const filtered = allStocks
         .map((item, idx) => ({ item, idx }))
         .filter(({ item }) => {
-          const mkt = item.marketCode || (item.market === "코스피" ? "KOSPI" : item.market === "코스닥" ? "KOSDAQ" : "");
-          if (selectedMarket !== "ALL" && mkt && mkt !== selectedMarket) return false;
+          if (selectedMarket !== "ALL" && item.marketCode && item.marketCode !== selectedMarket) return false;
           if (q && !String(item.name || "").toLowerCase().includes(q) && !String(item.code || "").includes(q)) return false;
           if (showAllMode) return true;
           if (selectedInv.size === 0) return true;
@@ -244,7 +265,6 @@
         const diff = Number(s.diff || 0);
         const diffCls = diff > 0 ? "text-rose-600" : diff < 0 ? "text-blue-600" : "text-slate-500";
         const diffSign = diff > 0 ? "▲" : diff < 0 ? "▼" : "";
-        const spark = s.sparkline || s.prices1m || s.closes || [];
         return `
           <tr class="hover:bg-slate-50 transition">
             <td class="py-3 px-4 text-center font-bold text-slate-500">${idx + 1}</td>
@@ -256,7 +276,7 @@
               </div>
               <div class="text-[11px] text-slate-400">${s.market || ""} ${s.code || ""}</div>
             </td>
-            <td class="py-3 px-4 text-center">${renderMiniChart(spark)}</td>
+            <td class="py-3 px-4 text-center">${renderMiniChart(s.sparkline)}</td>
             <td class="py-3 px-4 text-right">
               <div class="font-bold text-slate-900">${Number(s.price || 0).toLocaleString()}</div>
               <div class="text-[11px] font-semibold ${diffCls}">${diffSign} ${Math.abs(diff).toLocaleString()} (${Number(s.changePct || 0) > 0 ? "+" : ""}${Number(s.changePct || 0).toFixed(2)}%)</div>
@@ -278,17 +298,22 @@
     }
 
     async function loadInitialData() {
-      const candidates = ["./data/latest_flow.json", "./latest_flow.json", "./data/flow_latest.json"];
+      const candidates = [
+        "./data/latest_flow.json",
+        "./data/flow_latest.json",
+        "./data/stocks_flow.json",
+        "./latest_flow.json",
+      ];
       for (const path of candidates) {
         try {
           const res = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" });
           if (!res.ok) continue;
           const json = await res.json();
-          const list = Array.isArray(json)
+          const rawList = Array.isArray(json)
             ? json
-            : (json.stocks || json.items || json.data || []);
-          if (!Array.isArray(list) || list.length === 0) continue;
-          allStocks = list;
+            : (json.stocks || json.items || json.data || json.rows || []);
+          if (!Array.isArray(rawList) || rawList.length === 0) continue;
+          allStocks = rawList.map(normalizeRow);
           const updated = json.updatedAt || json.generatedAt || json.lastUpdated || "";
           document.getElementById("scanStatusBadge").textContent = `● 전종목 스캔 완료 (${allStocks.length.toLocaleString()}종목)`;
           document.getElementById("progressText").textContent = `전종목 수급 스캔 완료 (${allStocks.length.toLocaleString()}종목${updated ? " · " + updated : ""})`;
@@ -297,8 +322,8 @@
         } catch (_) {}
       }
       document.getElementById("scanStatusBadge").textContent = "● 데이터 파일 확인 필요";
-      document.getElementById("progressText").textContent = "latest_flow.json 경로를 확인해 주세요.";
-      document.getElementById("tableBody").innerHTML = `<tr><td colspan="7" class="py-12 text-center text-rose-500">기존 수급 JSON 파일을 불러오지 못했습니다. 저장소의 수급 JSON 경로를 확인해 주세요.</td></tr>`;
+      document.getElementById("progressText").textContent = "수급 JSON 파일을 찾지 못했습니다.";
+      document.getElementById("tableBody").innerHTML = `<tr><td colspan="7" class="py-12 text-center text-rose-500">수급 JSON 파일 경로를 확인해 주세요. (data/latest_flow.json 등)</td></tr>`;
     }
 
     document.querySelectorAll(".inv-btn").forEach((btn) => {
