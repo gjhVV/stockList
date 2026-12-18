@@ -31,7 +31,7 @@
           ← 기존 연속 순매수 페이지
         </a>
         <a href="./high52_analysis.html" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition">
-          52주 최고가 유사패턴 ↗
+          52주 최고가 저점 역추적 ↗
         </a>
       </div>
     </div>
@@ -165,10 +165,19 @@
     }
 
     function getLow52Strength(item) {
-      if (item.eventWindow && Number(item.eventWindow.preDays || 0) > 0 && item.low52StrengthScore !== undefined) {
+      if (item.low52StrengthScore !== undefined && item.low52StrengthScore !== null) {
         return Number(item.low52StrengthScore);
       }
+      if (item.eventWindow && item.eventWindow.low52StrengthScore !== undefined) {
+        return Number(item.eventWindow.low52StrengthScore);
+      }
       return null;
+    }
+
+    function calcAvg(list, getter) {
+      const vals = (list || []).map(getter).filter((v) => v !== null && Number.isFinite(v));
+      if (!vals.length) return null;
+      return vals.reduce((a, b) => a + b, 0) / vals.length;
     }
 
     function calc1mChangePct(prices) {
@@ -232,7 +241,7 @@
         case "foreignProbPct": return Number(item.foreignBuyDays10 || 0) * 100 + Number(item.instBuyDays10 || 0);
         case "low52Strength": return getLow52Strength(item);
         case "score":
-        default: return Number(item.score || 0);
+        default: return Number(item.score ?? item.similarityScore ?? 0);
       }
     }
 
@@ -294,9 +303,19 @@
         const preScore = getPreLowScore(s);
         const strength = getLow52Strength(s);
         const ew = s.eventWindow || {};
-        const upIdx = s.upwardProbIndex !== undefined ? Number(s.upwardProbIndex).toFixed(1) : "-";
         const fDays10 = Number(s.foreignBuyDays10 ?? 0);
         const iDays10 = Number(s.instBuyDays10 ?? 0);
+
+        const scoreVal = s.score !== undefined && s.score !== null
+          ? Number(s.score).toFixed(1)
+          : (s.similarityScore !== undefined ? Number(s.similarityScore).toFixed(1) : "-");
+
+        let subLabel = "상승확률 -";
+        if (s.upwardProbIndex !== undefined && s.upwardProbIndex !== null) {
+          subLabel = `상승확률 ${Number(s.upwardProbIndex).toFixed(1)}`;
+        } else if (s.similarityScore !== undefined && s.similarityScore !== null) {
+          subLabel = `유사도 ${Number(s.similarityScore).toFixed(1)}`;
+        }
 
         const preCellHtml = preScore !== null
           ? `<div class="font-bold text-rose-600">${preScore}일</div>
@@ -341,8 +360,8 @@
             </td>
             <td class="py-3 px-4 text-center">${strengthHtml}</td>
             <td class="py-3 px-4 text-center whitespace-nowrap">
-              <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">${s.score}</span>
-              <div class="text-[10px] text-slate-500 mt-0.5">상승확률 ${upIdx}</div>
+              <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">${scoreVal}</span>
+              <div class="text-[10px] text-slate-500 mt-0.5">${subLabel}</div>
             </td>
           </tr>`;
       }).join("");
@@ -354,6 +373,10 @@
         if (!res.ok) throw new Error("JSON 파일이 아직 생성되지 않았습니다.");
         rawData = await res.json();
         const sm = rawData.summary || {};
+        const samplePool = (rawData.upperLimitSamples && rawData.upperLimitSamples.length)
+          ? rawData.upperLimitSamples
+          : (rawData.candidates || []);
+
         document.getElementById("sumUpdatedAt").textContent = sm.updatedAt || "-";
         document.getElementById("sumSampleMeta").textContent =
           `상한가 ${sm.upperLimitCount || 0} + 상승상위 ${sm.extraSurgeCount || 0}종목`;
@@ -362,13 +385,23 @@
         document.getElementById("sumPreRate").textContent = preRate !== undefined ? `${preRate}` : "-";
         document.getElementById("sumPreStat").textContent =
           sm.low52PreForeignRate !== undefined
-            ? `외 ${sm.low52PreForeignRate} (z ${sm.low52PreForeignZ >= 0 ? "+" : ""}${sm.low52PreForeignZ}) · 기 ${sm.low52PreInstRate}`
+            ? `외 ${sm.low52PreForeignRate} (z ${sm.low52PreForeignZ >= 0 ? "+" : ""}${sm.low52PreForeignZ ?? 0}) · 기 ${sm.low52PreInstRate}`
             : "상한가+상위5 기준";
 
+        const avgStrength = sm.low52AvgStrengthScore !== undefined
+          ? Number(sm.low52AvgStrengthScore)
+          : calcAvg(samplePool, getLow52Strength);
+        const avgFProb = sm.upperAvgForeignProb !== undefined
+          ? Number(sm.upperAvgForeignProb)
+          : calcAvg(samplePool, (x) => Number(x.foreignProbPct ?? 0));
+        const avgIProb = sm.upperAvgInstProb !== undefined
+          ? Number(sm.upperAvgInstProb)
+          : calcAvg(samplePool, (x) => Number(x.instProbPct ?? 0));
+
         document.getElementById("sumUpperStats").textContent =
-          sm.low52AvgStrengthScore !== undefined ? `${sm.low52AvgStrengthScore}` : "-";
+          avgStrength !== null && Number.isFinite(avgStrength) ? avgStrength.toFixed(1) : "-";
         document.getElementById("sumUpperIntensity").textContent =
-          `10일 외 ${sm.upperAvgForeignProb || 0} / 기 ${sm.upperAvgInstProb || 0}`;
+          `10일 외 ${(avgFProb ?? 0).toFixed(1)} / 기 ${(avgIProb ?? 0).toFixed(1)}`;
         render();
       } catch (e) {
         document.getElementById("tableBody").innerHTML = `
