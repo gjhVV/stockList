@@ -51,6 +51,12 @@
           <button id="refreshPricesBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
             데이터 새로고침
           </button>
+          <button id="runWorkflowBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition">
+            액션 실행
+          </button>
+          <button id="toggleTokenBarBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
+            토큰 설정
+          </button>
           <a href="./low52_scanner.html" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
             52주 저점 수급 ↗
           </a>
@@ -61,6 +67,21 @@
             전체 종목 보기 전환
           </button>
         </div>
+      </div>
+
+      <div id="tokenBar" class="hidden flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+          <span class="font-semibold text-slate-700">GitHub PAT (Actions: Read &amp; Write):</span>
+          <input id="ghTokenInput" type="password" autocomplete="off" placeholder="github_pat_... (현재 탭 세션에만 저장)"
+            class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs outline-none focus:border-emerald-500 flex-1 min-w-[220px]" />
+          <button id="saveTokenBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">
+            저장
+          </button>
+          <button id="clearTokenBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-100">
+            삭제
+          </button>
+        </div>
+        <span id="workflowStateText" class="text-slate-500 font-medium tabular-nums">대기 중</span>
       </div>
 
       <div class="flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 pt-3 tabular-nums">
@@ -150,7 +171,12 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v6";
+    const STORAGE_KEY = "gjhvv_stocklist_all_stocks_v7";
+    const GH_OWNER = "gjhVV";
+    const GH_REPO = "stockList";
+    const GH_WORKFLOW = "Update_low52high52_json.yml";
+    const GH_REF = "main";
+    const TOKEN_SESSION_KEY = "gjhvv_gh_actions_pat";
 
     const ETF_PREFIX_RE = /^(KODEX|TIGER|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|TIMEFOLIO|KIWOOM|BNK|FOCUS|HERO|WOORI|KBSTAR|WON|1Q|KoAct|VITA|TREX|SMART|TRUSTON|KINDEX|UNICORN|MIGHTY|ITF|마이티|마이다스|에셋플러스|파워|히어로즈)\b|\b(ETF|ETN)\b/i;
 
@@ -162,12 +188,18 @@
     let sortKey = "rank";
     let sortDir = "asc";
     let searchTimer = null;
+    let pollTimer = null;
+    let pollStartedAt = 0;
 
     const searchInputEl = document.getElementById("searchInput");
     const tableBodyEl = document.getElementById("tableBody");
     const matchedSummaryEl = document.getElementById("matchedSummaryText");
     const statusBadgeEl = document.getElementById("scanStatusBadge");
     const progressTextEl = document.getElementById("progressText");
+    const tokenBarEl = document.getElementById("tokenBar");
+    const ghTokenInputEl = document.getElementById("ghTokenInput");
+    const workflowStateEl = document.getElementById("workflowStateText");
+    const runWorkflowBtnEl = document.getElementById("runWorkflowBtn");
 
     const exclSpacEl = document.getElementById("exclSpac");
     const exclPrefEl = document.getElementById("exclPref");
@@ -507,6 +539,125 @@
       progressTextEl.textContent = "data/ 폴더의 JSON 파일을 불러오지 못했습니다.";
       tableBodyEl.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-rose-500">data/latest_flow.json 또는 시그널 JSON 접근을 확인해 주세요.</td></tr>`;
     }
+
+    function getGhToken() {
+      return (sessionStorage.getItem(TOKEN_SESSION_KEY) || ghTokenInputEl.value || "").trim();
+    }
+
+    function ghHeaders(token) {
+      return {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Content-Type": "application/json",
+      };
+    }
+
+    function stopRunPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      runWorkflowBtnEl.disabled = false;
+    }
+
+    async function pollLatestRun(token) {
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/runs?per_page=1&_=${Date.now()}`,
+          { headers: ghHeaders(token) }
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        const run = data?.workflow_runs?.[0];
+        if (!run) return;
+
+        const elapsedSec = Math.floor((Date.now() - pollStartedAt) / 1000);
+        if (run.status === "completed") {
+          stopRunPolling();
+          const ok = run.conclusion === "success";
+          workflowStateEl.textContent = ok
+            ? `완료 (success) · 데이터 갱신 중`
+            : `종료 (${run.conclusion || "failed"})`;
+          if (ok) {
+            setTimeout(loadInitialData, 3000);
+          }
+          return;
+        }
+        workflowStateEl.textContent = `실행 중 (${run.status}, ${elapsedSec}s)`;
+        if (elapsedSec > 480) {
+          stopRunPolling();
+          workflowStateEl.textContent = "폴링 종료 (백그라운드 계속 실행 중)";
+        }
+      } catch (_) {}
+    }
+
+    async function triggerWorkflow() {
+      const token = getGhToken();
+      if (!token) {
+        tokenBarEl.classList.remove("hidden");
+        tokenBarEl.classList.add("flex");
+        ghTokenInputEl.focus();
+        workflowStateEl.textContent = "토큰을 먼저 저장하세요.";
+        return;
+      }
+
+      runWorkflowBtnEl.disabled = true;
+      workflowStateEl.textContent = "실행 요청 중...";
+
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/dispatches`,
+          {
+            method: "POST",
+            headers: ghHeaders(token),
+            body: JSON.stringify({ ref: GH_REF }),
+          }
+        );
+
+        if (res.status === 204) {
+          workflowStateEl.textContent = "큐 등록됨 · 상태 확인 중...";
+          pollStartedAt = Date.now();
+          stopRunPolling();
+          runWorkflowBtnEl.disabled = true;
+          pollTimer = setInterval(() => pollLatestRun(token), 8000);
+          setTimeout(() => pollLatestRun(token), 2500);
+          return;
+        }
+
+        if (res.status === 401 || res.status === 403) {
+          sessionStorage.removeItem(TOKEN_SESSION_KEY);
+        }
+        const errText = await res.text().catch(() => "");
+        workflowStateEl.textContent = `실패 (${res.status}) ${errText.slice(0, 80)}`;
+        runWorkflowBtnEl.disabled = false;
+      } catch (err) {
+        workflowStateEl.textContent = `네트워크 오류: ${err.message || err}`;
+        runWorkflowBtnEl.disabled = false;
+      }
+    }
+
+    document.getElementById("toggleTokenBarBtn").addEventListener("click", () => {
+      tokenBarEl.classList.toggle("hidden");
+      tokenBarEl.classList.toggle("flex");
+      ghTokenInputEl.value = sessionStorage.getItem(TOKEN_SESSION_KEY) || "";
+    });
+
+    document.getElementById("saveTokenBtn").addEventListener("click", () => {
+      const t = ghTokenInputEl.value.trim();
+      if (!t) return;
+      sessionStorage.setItem(TOKEN_SESSION_KEY, t);
+      ghTokenInputEl.value = "";
+      workflowStateEl.textContent = "세션에 토큰 저장됨";
+    });
+
+    document.getElementById("clearTokenBtn").addEventListener("click", () => {
+      sessionStorage.removeItem(TOKEN_SESSION_KEY);
+      ghTokenInputEl.value = "";
+      workflowStateEl.textContent = "토큰 삭제됨";
+    });
+
+    runWorkflowBtnEl.addEventListener("click", triggerWorkflow);
 
     document.querySelectorAll(".inv-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
