@@ -168,16 +168,25 @@
       if (item.low52StrengthScore !== undefined && item.low52StrengthScore !== null) {
         return Number(item.low52StrengthScore);
       }
-      if (item.eventWindow && item.eventWindow.low52StrengthScore !== undefined) {
+      if (item.eventWindow && item.eventWindow.low52StrengthScore !== undefined && item.eventWindow.low52StrengthScore !== null) {
         return Number(item.eventWindow.low52StrengthScore);
       }
       return null;
     }
 
     function calcAvg(list, getter) {
-      const vals = (list || []).map(getter).filter((v) => v !== null && Number.isFinite(v));
+      const vals = (list || [])
+        .map(getter)
+        .filter((v) => v !== null && v !== undefined && Number.isFinite(Number(v)))
+        .map(Number);
       if (!vals.length) return null;
       return vals.reduce((a, b) => a + b, 0) / vals.length;
+    }
+
+    function formatUpperDate(raw) {
+      const d = String(raw || "").replace(/\D/g, "");
+      if (d.length === 8) return `${d.slice(4, 6)}.${d.slice(6, 8)}`;
+      return "";
     }
 
     function calc1mChangePct(prices) {
@@ -306,14 +315,15 @@
         const fDays10 = Number(s.foreignBuyDays10 ?? 0);
         const iDays10 = Number(s.instBuyDays10 ?? 0);
 
-        const scoreVal = s.score !== undefined && s.score !== null
-          ? Number(s.score).toFixed(1)
-          : (s.similarityScore !== undefined ? Number(s.similarityScore).toFixed(1) : "-");
+        const scoreRaw = s.score ?? s.similarityScore;
+        const scoreVal = scoreRaw !== undefined && scoreRaw !== null && Number.isFinite(Number(scoreRaw))
+          ? Number(scoreRaw).toFixed(1)
+          : "-";
 
         let subLabel = "상승확률 -";
-        if (s.upwardProbIndex !== undefined && s.upwardProbIndex !== null) {
+        if (s.upwardProbIndex !== undefined && s.upwardProbIndex !== null && Number.isFinite(Number(s.upwardProbIndex))) {
           subLabel = `상승확률 ${Number(s.upwardProbIndex).toFixed(1)}`;
-        } else if (s.similarityScore !== undefined && s.similarityScore !== null) {
+        } else if (s.similarityScore !== undefined && s.similarityScore !== null && Number.isFinite(Number(s.similarityScore))) {
           subLabel = `유사도 ${Number(s.similarityScore).toFixed(1)}`;
         }
 
@@ -323,12 +333,15 @@
           : `<div class="font-bold text-slate-400">-</div>
              <div class="text-[11px] text-slate-400 whitespace-nowrap">수급 범위 밖</div>`;
 
-        const strengthHtml = strength !== null
+        const strengthHtml = strength !== null && Number.isFinite(strength)
           ? `<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">${strength.toFixed(1)}</span>`
           : `<span class="text-xs text-slate-400">-</span>`;
 
         const tags = [];
-        if (!s.isUpperLimit && s.isTop5Surge) {
+        if (s.isUpperLimit) {
+          const dtLbl = formatUpperDate(s.upperDate);
+          tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">상한가${dtLbl ? ` ${dtLbl}` : ""}</span>`);
+        } else if (s.isTop5Surge) {
           tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">상승상위</span>`);
         }
         if (detectIsSpac(s)) tags.push(`<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200">스팩</span>`);
@@ -373,9 +386,9 @@
         if (!res.ok) throw new Error("JSON 파일이 아직 생성되지 않았습니다.");
         rawData = await res.json();
         const sm = rawData.summary || {};
-        const samplePool = (rawData.upperLimitSamples && rawData.upperLimitSamples.length)
-          ? rawData.upperLimitSamples
-          : (rawData.candidates || []);
+        const upperList = rawData.upperLimitSamples || [];
+        const candList = rawData.candidates || [];
+        const samplePool = upperList.length ? upperList : candList;
 
         document.getElementById("sumUpdatedAt").textContent = sm.updatedAt || "-";
         document.getElementById("sumSampleMeta").textContent =
@@ -388,20 +401,20 @@
             ? `외 ${sm.low52PreForeignRate} (z ${sm.low52PreForeignZ >= 0 ? "+" : ""}${sm.low52PreForeignZ ?? 0}) · 기 ${sm.low52PreInstRate}`
             : "상한가+상위5 기준";
 
-        const avgStrength = sm.low52AvgStrengthScore !== undefined
+        const avgStrength = (sm.low52AvgStrengthScore !== undefined && sm.low52AvgStrengthScore !== null)
           ? Number(sm.low52AvgStrengthScore)
-          : calcAvg(samplePool, getLow52Strength);
-        const avgFProb = sm.upperAvgForeignProb !== undefined
+          : (calcAvg(upperList, getLow52Strength) ?? calcAvg(candList, getLow52Strength));
+        const avgFProb = (sm.upperAvgForeignProb !== undefined && sm.upperAvgForeignProb !== null)
           ? Number(sm.upperAvgForeignProb)
-          : calcAvg(samplePool, (x) => Number(x.foreignProbPct ?? 0));
-        const avgIProb = sm.upperAvgInstProb !== undefined
+          : (calcAvg(samplePool, (x) => x.foreignProbPct) ?? calcAvg(candList, (x) => x.foreignProbPct));
+        const avgIProb = (sm.upperAvgInstProb !== undefined && sm.upperAvgInstProb !== null)
           ? Number(sm.upperAvgInstProb)
-          : calcAvg(samplePool, (x) => Number(x.instProbPct ?? 0));
+          : (calcAvg(samplePool, (x) => x.instProbPct) ?? calcAvg(candList, (x) => x.instProbPct));
 
         document.getElementById("sumUpperStats").textContent =
           avgStrength !== null && Number.isFinite(avgStrength) ? avgStrength.toFixed(1) : "-";
         document.getElementById("sumUpperIntensity").textContent =
-          `10일 외 ${(avgFProb ?? 0).toFixed(1)} / 기 ${(avgIProb ?? 0).toFixed(1)}`;
+          `10일 외 ${(avgFProb ?? 0).toFixed(1)}% / 기 ${(avgIProb ?? 0).toFixed(1)}%`;
         render();
       } catch (e) {
         document.getElementById("tableBody").innerHTML = `
