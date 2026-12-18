@@ -1,8 +1,9 @@
+import concurrent.futures
 import json
 import os
 import re
 import time
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 import pandas as pd
 import requests
@@ -13,6 +14,9 @@ HEADERS = {
     "Referer": "https://m.stock.naver.com/",
     "Accept": "application/json, text/plain, */*",
 }
+
+MAX_WORKERS = 12
+TREND_PAGE_SIZE = 20  # 최근 20거래일(약 1개월)
 
 
 def _to_float(value, default: float = 0.0) -> float:
@@ -91,8 +95,7 @@ def _fetch_market_json(market_code: str, market_label: str) -> List[dict]:
         try:
             res = session.get(url, timeout=15)
             res.raise_for_status()
-            text = res.text.lstrip()
-            if text.startswith("<"):
+            if res.text.lstrip().startswith("<"):
                 print(f"[WARN] {market_code} page={page}: HTML response received, stop API loop.")
                 break
             payload = res.json()
@@ -142,9 +145,80 @@ def _fetch_market_json(market_code: str, market_label: str) -> List[dict]:
         if added < page_size:
             break
         page += 1
-        time.sleep(0.15)
+        time.sleep(0.1)
 
     return rows
+
+
+def _calc_streak_and_net(values: List[float]) -> Tuple[int, float]:
+    """
+    values: 최신 거래일이 인덱스 0인 순매수 수량 리스트.
+    반환: (연속 순매수 일수, 연속 구간 누적 수량)
+    """
+    streak = 0
+    net_sum = 0.0
+    for v in values:
+        if v > 0:
+            streak += 1
+            net_sum += v
+        else:
+            break
+    if streak == 0:
+        # 연속 매수가 아니면 최근 5거래일 합계로 방향 표시
+        net_sum = sum(values[:5])
+    return streak, net_sum
+
+
+def _fetch_stock_trend(code: str) -> dict:
+    """
+    네이버 모바일 수급/시세 API에서 최근 20거래일 종가(sparkline)와
+    외국인/기관/개인 순매수 수량·연속일수를 가져옵니다.
+    """
+    url = f"https://m.stock.naver.com/api/stock/{code}/trend?page=1&pageSize={TREND_PAGE_SIZE}"
+    try:
+        res = requests.get(url, headers=HEADERS, timeout=10)
+        if res.status_code != 200 or res.text.lstrip().startswith("<"):
+            return {}
+        data = res.json()
+    except Exception:
+        return {}
+
+    if not isinstance(data, list) or not data:
+        return {}
+
+    closes: List[float] = []
+    f_vals: List[float] = []
+    i_vals: List[float] = []
+    p_vals: List[float] = []
+
+    for row in data:
+        if not isinstance(row, dict):
+            continue
+        close_p = _to_float(row.get("closePrice") or row.get("close"))
+        if close_p > 0:
+            closes.append(close_p)
+        f_vals.append(_to_float(row.get("foreignerPureBuyQuant") or row.get("foreignNet")))
+        i_vals.append(_to_float(row.get("organPureBuyQuant") or row.get("instNet")))
+        p_vals.append(_to_float(row.get("individualPureBuyQuant") or row.get("indivNet")))
+
+    closes.reverse()  # 과거 -> 최신 순으로 정렬
+
+    f_streak, f_net = _calc_streak_and_net(f_vals)
+    i_streak, i_net = _calc_streak_and_net(i_vals)
+    p_streak, p_net = _calc_streak_and_net(p_vals)
+
+    return {
+        "sparkline": closes,
+        "foreignStreak": f_streak,
+        "instStreak": i_streak,
+        "indivStreak": p_streak,
+        "foreign5d": sum(f_vals[:5]),
+        "inst5d": sum(i_vals[:5]),
+        "indiv5d": sum(p_vals[:5]),
+        "foreignNet": f_net,
+        "instNet": i_net,
+        "indivNet": p_net,
+    }
 
 
 def main() -> None:
@@ -155,42 +229,13 @@ def main() -> None:
     kosdaq = _fetch_market_json("KOSDAQ", "코스닥")
     combined = kospi + kosdaq
 
-    stocks = []
-    if combined:
-        for idx, item in enumerate(combined, start=1):
-            code = item["code"]
-            extra = enrich.get(code, {})
-            stocks.append(
-                {
-                    "rank": idx,
-                    "code": code,
-                    "name": item["name"],
-                    "market": item["market"],
-                    "marketCode": item["marketCode"],
-                    "price": item["price"],
-                    "diff": item["diff"],
-                    "changePct": item["changePct"],
-                    "marketValue": item["marketValue"],
-                    "foreignStreak": int(extra.get("foreignStreak", 0) or 0),
-                    "instStreak": int(extra.get("instStreak", 0) or 0),
-                    "indivStreak": 0,
-                    "foreign5d": 0.0,
-                    "inst5d": 0.0,
-                    "indiv5d": 0.0,
-                    "foreignNet": 0.0,
-                    "instNet": 0.0,
-                    "indivNet": 0.0,
-                    "sparkline": extra.get("sparkline", []),
-                    "scanned": True,
-                }
-            )
-    else:
-        for idx, (code, extra) in enumerate(enrich.items(), start=1):
+    if not combined:
+        print("[WARN] marketValue API empty; falling back to existing 52W JSONs.")
+        for code, extra in enrich.items():
             mkt_raw = str(extra.get("market", "KOSPI")).upper()
             is_kq = "KQ" in mkt_raw or "코스닥" in mkt_raw or "KOSDAQ" in mkt_raw
-            stocks.append(
+            combined.append(
                 {
-                    "rank": idx,
                     "code": code,
                     "name": extra.get("name", ""),
                     "market": "코스닥" if is_kq else "코스피",
@@ -199,19 +244,59 @@ def main() -> None:
                     "diff": 0.0,
                     "changePct": extra.get("changePct", 0.0),
                     "marketValue": 0.0,
-                    "foreignStreak": int(extra.get("foreignStreak", 0) or 0),
-                    "instStreak": int(extra.get("instStreak", 0) or 0),
-                    "indivStreak": 0,
-                    "foreign5d": 0.0,
-                    "inst5d": 0.0,
-                    "indiv5d": 0.0,
-                    "foreignNet": 0.0,
-                    "instNet": 0.0,
-                    "indivNet": 0.0,
-                    "sparkline": extra.get("sparkline", []),
-                    "scanned": True,
                 }
             )
+
+    print(f"Fetching trend (sparkline + investor flow) for {len(combined)} stocks...")
+    trend_map: Dict[str, dict] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        future_to_code = {executor.submit(_fetch_stock_trend, item["code"]): item["code"] for item in combined}
+        done_cnt = 0
+        for future in concurrent.futures.as_completed(future_to_code):
+            code = future_to_code[future]
+            done_cnt += 1
+            try:
+                trend_map[code] = future.result() or {}
+            except Exception:
+                trend_map[code] = {}
+            if done_cnt % 500 == 0:
+                print(f"  progress: {done_cnt}/{len(combined)}")
+
+    stocks = []
+    for idx, item in enumerate(combined, start=1):
+        code = item["code"]
+        extra = enrich.get(code, {})
+        tr = trend_map.get(code, {})
+
+        sparkline = tr.get("sparkline") or extra.get("sparkline") or []
+        f_streak = int(tr.get("foreignStreak", extra.get("foreignStreak", 0)) or 0)
+        i_streak = int(tr.get("instStreak", extra.get("instStreak", 0)) or 0)
+        p_streak = int(tr.get("indivStreak", 0) or 0)
+
+        stocks.append(
+            {
+                "rank": idx,
+                "code": code,
+                "name": item["name"],
+                "market": item["market"],
+                "marketCode": item["marketCode"],
+                "price": item["price"],
+                "diff": item["diff"],
+                "changePct": item["changePct"],
+                "marketValue": item["marketValue"],
+                "foreignStreak": f_streak,
+                "instStreak": i_streak,
+                "indivStreak": p_streak,
+                "foreign5d": float(tr.get("foreign5d", 0.0) or 0.0),
+                "inst5d": float(tr.get("inst5d", 0.0) or 0.0),
+                "indiv5d": float(tr.get("indiv5d", 0.0) or 0.0),
+                "foreignNet": float(tr.get("foreignNet", 0.0) or 0.0),
+                "instNet": float(tr.get("instNet", 0.0) or 0.0),
+                "indivNet": float(tr.get("indivNet", 0.0) or 0.0),
+                "sparkline": sparkline,
+                "scanned": True,
+            }
+        )
 
     payload = {
         "updatedAt": pd.Timestamp.now(tz="Asia/Seoul").strftime("%Y-%m-%d %H:%M:%S KST"),
@@ -222,7 +307,9 @@ def main() -> None:
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False)
 
-    print(f"Saved {len(stocks)} stocks -> {OUTPUT_PATH}")
+    has_chart = sum(1 for s in stocks if len(s["sparkline"]) >= 2)
+    has_flow = sum(1 for s in stocks if s["foreignNet"] != 0 or s["instNet"] != 0)
+    print(f"Saved {len(stocks)} stocks (charts: {has_chart}, flow: {has_flow}) -> {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":
