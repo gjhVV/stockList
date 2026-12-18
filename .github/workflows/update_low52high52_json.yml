@@ -27,9 +27,8 @@ jobs:
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then
             pip install -r requirements.txt
-          else
-            pip install requests pandas
           fi
+          pip install requests pandas lxml beautifulsoup4
 
       - name: Ensure data directory exists
         run: mkdir -p data
@@ -40,27 +39,24 @@ jobs:
       - name: Run 52W high backtest script
         run: python scripts/build_high52_json.py
 
-      - name: Export latest flow JSON
-        run: python export_to_stocklist.py
+      - name: Fetch all KOSPI/KOSDAQ stocks into latest_flow.json
+        run: python scripts/fetch_all_stocks_flow.py
 
       - name: Verify latest_flow.json output
         run: |
           ls -lh data/
-          python -c "import json, os; p='data/latest_flow.json'; print(p, os.path.exists(p)); d=json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}; print('count:', d.get('count'))"
+          python -c "import json; d=json.load(open('data/latest_flow.json', encoding='utf-8')); print('count:', d.get('count'), 'updatedAt:', d.get('updatedAt'))"
 
       - name: Commit and push updated JSON files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add -f data/low52_signals.json data/high52_backtest.json
-          if [ -f data/latest_flow.json ]; then
-            git add -f data/latest_flow.json
-          fi
+          git add -f data/latest_flow.json data/low52_signals.json data/high52_backtest.json
 
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: update flow, low52, and high52 JSON [skip ci]"
+            git commit -m "chore: update all stocks flow, low52, and high52 JSON [skip ci]"
             git push
           fi
