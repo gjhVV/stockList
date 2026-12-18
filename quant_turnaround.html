@@ -291,7 +291,20 @@
     }
     function renderBacktest(statusNote = "") {
       const snaps = loadLocalSnapshots(), tbody = document.getElementById("backtestBody");
-      if (!snaps.length) { tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">저장된 스냅샷이 없습니다.</td></tr>`; return; }
+      if (!snaps.length) {
+        document.getElementById("sumWinRate").textContent = "-";
+        document.getElementById("sumSnapshotMeta").textContent = statusNote || "로컬 스냅샷 없음";
+        document.getElementById("cmpNewRet").textContent = "-";
+        document.getElementById("cmpLegacyRet").textContent = "-";
+        document.getElementById("cmpAlpha").textContent = "-";
+        document.getElementById("prox15Stat").textContent = "-";
+        document.getElementById("prox25Stat").textContent = "-";
+        document.getElementById("proxAllStat").textContent = "-";
+        document.getElementById("horizonShortStat").textContent = "-";
+        document.getElementById("horizonMidStat").textContent = "-";
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">저장된 스냅샷이 없습니다.</td></tr>`;
+        return;
+      }
       const newStat = calcGroupStats(snaps, "newItems"), legStat = calcGroupStats(snaps, "legacyItems"), benchRet = calcBenchmarkRet(snaps);
       const alphaVsLegacy = newStat.avgRet - legStat.avgRet, activeStat = logView === "new" ? newStat : legStat;
       const fmtBucket = (b) => b.count ? `승률 ${b.winRate.toFixed(1)}% · 평균 ${b.avgRet >= 0 ? "+" : ""}${b.avgRet.toFixed(2)}%` : "-";
@@ -313,7 +326,29 @@
       const viewRows = horizonFilter === "ALL" ? activeStat.rows : activeStat.rows.filter((r) => r.horizon === horizonFilter);
       tbody.innerHTML = viewRows.map((r) => `<tr class="hover:bg-slate-50"><td class="py-2.5 px-3 text-xs text-slate-500">${r.date}</td><td class="py-2.5 px-3 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${r.horizon === "SHORT" ? "bg-amber-50 text-amber-700" : "bg-indigo-50 text-indigo-700"}">${r.horizon === "SHORT" ? "단기" : "중기"} ${r.elapsed}d</span></td><td class="py-2.5 px-3 font-bold text-slate-900">${r.name} <span class="text-[11px] text-slate-400 font-normal">${r.code}</span></td><td class="py-2.5 px-3 text-right">${num(r.entryPrice).toLocaleString()}</td><td class="py-2.5 px-3 text-right font-semibold">${num(r.cur).toLocaleString()}</td><td class="py-2.5 px-3 text-right font-bold ${r.ret >= 0 ? "text-rose-600" : "text-blue-600"}">${r.ret > 0 ? "+" : ""}${r.ret.toFixed(2)}%</td><td class="py-2.5 px-3 text-center font-bold">${num(r.score).toFixed(1)}</td><td class="py-2.5 px-3 text-center">${r.ret > 0 ? "수익" : r.ret < 0 ? "손실" : "보합"}</td></tr>`).join("");
     }
-    async function loadGithubSnapshots() { try { const res = await fetch(`./data/quant_snapshots.json?t=${Date.now()}`, { cache: "no-store" }); if (!res.ok) return null; const json = await res.json(); return Array.isArray(json?.snapshots) ? json.snapshots : null; } catch (_) { return null; } }
+    function snapshotContentSig(snap) {
+      const pick = (arr = []) => arr.map((x) => `${x.code}:${x.entryPrice}:${x.score}`).join("|");
+      return `${pick(snap?.newItems)}||${pick(snap?.legacyItems)}`;
+    }
+    async function loadGithubSnapshots() {
+      try {
+        const res = await fetch(`./data/quant_snapshots.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return null;
+        const json = await res.json();
+        const raw = Array.isArray(json?.snapshots) ? json.snapshots : null;
+        if (!raw) return null;
+        const seenDates = new Set(), seenSigs = new Set(), deduped = [];
+        for (const snap of raw) {
+          const d = String(snap?.date || "");
+          const sig = snapshotContentSig(snap);
+          if ((d && seenDates.has(d)) || (sig && seenSigs.has(sig))) continue;
+          if (d) seenDates.add(d);
+          if (sig) seenSigs.add(sig);
+          deduped.push(snap);
+        }
+        return deduped;
+      } catch (_) { return null; }
+    }
     async function load() {
       try {
         const res = await fetch(`./data/low52_signals.json?t=${Date.now()}`, { cache: "no-store" });
@@ -331,12 +366,17 @@
         allItems = Array.from(map.values());
         renderScreener();
         const ghSnaps = await loadGithubSnapshots();
-        if (ghSnaps?.length) { localStorage.setItem(SNAP_KEY, JSON.stringify(ghSnaps)); renderBacktest(`GitHub 동기화 (${ghSnaps.length}일치)`); }
-        else { const savedAuto = saveSnapshotNow(lastLoadedMetaTag, true, false); renderBacktest(savedAuto ? "로컬 스냅샷 자동 저장됨" : ""); }
+        if (ghSnaps?.length) {
+          localStorage.setItem(SNAP_KEY, JSON.stringify(ghSnaps));
+          renderBacktest(`GitHub 동기화 (${ghSnaps.length}일치)`);
+        } else {
+          localStorage.removeItem(SNAP_KEY);
+          renderBacktest("GitHub 스냅샷 없음");
+        }
       } catch (e) { document.getElementById("tableBody").innerHTML = `<tr><td colspan="8" class="py-12 text-center text-rose-500">${e.message}</td></tr>`; }
     }
     document.getElementById("saveSnapBtn").addEventListener("click", () => { if (!saveSnapshotNow(lastLoadedMetaTag || new Date().toISOString().slice(0, 10), false, true)) return alert("저장할 후보 종목이 없습니다."); renderBacktest("로컬 수동 갱신 완료"); });
-    document.getElementById("clearSnapBtn").addEventListener("click", () => { localStorage.removeItem(SNAP_KEY); localStorage.removeItem(AUTO_SNAP_META_KEY); renderBacktest(); });
+    document.getElementById("clearSnapBtn").addEventListener("click", () => { localStorage.removeItem(SNAP_KEY); localStorage.removeItem(AUTO_SNAP_META_KEY); renderBacktest("로컬 캐시 초기화됨"); });
     document.querySelectorAll(".hz-btn").forEach((btn) => btn.addEventListener("click", () => { horizonFilter = btn.dataset.horizon; document.querySelectorAll(".hz-btn").forEach((b) => b.className = b.dataset.horizon === horizonFilter ? "hz-btn px-2 py-1 rounded-md font-bold bg-slate-900 text-white" : "hz-btn px-2 py-1 rounded-md font-medium text-slate-600"); renderBacktest(); }));
     document.getElementById("logNewBtn").addEventListener("click", (e) => { logView = "new"; e.target.className = "px-2.5 py-1 rounded-md font-bold bg-white text-slate-900 shadow-2xs"; document.getElementById("logLegacyBtn").className = "px-2.5 py-1 rounded-md font-medium text-slate-600"; renderBacktest(); });
     document.getElementById("logLegacyBtn").addEventListener("click", (e) => { logView = "legacy"; e.target.className = "px-2.5 py-1 rounded-md font-bold bg-white text-slate-900 shadow-2xs"; document.getElementById("logNewBtn").className = "px-2.5 py-1 rounded-md font-medium text-slate-600"; renderBacktest(); });
