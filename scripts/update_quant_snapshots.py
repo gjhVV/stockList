@@ -77,8 +77,15 @@ def compute_new_score(s):
 def load_json(path, default):
     if not os.path.exists(path):
         return default
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            raw = f.read().strip()
+        if not raw:
+            return default
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else default
+    except (json.JSONDecodeError, OSError):
+        return default
 
 
 def parse_kst_date(updated_at, now_kst):
