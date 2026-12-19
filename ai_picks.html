@@ -52,21 +52,22 @@
         <button data-tab="gainerPicks" class="tab-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">상승 상위 반복</button>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[780px] text-[13px] tabular-nums">
+        <table class="w-full text-left border-collapse min-w-[880px] text-[13px] tabular-nums">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
               <th class="py-3 px-3 text-center w-12">#</th>
-              <th class="py-3 px-3 min-w-[210px]">종목명 · 미니차트</th>
-              <th class="py-3 px-3 text-center">구분</th>
-              <th class="py-3 px-3 text-right">현재가</th>
-              <th class="py-3 px-3 text-right">등락률</th>
-              <th class="py-3 px-3 text-right">고점 대비</th>
-              <th class="py-3 px-3 text-center">5일/10일 출현 (최고·상승)</th>
-              <th class="py-3 px-3 text-center">AI 점수</th>
+              <th class="py-3 px-3 min-w-[170px]">종목명</th>
+              <th class="py-3 px-3 text-center w-28">미니차트</th>
+              <th class="py-3 px-3 text-center w-28">구분</th>
+              <th class="py-3 px-3 text-right w-24">현재가</th>
+              <th class="py-3 px-3 text-right w-24">등락률</th>
+              <th class="py-3 px-3 text-right w-24">고점 대비</th>
+              <th class="py-3 px-3 text-center w-40">5일/10일 출현 (최고·상승)</th>
+              <th class="py-3 px-3 text-center w-20">AI 점수</th>
             </tr>
           </thead>
           <tbody id="picksBody" class="divide-y divide-slate-100">
-            <tr><td colspan="8" class="py-10 text-center text-slate-400">불러오는 중...</td></tr>
+            <tr><td colspan="9" class="py-10 text-center text-slate-400">불러오는 중...</td></tr>
           </tbody>
         </table>
       </div>
@@ -78,15 +79,32 @@
     const num = (v, f = 0) => (Number.isFinite(Number(v)) ? Number(v) : f);
 
     function buildMiniChart(r) {
-      const series = Array.isArray(r.sparkline) ? r.sparkline.map((v) => num(v, 0)).filter((v) => v > 0) : [];
-      if (series.length < 2) return `<div class="text-[10px] text-slate-400 mt-0.5">차트 없음</div>`;
-      const w = 104, h = 20;
+      const series = Array.isArray(r.sparkline)
+        ? r.sparkline.map((v) => num(v, 0)).filter((v) => v > 0)
+        : [];
+      if (series.length < 2) {
+        return `<span class="text-xs text-slate-400">-</span>`;
+      }
+      const w = 88, h = 22;
       const min = Math.min(...series), max = Math.max(...series);
       const span = max - min || 1;
-      const isUp = series[series.length - 1] >= series[0];
+      const retPct = ((series[series.length - 1] - series[0]) / series[0]) * 100;
+      const isUp = retPct >= 0;
       const stroke = isUp ? "#e11d48" : "#2563eb";
-      const pts = series.map((v, i) => `${((i / (series.length - 1)) * w).toFixed(1)},${(h - 2 - ((v - min) / span) * (h - 4)).toFixed(1)}`).join(" ");
-      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="mt-1 overflow-visible"><polyline fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}" /></svg>`;
+      const fill = isUp ? "rgba(225,29,72,0.12)" : "rgba(37,99,235,0.12)";
+      const pts = series.map((v, i) => {
+        const x = ((i / (series.length - 1)) * w).toFixed(1);
+        const y = (h - 2 - ((v - min) / span) * (h - 4)).toFixed(1);
+        return `${x},${y}`;
+      });
+      return `
+        <div class="inline-flex flex-col items-center">
+          <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="overflow-visible">
+            <polygon points="0,${h} ${pts.join(" ")} ${w},${h}" fill="${fill}" />
+            <polyline fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}" />
+          </svg>
+          <span class="text-[10px] font-semibold ${isUp ? "text-rose-600" : "text-blue-600"}">${isUp ? "+" : ""}${retPct.toFixed(1)}%</span>
+        </div>`;
     }
 
     function fmtPctFromHigh(r) {
@@ -101,7 +119,7 @@
       const list = (payload && payload[currentKey]) || [];
       const tbody = document.getElementById("picksBody");
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">표시할 종목이 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">표시할 종목이 없습니다.</td></tr>`;
         return;
       }
       tbody.innerHTML = list.map((r, i) => {
@@ -113,9 +131,9 @@
           <td class="py-2.5 px-3 text-center text-slate-500 font-bold">${i + 1}</td>
           <td class="py-2.5 px-3">
             <a href="https://m.stock.naver.com/domestic/stock/${r.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700">${r.name}</a>
-            <span class="text-xs text-slate-400">${r.code}</span>
-            ${buildMiniChart(r)}
+            <div class="text-xs text-slate-400">${r.code}</div>
           </td>
+          <td class="py-2.5 px-3 text-center">${buildMiniChart(r)}</td>
           <td class="py-2.5 px-3 text-center">${badge}</td>
           <td class="py-2.5 px-3 text-right font-semibold">${num(r.price).toLocaleString()}</td>
           <td class="py-2.5 px-3 text-right font-bold ${ch >= 0 ? "text-rose-600" : "text-blue-600"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</td>
@@ -143,7 +161,7 @@
         document.getElementById("metaOverlap").textContent = `${num(payload.counts?.overlap)}종목`;
         render();
       } catch (e) {
-        document.getElementById("picksBody").innerHTML = `<tr><td colspan="8" class="py-10 text-center text-rose-500">${e.message}</td></tr>`;
+        document.getElementById("picksBody").innerHTML = `<tr><td colspan="9" class="py-10 text-center text-rose-500">${e.message}</td></tr>`;
       }
     })();
   </script>
