@@ -35,9 +35,9 @@
     <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">성공군(52주 신고가) vs 대조군(저점 정체) 변별력 검증</h1>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">성공군(52주 신고가) vs 대조군(저점 정체) 변별력 &amp; 네이버 심층 수급 검증</h1>
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-            평탄 스파크라인(거래정지)·미성숙 구간(postDays &lt; 5)을 제거한 뒤, 저점 전·후·전환 지표 중 실제 차이가 나는 항목만 추려냅니다.
+            1단계에서 실제 변별력이 확인된 지표만 추려, 2단계 네이버 일별 매매동향(60거래일·실거래대금)으로 먼지 수급과 저유동성 종목을 걸러냅니다.
           </p>
         </div>
         <span id="sourceBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">로딩 중</span>
@@ -59,10 +59,10 @@
           <div id="kpiGrade" class="text-sm font-extrabold text-emerald-700 mt-1">-</div>
           <div id="kpiUpdated" class="text-[11px] text-slate-400 mt-0.5">-</div>
         </div>
-        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
-          <div class="text-xs text-slate-500">검증 조건 통과 저점 후보</div>
-          <div id="kpiCandidates" class="text-sm font-extrabold text-indigo-700 mt-1">-</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">저점+25% 내 성숙 표본</div>
+        <div class="bg-slate-50 rounded-xl border border-emerald-200 p-3">
+          <div class="text-xs text-emerald-700 font-semibold">네이버 심층 수급 통과</div>
+          <div id="kpiDeepPassed" class="text-sm font-extrabold text-emerald-800 mt-1">-</div>
+          <div id="kpiDeepMeta" class="text-[11px] text-slate-500 mt-0.5">실거래대금·먼지수급 필터</div>
         </div>
       </div>
     </section>
@@ -102,21 +102,55 @@
     </section>
 
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div>
-          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">검증 통과 조건 적용 — 현재 저점 후보</h2>
-          <p id="activeRulesText" class="text-[11px] text-slate-500 mt-0.5">상위 검증 지표 임계값을 만족하는 대조군(저점권) 종목을 추려 표시합니다.</p>
+      <div class="p-4 border-b border-slate-100 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <button data-picktab="deep" class="pick-tab-btn px-3 py-1.5 rounded-lg font-bold bg-emerald-700 text-white">
+              네이버 심층 수급 픽 <span id="deepTabCount" class="ml-1 opacity-90">(0)</span>
+            </button>
+            <button data-picktab="lab" class="pick-tab-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">
+              1차 가설 통과 후보 <span id="labTabCount" class="ml-1 opacity-80">(0)</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <label id="netBuyLabel" class="inline-flex items-center gap-1 text-slate-600 cursor-pointer">
+              <input id="netBuyOnlyChk" type="checkbox" class="rounded border-slate-300 text-emerald-600" />
+              <span>5일 합산 순매수(+)</span>
+            </label>
+            <label class="inline-flex items-center gap-1 text-slate-600 cursor-pointer">
+              <input id="divOnlyChk" type="checkbox" class="rounded border-slate-300 text-violet-600" />
+              <span>역행 수급만</span>
+            </label>
+            <input id="candSearch" type="search" placeholder="종목명/코드" class="px-2.5 py-1 rounded-lg border border-slate-200 outline-none focus:border-slate-900 w-36 sm:w-44" />
+          </div>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <label class="inline-flex items-center gap-1 text-slate-600 cursor-pointer">
-            <input id="divOnlyChk" type="checkbox" class="rounded border-slate-300 text-violet-600" />
-            <span>역행 수급만 (ret5d&lt;0 &amp; Δ&gt;0)</span>
-          </label>
-          <input id="candSearch" type="search" placeholder="종목명/코드" class="px-2.5 py-1 rounded-lg border border-slate-200 outline-none focus:border-slate-900 w-36 sm:w-44" />
-        </div>
+        <p id="activeRulesText" class="text-[11px] text-slate-500">검증 규칙 로딩 중...</p>
       </div>
 
-      <div class="overflow-x-auto">
+      <!-- 2단계: 네이버 심층 수급 검증 픽 테이블 -->
+      <div id="deepPanel" class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[1060px] text-[13px] tabular-nums">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
+              <th class="py-3 px-3 text-center w-12">#</th>
+              <th class="py-3 px-3 min-w-[150px]">종목명</th>
+              <th class="py-3 px-3 text-center w-28">미니차트</th>
+              <th class="py-3 px-3 text-right w-24">현재가</th>
+              <th class="py-3 px-3 text-right w-28">20일 평균대금<br/><span class="text-[10px] font-normal">60일 저점대비</span></th>
+              <th class="py-3 px-3 text-right w-36">5일 외인 / 기관<br/><span class="text-[10px] font-normal">실순매수(억)·실매수일</span></th>
+              <th class="py-3 px-3 text-right w-28">5일 합산(억)<br/><span class="text-[10px] font-normal">5일 수급강도</span></th>
+              <th class="py-3 px-3 text-left min-w-[200px]">심층 통과 조건 · Δ강도</th>
+              <th class="py-3 px-3 text-center w-24">심층 점수</th>
+            </tr>
+          </thead>
+          <tbody id="deepBody" class="divide-y divide-slate-100">
+            <tr><td colspan="9" class="py-10 text-center text-slate-400">심층 수급 데이터 확인 중...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 1단계: 가설 검증 통과 후보 테이블 -->
+      <div id="labPanel" class="hidden overflow-x-auto">
         <table class="w-full text-left border-collapse min-w-[940px] text-[13px] tabular-nums">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
@@ -141,7 +175,22 @@
   <script>
     const num = (v, f = 0) => (Number.isFinite(Number(v)) ? Number(v) : f);
     let report = null;
+    let deepData = null;
     let currentCohort = "overall";
+    let currentPickTab = "deep";
+
+    function fmtEok(v) {
+      const n = num(v, 0);
+      const sign = n > 0 ? "+" : "";
+      return `${sign}${n.toFixed(1)}억`;
+    }
+
+    function eokClass(v) {
+      const n = num(v, 0);
+      if (n > 0) return "text-rose-600 font-bold";
+      if (n < 0) return "text-blue-600 font-semibold";
+      return "text-slate-400";
+    }
 
     function buildMiniChart(sp) {
       const series = Array.isArray(sp) ? sp.map((v) => num(v, 0)).filter((v) => v > 0) : [];
@@ -209,7 +258,113 @@
       }).join("");
     }
 
-    function renderCandidates() {
+    function buildDailyFlowDetailHtml(flows) {
+      if (!Array.isArray(flows) || !flows.length) {
+        return `<div class="text-xs text-slate-400">일별 수급 상세 데이터가 없습니다.</div>`;
+      }
+      const cols = flows.slice().reverse().map((d) => {
+        const sumEok = num(d.foreignEok) + num(d.instEok);
+        return `
+          <div class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] min-w-[104px]">
+            <div class="text-slate-400 font-medium">${d.date.slice(5)} · ${num(d.close).toLocaleString()}</div>
+            <div class="flex justify-between mt-0.5"><span class="text-slate-500">외</span><span class="${eokClass(d.foreignEok)}">${fmtEok(d.foreignEok)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">기</span><span class="${eokClass(d.instEok)}">${fmtEok(d.instEok)}</span></div>
+            <div class="flex justify-between border-t border-slate-100 mt-0.5 pt-0.5"><span class="text-slate-600 font-semibold">합</span><span class="${eokClass(sumEok)}">${fmtEok(sumEok)}</span></div>
+          </div>`;
+      }).join("");
+      return `<div class="flex gap-2 overflow-x-auto pb-1">${cols}</div>`;
+    }
+
+    function renderDeepPicks() {
+      const tbody = document.getElementById("deepBody");
+      if (!deepData || !Array.isArray(deepData.picks)) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-12 text-center text-slate-400"><code>data/deep_flow_picks.json</code>이 아직 생성되지 않았습니다. GitHub Actions(<strong>Update low52high52 JSON</strong>)를 실행하면 네이버 60거래일 실수급 검증 결과가 표시됩니다.</td></tr>`;
+        return;
+      }
+
+      const q = document.getElementById("candSearch").value.trim().toLowerCase();
+      const divOnly = document.getElementById("divOnlyChk").checked;
+      const netBuyOnly = document.getElementById("netBuyOnlyChk").checked;
+
+      const rows = deepData.picks.filter((r) => {
+        const netSum = num(r.recent5dForeignEok) + num(r.recent5dInstEok);
+        if (divOnly && !r.isDivergence) return false;
+        if (netBuyOnly && netSum <= 0) return false;
+        if (q && !String(r.name || "").toLowerCase().includes(q) && !String(r.code || "").includes(q)) return false;
+        return true;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">필터 조건에 맞는 심층 수급 종목이 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, i) => {
+        const ch = num(r.changePct);
+        const fEok = num(r.recent5dForeignEok);
+        const iEok = num(r.recent5dInstEok);
+        const sumEok = fEok + iEok;
+        const fDays = num(r.recent5dRealBuyDays?.foreign);
+        const iDays = num(r.recent5dRealBuyDays?.inst);
+        const dInt = num(r.verifiedMetrics?.deltaDualIntensity);
+        const divTag = r.isDivergence ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">역행</span>` : "";
+        const rules = (r.matchedActiveRules || []).map((t) => `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold">${t}</span>`).join(" ");
+        const detailId = `deep-detail-${r.code}-${i}`;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 text-center text-slate-500 font-bold">${i + 1}</td>
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-1 flex-wrap">
+                <a href="https://m.stock.naver.com/domestic/stock/${r.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700">${r.name}</a>
+                ${divTag}
+                <button type="button" data-toggle="${detailId}" class="toggle-detail-btn px-1.5 py-0.5 rounded border border-slate-200 bg-white hover:bg-slate-100 text-[10px] text-slate-600 font-semibold">일별</button>
+              </div>
+              <div class="text-xs text-slate-400">${r.market || ""} · ${r.code}</div>
+            </td>
+            <td class="py-2.5 px-3 text-center">${buildMiniChart(r.sparkline)}</td>
+            <td class="py-2.5 px-3 text-right">
+              <div class="font-semibold">${num(r.price).toLocaleString()}</div>
+              <div class="text-xs font-bold ${ch >= 0 ? "text-rose-600" : "text-blue-600"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</div>
+            </td>
+            <td class="py-2.5 px-3 text-right text-xs">
+              <div class="font-bold text-slate-800">${num(r.avgTradingValue20dEok).toFixed(1)}억</div>
+              <div class="text-slate-500">저점 +${num(r.pctFromLow60d).toFixed(1)}%</div>
+            </td>
+            <td class="py-2.5 px-3 text-right text-xs">
+              <div><span class="text-slate-400 mr-1">외</span><span class="${eokClass(fEok)}">${fmtEok(fEok)}</span> <span class="text-[10px] text-slate-400">(${fDays}일)</span></div>
+              <div><span class="text-slate-400 mr-1">기</span><span class="${eokClass(iEok)}">${fmtEok(iEok)}</span> <span class="text-[10px] text-slate-400">(${iDays}일)</span></div>
+            </td>
+            <td class="py-2.5 px-3 text-right">
+              <div class="${eokClass(sumEok)}">${fmtEok(sumEok)}</div>
+              <div class="text-[11px] text-slate-500">강도 ${num(r.recent5dDualIntensity) >= 0 ? "+" : ""}${num(r.recent5dDualIntensity).toFixed(1)}%</div>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="flex flex-wrap gap-1 mb-1">${rules || `<span class="text-[11px] text-slate-400">유동성·실수급 통과</span>`}</div>
+              <div class="text-[11px] ${dInt >= 0 ? "text-emerald-700 font-semibold" : "text-slate-400"}">변곡 Δ강도 ${dInt >= 0 ? "+" : ""}${dInt.toFixed(1)} · 저점일 ${r.low60dDate || "-"}</div>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-700 text-white">${num(r.deepScore).toFixed(1)}</span>
+              <div class="text-[10px] text-slate-400 mt-0.5">${num(r.passCount)}/${num(r.ruleCount)} 통과</div>
+            </td>
+          </tr>
+          <tr id="${detailId}" class="hidden bg-slate-50/90">
+            <td colspan="9" class="px-4 py-3">
+              <div class="text-[11px] font-bold text-slate-600 mb-1.5">최근 10거래일 네이버 실순매수 추이 (억원, 최신순)</div>
+              ${buildDailyFlowDetailHtml(r.recentDailyFlows)}
+            </td>
+          </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll(".toggle-detail-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const rowEl = document.getElementById(btn.dataset.toggle);
+          if (rowEl) rowEl.classList.toggle("hidden");
+        });
+      });
+    }
+
+    function renderLabCandidates() {
       const q = document.getElementById("candSearch").value.trim().toLowerCase();
       const divOnly = document.getElementById("divOnlyChk").checked;
       const rows = (report?.matchedCandidates || []).filter((r) => {
@@ -257,6 +412,23 @@
       }).join("");
     }
 
+    function switchPickTab(tab) {
+      currentPickTab = tab;
+      document.getElementById("deepPanel").classList.toggle("hidden", tab !== "deep");
+      document.getElementById("labPanel").classList.toggle("hidden", tab !== "lab");
+      document.getElementById("netBuyLabel").classList.toggle("hidden", tab !== "deep");
+      document.querySelectorAll(".pick-tab-btn").forEach((b) => {
+        const active = b.dataset.picktab === tab;
+        b.className = active
+          ? (tab === "deep"
+            ? "pick-tab-btn px-3 py-1.5 rounded-lg font-bold bg-emerald-700 text-white"
+            : "pick-tab-btn px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-white")
+          : "pick-tab-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700";
+      });
+      if (tab === "deep") renderDeepPicks();
+      else renderLabCandidates();
+    }
+
     function applyReport(data, sourceLabel) {
       report = data;
       document.getElementById("sourceBadge").textContent = sourceLabel;
@@ -271,16 +443,26 @@
       const gradeMap = { VALIDATED: "유효 변별력 확인", WEAK_SIGNAL: "보조 신호 수준", NO_CLEAR_EDGE: "변별력 미흡" };
       document.getElementById("kpiGrade").textContent = gradeMap[data.signalGrade] || data.signalGrade || "-";
       document.getElementById("kpiUpdated").textContent = data.updatedAt || "-";
-      document.getElementById("kpiCandidates").textContent = `${num(c.matchedCandidates)}종목`;
+      document.getElementById("labTabCount").textContent = `(${num(c.matchedCandidates)})`;
 
       const rules = (data.activeRules || []).map((r) => `${r.label}(${r.direction === "higher" ? "≥" : "≤"}${r.threshold}, AUC ${r.auc})`).join(" / ");
       document.getElementById("activeRulesText").textContent = rules ? `적용 검증 규칙: ${rules}` : "검증 규칙 없음";
 
       renderMetrics();
-      renderCandidates();
+      renderLabCandidates();
     }
 
-    // 리포트 JSON 미생성 시 브라우저 즉시 계산 폴백
+    function applyDeepData(data) {
+      deepData = data;
+      const c = data?.counts || {};
+      const passed = Array.isArray(data?.picks) ? data.picks.length : 0;
+      document.getElementById("deepTabCount").textContent = `(${passed})`;
+      document.getElementById("kpiDeepPassed").textContent = `${passed}종목 / ${num(c.crawled)}수집`;
+      document.getElementById("kpiDeepMeta").textContent =
+        `제외: 저유동 ${num(c.low_liquidity)} · 정지 ${num(c.halted_or_zero_vol)} · 20일대금≥${num(data?.filters?.minAvgValue20dEok, 5)}억`;
+      renderDeepPicks();
+    }
+
     function computeClientFallback(highBt, lowSig) {
       const METRICS = [
         ["preForeignRate", "저점 전 외인 매수비율(%)", "pre"],
@@ -419,23 +601,47 @@
       });
       renderMetrics();
     }));
-    document.getElementById("candSearch").addEventListener("input", renderCandidates);
-    document.getElementById("divOnlyChk").addEventListener("change", renderCandidates);
+
+    document.querySelectorAll(".pick-tab-btn").forEach((btn) => btn.addEventListener("click", () => {
+      switchPickTab(btn.dataset.picktab);
+    }));
+
+    ["candSearch", "divOnlyChk", "netBuyOnlyChk"].forEach((id) => {
+      const ev = id === "candSearch" ? "input" : "change";
+      document.getElementById(id).addEventListener(ev, () => {
+        if (currentPickTab === "deep") renderDeepPicks();
+        else renderLabCandidates();
+      });
+    });
 
     (async () => {
       try {
-        const res = await fetch(`./data/low52_hypothesis_report.json?t=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) {
-          applyReport(await res.json(), "low52_hypothesis_report.json");
-          return;
-        }
-        const [hRes, lRes] = await Promise.all([
-          fetch(`./data/high52_backtest.json?t=${Date.now()}`, { cache: "no-store" }),
-          fetch(`./data/low52_signals.json?t=${Date.now()}`, { cache: "no-store" }),
+        const [repRes, deepRes] = await Promise.all([
+          fetch(`./data/low52_hypothesis_report.json?t=${Date.now()}`, { cache: "no-store" }),
+          fetch(`./data/deep_flow_picks.json?t=${Date.now()}`, { cache: "no-store" }),
         ]);
-        const highBt = hRes.ok ? await hRes.json() : {};
-        const lowSig = lRes.ok ? await lRes.json() : {};
-        applyReport(computeClientFallback(highBt, lowSig), "브라우저 실시간 검증");
+
+        if (repRes.ok) {
+          applyReport(await repRes.json(), "low52_hypothesis_report.json");
+        } else {
+          const [hRes, lRes] = await Promise.all([
+            fetch(`./data/high52_backtest.json?t=${Date.now()}`, { cache: "no-store" }),
+            fetch(`./data/low52_signals.json?t=${Date.now()}`, { cache: "no-store" }),
+          ]);
+          const highBt = hRes.ok ? await hRes.json() : {};
+          const lowSig = lRes.ok ? await lRes.json() : {};
+          applyReport(computeClientFallback(highBt, lowSig), "브라우저 실시간 검증");
+        }
+
+        if (deepRes.ok) {
+          const dJson = await deepRes.json();
+          applyDeepData(dJson);
+          switchPickTab((dJson.picks || []).length ? "deep" : "lab");
+        } else {
+          document.getElementById("kpiDeepPassed").textContent = "미생성 (Actions 실행 필요)";
+          renderDeepPicks();
+          switchPickTab("lab");
+        }
       } catch (e) {
         document.getElementById("metricsBody").innerHTML = `<tr><td colspan="9" class="py-10 text-center text-rose-500">${e.message}</td></tr>`;
       }
@@ -443,4 +649,3 @@
   </script>
 </body>
 </html>
-
