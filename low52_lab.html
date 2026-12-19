@@ -1,1 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>페이증권 | 저점 전후 수급 가설 검증실</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: #f4f6f8;
+      color: #1e293b;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-md bg-violet-700 text-white font-black text-sm flex items-center justify-center">L</span>
+        <span class="font-bold text-slate-900">저점 전후 수급 가설 검증실</span>
+      </div>
+      <div class="flex items-center gap-2 text-xs flex-wrap">
+        <a href="./index.html" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50">연속 순매수</a>
+        <a href="./ai_picks.html" class="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 font-semibold hover:bg-emerald-100">AI 모멘텀 픽</a>
+        <a href="./low52_scanner.html" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50">52주 저점</a>
+        <a href="./high52_analysis.html" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50">52주 최고가</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5 flex-1">
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">성공군(52주 신고가) vs 대조군(저점 정체) 변별력 검증</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            평탄 스파크라인(거래정지)·미성숙 구간(postDays &lt; 5)을 제거한 뒤, 저점 전·후·전환 지표 중 실제 차이가 나는 항목만 추려냅니다.
+          </p>
+        </div>
+        <span id="sourceBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">로딩 중</span>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-center tabular-nums">
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+          <div class="text-xs text-slate-500">성공군 / 대조군 (유효)</div>
+          <div id="kpiSamples" class="text-sm font-extrabold text-slate-900 mt-1">-</div>
+          <div id="kpiDropped" class="text-[11px] text-slate-400 mt-0.5">-</div>
+        </div>
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+          <div class="text-xs text-slate-500">최고 변별 지표</div>
+          <div id="kpiTopMetric" class="text-xs font-extrabold text-violet-700 mt-1">-</div>
+          <div id="kpiTopAuc" class="text-[11px] text-slate-500 mt-0.5">-</div>
+        </div>
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+          <div class="text-xs text-slate-500">신호 판정 등급</div>
+          <div id="kpiGrade" class="text-sm font-extrabold text-emerald-700 mt-1">-</div>
+          <div id="kpiUpdated" class="text-[11px] text-slate-400 mt-0.5">-</div>
+        </div>
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+          <div class="text-xs text-slate-500">검증 조건 통과 저점 후보</div>
+          <div id="kpiCandidates" class="text-sm font-extrabold text-indigo-700 mt-1">-</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">저점+25% 내 성숙 표본</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap gap-2">
+          <button data-cohort="overall" class="cohort-btn px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-white">전체 성공군 vs 대조군</button>
+          <button data-cohort="short" class="cohort-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">단기 급등형 (≤40일)</button>
+          <button data-cohort="mid" class="cohort-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">중기 추세형 (≥60일)</button>
+        </div>
+        <div class="text-[11px] text-slate-500">
+          판정: <strong class="text-emerald-700">채택</strong>(AUC≥0.65 &amp; |d|≥0.35) · <strong class="text-amber-700">보조</strong>(AUC≥0.58) · <strong class="text-slate-500">기각</strong>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[920px] text-[13px] tabular-nums">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
+              <th class="py-3 px-3 w-20 text-center">구간</th>
+              <th class="py-3 px-3 min-w-[190px]">지표명</th>
+              <th class="py-3 px-3 text-right">성공군 (평균/중앙)</th>
+              <th class="py-3 px-3 text-right">대조군 (평균/중앙)</th>
+              <th class="py-3 px-3 text-right">평균 차이</th>
+              <th class="py-3 px-3 text-right">Cohen's d</th>
+              <th class="py-3 px-3 text-center w-32">분리력 (AUC)</th>
+              <th class="py-3 px-3 text-center">최적 임계값 · 리프트</th>
+              <th class="py-3 px-3 text-center w-20">판정</th>
+            </tr>
+          </thead>
+          <tbody id="metricsBody" class="divide-y divide-slate-100">
+            <tr><td colspan="9" class="py-10 text-center text-slate-400">통계 검증 계산 중...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">검증 통과 조건 적용 — 현재 저점 후보</h2>
+          <p id="activeRulesText" class="text-[11px] text-slate-500 mt-0.5">상위 검증 지표 임계값을 만족하는 대조군(저점권) 종목을 추려 표시합니다.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="inline-flex items-center gap-1 text-slate-600 cursor-pointer">
+            <input id="divOnlyChk" type="checkbox" class="rounded border-slate-300 text-violet-600" />
+            <span>역행 수급만 (ret5d&lt;0 &amp; Δ&gt;0)</span>
+          </label>
+          <input id="candSearch" type="search" placeholder="종목명/코드" class="px-2.5 py-1 rounded-lg border border-slate-200 outline-none focus:border-slate-900 w-36 sm:w-44" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[940px] text-[13px] tabular-nums">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
+              <th class="py-3 px-3 text-center w-12">#</th>
+              <th class="py-3 px-3 min-w-[150px]">종목명</th>
+              <th class="py-3 px-3 text-center w-28">미니차트</th>
+              <th class="py-3 px-3 text-right w-24">현재가</th>
+              <th class="py-3 px-3 text-right w-24">저점 대비</th>
+              <th class="py-3 px-3 text-right w-28">전→후 강도 (Δ)</th>
+              <th class="py-3 px-3 text-left min-w-[220px]">통과 검증 조건</th>
+              <th class="py-3 px-3 text-center w-24">검증 점수</th>
+            </tr>
+          </thead>
+          <tbody id="candBody" class="divide-y divide-slate-100">
+            <tr><td colspan="8" class="py-10 text-center text-slate-400">후보 로딩 중...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const num = (v, f = 0) => (Number.isFinite(Number(v)) ? Number(v) : f);
+    let report = null;
+    let currentCohort = "overall";
+
+    function buildMiniChart(sp) {
+      const series = Array.isArray(sp) ? sp.map((v) => num(v, 0)).filter((v) => v > 0) : [];
+      if (series.length < 2) return `<span class="text-xs text-slate-400">-</span>`;
+      const w = 88, h = 22;
+      const min = Math.min(...series), max = Math.max(...series);
+      const span = max - min || 1;
+      const retPct = ((series[series.length - 1] - series[0]) / series[0]) * 100;
+      const isUp = retPct >= 0;
+      const stroke = isUp ? "#e11d48" : "#2563eb";
+      const fill = isUp ? "rgba(225,29,72,0.12)" : "rgba(37,99,235,0.12)";
+      const pts = series.map((v, i) => `${((i / (series.length - 1)) * w).toFixed(1)},${(h - 2 - ((v - min) / span) * (h - 4)).toFixed(1)}`);
+      return `
+        <div class="inline-flex flex-col items-center">
+          <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="overflow-visible">
+            <polygon points="0,${h} ${pts.join(" ")} ${w},${h}" fill="${fill}" />
+            <polyline fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}" />
+          </svg>
+          <span class="text-[10px] font-semibold ${isUp ? "text-rose-600" : "text-blue-600"}">${isUp ? "+" : ""}${retPct.toFixed(1)}%</span>
+        </div>`;
+    }
+
+    function phaseBadge(p) {
+      if (p === "pre") return `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-semibold">저점 전</span>`;
+      if (p === "post") return `<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-semibold">저점 후</span>`;
+      return `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold">전환(Δ)</span>`;
+    }
+
+    function verdictBadge(v) {
+      if (v === "ADOPT") return `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">채택</span>`;
+      if (v === "SUB") return `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">보조</span>`;
+      return `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-semibold">기각</span>`;
+    }
+
+    function renderMetrics() {
+      const list = (report?.cohorts?.[currentCohort]) || [];
+      const tbody = document.getElementById("metricsBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">해당 유형의 유효 표본이 부족합니다 (최소 성공군 3종목 이상 필요).</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((m) => {
+        const aucPct = Math.max(0, Math.min(100, (num(m.auc) - 0.5) * 200));
+        const sign = m.direction === "higher" ? "≥" : "≤";
+        const diffCls = m.meanDiff > 0 ? "text-rose-600 font-bold" : m.meanDiff < 0 ? "text-blue-600 font-bold" : "text-slate-500";
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 text-center">${phaseBadge(m.phase)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${m.label}</td>
+            <td class="py-2.5 px-3 text-right">${num(m.successMean).toFixed(1)} <span class="text-xs text-slate-400">/ ${num(m.successMedian).toFixed(1)}</span></td>
+            <td class="py-2.5 px-3 text-right">${num(m.controlMean).toFixed(1)} <span class="text-xs text-slate-400">/ ${num(m.controlMedian).toFixed(1)}</span></td>
+            <td class="py-2.5 px-3 text-right ${diffCls}">${m.meanDiff > 0 ? "+" : ""}${num(m.meanDiff).toFixed(1)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold">${m.cohenD > 0 ? "+" : ""}${num(m.cohenD).toFixed(2)}</td>
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-2 justify-center">
+                <div class="w-16 h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full ${m.auc >= 0.65 ? "bg-emerald-600" : m.auc >= 0.58 ? "bg-amber-500" : "bg-slate-400"}" style="width:${aucPct.toFixed(0)}%"></div>
+                </div>
+                <span class="font-bold text-xs">${num(m.auc).toFixed(3)}</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-center text-xs whitespace-nowrap">${m.threshold !== undefined ? `${sign} ${m.threshold} · Lift ${m.lift}x` : "-"}</td>
+            <td class="py-2.5 px-3 text-center">${verdictBadge(m.verdict)}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderCandidates() {
+      const q = document.getElementById("candSearch").value.trim().toLowerCase();
+      const divOnly = document.getElementById("divOnlyChk").checked;
+      const rows = (report?.matchedCandidates || []).filter((r) => {
+        if (divOnly && !r.isDivergence) return false;
+        if (q && !r.name.toLowerCase().includes(q) && !r.code.includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("candBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">조건을 만족하는 저점 후보가 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, i) => {
+        const ch = num(r.changePct);
+        const pills = (r.matchedRules || []).map((t) => `<span class="px-1.5 py-0.5 rounded bg-violet-50 text-violet-800 border border-violet-200 text-[10px] font-semibold">${t}</span>`).join(" ");
+        const divTag = r.isDivergence ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">역행수급</span>` : "";
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 text-center text-slate-500 font-bold">${i + 1}</td>
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-1">
+                <a href="https://m.stock.naver.com/domestic/stock/${r.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-violet-700">${r.name}</a>
+                ${divTag}
+              </div>
+              <div class="text-xs text-slate-400">${r.market || ""} · ${r.code}</div>
+            </td>
+            <td class="py-2.5 px-3 text-center">${buildMiniChart(r.sparkline)}</td>
+            <td class="py-2.5 px-3 text-right">
+              <div class="font-semibold">${num(r.price).toLocaleString()}</div>
+              <div class="text-xs font-bold ${ch >= 0 ? "text-rose-600" : "text-blue-600"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</div>
+            </td>
+            <td class="py-2.5 px-3 text-right font-semibold">+${num(r.pctFromLow).toFixed(1)}%</td>
+            <td class="py-2.5 px-3 text-right text-xs">
+              <div>${num(r.preDualIntensity).toFixed(1)} → ${num(r.postDualIntensity).toFixed(1)}</div>
+              <div class="font-bold ${num(r.deltaDualIntensity) >= 0 ? "text-emerald-700" : "text-slate-500"}">Δ ${num(r.deltaDualIntensity) >= 0 ? "+" : ""}${num(r.deltaDualIntensity).toFixed(1)}</div>
+            </td>
+            <td class="py-2.5 px-3"><div class="flex flex-wrap gap-1">${pills}</div></td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-900 text-white">${num(r.labScore).toFixed(1)}</span>
+              <div class="text-[10px] text-slate-400 mt-0.5">${r.passCount}/${r.ruleCount} 통과</div>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function applyReport(data, sourceLabel) {
+      report = data;
+      document.getElementById("sourceBadge").textContent = sourceLabel;
+      const c = data.counts || {};
+      document.getElementById("kpiSamples").textContent = `성공 ${num(c.successAll)} (단기 ${num(c.successShort)} / 중기 ${num(c.successMid)}) · 대조 ${num(c.controlAll)}`;
+      document.getElementById("kpiDropped").textContent = `제외: 정지/평탄 ${num(c.droppedHaltedOrFlat)} · 미성숙 ${num(c.droppedImmaturePost)}`;
+
+      const top = (data.cohorts?.overall || [])[0];
+      document.getElementById("kpiTopMetric").textContent = top ? top.label : "-";
+      document.getElementById("kpiTopAuc").textContent = top ? `AUC ${num(top.auc).toFixed(3)} · d=${num(top.cohenD).toFixed(2)}` : "-";
+
+      const gradeMap = { VALIDATED: "유효 변별력 확인", WEAK_SIGNAL: "보조 신호 수준", NO_CLEAR_EDGE: "변별력 미흡" };
+      document.getElementById("kpiGrade").textContent = gradeMap[data.signalGrade] || data.signalGrade || "-";
+      document.getElementById("kpiUpdated").textContent = data.updatedAt || "-";
+      document.getElementById("kpiCandidates").textContent = `${num(c.matchedCandidates)}종목`;
+
+      const rules = (data.activeRules || []).map((r) => `${r.label}(${r.direction === "higher" ? "≥" : "≤"}${r.threshold}, AUC ${r.auc})`).join(" / ");
+      document.getElementById("activeRulesText").textContent = rules ? `적용 검증 규칙: ${rules}` : "검증 규칙 없음";
+
+      renderMetrics();
+      renderCandidates();
+    }
+
+    // 리포트 JSON 미생성 시 브라우저 즉시 계산 폴백
+    function computeClientFallback(highBt, lowSig) {
+      const METRICS = [
+        ["preForeignRate", "저점 전 외인 매수비율(%)", "pre"],
+        ["preInstRate", "저점 전 기관 매수비율(%)", "pre"],
+        ["preCombinedRate", "저점 전 외인·기관 합산비율(%)", "pre"],
+        ["preDualIntensity", "저점 전 수급강도", "pre"],
+        ["postForeignRate", "저점 후 외인 매수비율(%)", "post"],
+        ["postInstRate", "저점 후 기관 매수비율(%)", "post"],
+        ["postCombinedRate", "저점 후 외인·기관 합산비율(%)", "post"],
+        ["postDualIntensity", "저점 후 수급강도", "post"],
+        ["deltaForeignRate", "외인 매수비율 전환(Δ%p)", "delta"],
+        ["deltaInstRate", "기관 매수비율 전환(Δ%p)", "delta"],
+        ["deltaDualIntensity", "수급강도 전환(Δ강도)", "delta"],
+      ];
+      const isFlat = (r) => {
+        const sp = (r.sparkline || []).map((x) => num(x, 0)).filter((x) => x > 0);
+        return sp.length >= 5 && Math.min(...sp) === Math.max(...sp);
+      };
+      const norm = (r) => {
+        const ew = r.eventWindow || {};
+        if (num(ew.postDays) < 5) return null;
+        const preF = num(ew.preForeignRate, NaN), preI = num(ew.preInstRate, NaN);
+        const postF = num(ew.postForeignRate, NaN), postI = num(ew.postInstRate, NaN);
+        const preInt = num(ew.preDualIntensity, NaN), postInt = num(ew.postDualIntensity, NaN);
+        if ([preF, preI, postF, postI, preInt, postInt].some((x) => !Number.isFinite(x))) return null;
+        const sp = (r.sparkline || []).map((x) => num(x, 0)).filter((x) => x > 0).slice(-20);
+        const ret5d = r.ret5d !== undefined ? num(r.ret5d) : (sp.length >= 6 ? ((sp[sp.length - 1] - sp[sp.length - 6]) / sp[sp.length - 6]) * 100 : null);
+        return {
+          code: String(r.code || "").padStart(6, "0"),
+          name: r.name || "", market: r.market || "",
+          price: num(r.price), changePct: num(r.changePct),
+          pctFromLow: num(r.pctFromLow, 999), rallyPct: num(r.rallyPct),
+          daysLowToHigh: num(r.daysLowToHigh), ret5d, sparkline: sp,
+          metrics: {
+            preForeignRate: preF, preInstRate: preI, preCombinedRate: (preF + preI) / 2, preDualIntensity: preInt,
+            postForeignRate: postF, postInstRate: postI, postCombinedRate: (postF + postI) / 2, postDualIntensity: postInt,
+            deltaForeignRate: postF - preF, deltaInstRate: postI - preI, deltaDualIntensity: num(ew.deltaDualIntensity, postInt - preInt),
+          },
+        };
+      };
+      let dropFlat = 0, dropImm = 0;
+      const succMap = new Map();
+      (highBt.items || []).forEach((r) => {
+        if (isFlat(r)) { dropFlat++; return; }
+        const n = norm(r);
+        if (!n) { dropImm++; return; }
+        if (n.rallyPct >= 30 && n.pctFromLow >= 30) succMap.set(n.code, n);
+      });
+      const ctrlMap = new Map();
+      [...(lowSig.candidates || []), ...(highBt.similarStocks || [])].forEach((r) => {
+        const c = String(r.code || "").padStart(6, "0");
+        if (succMap.has(c) || ctrlMap.has(c)) return;
+        if (isFlat(r)) { dropFlat++; return; }
+        const n = norm(r);
+        if (!n) { dropImm++; return; }
+        if (n.pctFromLow <= 25) ctrlMap.set(c, n);
+      });
+      const succAll = Array.from(succMap.values());
+      const succShort = succAll.filter((x) => x.daysLowToHigh > 0 && x.daysLowToHigh <= 40);
+      const succMid = succAll.filter((x) => x.daysLowToHigh >= 60);
+      const ctrlAll = Array.from(ctrlMap.values());
+
+      const med = (arr) => { const s = arr.slice().sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+      const analyze = (posR, negR) => {
+        if (posR.length < 3 || negR.length < 10) return [];
+        return METRICS.map(([key, label, phase]) => {
+          const pos = posR.map((r) => r.metrics[key]), neg = negR.map((r) => r.metrics[key]);
+          const mp = pos.reduce((a, b) => a + b, 0) / pos.length, mn = neg.reduce((a, b) => a + b, 0) / neg.length;
+          const vp = pos.reduce((a, b) => a + (b - mp) ** 2, 0) / Math.max(1, pos.length - 1);
+          const vn = neg.reduce((a, b) => a + (b - mn) ** 2, 0) / Math.max(1, neg.length - 1);
+          const psd = Math.sqrt(((pos.length - 1) * vp + (neg.length - 1) * vn) / Math.max(1, pos.length + neg.length - 2));
+          const d = psd > 1e-9 ? (mp - mn) / psd : 0;
+          let wins = 0; pos.forEach((p) => neg.forEach((n) => { if (p > n) wins += 1; else if (p === n) wins += 0.5; }));
+          const aucH = wins / (pos.length * neg.length);
+          const dir = aucH >= 0.5 ? "higher" : "lower";
+          const auc = dir === "higher" ? aucH : 1 - aucH;
+          const grid = Array.from(new Set([...pos, ...neg])).sort((a, b) => a - b);
+          const base = pos.length / (pos.length + neg.length);
+          let best = { j: -9, lift: 1, thr: grid[0] };
+          grid.forEach((thr) => {
+            const tp = pos.filter((x) => dir === "higher" ? x >= thr : x <= thr).length;
+            const fp = neg.filter((x) => dir === "higher" ? x >= thr : x <= thr).length;
+            const j = tp / pos.length - fp / neg.length;
+            const lift = tp + fp > 0 ? (tp / (tp + fp)) / base : 1;
+            if (j > best.j) best = { j, lift, thr };
+          });
+          const verdict = auc >= 0.65 && Math.abs(d) >= 0.35 ? "ADOPT" : auc >= 0.58 ? "SUB" : "REJECT";
+          return {
+            key, label, phase, direction: dir,
+            successMean: mp, controlMean: mn, meanDiff: mp - mn,
+            successMedian: med(pos), controlMedian: med(neg),
+            cohenD: d, auc, verdict,
+            threshold: Number(best.thr.toFixed(1)), lift: Number(best.lift.toFixed(2)),
+          };
+        }).sort((a, b) => b.auc - a.auc);
+      };
+
+      const overall = analyze(succAll, ctrlAll);
+      const adopted = overall.filter((m) => m.verdict === "ADOPT");
+      const activeRules = adopted.length >= 2 ? adopted.slice(0, 4) : overall.filter((m) => m.verdict !== "REJECT").slice(0, 3);
+      const grade = adopted.length >= 2 ? "VALIDATED" : activeRules.length ? "WEAK_SIGNAL" : "NO_CLEAR_EDGE";
+      const totalW = activeRules.reduce((a, r) => a + Math.max(0.05, r.auc - 0.5), 0);
+      const matchedCandidates = ctrlAll.map((r) => {
+        const matchedRules = [];
+        let w = 0;
+        activeRules.forEach((rule) => {
+          const ok = rule.direction === "higher" ? r.metrics[rule.key] >= rule.threshold : r.metrics[rule.key] <= rule.threshold;
+          if (ok) { matchedRules.push(`${rule.label} ${rule.direction === "higher" ? "≥" : "≤"} ${rule.threshold}`); w += Math.max(0.05, rule.auc - 0.5); }
+        });
+        if (!matchedRules.length) return null;
+        const isDivergence = r.ret5d !== null && r.ret5d < 0 && r.metrics.deltaDualIntensity > 0;
+        const labScore = Math.min(100, (w / Math.max(0.01, totalW)) * 88 + (isDivergence ? 8 : 0) + Math.max(0, Math.min(4, r.metrics.deltaDualIntensity * 0.15)));
+        return {
+          ...r, preDualIntensity: r.metrics.preDualIntensity, postDualIntensity: r.metrics.postDualIntensity,
+          deltaDualIntensity: r.metrics.deltaDualIntensity, isDivergence,
+          passCount: matchedRules.length, ruleCount: activeRules.length, matchedRules, labScore,
+        };
+      }).filter(Boolean).sort((a, b) => (b.passCount - a.passCount) || (b.labScore - a.labScore)).slice(0, 40);
+
+      return {
+        updatedAt: lowSig.summary?.updatedAt || highBt.summary?.updatedAt || "-",
+        signalGrade: grade,
+        counts: { successAll: succAll.length, successShort: succShort.length, successMid: succMid.length, controlAll: ctrlAll.length, matchedCandidates: matchedCandidates.length, droppedHaltedOrFlat: dropFlat, droppedImmaturePost: dropImm },
+        cohorts: { overall, short: analyze(succShort, ctrlAll), mid: analyze(succMid, ctrlAll) },
+        activeRules,
+        matchedCandidates,
+      };
+    }
+
+    document.querySelectorAll(".cohort-btn").forEach((btn) => btn.addEventListener("click", () => {
+      currentCohort = btn.dataset.cohort;
+      document.querySelectorAll(".cohort-btn").forEach((b) => {
+        b.className = b.dataset.cohort === currentCohort
+          ? "cohort-btn px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-white"
+          : "cohort-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700";
+      });
+      renderMetrics();
+    }));
+    document.getElementById("candSearch").addEventListener("input", renderCandidates);
+    document.getElementById("divOnlyChk").addEventListener("change", renderCandidates);
+
+    (async () => {
+      try {
+        const res = await fetch(`./data/low52_hypothesis_report.json?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          applyReport(await res.json(), "low52_hypothesis_report.json");
+          return;
+        }
+        const [hRes, lRes] = await Promise.all([
+          fetch(`./data/high52_backtest.json?t=${Date.now()}`, { cache: "no-store" }),
+          fetch(`./data/low52_signals.json?t=${Date.now()}`, { cache: "no-store" }),
+        ]);
+        const highBt = hRes.ok ? await hRes.json() : {};
+        const lowSig = lRes.ok ? await lRes.json() : {};
+        applyReport(computeClientFallback(highBt, lowSig), "브라우저 실시간 검증");
+      } catch (e) {
+        document.getElementById("metricsBody").innerHTML = `<tr><td colspan="9" class="py-10 text-center text-rose-500">${e.message}</td></tr>`;
+      }
+    })();
+  </script>
+</body>
+</html>
 
