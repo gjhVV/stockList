@@ -11,9 +11,11 @@ HISTORY_PATH = "data/momentum_history.json"
 OUT_PATH = "data/ai_momentum_picks.json"
 
 KST = timezone(timedelta(hours=9))
+GAINERS_TOP_N = 20
 TOP_N = 20
 MIN_MATURED_DAYS = 5
 MIN_TRAIN_SAMPLES = 60
+MIN_VAL_ACC = 52.0
 
 
 def to_num(val, default=0.0):
@@ -57,14 +59,16 @@ def normalize_stock(s):
     price = to_num(s.get("price"), 0.0)
     if price <= 0:
         return None
+
+    sp = [to_num(x, 0.0) for x in (s.get("sparkline") or []) if to_num(x, 0.0) > 0]
     high_ref = max(
         to_num(s.get("high52Price"), 0.0),
         to_num(s.get("recentHigh"), 0.0),
         to_num(s.get("prevHigh"), 0.0),
+        max(sp) if sp else 0.0,
         price,
     )
     pct_from_high = ((price - high_ref) / high_ref) * 100.0 if high_ref > 0 else -99.0
-    sp = [to_num(x, 0.0) for x in (s.get("sparkline") or []) if to_num(x, 0.0) > 0]
 
     ret5d = s.get("ret5d")
     if ret5d is None and len(sp) >= 6 and sp[-6] > 0:
@@ -72,6 +76,11 @@ def normalize_stock(s):
     ret10d = s.get("ret10d")
     if ret10d is None and len(sp) >= 11 and sp[-11] > 0:
         ret10d = ((price - sp[-11]) / sp[-11]) * 100.0
+
+    ew = s.get("eventWindow") or {}
+    pre_int = to_num(ew.get("preDualIntensity"), 0.0)
+    post_int = to_num(ew.get("postDualIntensity"), 0.0)
+    delta_int = to_num(ew.get("deltaDualIntensity"), post_int - pre_int)
 
     return {
         "code": code,
@@ -84,6 +93,7 @@ def normalize_stock(s):
         "ret5d": round(to_num(ret5d, 0.0), 2) if ret5d is not None else None,
         "ret10d": round(to_num(ret10d, 0.0), 2) if ret10d is not None else None,
         "dualIntensityPct": to_num(s.get("dualIntensityPct"), 0.0),
+        "deltaDualIntensity": round(delta_int, 2),
         "flowNet10": to_num(s.get("foreignNet10"), 0.0) + to_num(s.get("instNet10"), 0.0),
     }
 
@@ -99,24 +109,28 @@ def build_pools(low52, high52):
                 if item and (item["pctFromHigh"] >= -5.0 or key == "breakouts"):
                     high52_pool[item["code"]] = item
 
-    low_items = []
+    gainer_candidates = []
     if isinstance(low52, dict):
         for raw in low52.get("upperLimitSamples") or []:
             item = normalize_stock(raw)
             if item:
-                low_items.append(item)
+                gainer_candidates.append(item)
                 if item["pctFromHigh"] >= -5.0:
                     high52_pool.setdefault(item["code"], item)
 
-        candidates = [normalize_stock(raw) for raw in (low52.get("candidates") or [])]
-        candidates = [x for x in candidates if x is not None]
-        for item in candidates:
+        norm_cands = [normalize_stock(raw) for raw in (low52.get("candidates") or [])]
+        norm_cands = [x for x in norm_cands if x is not None]
+        for item in norm_cands:
             if item["pctFromHigh"] >= -3.0:
                 high52_pool.setdefault(item["code"], item)
-        top_gainers = sorted(candidates, key=lambda x: x["changePct"], reverse=True)[:40]
-        low_items.extend(top_gainers)
 
-    for item in low_items:
+        top_gainers = sorted(norm_cands, key=lambda x: x["changePct"], reverse=True)[:GAINERS_TOP_N]
+        gainer_candidates.extend(top_gainers)
+
+    gainer_candidates.sort(key=lambda x: x["changePct"], reverse=True)
+    for item in gainer_candidates:
+        if len(gainers_pool) >= GAINERS_TOP_N:
+            break
         gainers_pool.setdefault(item["code"], item)
 
     return high52_pool, gainers_pool
@@ -134,6 +148,9 @@ def update_history(date_key, high52_pool, gainers_pool):
                 "price": v["price"],
                 "changePct": v["changePct"],
                 "pctFromHigh": v["pctFromHigh"],
+                "pctFromLow": v["pctFromLow"],
+                "dualIntensityPct": v["dualIntensityPct"],
+                "deltaDualIntensity": v["deltaDualIntensity"],
             }
             for code, v in pool.items()
         }
@@ -167,49 +184,93 @@ def pool_stats(code, days, pool_key):
 
 
 def score_high52(feat):
-    freq = min(40.0, feat["high52Hits10d"] * 5.0 + feat["high52Hits5d"] * 3.5)
-    streak = min(20.0, feat["high52Streak"] * 5.0)
+    freq = min(35.0, feat["high52Hits10d"] * 4.5 + feat["high52Hits5d"] * 3.0)
+    streak = min(15.0, feat["high52Streak"] * 4.0)
     prox = 20.0 if feat["pctFromHigh"] >= -2.0 else max(0.0, 20.0 + feat["pctFromHigh"] * 1.2)
-    flow = max(0.0, min(20.0, (feat["dualIntensityPct"] + 2.0) * 2.5))
-    return round(min(100.0, freq + streak + prox + flow), 1)
+    flow = max(0.0, min(20.0, (feat["dualIntensityPct"] + 2.0) * 2.2))
+    low_turn_bonus = 10.0 if (feat["pctFromLow"] <= 25.0 and feat["deltaDualIntensity"] > 0) else 0.0
+    chase_penalty = max(0.0, (feat["ret5d"] - 35.0) * 0.6)
+    return round(max(0.0, min(100.0, freq + streak + prox + flow + low_turn_bonus - chase_penalty)), 1)
 
 
 def score_gainer(feat):
-    freq = min(35.0, feat["gainerHits10d"] * 4.5 + feat["gainerHits5d"] * 3.0)
-    streak = min(15.0, feat["gainerStreak"] * 4.0)
-    flow = max(0.0, min(25.0, (feat["dualIntensityPct"] + 2.0) * 2.8))
-    # 단기 과열 추격 감점(ret5d > 35%)
+    freq = min(30.0, feat["gainerHits10d"] * 4.0 + feat["gainerHits5d"] * 2.5)
+    streak = min(15.0, feat["gainerStreak"] * 3.5)
+    flow = max(0.0, min(25.0, (feat["dualIntensityPct"] + 2.0) * 2.5))
     chase_penalty = max(0.0, (feat["ret5d"] - 35.0) * 0.7)
-    base = 25.0 if -15.0 <= feat["ret5d"] <= 25.0 else 12.0
-    return round(max(0.0, min(100.0, base + freq + streak + flow - chase_penalty)), 1)
+    base = 22.0 if -15.0 <= feat["ret5d"] <= 25.0 else 12.0
+    rebound_bonus = 8.0 if (feat["ret5d"] < 0 and feat["deltaDualIntensity"] > 0) else 0.0
+    return round(max(0.0, min(100.0, base + freq + streak + flow + rebound_bonus - chase_penalty)), 1)
 
 
-def fit_time_split_model(snapshots, price_lookup, day_index, now_kst):
-    # 미래 누수 방지: 경과 5일 이상 지난 스냅샷만 시간순 정렬 후 80/20 분할
+def build_feature_vector(feat, change_pct, in_h, in_g):
+    return [
+        feat["pctFromHigh"],
+        feat["pctFromLow"] if feat["pctFromLow"] < 900 else 50.0,
+        feat["ret5d"],
+        feat["dualIntensityPct"],
+        feat["deltaDualIntensity"],
+        change_pct,
+        1.0 if in_h else 0.0,
+        1.0 if in_g else 0.0,
+        1.0 if (in_h and in_g) else 0.0,
+    ]
+
+
+def fit_time_split_model(snapshots, latest_price_map, day_index, now_kst):
     matured = [
         s for s in (snapshots or [])
         if isinstance(s, dict) and s.get("date") and elapsed_days(s.get("date"), now_kst) >= MIN_MATURED_DAYS
     ]
     matured.sort(key=lambda s: s["date"])
+    if len(matured) < 2:
+        return None
+
+    # 스냅샷 내 동일 종목의 다음 스냅샷 가격을 우선 사용해 현재가 역산 누수 완화
+    ordered_snaps = sorted(
+        [s for s in (snapshots or []) if isinstance(s, dict) and s.get("date")],
+        key=lambda s: s["date"],
+    )
+    snap_price_series = {}
+    for s in ordered_snaps:
+        for b in (s.get("benchmark") or []):
+            c = str(b.get("code") or "").zfill(6)
+            p = to_num(b.get("entryPrice"), 0.0)
+            if c and p > 0:
+                snap_price_series.setdefault(c, []).append((s["date"], p))
+
+    def future_ref_price(code, s_date):
+        series = snap_price_series.get(code) or []
+        for d, p in series:
+            if d > s_date:
+                return p
+        return latest_price_map.get(code)
 
     X, y = [], []
     for snap in matured:
-        d_map = day_index.get(snap["date"], {})
+        s_date = snap["date"]
+        d_map = day_index.get(s_date, {})
         h_map = d_map.get("high52", {})
         g_map = d_map.get("gainers", {})
         for bucket in ("newItems", "legacyItems"):
             for it in snap.get(bucket) or []:
                 code = str(it.get("code") or "").zfill(6)
                 entry = to_num(it.get("entryPrice"), 0.0)
-                cur = to_num(price_lookup.get(code), entry)
-                if entry <= 0 or cur <= 0:
+                ref_price = future_ref_price(code, s_date)
+                if entry <= 0 or not ref_price or ref_price <= 0:
                     continue
-                ret = (cur - entry) / entry * 100.0
+                ret = (ref_price - entry) / entry * 100.0
+                st = h_map.get(code) or g_map.get(code) or {}
                 in_h = 1.0 if code in h_map else 0.0
                 in_g = 1.0 if code in g_map else 0.0
-                pct_h = to_num((h_map.get(code) or g_map.get(code) or {}).get("pctFromHigh"), -15.0)
-                chg = to_num((h_map.get(code) or g_map.get(code) or {}).get("changePct"), 0.0)
-                X.append([pct_h, chg, in_h, in_g, in_h * in_g])
+                feat = {
+                    "pctFromHigh": to_num(st.get("pctFromHigh"), -15.0),
+                    "pctFromLow": to_num(st.get("pctFromLow"), to_num(it.get("pctFromLow"), 50.0)),
+                    "ret5d": 0.0,
+                    "dualIntensityPct": to_num(st.get("dualIntensityPct"), 0.0),
+                    "deltaDualIntensity": to_num(st.get("deltaDualIntensity"), 0.0),
+                }
+                X.append(build_feature_vector(feat, to_num(st.get("changePct"), 0.0), in_h, in_g))
                 y.append(1 if ret > 0 else 0)
 
     if len(X) < MIN_TRAIN_SAMPLES or len(set(y)) < 2:
@@ -221,12 +282,13 @@ def fit_time_split_model(snapshots, price_lookup, day_index, now_kst):
     if not X_va or len(set(y_tr)) < 2:
         return None
 
+    candidates = []
     try:
         from sklearn.ensemble import HistGradientBoostingClassifier
         clf = HistGradientBoostingClassifier(max_depth=3, max_iter=60, min_samples_leaf=12, random_state=42)
         clf.fit(X_tr, y_tr)
         acc = float(clf.score(X_va, y_va)) * 100.0
-        return clf, "HistGradientBoosting", round(acc, 1)
+        candidates.append((clf, "HistGradientBoosting", acc))
     except Exception:
         pass
 
@@ -235,9 +297,17 @@ def fit_time_split_model(snapshots, price_lookup, day_index, now_kst):
         clf = DecisionTreeClassifier(max_depth=3, min_samples_leaf=12, random_state=42)
         clf.fit(X_tr, y_tr)
         acc = float(clf.score(X_va, y_va)) * 100.0
-        return clf, "DecisionTree", round(acc, 1)
+        candidates.append((clf, "DecisionTree", acc))
     except Exception:
+        pass
+
+    if not candidates:
         return None
+
+    best_clf, best_name, best_acc = max(candidates, key=lambda x: x[2])
+    if best_acc < MIN_VAL_ACC:
+        return None
+    return best_clf, best_name, round(best_acc, 1)
 
 
 def main():
@@ -257,11 +327,11 @@ def main():
 
     days = update_history(date_key, high52_pool, gainers_pool)
     day_index = {d["date"]: d for d in days}
-    price_lookup = {
+    latest_price_map = {
         code: (high52_pool.get(code) or gainers_pool.get(code))["price"]
         for code in all_codes
     }
-    model_bundle = fit_time_split_model(snapshots, price_lookup, day_index, now_kst)
+    model_bundle = fit_time_split_model(snapshots, latest_price_map, day_index, now_kst)
 
     rows = []
     for code in all_codes:
@@ -288,6 +358,7 @@ def main():
             "ret5d": src["ret5d"] if src["ret5d"] is not None else 0.0,
             "ret10d": src["ret10d"] if src["ret10d"] is not None else 0.0,
             "dualIntensityPct": src["dualIntensityPct"],
+            "deltaDualIntensity": src["deltaDualIntensity"],
             "flowNet10": src["flowNet10"],
         }
 
@@ -300,9 +371,10 @@ def main():
         ai_score = base_score
         if model_bundle is not None:
             clf, _, _ = model_bundle
-            vec = [[feat["pctFromHigh"], src["changePct"], 1.0 if in_h else 0.0, 1.0 if in_g else 0.0, 1.0 if (in_h and in_g) else 0.0]]
+            vec = [build_feature_vector(feat, src["changePct"], in_h, in_g)]
             ml_prob = round(float(clf.predict_proba(vec)[0][1]) * 100.0, 1)
-            ai_score = round(base_score * 0.65 + ml_prob * 0.35, 1)
+            # 검증 통과 모델만 보수적 블렌딩(70:30)
+            ai_score = round(base_score * 0.7 + ml_prob * 0.3, 1)
 
         rows.append({
             "code": code,
@@ -336,11 +408,12 @@ def main():
     payload = {
         "updatedAt": updated_at,
         "date": date_key,
+        "gainersPoolCap": GAINERS_TOP_N,
         "historyDaysCount": len(days),
         "modelStatus": (
             f"{model_bundle[1]}(timeSplitValAcc={model_bundle[2]}%) + SeparatePools"
             if model_bundle is not None
-            else f"SeparateHeuristicOnly(need>={MIN_TRAIN_SAMPLES}_matured_samples)"
+            else f"SeparateHeuristicOnly(need>={MIN_TRAIN_SAMPLES}_matured_samples_or_acc>={MIN_VAL_ACC}%)"
         ),
         "counts": {
             "high52Pool": len(high52_pool),
@@ -358,10 +431,9 @@ def main():
 
     print(
         f"[OK] {OUT_PATH} saved ({payload['modelStatus']}) | "
-        f"high52={len(high52_pool)}, gainers={len(gainers_pool)}, overlap={payload['counts']['overlap']}"
+        f"high52={len(high52_pool)}, gainers={len(gainers_pool)} (cap={GAINERS_TOP_N}), overlap={payload['counts']['overlap']}"
     )
 
 
 if __name__ == "__main__":
     main()
-
