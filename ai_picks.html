@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>페이증권 | AI 모멘텀·신고가 픽</title>
+  <title>페이증권 | AI 수급 패턴 유사도 픽</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
-    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; background: #f4f6f8; color: #1e293b; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: #f4f6f8;
+      color: #1e293b;
+    }
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
@@ -16,58 +20,82 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-2">
         <span class="w-7 h-7 rounded-md bg-slate-900 text-white font-black text-sm flex items-center justify-center">AI</span>
-        <span class="font-bold text-slate-900">AI 모멘텀·신고가 픽</span>
+        <span class="font-bold text-slate-900">AI 수급 패턴 유사도 픽</span>
       </div>
       <div class="flex items-center gap-2 text-xs">
-        <a href="./index.html" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold">연속 순매수</a>
-        <a href="./quant_turnaround.html" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold">턴어라운드 실험실</a>
+        <a href="./index.html" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50">연속 순매수</a>
+        <a href="./quant_turnaround.html" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50">턴어라운드 실험실</a>
       </div>
     </div>
   </header>
 
   <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-4 flex-1">
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-center tabular-nums">
-      <div class="bg-white rounded-xl border border-slate-200 p-3.5">
-        <div class="text-xs text-slate-500">기준 업데이트</div>
-        <div id="metaUpdated" class="text-sm font-bold mt-1">-</div>
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">상승 상위 1주전·1달전 수급 유사 종목 발굴</h1>
+          <p id="strategyDesc" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            지난 1주일·1달간 강했던 종목의 직전 수급 전환(Δ강도·외인/기관 매수일·이격도)과 닮은 후보를 비교합니다.
+          </p>
+        </div>
+        <span id="sourceBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+          데이터 확인 중
+        </span>
       </div>
-      <div class="bg-white rounded-xl border border-slate-200 p-3.5">
-        <div class="text-xs text-slate-500">모델 상태</div>
-        <div id="metaModel" class="text-xs font-bold text-indigo-700 mt-1 break-all">-</div>
-      </div>
-      <div class="bg-white rounded-xl border border-slate-200 p-3.5">
-        <div class="text-xs text-slate-500">누적 이력 일수</div>
-        <div id="metaDays" class="text-sm font-bold mt-1">-</div>
-      </div>
-      <div class="bg-white rounded-xl border border-slate-200 p-3.5">
-        <div class="text-xs text-slate-500">양쪽 교집합 종목</div>
-        <div id="metaOverlap" class="text-sm font-bold text-emerald-700 mt-1">-</div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-center tabular-nums">
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+          <div class="text-xs text-slate-500">기준 업데이트</div>
+          <div id="metaUpdated" class="text-sm font-bold mt-1">-</div>
+        </div>
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+          <div class="text-xs text-slate-500">기준 상승 풀 (1주/1달)</div>
+          <div id="metaRefPool" class="text-xs font-bold text-indigo-700 mt-1">-</div>
+        </div>
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+          <div class="text-xs text-slate-500">양쪽 유사 교집합</div>
+          <div id="metaBoth" class="text-sm font-bold text-emerald-700 mt-1">-</div>
+        </div>
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+          <div class="text-xs text-slate-500">평균 1달/1주 유사도</div>
+          <div id="metaAvgSim" class="text-sm font-bold text-slate-900 mt-1">-</div>
+        </div>
       </div>
     </section>
 
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-4 border-b border-slate-100 flex flex-wrap gap-2 text-xs">
-        <button data-tab="overlapPicks" class="tab-btn px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-white">교집합 우선 (BOTH)</button>
-        <button data-tab="high52Picks" class="tab-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">52주 최고가 반복</button>
-        <button data-tab="gainerPicks" class="tab-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">상승 상위 반복</button>
+      <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap gap-2">
+          <button data-tab="both" class="tab-btn px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-white">1주·1달 동시 유사</button>
+          <button data-tab="week" class="tab-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">1주전 수급 유사</button>
+          <button data-tab="month" class="tab-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">1달전 수급 유사</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="inline-flex items-center gap-1 text-slate-600 cursor-pointer">
+            <input id="lowZoneChk" type="checkbox" class="rounded border-slate-300 text-emerald-600" />
+            <span>저점권 우선(저점+25%내)</span>
+          </label>
+          <input id="searchInput" type="search" placeholder="종목명/코드" class="px-2.5 py-1 rounded-lg border border-slate-200 outline-none focus:border-slate-900 w-36 sm:w-44" />
+        </div>
       </div>
+
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[880px] text-[13px] tabular-nums">
+        <table class="w-full text-left border-collapse min-w-[920px] text-[13px] tabular-nums">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
               <th class="py-3 px-3 text-center w-12">#</th>
-              <th class="py-3 px-3 min-w-[170px]">종목명</th>
+              <th class="py-3 px-3 min-w-[160px]">종목명</th>
               <th class="py-3 px-3 text-center w-28">미니차트</th>
-              <th class="py-3 px-3 text-center w-28">구분</th>
               <th class="py-3 px-3 text-right w-24">현재가</th>
               <th class="py-3 px-3 text-right w-24">등락률</th>
-              <th class="py-3 px-3 text-right w-24">고점 대비</th>
-              <th class="py-3 px-3 text-center w-40">5일/10일 출현 (최고·상승)</th>
-              <th class="py-3 px-3 text-center w-20">AI 점수</th>
+              <th class="py-3 px-3 text-right w-24">저점 대비</th>
+              <th class="py-3 px-3 text-center w-36">1주전 / 1달전 유사도</th>
+              <th class="py-3 px-3 text-center w-36">수급 전환 (Δ강도)</th>
+              <th class="py-3 px-3 text-center w-24">종합 점수</th>
             </tr>
           </thead>
           <tbody id="picksBody" class="divide-y divide-slate-100">
-            <tr><td colspan="9" class="py-10 text-center text-slate-400">불러오는 중...</td></tr>
+            <tr><td colspan="9" class="py-10 text-center text-slate-400">패턴 유사도를 계산하는 중입니다...</td></tr>
           </tbody>
         </table>
       </div>
@@ -75,16 +103,15 @@
   </main>
 
   <script>
-    let payload = null, currentKey = "overlapPicks";
     const num = (v, f = 0) => (Number.isFinite(Number(v)) ? Number(v) : f);
+    let buckets = { both: [], week: [], month: [] };
+    let currentTab = "both";
 
     function buildMiniChart(r) {
       const series = Array.isArray(r.sparkline)
         ? r.sparkline.map((v) => num(v, 0)).filter((v) => v > 0)
         : [];
-      if (series.length < 2) {
-        return `<span class="text-xs text-slate-400">-</span>`;
-      }
+      if (series.length < 2) return `<span class="text-xs text-slate-400">-</span>`;
       const w = 88, h = 22;
       const min = Math.min(...series), max = Math.max(...series);
       const span = max - min || 1;
@@ -107,58 +134,171 @@
         </div>`;
     }
 
-    function fmtPctFromHigh(r) {
-      if (r.pctFromHigh === null || r.pctFromHigh === undefined || !Number.isFinite(Number(r.pctFromHigh))) {
-        return `<span class="text-slate-400">-</span>`;
+    function vectorSim(a, b) {
+      let dot = 0, na = 0, nb = 0;
+      for (let i = 0; i < a.length; i++) {
+        dot += a[i] * b[i];
+        na += a[i] * a[i];
+        nb += b[i] * b[i];
       }
-      const v = Number(r.pctFromHigh);
-      return `<span class="${v >= -3 ? "text-rose-600 font-semibold" : "text-slate-700"}">${v.toFixed(1)}%</span>`;
+      if (!na || !nb) return 50;
+      const cos = dot / (Math.sqrt(na) * Math.sqrt(nb));
+      return Math.max(0, Math.min(100, (cos + 1) * 50));
+    }
+
+    function extractFlowVector(s, horizon) {
+      const ew = s.eventWindow || {};
+      const sp = Array.isArray(s.sparkline) ? s.sparkline.map((v) => num(v, 0)).filter((v) => v > 0) : [];
+      const ret1m = sp.length >= 2 ? ((sp[sp.length - 1] - sp[0]) / sp[0]) * 100 : num(s.changePct, 0);
+      const ret1w = sp.length >= 6 ? ((sp[sp.length - 1] - sp[sp.length - 6]) / sp[sp.length - 6]) * 100 : num(s.ret5d, num(s.changePct, 0));
+      const fDays = num(s.foreignBuyDays5 ?? ew.preForeignBuyDays, 0);
+      const iDays = num(s.instBuyDays5 ?? ew.preInstBuyDays, 0);
+      const delta = num(ew.deltaDualIntensity ?? s.deltaDualIntensity, 0);
+      const dual = num(s.dualIntensityPct ?? ew.postDualIntensity, 0);
+      return horizon === "week"
+        ? [fDays / 5, iDays / 5, delta / 20, ret1w / 15]
+        : [ret1m / 30, dual / 20, delta / 20, num(s.pctFromLow, 50) / 100];
+    }
+
+    function buildFromFallback(lowJson, highJson) {
+      const leadersWeek = [
+        ...(lowJson?.upperLimitSamples || []),
+        ...(lowJson?.candidates || []).slice().sort((a, b) => num(b.changePct) - num(a.changePct)).slice(0, 20),
+      ];
+      const leadersMonth = [
+        ...(highJson?.items || []),
+        ...(lowJson?.candidates || []).slice().sort((a, b) => num(b.ret5d) - num(a.ret5d)).slice(0, 20),
+      ];
+      const weekCent = [0, 0, 0, 0];
+      const monthCent = [0, 0, 0, 0];
+      leadersWeek.forEach((s) => extractFlowVector(s, "week").forEach((v, i) => weekCent[i] += v / Math.max(1, leadersWeek.length)));
+      leadersMonth.forEach((s) => extractFlowVector(s, "month").forEach((v, i) => monthCent[i] += v / Math.max(1, leadersMonth.length)));
+
+      const pool = new Map();
+      [...(lowJson?.candidates || []), ...(highJson?.similarStocks || []), ...(highJson?.items || [])].forEach((s) => {
+        const code = String(s.code || "").padStart(6, "0");
+        if (!/^\d{6}$/.test(code) || pool.has(code)) return;
+        const simWeek = Number(vectorSim(extractFlowVector(s, "week"), weekCent).toFixed(1));
+        const simMonth = Number(vectorSim(extractFlowVector(s, "month"), monthCent).toFixed(1));
+        const ew = s.eventWindow || {};
+        const delta = num(ew.deltaDualIntensity ?? s.deltaDualIntensity, 0);
+        const pctFromLow = num(s.pctFromLow, 999);
+        const lowBonus = pctFromLow <= 25 ? 8 : 0;
+        const score = Number((simWeek * 0.45 + simMonth * 0.45 + Math.max(-10, Math.min(10, delta * 0.4)) + lowBonus).toFixed(1));
+        pool.set(code, {
+          code,
+          name: s.name || "",
+          price: num(s.price),
+          changePct: num(s.changePct),
+          pctFromLow: pctFromLow < 900 ? pctFromLow : null,
+          simWeek,
+          simMonth,
+          deltaDualIntensity: delta,
+          score,
+          sparkline: Array.isArray(s.sparkline) ? s.sparkline.slice(-20) : [],
+        });
+      });
+
+      const list = Array.from(pool.values());
+      const week = list.slice().sort((a, b) => b.simWeek - a.simWeek).slice(0, 30);
+      const month = list.slice().sort((a, b) => b.simMonth - a.simMonth).slice(0, 30);
+      const weekCodes = new Set(week.slice(0, 20).map((x) => x.code));
+      const monthCodes = new Set(month.slice(0, 20).map((x) => x.code));
+      const both = list
+        .filter((x) => weekCodes.has(x.code) && monthCodes.has(x.code))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 25);
+
+      return {
+        updatedAt: lowJson?.summary?.updatedAt || highJson?.summary?.updatedAt || "-",
+        refText: `1주 ${leadersWeek.length} · 1달 ${leadersMonth.length}`,
+        buckets: { both, week, month },
+      };
     }
 
     function render() {
-      const list = (payload && payload[currentKey]) || [];
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const lowOnly = document.getElementById("lowZoneChk").checked;
+      const rows = (buckets[currentTab] || []).filter((r) => {
+        if (lowOnly && !(r.pctFromLow !== null && r.pctFromLow <= 25)) return false;
+        if (q && !r.name.toLowerCase().includes(q) && !r.code.includes(q)) return false;
+        return true;
+      });
+
       const tbody = document.getElementById("picksBody");
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">표시할 종목이 없습니다.</td></tr>`;
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">조건에 맞는 유사 종목이 없습니다.</td></tr>`;
         return;
       }
-      tbody.innerHTML = list.map((r, i) => {
+
+      tbody.innerHTML = rows.map((r, i) => {
         const ch = num(r.changePct);
-        const badge = r.overlapType === "BOTH"
-          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">BOTH</span>`
-          : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">${r.overlapType}</span>`;
-        return `<tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 text-center text-slate-500 font-bold">${i + 1}</td>
-          <td class="py-2.5 px-3">
-            <a href="https://m.stock.naver.com/domestic/stock/${r.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700">${r.name}</a>
-            <div class="text-xs text-slate-400">${r.code}</div>
-          </td>
-          <td class="py-2.5 px-3 text-center">${buildMiniChart(r)}</td>
-          <td class="py-2.5 px-3 text-center">${badge}</td>
-          <td class="py-2.5 px-3 text-right font-semibold">${num(r.price).toLocaleString()}</td>
-          <td class="py-2.5 px-3 text-right font-bold ${ch >= 0 ? "text-rose-600" : "text-blue-600"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</td>
-          <td class="py-2.5 px-3 text-right">${fmtPctFromHigh(r)}</td>
-          <td class="py-2.5 px-3 text-center text-xs whitespace-nowrap">최고 ${num(r.high52Hits5d)}/${num(r.high52Hits10d)} · 상승 ${num(r.gainerHits5d)}/${num(r.gainerHits10d)}</td>
-          <td class="py-2.5 px-3 text-center"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-900 text-white">${num(r.aiScore).toFixed(1)}</span></td>
-        </tr>`;
+        const dInt = num(r.deltaDualIntensity);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 text-center text-slate-500 font-bold">${i + 1}</td>
+            <td class="py-2.5 px-3">
+              <a href="https://m.stock.naver.com/domestic/stock/${r.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700">${r.name}</a>
+              <div class="text-xs text-slate-400">${r.code}</div>
+            </td>
+            <td class="py-2.5 px-3 text-center">${buildMiniChart(r)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold">${num(r.price).toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-right font-bold ${ch >= 0 ? "text-rose-600" : "text-blue-600"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</td>
+            <td class="py-2.5 px-3 text-right">${r.pctFromLow !== null && r.pctFromLow !== undefined ? `+${num(r.pctFromLow).toFixed(1)}%` : "-"}</td>
+            <td class="py-2.5 px-3 text-center text-xs whitespace-nowrap">1주 ${num(r.simWeek).toFixed(1)}% · 1달 ${num(r.simMonth).toFixed(1)}%</td>
+            <td class="py-2.5 px-3 text-center font-semibold ${dInt >= 0 ? "text-emerald-700" : "text-slate-500"}">${dInt >= 0 ? "+" : ""}${dInt.toFixed(1)}</td>
+            <td class="py-2.5 px-3 text-center"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-900 text-white">${num(r.score).toFixed(1)}</span></td>
+          </tr>`;
       }).join("");
     }
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => {
-      currentKey = btn.dataset.tab;
-      document.querySelectorAll(".tab-btn").forEach((b) => b.className = b.dataset.tab === currentKey ? "tab-btn px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-white" : "tab-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700");
-      render();
-    }));
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.className = b.dataset.tab === currentTab
+            ? "tab-btn px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-white"
+            : "tab-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700";
+        });
+        render();
+      });
+    });
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("lowZoneChk").addEventListener("change", render);
 
     (async () => {
       try {
-        const res = await fetch(`./data/ai_momentum_picks.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("ai_momentum_picks.json 없음");
-        payload = await res.json();
-        document.getElementById("metaUpdated").textContent = payload.updatedAt || "-";
-        document.getElementById("metaModel").textContent = payload.modelStatus || "-";
-        document.getElementById("metaDays").textContent = `${num(payload.historyDaysCount)}일`;
-        document.getElementById("metaOverlap").textContent = `${num(payload.counts?.overlap)}종목`;
+        const res = await fetch(`./data/ai_flow_similarity_picks.json?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const j = await res.json();
+          buckets = {
+            both: j.bothPicks || j.overlapPicks || [],
+            week: j.weekPicks || [],
+            month: j.monthPicks || [],
+          };
+          document.getElementById("sourceBadge").textContent = "ai_flow_similarity_picks.json";
+          document.getElementById("metaUpdated").textContent = j.updatedAt || "-";
+          document.getElementById("metaRefPool").textContent = `1주 ${num(j.counts?.weekRef)} · 1달 ${num(j.counts?.monthRef)}`;
+          document.getElementById("metaBoth").textContent = `${buckets.both.length}종목`;
+        } else {
+          const [lowRes, highRes] = await Promise.all([
+            fetch(`./data/low52_signals.json?t=${Date.now()}`, { cache: "no-store" }),
+            fetch(`./data/high52_backtest.json?t=${Date.now()}`, { cache: "no-store" }),
+          ]);
+          const lowJson = lowRes.ok ? await lowRes.json() : {};
+          const highJson = highRes.ok ? await highRes.json() : {};
+          const built = buildFromFallback(lowJson, highJson);
+          buckets = built.buckets;
+          document.getElementById("sourceBadge").textContent = "브라우저 유사도 계산";
+          document.getElementById("metaUpdated").textContent = built.updatedAt;
+          document.getElementById("metaRefPool").textContent = built.refText;
+          document.getElementById("metaBoth").textContent = `${buckets.both.length}종목`;
+        }
+
+        const sample = buckets.both.length ? buckets.both : buckets.week;
+        const avgW = sample.length ? sample.reduce((a, b) => a + num(b.simWeek), 0) / sample.length : 0;
+        const avgM = sample.length ? sample.reduce((a, b) => a + num(b.simMonth), 0) / sample.length : 0;
+        document.getElementById("metaAvgSim").textContent = `${avgM.toFixed(1)}% / ${avgW.toFixed(1)}%`;
         render();
       } catch (e) {
         document.getElementById("picksBody").innerHTML = `<tr><td colspan="9" class="py-10 text-center text-rose-500">${e.message}</td></tr>`;
