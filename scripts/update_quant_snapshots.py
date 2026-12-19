@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 LOW52_PATH = "data/low52_signals.json"
 OUT_PATH = "data/quant_snapshots.json"
+HOLIDAYS_PATH = "data/kr_holidays.json"
 SNAP_LIMIT = 20
 MAX_DAYS = 120
 KST = timezone(timedelta(hours=9))
@@ -83,9 +84,25 @@ def load_json(path, default):
         if not raw:
             return default
         data = json.loads(raw)
-        return data if isinstance(data, dict) else default
+        return data
     except (json.JSONDecodeError, OSError):
         return default
+
+
+def load_holidays():
+    holidays = set()
+    raw_file = load_json(HOLIDAYS_PATH, [])
+    if isinstance(raw_file, list):
+        for d in raw_file:
+            s = str(d).strip()
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+                holidays.add(s)
+    env_val = os.environ.get("KR_HOLIDAYS", "")
+    for part in env_val.split(","):
+        s = part.strip()
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+            holidays.add(s)
+    return holidays
 
 
 def parse_kst_date(updated_at, now_kst):
@@ -95,8 +112,24 @@ def parse_kst_date(updated_at, now_kst):
     return now_kst
 
 
+def resolve_trading_date_kst(ref_dt, holidays):
+    cur = ref_dt.astimezone(KST)
+    guard = 0
+    while guard < 30:
+        key = cur.strftime("%Y-%m-%d")
+        if cur.weekday() < 5 and key not in holidays:
+            return cur, key
+        cur = cur - timedelta(days=1)
+        guard += 1
+    return cur, cur.strftime("%Y-%m-%d")
+
+
 def snapshot_signature(new_items, legacy_items, benchmark):
-    payload = {"newItems": new_items, "legacyItems": legacy_items, "benchmark": benchmark}
+    payload = {
+        "newItems": new_items,
+        "legacyItems": legacy_items,
+        "benchmark": benchmark,
+    }
     return hashlib.sha256(
         json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
     ).hexdigest()
@@ -105,23 +138,19 @@ def snapshot_signature(new_items, legacy_items, benchmark):
 def main():
     now_kst = datetime.now(KST)
     low52 = load_json(LOW52_PATH, None)
-    if not low52:
-        raise FileNotFoundError(f"{LOW52_PATH} 파일이 없습니다.")
+    if not isinstance(low52, dict):
+        raise FileNotFoundError(f"{LOW52_PATH} 파일이 없거나 올바른 JSON이 아닙니다.")
 
     updated_at = str((low52.get("summary") or {}).get("updatedAt") or "").strip()
     ref_dt = parse_kst_date(updated_at, now_kst)
-    date_key = ref_dt.strftime("%Y-%m-%d")
+    holidays = load_holidays()
+    trading_dt, date_key = resolve_trading_date_kst(ref_dt, holidays)
+    is_closed_day = trading_dt.strftime("%Y-%m-%d") != ref_dt.strftime("%Y-%m-%d")
 
     store = load_json(OUT_PATH, {"updatedAt": "", "snapshots": []})
+    if not isinstance(store, dict):
+        store = {"updatedAt": "", "snapshots": []}
     snapshots = list(store.get("snapshots") or [])
-
-    if ref_dt.weekday() >= 5 or now_kst.weekday() >= 5:
-        print(f"[SKIP] Weekend detected (ref={date_key}, now={now_kst.strftime('%Y-%m-%d %H:%M KST')})")
-        return
-
-    if snapshots and updated_at and snapshots[0].get("tag") == updated_at:
-        print(f"[SKIP] Duplicate updatedAt tag: {updated_at}")
-        return
 
     merged = {}
     for s in (low52.get("candidates") or []) + (low52.get("upperLimitSamples") or []):
@@ -198,20 +227,33 @@ def main():
     benchmark = list(benchmark_map.values())
 
     new_sig = snapshot_signature(new_items, legacy_items, benchmark)
-    if snapshots:
-        prev = snapshots[0]
+    existing_same_date = next((s for s in snapshots if s.get("date") == date_key), None)
+
+    if existing_same_date:
         prev_sig = snapshot_signature(
-            prev.get("newItems") or [],
-            prev.get("legacyItems") or [],
-            prev.get("benchmark") or [],
+            existing_same_date.get("newItems") or [],
+            existing_same_date.get("legacyItems") or [],
+            existing_same_date.get("benchmark") or [],
         )
         if prev_sig == new_sig:
-            print(f"[SKIP] Identical snapshot content for {date_key}")
+            print(f"[SKIP] Duplicate snapshot for trading date {date_key} (closed_day={is_closed_day})")
+            return
+    elif snapshots:
+        prev_latest = snapshots[0]
+        prev_sig = snapshot_signature(
+            prev_latest.get("newItems") or [],
+            prev_latest.get("legacyItems") or [],
+            prev_latest.get("benchmark") or [],
+        )
+        if prev_sig == new_sig and is_closed_day:
+            print(f"[SKIP] Closed day matches latest snapshot ({prev_latest.get('date')})")
             return
 
     snapshots = [s for s in snapshots if s.get("date") != date_key]
     snapshots.insert(0, {
         "date": date_key,
+        "sourceDate": ref_dt.strftime("%Y-%m-%d"),
+        "closedDayFallback": is_closed_day,
         "tag": updated_at or date_key,
         "recordedAtKst": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
         "auto": True,
@@ -234,8 +276,8 @@ def main():
         )
 
     print(
-        f"[OK] {OUT_PATH} updated for {date_key}: "
-        f"new={len(new_items)}, legacy={len(legacy_items)}, bench={len(benchmark)}"
+        f"[OK] {OUT_PATH} saved under trading date {date_key} "
+        f"(closed_day={is_closed_day}): new={len(new_items)}, legacy={len(legacy_items)}, bench={len(benchmark)}"
     )
 
 
