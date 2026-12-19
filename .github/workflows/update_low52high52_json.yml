@@ -56,8 +56,13 @@ jobs:
             python scripts/ai_momentum_finder.py
           fi
 
-        - name: Run Low52 Hypothesis Lab
-        run: python scripts/low52_hypothesis_lab.py
+      - name: Run Low52 Hypothesis Lab
+        env:
+          TZ: Asia/Seoul
+        run: |
+          if [ -f scripts/low52_hypothesis_lab.py ]; then
+            python scripts/low52_hypothesis_lab.py
+          fi
 
       - name: Commit and push updated data
         run: |
@@ -65,7 +70,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           FILES="data/low52_signals.json data/quant_snapshots.json"
-          for f in data/high52_signals.json data/momentum_history.json data/ai_momentum_picks.json; do
+          for f in data/high52_signals.json data/high52_backtest.json data/momentum_history.json data/ai_momentum_picks.json data/low52_hypothesis_report.json; do
             if [ -f "$f" ]; then
               FILES="$FILES $f"
             fi
@@ -77,6 +82,6 @@ jobs:
             exit 0
           fi
 
-          git commit -m "chore: update low52/high52, quant snapshots, and AI momentum picks"
+          git commit -m "chore: update low52/high52, quant snapshots, AI picks, and hypothesis report"
           git pull --rebase --autostash origin "$(git rev-parse --abbrev-ref HEAD)"
           git push
