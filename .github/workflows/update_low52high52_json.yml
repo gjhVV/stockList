@@ -56,6 +56,9 @@ jobs:
             python scripts/ai_momentum_finder.py
           fi
 
+        - name: Run Low52 Hypothesis Lab
+        run: python scripts/low52_hypothesis_lab.py
+
       - name: Commit and push updated data
         run: |
           git config user.name "github-actions[bot]"
