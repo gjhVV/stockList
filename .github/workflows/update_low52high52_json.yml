@@ -59,18 +59,21 @@ jobs:
       - name: Run Low52 Hypothesis Lab
         env:
           TZ: Asia/Seoul
-        run: |
-          if [ -f scripts/low52_hypothesis_lab.py ]; then
-            python scripts/low52_hypothesis_lab.py
-          fi
+        run: python scripts/low52_hypothesis_lab.py
+
+      - name: Run Naver Deep Flow Crawler
+        env:
+          TZ: Asia/Seoul
+        run: python scripts/naver_deep_flow_crawler.py
 
       - name: Commit and push updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          ls -la data/
           FILES="data/low52_signals.json data/quant_snapshots.json"
-          for f in data/high52_signals.json data/high52_backtest.json data/momentum_history.json data/ai_momentum_picks.json data/low52_hypothesis_report.json; do
+          for f in data/high52_signals.json data/high52_backtest.json data/momentum_history.json data/ai_momentum_picks.json data/low52_hypothesis_report.json data/deep_flow_picks.json; do
             if [ -f "$f" ]; then
               FILES="$FILES $f"
             fi
@@ -82,6 +85,6 @@ jobs:
             exit 0
           fi
 
-          git commit -m "chore: update low52/high52, quant snapshots, AI picks, and hypothesis report"
+          git commit -m "chore: update low52/high52, quant snapshots, hypothesis lab, and deep flow picks"
           git pull --rebase --autostash origin "$(git rev-parse --abbrev-ref HEAD)"
           git push
