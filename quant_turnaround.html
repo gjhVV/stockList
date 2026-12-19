@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>페이증권 | 퀀트 턴어라운드 스크리너 (확인 지표 추가판)</title>
+  <title>페이증권 | 퀀트 턴어라운드 스크리너 (역행 수급 · 비교 검증판)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
@@ -25,7 +25,7 @@
       <div class="flex items-center gap-2.5">
         <div class="w-7 h-7 rounded-md bg-slate-900 flex items-center justify-center text-white font-black text-sm">Q</div>
         <span class="font-bold text-lg text-slate-900">페이증권</span>
-        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">독립 실험실 · 확인 지표 추가</span>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">독립 실험실 · 역행 수급 · 비교 검증</span>
       </div>
       <div class="flex items-center gap-2 text-xs">
         <a href="./index.html" class="px-2.5 py-1.5 rounded-lg font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">연속 순매수</a>
@@ -53,9 +53,9 @@
         <div id="sumDeltaMeta" class="text-[11px] text-slate-500 mt-0.5">저점 전 대비 후 순매수 강도 변화</div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 p-4">
-        <div class="text-xs text-slate-500">③ 새 공식 누적 승률 / α</div>
+        <div class="text-xs text-slate-500">③ 기본 승률 / 수동 비교</div>
         <div id="sumWinRate" class="text-sm font-bold text-indigo-600 mt-1">-</div>
-        <div id="sumSnapshotMeta" class="text-[11px] text-slate-400 mt-0.5">GitHub JSON · 로컬 동기화</div>
+        <div id="sumSnapshotMeta" class="text-[11px] text-slate-400 mt-0.5">GitHub JSON · 로컬 분리</div>
       </div>
     </section>
 
@@ -74,6 +74,10 @@
           <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-800 font-semibold cursor-pointer">
             <input id="turnaroundOnlyChk" type="checkbox" checked class="rounded border-indigo-400 text-indigo-600" />
             <span>② Δ강도 양전환만</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 font-semibold cursor-pointer">
+            <input id="divergeOnlyChk" type="checkbox" class="rounded border-amber-400 text-amber-600" />
+            <span>③ 역행 수급(ret5d&lt;0 &amp; Δ&gt;0)</span>
           </label>
           <select id="maxPctSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium">
             <option value="15">저점 대비 +15% 이내</option>
@@ -110,9 +114,9 @@
       </div>
 
       <div id="backtestWrap" class="hidden p-4 space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-center tabular-nums">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-center tabular-nums">
           <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5">
-            <div class="text-xs font-semibold text-indigo-700">신규 턴어라운드 상위20</div>
+            <div class="text-xs font-semibold text-indigo-700">기본 Δ강도 양전환 상위20</div>
             <div id="cmpNewRet" class="text-lg font-extrabold text-slate-900 mt-1">-</div>
             <div id="cmpNewMeta" class="text-[11px] text-slate-600 mt-0.5">승률 - · 누적 -건</div>
           </div>
@@ -121,8 +125,13 @@
             <div id="cmpLegacyRet" class="text-lg font-extrabold text-slate-900 mt-1">-</div>
             <div id="cmpLegacyMeta" class="text-[11px] text-slate-600 mt-0.5">승률 - · 누적 -건</div>
           </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
+            <div class="text-xs font-semibold text-amber-800">수동 저장군 (로컬 비교)</div>
+            <div id="cmpManualRet" class="text-lg font-extrabold text-slate-900 mt-1">-</div>
+            <div id="cmpManualMeta" class="text-[11px] text-slate-600 mt-0.5">승률 - · 누적 -건</div>
+          </div>
           <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
-            <div class="text-xs font-semibold text-emerald-700">초과수익 α (신규 − 기존)</div>
+            <div class="text-xs font-semibold text-emerald-700">초과수익 α (수동 − 기본)</div>
             <div id="cmpAlpha" class="text-lg font-extrabold text-emerald-700 mt-1">-</div>
             <div id="cmpBenchMeta" class="text-[11px] text-slate-600 mt-0.5">전체 후보 평균 대비 -</div>
           </div>
@@ -161,16 +170,22 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
           <div class="inline-flex flex-wrap rounded-lg bg-slate-100 p-1 gap-1">
-            <button id="logNewBtn" class="px-2.5 py-1 rounded-md font-bold bg-white text-slate-900 shadow-2xs">신규 공식 로그</button>
+            <button id="logNewBtn" class="px-2.5 py-1 rounded-md font-bold bg-white text-slate-900 shadow-2xs">기본 신규 로그</button>
             <button id="logLegacyBtn" class="px-2.5 py-1 rounded-md font-medium text-slate-600">기존 공식 로그</button>
+            <button id="logManualBtn" class="px-2.5 py-1 rounded-md font-medium text-amber-800">수동 저장군 로그</button>
             <span class="text-slate-300 px-1 self-center">|</span>
             <button data-horizon="ALL" class="hz-btn px-2 py-1 rounded-md font-bold bg-slate-900 text-white">전체</button>
             <button data-horizon="SHORT" class="hz-btn px-2 py-1 rounded-md font-medium text-slate-600">≤5일</button>
             <button data-horizon="MID" class="hz-btn px-2 py-1 rounded-md font-medium text-slate-600">6일+</button>
           </div>
-          <button id="clearSnapBtn" type="button" class="px-2.5 py-1 rounded border border-rose-200 bg-rose-50 text-rose-700 font-semibold hover:bg-rose-100">
-            로컬 스냅샷 초기화
-          </button>
+          <div class="flex items-center gap-2">
+            <button id="clearManualBtn" type="button" class="px-2.5 py-1 rounded border border-amber-200 bg-amber-50 text-amber-800 font-semibold hover:bg-amber-100">
+              수동 비교군 초기화
+            </button>
+            <button id="clearSnapBtn" type="button" class="px-2.5 py-1 rounded border border-rose-200 bg-rose-50 text-rose-700 font-semibold hover:bg-rose-100">
+              로컬 스냅샷 초기화
+            </button>
+          </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -198,6 +213,7 @@
 
   <script>
     const SNAP_KEY = "gjhvv_quant_snapshots_v2";
+    const MANUAL_SNAP_KEY = "gjhvv_quant_manual_snapshots_v1";
     const AUTO_SNAP_META_KEY = "gjhvv_quant_auto_snap_tag_v2";
     const SNAP_LIMIT = 20;
     const RATE_RE = /(CD금리|KOFR|머니마켓|단기채|통안채|회사채|국고채|초단기|스팩|기업인수|SPAC|리츠|REIT)/i;
@@ -257,8 +273,21 @@
       return { newScore: total, deltaInt, preInt, postInt, curDualInt, netSum10, isMeaningfulFlow };
     }
     function renderScreener() {
-      const q = document.getElementById("searchBox").value.trim().toLowerCase(), useNoise = document.getElementById("noiseFilterChk").checked, onlyTurn = document.getElementById("turnaroundOnlyChk").checked, maxPct = num(document.getElementById("maxPctSelect").value, 25);
-      const filtered = allItems.filter((s) => !(s._excluded || s._halted) && num(s.pctFromLow, 999) <= maxPct && (!useNoise || s._metrics.isMeaningfulFlow) && (!onlyTurn || s._metrics.deltaInt > 0) && (!q || s._nameLower.includes(q) || s._codeLower.includes(q)));
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const useNoise = document.getElementById("noiseFilterChk").checked;
+      const onlyTurn = document.getElementById("turnaroundOnlyChk").checked;
+      const onlyDiverge = document.getElementById("divergeOnlyChk").checked;
+      const maxPct = num(document.getElementById("maxPctSelect").value, 25);
+
+      const filtered = allItems.filter((s) => {
+        if (s._excluded || s._halted) return false;
+        if (num(s.pctFromLow, 999) > maxPct) return false;
+        if (useNoise && !s._metrics.isMeaningfulFlow) return false;
+        if (onlyTurn && s._metrics.deltaInt <= 0) return false;
+        if (onlyDiverge && !(s._ret5d !== null && s._ret5d < 0 && s._metrics.deltaInt > 0)) return false;
+        if (q && !s._nameLower.includes(q) && !s._codeLower.includes(q)) return false;
+        return true;
+      });
       const dir = sortDir === "asc" ? 1 : -1;
       filtered.sort((a, b) => {
         if (sortKey === "name") return a.name.localeCompare(b.name, "ko") * dir;
@@ -269,7 +298,7 @@
       currentFiltered = filtered;
       const avgDelta = filtered.length ? filtered.reduce((acc, x) => acc + x._metrics.deltaInt, 0) / filtered.length : 0;
       document.getElementById("sumFilteredCount").textContent = `${filtered.length}종목`;
-      document.getElementById("sumNoiseCut").textContent = `전체 ${allItems.length} 중 노이즈·정지 제외`;
+      document.getElementById("sumNoiseCut").textContent = onlyDiverge ? "역행 수급(ret5d<0 & Δ>0) 필터 적용" : `전체 ${allItems.length} 중 노이즈·정지 제외`;
       document.getElementById("sumAvgDelta").textContent = `${avgDelta >= 0 ? "+" : ""}${avgDelta.toFixed(1)}%p`;
       const tbody = document.getElementById("tableBody");
       if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="10" class="py-12 text-center text-slate-400">조건에 맞는 턴어라운드 종목이 없습니다.</td></tr>`; return; }
@@ -280,19 +309,28 @@
         return `<tr class="hover:bg-slate-50 transition"><td class="py-3 px-3 text-center font-bold text-slate-500">${i + 1}</td><td class="py-3 px-3"><a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700">${s.name}</a><div class="text-[11px] text-slate-400">${s.market} · ${s.code}</div></td><td class="py-3 px-3 text-center">${s._chart}</td><td class="py-3 px-3 text-right">${r5Html}</td><td class="py-3 px-3 text-right"><div class="font-bold text-slate-900">${num(s.price).toLocaleString()}</div><div class="text-[11px] font-semibold ${ch >= 0 ? "text-rose-600" : "text-blue-600"}">${ch > 0 ? "+" : ""}${ch.toFixed(2)}%</div></td><td class="py-3 px-3 text-right"><div class="font-semibold text-slate-700">${num(s.low52Price).toLocaleString()}</div><div class="text-[11px] text-emerald-700 font-semibold">+${num(s.pctFromLow).toFixed(1)}%</div></td><td class="py-3 px-3 text-right">${fhHtml}</td><td class="py-3 px-3 text-right"><div class="${m.netSum10 >= 0 ? "text-rose-600 font-bold" : "text-blue-600 font-bold"}">${m.netSum10 > 0 ? "+" : ""}${Math.round(m.netSum10).toLocaleString()}주</div><div class="text-[11px] text-slate-400">강도 ${m.curDualInt.toFixed(1)}%</div></td><td class="py-3 px-3 text-center"><div class="text-emerald-700 font-bold">${m.deltaInt >= 0 ? "+" : ""}${m.deltaInt.toFixed(1)}%p</div></td><td class="py-3 px-3 text-center"><span class="inline-flex px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-900 text-white">${m.newScore.toFixed(1)}</span></td></tr>`;
       }).join("");
     }
-    const loadLocalSnapshots = () => { try { return JSON.parse(localStorage.getItem(SNAP_KEY) || "[]"); } catch (_) { return []; } };
-    function saveSnapshotNow(tag, isAuto = false, forceOverwrite = false) {
-      const dateKey = String(tag || new Date().toISOString().slice(0, 10)).slice(0, 10), snaps = loadLocalSnapshots();
-      if (!forceOverwrite && snaps.some((s) => s.date === dateKey || s.tag === tag)) return false;
-      const cleanPool = allItems.filter((s) => !s._excluded && !s._halted), baseList = currentFiltered.length ? currentFiltered : cleanPool;
-      const newItems = baseList.slice(0, SNAP_LIMIT).map((s) => ({ code: s.code, name: s.name, entryPrice: num(s.price, 0), score: s._metrics.newScore, pctFromLow: num(s.pctFromLow, 999) }));
-      if (!newItems.length) return false;
-      const legacyItems = [...cleanPool].sort((a, b) => num(b.score ?? b.similarityScore, 0) - num(a.score ?? a.similarityScore, 0)).slice(0, SNAP_LIMIT).map((s) => ({ code: s.code, name: s.name, entryPrice: num(s.price, 0), score: num(s.score ?? s.similarityScore, 0), pctFromLow: num(s.pctFromLow, 999) }));
-      const benchmark = cleanPool.map((s) => ({ code: s.code, entryPrice: num(s.price, 0), pctFromLow: num(s.pctFromLow, 999) }));
+    const loadJsonStore = (key) => { try { const v = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
+    function saveManualSnapshotNow(tag) {
+      const dateKey = String(tag || new Date().toISOString().slice(0, 10)).slice(0, 10);
+      const baseList = currentFiltered;
+      const items = baseList.slice(0, SNAP_LIMIT).map((s) => ({
+        code: s.code,
+        name: s.name,
+        entryPrice: num(s.price, 0),
+        score: s._metrics.newScore,
+        pctFromLow: num(s.pctFromLow, 999),
+        ret5d: s._ret5d,
+      }));
+      if (!items.length) return false;
+      const snaps = loadJsonStore(MANUAL_SNAP_KEY);
       const nextSnaps = snaps.filter((x) => x.date !== dateKey);
-      nextSnaps.unshift({ date: dateKey, tag, auto: isAuto, newItems, legacyItems, benchmark });
-      localStorage.setItem(SNAP_KEY, JSON.stringify(nextSnaps.slice(0, 120)));
-      localStorage.setItem(AUTO_SNAP_META_KEY, tag);
+      nextSnaps.unshift({
+        date: dateKey,
+        tag,
+        filterLabel: document.getElementById("divergeOnlyChk").checked ? "역행 수급(ret5d<0 & Δ>0)" : "현재 필터",
+        items,
+      });
+      localStorage.setItem(MANUAL_SNAP_KEY, JSON.stringify(nextSnaps.slice(0, 120)));
       return true;
     }
     function calcGroupStats(snaps, field) {
@@ -315,40 +353,54 @@
       return total ? retSum / total : 0;
     }
     function renderBacktest(statusNote = "") {
-      const snaps = loadLocalSnapshots(), tbody = document.getElementById("backtestBody");
-      if (!snaps.length) {
-        document.getElementById("sumWinRate").textContent = "-";
-        document.getElementById("sumSnapshotMeta").textContent = statusNote || "로컬 스냅샷 없음";
-        document.getElementById("cmpNewRet").textContent = "-";
-        document.getElementById("cmpLegacyRet").textContent = "-";
+      const snaps = loadJsonStore(SNAP_KEY);
+      const manualSnaps = loadJsonStore(MANUAL_SNAP_KEY);
+      const tbody = document.getElementById("backtestBody");
+
+      const newStat = calcGroupStats(snaps, "newItems");
+      const legStat = calcGroupStats(snaps, "legacyItems");
+      const manualStat = calcGroupStats(manualSnaps, "items");
+      const benchRet = calcBenchmarkRet(snaps);
+
+      document.getElementById("cmpNewRet").textContent = newStat.total ? `${newStat.avgRet >= 0 ? "+" : ""}${newStat.avgRet.toFixed(2)}%` : "-";
+      document.getElementById("cmpNewMeta").textContent = newStat.total ? `승률 ${newStat.winRate.toFixed(1)}% · 누적 ${newStat.total}건` : "GitHub 스냅샷 없음";
+      document.getElementById("cmpLegacyRet").textContent = legStat.total ? `${legStat.avgRet >= 0 ? "+" : ""}${legStat.avgRet.toFixed(2)}%` : "-";
+      document.getElementById("cmpLegacyMeta").textContent = legStat.total ? `승률 ${legStat.winRate.toFixed(1)}% · 누적 ${legStat.total}건` : "GitHub 스냅샷 없음";
+      document.getElementById("cmpManualRet").textContent = manualStat.total ? `${manualStat.avgRet >= 0 ? "+" : ""}${manualStat.avgRet.toFixed(2)}%` : "-";
+      document.getElementById("cmpManualMeta").textContent = manualStat.total ? `승률 ${manualStat.winRate.toFixed(1)}% · ${manualSnaps.length}일치 (${manualStat.total}건)` : "수동 저장 기록 없음";
+
+      if (manualStat.total && newStat.total) {
+        const diff = manualStat.avgRet - newStat.avgRet;
+        document.getElementById("cmpAlpha").textContent = `${diff >= 0 ? "+" : ""}${diff.toFixed(2)}%p`;
+        document.getElementById("cmpBenchMeta").textContent = `기본 대비 · 전체 후보 평균 대비 ${(manualStat.avgRet - benchRet) >= 0 ? "+" : ""}${(manualStat.avgRet - benchRet).toFixed(2)}%p`;
+      } else {
         document.getElementById("cmpAlpha").textContent = "-";
-        document.getElementById("prox15Stat").textContent = "-";
-        document.getElementById("prox25Stat").textContent = "-";
-        document.getElementById("proxAllStat").textContent = "-";
-        document.getElementById("horizonShortStat").textContent = "-";
-        document.getElementById("horizonMidStat").textContent = "-";
-        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">저장된 스냅샷이 없습니다.</td></tr>`;
-        return;
+        document.getElementById("cmpBenchMeta").textContent = "기본·수동 스냅샷이 모두 필요합니다";
       }
-      const newStat = calcGroupStats(snaps, "newItems"), legStat = calcGroupStats(snaps, "legacyItems"), benchRet = calcBenchmarkRet(snaps);
-      const alphaVsLegacy = newStat.avgRet - legStat.avgRet, activeStat = logView === "new" ? newStat : legStat;
+
+      const activeStat = logView === "manual" ? manualStat : (logView === "legacy" ? legStat : newStat);
       const fmtBucket = (b) => b.count ? `승률 ${b.winRate.toFixed(1)}% · 평균 ${b.avgRet >= 0 ? "+" : ""}${b.avgRet.toFixed(2)}%` : "-";
-      document.getElementById("sumWinRate").textContent = `${newStat.winRate.toFixed(1)}% / α ${alphaVsLegacy >= 0 ? "+" : ""}${alphaVsLegacy.toFixed(2)}%p`;
-      document.getElementById("sumSnapshotMeta").textContent = statusNote || `${snaps.length}일치 · 누적 ${newStat.total}건`;
-      document.getElementById("cmpNewRet").textContent = `${newStat.avgRet >= 0 ? "+" : ""}${newStat.avgRet.toFixed(2)}%`;
-      document.getElementById("cmpNewMeta").textContent = `승률 ${newStat.winRate.toFixed(1)}% · 누적 ${newStat.total}건`;
-      document.getElementById("cmpLegacyRet").textContent = `${legStat.avgRet >= 0 ? "+" : ""}${legStat.avgRet.toFixed(2)}%`;
-      document.getElementById("cmpLegacyMeta").textContent = `승률 ${legStat.winRate.toFixed(1)}% · 누적 ${legStat.total}건`;
-      document.getElementById("cmpAlpha").textContent = `${alphaVsLegacy >= 0 ? "+" : ""}${alphaVsLegacy.toFixed(2)}%p`;
-      document.getElementById("cmpBenchMeta").textContent = `전체 후보 평균 대비 ${(newStat.avgRet - benchRet) >= 0 ? "+" : ""}${(newStat.avgRet - benchRet).toFixed(2)}%p`;
-      const p15 = calcBucket(activeStat.rows.filter((r) => r.pctFromLow <= 15)), p25 = calcBucket(activeStat.rows.filter((r) => r.pctFromLow > 15 && r.pctFromLow <= 25)), pAll = calcBucket(activeStat.rows);
-      const sh = calcBucket(activeStat.rows.filter((r) => r.horizon === "SHORT")), md = calcBucket(activeStat.rows.filter((r) => r.horizon === "MID"));
+      document.getElementById("sumWinRate").textContent = newStat.total
+        ? `${newStat.winRate.toFixed(1)}% / 수동 ${manualStat.total ? manualStat.winRate.toFixed(1) + "%" : "-"}`
+        : (manualStat.total ? `수동 ${manualStat.winRate.toFixed(1)}%` : "-");
+      document.getElementById("sumSnapshotMeta").textContent = statusNote || `기본 ${snaps.length}일 · 수동 ${manualSnaps.length}일`;
+
+      const p15 = calcBucket(activeStat.rows.filter((r) => r.pctFromLow <= 15));
+      const p25 = calcBucket(activeStat.rows.filter((r) => r.pctFromLow > 15 && r.pctFromLow <= 25));
+      const pAll = calcBucket(activeStat.rows);
+      const sh = calcBucket(activeStat.rows.filter((r) => r.horizon === "SHORT"));
+      const md = calcBucket(activeStat.rows.filter((r) => r.horizon === "MID"));
       document.getElementById("prox15Stat").textContent = fmtBucket(p15); document.getElementById("prox15Meta").textContent = `표본 ${p15.count}건 (${p15.wins}승)`;
       document.getElementById("prox25Stat").textContent = fmtBucket(p25); document.getElementById("prox25Meta").textContent = `표본 ${p25.count}건 (${p25.wins}승)`;
       document.getElementById("proxAllStat").textContent = fmtBucket(pAll); document.getElementById("proxAllMeta").textContent = `표본 ${pAll.count}건 (${pAll.wins}승)`;
       document.getElementById("horizonShortStat").textContent = fmtBucket(sh); document.getElementById("horizonShortMeta").textContent = `표본 ${sh.count}건 (${sh.wins}승)`;
       document.getElementById("horizonMidStat").textContent = fmtBucket(md); document.getElementById("horizonMidMeta").textContent = `표본 ${md.count}건 (${md.wins}승)`;
+
       const viewRows = horizonFilter === "ALL" ? activeStat.rows : activeStat.rows.filter((r) => r.horizon === horizonFilter);
+      if (!viewRows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">표시할 스냅샷 로그가 없습니다.</td></tr>`;
+        return;
+      }
       tbody.innerHTML = viewRows.map((r) => `<tr class="hover:bg-slate-50"><td class="py-2.5 px-3 text-xs text-slate-500">${r.date}</td><td class="py-2.5 px-3 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${r.horizon === "SHORT" ? "bg-amber-50 text-amber-700" : "bg-indigo-50 text-indigo-700"}">${r.horizon === "SHORT" ? "단기" : "중기"} ${r.elapsed}d</span></td><td class="py-2.5 px-3 font-bold text-slate-900">${r.name} <span class="text-[11px] text-slate-400 font-normal">${r.code}</span></td><td class="py-2.5 px-3 text-right">${num(r.entryPrice).toLocaleString()}</td><td class="py-2.5 px-3 text-right font-semibold">${num(r.cur).toLocaleString()}</td><td class="py-2.5 px-3 text-right font-bold ${r.ret >= 0 ? "text-rose-600" : "text-blue-600"}">${r.ret > 0 ? "+" : ""}${r.ret.toFixed(2)}%</td><td class="py-2.5 px-3 text-center font-bold">${num(r.score).toFixed(1)}</td><td class="py-2.5 px-3 text-center">${r.ret > 0 ? "수익" : r.ret < 0 ? "손실" : "보합"}</td></tr>`).join("");
     }
     function snapshotContentSig(snap) {
@@ -396,19 +448,32 @@
           renderBacktest(`GitHub 동기화 (${ghSnaps.length}일치)`);
         } else {
           localStorage.removeItem(SNAP_KEY);
-          renderBacktest("GitHub 스냅샷 없음");
+          renderBacktest();
         }
       } catch (e) { document.getElementById("tableBody").innerHTML = `<tr><td colspan="10" class="py-12 text-center text-rose-500">${e.message}</td></tr>`; }
     }
-    document.getElementById("saveSnapBtn").addEventListener("click", () => { if (!saveSnapshotNow(lastLoadedMetaTag || new Date().toISOString().slice(0, 10), false, true)) return alert("저장할 후보 종목이 없습니다."); renderBacktest("로컬 수동 갱신 완료"); });
+    function setLogTab(view) {
+      logView = view;
+      document.getElementById("logNewBtn").className = view === "new" ? "px-2.5 py-1 rounded-md font-bold bg-white text-slate-900 shadow-2xs" : "px-2.5 py-1 rounded-md font-medium text-slate-600";
+      document.getElementById("logLegacyBtn").className = view === "legacy" ? "px-2.5 py-1 rounded-md font-bold bg-white text-slate-900 shadow-2xs" : "px-2.5 py-1 rounded-md font-medium text-slate-600";
+      document.getElementById("logManualBtn").className = view === "manual" ? "px-2.5 py-1 rounded-md font-bold bg-white text-amber-900 shadow-2xs" : "px-2.5 py-1 rounded-md font-medium text-amber-800";
+      renderBacktest();
+    }
+    document.getElementById("saveSnapBtn").addEventListener("click", () => {
+      if (!saveManualSnapshotNow(lastLoadedMetaTag || new Date().toISOString().slice(0, 10))) return alert("저장할 후보 종목이 없습니다.");
+      setLogTab("manual");
+      renderBacktest("수동 비교군 저장 완료");
+    });
+    document.getElementById("clearManualBtn").addEventListener("click", () => { localStorage.removeItem(MANUAL_SNAP_KEY); renderBacktest("수동 비교군 초기화됨"); });
     document.getElementById("clearSnapBtn").addEventListener("click", () => { localStorage.removeItem(SNAP_KEY); localStorage.removeItem(AUTO_SNAP_META_KEY); renderBacktest("로컬 캐시 초기화됨"); });
     document.querySelectorAll(".hz-btn").forEach((btn) => btn.addEventListener("click", () => { horizonFilter = btn.dataset.horizon; document.querySelectorAll(".hz-btn").forEach((b) => b.className = b.dataset.horizon === horizonFilter ? "hz-btn px-2 py-1 rounded-md font-bold bg-slate-900 text-white" : "hz-btn px-2 py-1 rounded-md font-medium text-slate-600"); renderBacktest(); }));
-    document.getElementById("logNewBtn").addEventListener("click", (e) => { logView = "new"; e.target.className = "px-2.5 py-1 rounded-md font-bold bg-white text-slate-900 shadow-2xs"; document.getElementById("logLegacyBtn").className = "px-2.5 py-1 rounded-md font-medium text-slate-600"; renderBacktest(); });
-    document.getElementById("logLegacyBtn").addEventListener("click", (e) => { logView = "legacy"; e.target.className = "px-2.5 py-1 rounded-md font-bold bg-white text-slate-900 shadow-2xs"; document.getElementById("logNewBtn").className = "px-2.5 py-1 rounded-md font-medium text-slate-600"; renderBacktest(); });
+    document.getElementById("logNewBtn").addEventListener("click", () => setLogTab("new"));
+    document.getElementById("logLegacyBtn").addEventListener("click", () => setLogTab("legacy"));
+    document.getElementById("logManualBtn").addEventListener("click", () => setLogTab("manual"));
     document.getElementById("tabScreener").addEventListener("click", (e) => { activeTab = "screener"; e.target.className = "px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs"; document.getElementById("tabBacktest").className = "px-3 py-1.5 rounded-md font-medium text-slate-600"; document.getElementById("screenerWrap").classList.remove("hidden"); document.getElementById("screenerControls").classList.remove("hidden"); document.getElementById("backtestWrap").classList.add("hidden"); });
     document.getElementById("tabBacktest").addEventListener("click", (e) => { activeTab = "backtest"; e.target.className = "px-3 py-1.5 rounded-md font-bold bg-white text-slate-900 shadow-2xs"; document.getElementById("tabScreener").className = "px-3 py-1.5 rounded-md font-medium text-slate-600"; document.getElementById("screenerWrap").classList.add("hidden"); document.getElementById("screenerControls").classList.add("hidden"); document.getElementById("backtestWrap").classList.remove("hidden"); renderBacktest(); });
     document.querySelectorAll("th.sortable").forEach((th) => th.addEventListener("click", () => { const k = th.dataset.sort; sortDir = sortKey === k ? (sortDir === "asc" ? "desc" : "asc") : (k === "name" ? "asc" : "desc"); sortKey = k; renderScreener(); }));
-    ["noiseFilterChk", "turnaroundOnlyChk", "maxPctSelect"].forEach((id) => document.getElementById(id).addEventListener("change", renderScreener));
+    ["noiseFilterChk", "turnaroundOnlyChk", "divergeOnlyChk", "maxPctSelect"].forEach((id) => document.getElementById(id).addEventListener("change", renderScreener));
     document.getElementById("searchBox").addEventListener("input", renderScreener);
     load();
   </script>
