@@ -33,7 +33,7 @@
       </div>
       <div class="bg-white rounded-xl border border-slate-200 p-3.5">
         <div class="text-xs text-slate-500">모델 상태</div>
-        <div id="metaModel" class="text-xs font-bold text-indigo-700 mt-1">-</div>
+        <div id="metaModel" class="text-xs font-bold text-indigo-700 mt-1 break-all">-</div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 p-3.5">
         <div class="text-xs text-slate-500">누적 이력 일수</div>
@@ -45,6 +45,8 @@
       </div>
     </section>
 
+    <div id="dataWarnBanner" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 font-medium"></div>
+
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex flex-wrap gap-2 text-xs">
         <button data-tab="overlapPicks" class="tab-btn px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-white">교집합 우선 (BOTH)</button>
@@ -52,11 +54,11 @@
         <button data-tab="gainerPicks" class="tab-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">상승 상위 반복</button>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[880px] text-[13px] tabular-nums">
+        <table class="w-full text-left border-collapse min-w-[760px] text-[13px] tabular-nums">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
               <th class="py-3 px-3 text-center w-12">#</th>
-              <th class="py-3 px-3">종목명</th>
+              <th class="py-3 px-3 min-w-[210px]">종목명 · 미니차트</th>
               <th class="py-3 px-3 text-center">구분</th>
               <th class="py-3 px-3 text-right">현재가</th>
               <th class="py-3 px-3 text-right">등락률</th>
@@ -76,6 +78,21 @@
   <script>
     let payload = null, currentKey = "overlapPicks";
     const num = (v, f = 0) => (Number.isFinite(Number(v)) ? Number(v) : f);
+
+    function buildMiniChart(r) {
+      const series = Array.isArray(r.sparkline) && r.sparkline.length >= 2
+        ? r.sparkline.map((v) => num(v, 0)).filter((v) => v > 0)
+        : [100, 100 + num(r.changePct, 0) * 0.4, 100 + num(r.changePct, 0)];
+      if (series.length < 2) return "";
+      const w = 96, h = 20;
+      const min = Math.min(...series), max = Math.max(...series);
+      const span = max - min || 1;
+      const isUp = series[series.length - 1] >= series[0];
+      const stroke = isUp ? "#e11d48" : "#2563eb";
+      const pts = series.map((v, i) => `${((i / (series.length - 1)) * w).toFixed(1)},${(h - 2 - ((v - min) / span) * (h - 4)).toFixed(1)}`).join(" ");
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="mt-1 overflow-visible"><polyline fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}" /></svg>`;
+    }
+
     function render() {
       const list = (payload && payload[currentKey]) || [];
       const tbody = document.getElementById("picksBody");
@@ -90,21 +107,27 @@
           : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">${r.overlapType}</span>`;
         return `<tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 text-center text-slate-500 font-bold">${i + 1}</td>
-          <td class="py-2.5 px-3"><a href="https://m.stock.naver.com/domestic/stock/${r.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700">${r.name}</a> <span class="text-xs text-slate-400">${r.code}</span></td>
+          <td class="py-2.5 px-3">
+            <a href="https://m.stock.naver.com/domestic/stock/${r.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700">${r.name}</a>
+            <span class="text-xs text-slate-400">${r.code}</span>
+            ${buildMiniChart(r)}
+          </td>
           <td class="py-2.5 px-3 text-center">${badge}</td>
           <td class="py-2.5 px-3 text-right font-semibold">${num(r.price).toLocaleString()}</td>
           <td class="py-2.5 px-3 text-right font-bold ${ch >= 0 ? "text-rose-600" : "text-blue-600"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</td>
           <td class="py-2.5 px-3 text-right">${num(r.pctFromHigh).toFixed(1)}%</td>
-          <td class="py-2.5 px-3 text-center text-xs">최고 ${r.high52Hits5d}/${r.high52Hits10d} · 상승 ${r.gainerHits5d}/${r.gainerHits10d}</td>
+          <td class="py-2.5 px-3 text-center text-xs whitespace-nowrap">최고 ${num(r.high52Hits5d)}/${num(r.high52Hits10d)} · 상승 ${num(r.gainerHits5d)}/${num(r.gainerHits10d)}</td>
           <td class="py-2.5 px-3 text-center"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-900 text-white">${num(r.aiScore).toFixed(1)}</span></td>
         </tr>`;
       }).join("");
     }
+
     document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => {
       currentKey = btn.dataset.tab;
       document.querySelectorAll(".tab-btn").forEach((b) => b.className = b.dataset.tab === currentKey ? "tab-btn px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-white" : "tab-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700");
       render();
     }));
+
     (async () => {
       try {
         const res = await fetch(`./data/ai_momentum_picks.json?t=${Date.now()}`, { cache: "no-store" });
@@ -114,6 +137,13 @@
         document.getElementById("metaModel").textContent = payload.modelStatus || "-";
         document.getElementById("metaDays").textContent = `${num(payload.historyDaysCount)}일`;
         document.getElementById("metaOverlap").textContent = `${num(payload.counts?.overlap)}종목`;
+
+        const sample = (payload.overlapPicks || payload.high52Picks || [])[0];
+        const warn = document.getElementById("dataWarnBanner");
+        if (sample && num(sample.pctFromHigh) === 0 && !Array.isArray(sample.sparkline)) {
+          warn.textContent = "참고: 입력 JSON에 52주 고점·스파크라인 필드가 없어 '고점 대비'가 0.0%로 계산되고, 미니차트는 등락률 기준 간이선으로 표시됩니다.";
+          warn.classList.remove("hidden");
+        }
         render();
       } catch (e) {
         document.getElementById("picksBody").innerHTML = `<tr><td colspan="8" class="py-10 text-center text-rose-500">${e.message}</td></tr>`;
@@ -122,4 +152,3 @@
   </script>
 </body>
 </html>
-
