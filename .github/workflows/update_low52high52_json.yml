@@ -2,14 +2,18 @@ name: Update low52high52 JSON
 
 on:
   schedule:
-    - cron: "15 11 * * 1-5"
+    - cron: "15 11 * * 1-5" # KST 20:15 (평일 장 마감 후)
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: stocklist-data-pipeline
+  cancel-in-progress: false
+
 jobs:
-  build-signals:
+  update-data:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -17,36 +21,59 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: "pip"
-          cache-dependency-path: requirements.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then
             pip install -r requirements.txt
-          else
-            pip install requests pandas numpy beautifulsoup4 lxml pytz python-dotenv
           fi
 
-      - name: Build low52_signals.json
+      - name: Build low52 JSON
         run: python scripts/build_low52_json.py
 
-      - name: Build high52_backtest.json
-        run: python scripts/build_high52_json.py
+      - name: Build high52 JSON
+        run: |
+          if [ -f scripts/build_high52_json.py ]; then
+            python scripts/build_high52_json.py
+          fi
 
-      - name: Update quant_snapshots.json
+      - name: Update quant snapshots
+        env:
+          TZ: Asia/Seoul
         run: python scripts/update_quant_snapshots.py
 
-      - name: Commit updated JSON
+      - name: Run AI momentum finder
+        env:
+          TZ: Asia/Seoul
+        run: |
+          if [ -f scripts/ai_momentum_finder.py ]; then
+            python scripts/ai_momentum_finder.py
+          fi
+
+      - name: Commit and push updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/low52_signals.json data/high52_backtest.json data/quant_snapshots.json
-          git diff --staged --quiet || git commit -m "Update low52, high52, and quant snapshots JSON"
-          git pull --rebase --autostash origin main || true
+
+          FILES="data/low52_signals.json data/quant_snapshots.json"
+          for f in data/high52_signals.json data/momentum_history.json data/ai_momentum_picks.json; do
+            if [ -f "$f" ]; then
+              FILES="$FILES $f"
+            fi
+          done
+
+          git add -f $FILES || true
+          if git diff --staged --quiet; then
+            echo "[INFO] No data changes to commit."
+            exit 0
+          fi
+
+          git commit -m "chore: update low52/high52, quant snapshots, and AI momentum picks"
+          git pull --rebase --autostash origin "$(git rev-parse --abbrev-ref HEAD)"
           git push
