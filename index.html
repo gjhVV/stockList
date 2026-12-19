@@ -158,6 +158,10 @@
             <input id="exclReit" type="checkbox" checked class="rounded border-slate-300 text-emerald-600" />
             <span>리츠 제외</span>
           </label>
+          <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <input id="exclHalt" type="checkbox" checked class="rounded border-slate-300 text-emerald-600" />
+            <span>거래정지 제외</span>
+          </label>
         </div>
       </div>
     </section>
@@ -228,6 +232,7 @@
     const exclPrefEl = document.getElementById("exclPref");
     const exclEtfEl = document.getElementById("exclEtf");
     const exclReitEl = document.getElementById("exclReit");
+    const exclHaltEl = document.getElementById("exclHalt");
 
     function toNum(v, fallback = 0) {
       if (typeof v === "number") return Number.isFinite(v) ? v : fallback;
@@ -304,12 +309,16 @@
       const chCls = ch > 0 ? "text-rose-600" : ch < 0 ? "text-blue-600" : "text-slate-500";
       const showTag = s.sourceTag && !["JSON", "수급JSON", "캐시"].includes(s.sourceTag);
       const tagHtml = showTag
-        ? `<span class="text-[8.5px] font-semibold px-1 rounded bg-slate-100 text-slate-600">${s.sourceTag}</span>`
+        ? `<span class="text-[8.5px] font-semibold px-1 rounded bg-slate-100 text-slate-600 shrink-0">${s.sourceTag}</span>`
+        : "";
+      const haltTagHtml = s._isHalt
+        ? `<span class="text-[8.5px] font-bold px-1 rounded bg-amber-100 text-amber-800 border border-amber-200 shrink-0">정지</span>`
         : "";
       return `
         <td class="py-2 sm:py-2.5 sm:px-3 overflow-hidden">
           <div class="flex items-center gap-0.5 min-w-0">
-            <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" title="${s.name}" class="font-bold text-slate-900 hover:text-emerald-700 truncate block w-full">${s.name}</a>
+            <a href="https://m.stock.naver.com/domestic/stock/${s.code}/total" target="_blank" rel="noopener noreferrer" title="${s.name}" class="font-bold text-slate-900 hover:text-emerald-700 truncate flex-1 min-w-0">${s.name}</a>
+            ${haltTagHtml}
             ${tagHtml}
           </div>
           <div class="text-[8.5px] sm:text-[11px] text-slate-400 truncate">${s.code}</div>
@@ -332,6 +341,7 @@
       const code = codeRaw ? codeRaw.padStart(6, "0") : "";
       const name = String(raw.name ?? raw.stockName ?? "").trim();
       const sparkline = Array.isArray(raw.sparkline) ? raw.sparkline : [];
+      const changePct = toNum(raw.changePct ?? raw.fluctuationsRatio ?? raw.change_pct ?? 0, 0);
 
       const fStreak = toNum(raw.foreignStreak ?? raw.foreign_streak ?? ew.preForeignBuyDays ?? 0, 0);
       const iStreak = toNum(raw.instStreak ?? raw.inst_streak ?? ew.preInstBuyDays ?? 0, 0);
@@ -349,6 +359,39 @@
         /(\d?우B?|\d?우\(전환\))$/.test(name)
       );
 
+      const rawVol = raw.volume ?? raw.vol ?? raw.tradingVolume ?? raw.accVolume ?? raw.trdVol;
+      const hasVolField = rawVol !== undefined && rawVol !== null && String(rawVol).trim() !== "";
+      const volNum = hasVolField ? toNum(rawVol, -1) : -1;
+      const zeroVolumeHalt = hasVolField && volNum === 0;
+      const hasPositiveVol = hasVolField && volNum > 0;
+
+      const haltStatusText = String(
+        raw.status ?? raw.state ?? raw.marketStatus ?? raw.tradingStatus ?? raw.tradeStatus ?? raw.haltReason ?? ""
+      );
+      const explicitHaltFlag = Boolean(
+        raw.isHalt || raw.isHalted || raw.halted || raw.isTradingHalt || raw.tradingHalt ||
+        raw.isSuspended || raw.suspended || raw.tradeStop || raw.isTradeStop || raw.isStopped ||
+        /거래정지|매매거래정지|매매정지|halt|suspend/i.test(haltStatusText) ||
+        /(거래정지|매매거래정지|매매정지)/.test(name)
+      );
+
+      const spNums = sparkline.map((v) => toNum(v, 0)).filter((v) => v > 0);
+      const isFlatSparklineAll = spNums.length >= 5 && Math.min(...spNums) === Math.max(...spNums);
+      const tail5 = spNums.slice(-5);
+      const isFlatTail5NoFlow = (
+        tail5.length === 5 &&
+        Math.min(...tail5) === Math.max(...tail5) &&
+        changePct === 0 &&
+        fNet === 0 && iNet === 0 && pNet === 0
+      );
+
+      const isHalt = explicitHaltFlag || zeroVolumeHalt || (
+        !hasPositiveVol && (
+          (isFlatSparklineAll && changePct === 0) ||
+          isFlatTail5NoFlow
+        )
+      );
+
       const row = {
         rank: toNum(raw.rank, 999999),
         code,
@@ -357,7 +400,9 @@
         marketCode: mktCode,
         price: toNum(raw.price ?? raw.closePrice ?? raw.currentPrice ?? raw.close, 0),
         diff: toNum(raw.diff ?? 0, 0),
-        changePct: toNum(raw.changePct ?? raw.fluctuationsRatio ?? raw.change_pct ?? 0, 0),
+        changePct,
+        volume: hasVolField ? volNum : null,
+        isHalted: explicitHaltFlag,
         foreignNet: fNet,
         instNet: iNet,
         indivNet: pNet,
@@ -370,6 +415,7 @@
         _isPref: isPref,
         _isEtf: isEtf,
         _isReit: isReit,
+        _isHalt: isHalt,
         _nameLower: name.toLowerCase(),
         _codeLower: code.toLowerCase(),
         _change1m: calc1mChangePct(sparkline) ?? -999999,
@@ -426,12 +472,15 @@
       const exclPref = exclPrefEl.checked;
       const exclEtf = exclEtfEl.checked;
       const exclReit = exclReitEl.checked;
+      const exclHalt = exclHaltEl.checked;
 
       const hasInv = selectedInv.size > 0;
       const invArr = hasInv ? Array.from(selectedInv) : null;
       const bypassFlowFilter = isSearching || showAllMode || (!hasInv && minDays === 0);
 
       const filtered = [];
+      let haltedExcluded = 0;
+
       for (let i = 0; i < allStocks.length; i++) {
         const item = allStocks[i];
         if (!item.code || !item.name) continue;
@@ -442,6 +491,10 @@
           if (exclPref && item._isPref) continue;
           if (exclEtf && item._isEtf) continue;
           if (exclReit && item._isReit) continue;
+          if (exclHalt && item._isHalt) {
+            haltedExcluded++;
+            continue;
+          }
         }
 
         if (isSearching) {
@@ -476,9 +529,12 @@
         return (va - vb) * dir;
       });
 
+      const haltSuffix = (!isSearching && exclHalt && haltedExcluded > 0)
+        ? ` (정지 ${haltedExcluded.toLocaleString()} 제외)`
+        : "";
       matchedSummaryEl.textContent = isSearching
         ? `검색 결과 ${filtered.length.toLocaleString()}종목`
-        : `검색/필터 결과 ${filtered.length.toLocaleString()}종목`;
+        : `검색/필터 결과 ${filtered.length.toLocaleString()}종목${haltSuffix}`;
       updateSortHeaders();
 
       if (!filtered.length) {
@@ -760,7 +816,7 @@
       });
     });
 
-    [exclSpacEl, exclPrefEl, exclEtfEl, exclReitEl].forEach((el) => {
+    [exclSpacEl, exclPrefEl, exclEtfEl, exclReitEl, exclHaltEl].forEach((el) => {
       el.addEventListener("change", render);
     });
 
