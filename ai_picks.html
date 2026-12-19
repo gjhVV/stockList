@@ -45,8 +45,6 @@
       </div>
     </section>
 
-    <div id="dataWarnBanner" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 font-medium"></div>
-
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex flex-wrap gap-2 text-xs">
         <button data-tab="overlapPicks" class="tab-btn px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-white">교집합 우선 (BOTH)</button>
@@ -54,7 +52,7 @@
         <button data-tab="gainerPicks" class="tab-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">상승 상위 반복</button>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[760px] text-[13px] tabular-nums">
+        <table class="w-full text-left border-collapse min-w-[780px] text-[13px] tabular-nums">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
               <th class="py-3 px-3 text-center w-12">#</th>
@@ -80,11 +78,9 @@
     const num = (v, f = 0) => (Number.isFinite(Number(v)) ? Number(v) : f);
 
     function buildMiniChart(r) {
-      const series = Array.isArray(r.sparkline) && r.sparkline.length >= 2
-        ? r.sparkline.map((v) => num(v, 0)).filter((v) => v > 0)
-        : [100, 100 + num(r.changePct, 0) * 0.4, 100 + num(r.changePct, 0)];
-      if (series.length < 2) return "";
-      const w = 96, h = 20;
+      const series = Array.isArray(r.sparkline) ? r.sparkline.map((v) => num(v, 0)).filter((v) => v > 0) : [];
+      if (series.length < 2) return `<div class="text-[10px] text-slate-400 mt-0.5">차트 없음</div>`;
+      const w = 104, h = 20;
       const min = Math.min(...series), max = Math.max(...series);
       const span = max - min || 1;
       const isUp = series[series.length - 1] >= series[0];
@@ -93,11 +89,19 @@
       return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="mt-1 overflow-visible"><polyline fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}" /></svg>`;
     }
 
+    function fmtPctFromHigh(r) {
+      if (r.pctFromHigh === null || r.pctFromHigh === undefined || !Number.isFinite(Number(r.pctFromHigh))) {
+        return `<span class="text-slate-400">-</span>`;
+      }
+      const v = Number(r.pctFromHigh);
+      return `<span class="${v >= -3 ? "text-rose-600 font-semibold" : "text-slate-700"}">${v.toFixed(1)}%</span>`;
+    }
+
     function render() {
       const list = (payload && payload[currentKey]) || [];
       const tbody = document.getElementById("picksBody");
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">표시할 종목이 없습니다. (이력 누적 중)</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">표시할 종목이 없습니다.</td></tr>`;
         return;
       }
       tbody.innerHTML = list.map((r, i) => {
@@ -115,7 +119,7 @@
           <td class="py-2.5 px-3 text-center">${badge}</td>
           <td class="py-2.5 px-3 text-right font-semibold">${num(r.price).toLocaleString()}</td>
           <td class="py-2.5 px-3 text-right font-bold ${ch >= 0 ? "text-rose-600" : "text-blue-600"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</td>
-          <td class="py-2.5 px-3 text-right">${num(r.pctFromHigh).toFixed(1)}%</td>
+          <td class="py-2.5 px-3 text-right">${fmtPctFromHigh(r)}</td>
           <td class="py-2.5 px-3 text-center text-xs whitespace-nowrap">최고 ${num(r.high52Hits5d)}/${num(r.high52Hits10d)} · 상승 ${num(r.gainerHits5d)}/${num(r.gainerHits10d)}</td>
           <td class="py-2.5 px-3 text-center"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-900 text-white">${num(r.aiScore).toFixed(1)}</span></td>
         </tr>`;
@@ -137,13 +141,6 @@
         document.getElementById("metaModel").textContent = payload.modelStatus || "-";
         document.getElementById("metaDays").textContent = `${num(payload.historyDaysCount)}일`;
         document.getElementById("metaOverlap").textContent = `${num(payload.counts?.overlap)}종목`;
-
-        const sample = (payload.overlapPicks || payload.high52Picks || [])[0];
-        const warn = document.getElementById("dataWarnBanner");
-        if (sample && num(sample.pctFromHigh) === 0 && !Array.isArray(sample.sparkline)) {
-          warn.textContent = "참고: 입력 JSON에 52주 고점·스파크라인 필드가 없어 '고점 대비'가 0.0%로 계산되고, 미니차트는 등락률 기준 간이선으로 표시됩니다.";
-          warn.classList.remove("hidden");
-        }
         render();
       } catch (e) {
         document.getElementById("picksBody").innerHTML = `<tr><td colspan="8" class="py-10 text-center text-rose-500">${e.message}</td></tr>`;
