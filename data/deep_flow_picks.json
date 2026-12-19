@@ -1,0 +1,54 @@
+{
+  "updatedAt": "2026-12-20 08:24:25 KST",
+  "sourceMode": "hypothesis_report",
+  "signalGrade": "VALIDATED",
+  "filters": {
+    "maxCandidates": 40,
+    "pagesPerStock": 3,
+    "minAvgValue20dEok": 5.0,
+    "minRealBuyMan": 2000.0,
+    "minRealBuyVolRatioPct": 1.0
+  },
+  "validatedRulesUsed": [
+    {
+      "key": "deltaDualIntensity",
+      "label": "수급강도 전환(Δ강도)",
+      "direction": "lower",
+      "threshold": 2.96,
+      "auc": 0.753,
+      "verdict": "ADOPT"
+    },
+    {
+      "key": "preDualIntensity",
+      "label": "저점 전 수급강도",
+      "direction": "higher",
+      "threshold": -2.85,
+      "auc": 0.742,
+      "verdict": "ADOPT"
+    },
+    {
+      "key": "deltaForeignRate",
+      "label": "외인 매수비율 전환(Δ%p)",
+      "direction": "lower",
+      "threshold": 6.7,
+      "auc": 0.707,
+      "verdict": "ADOPT"
+    },
+    {
+      "key": "preForeignRate",
+      "label": "저점 전 외인 매수비율(%)",
+      "direction": "higher",
+      "threshold": 60.0,
+      "auc": 0.679,
+      "verdict": "ADOPT"
+    }
+  ],
+  "counts": {
+    "crawled": 40,
+    "passed": 0,
+    "insufficient_days": 40,
+    "halted_or_zero_vol": 0,
+    "low_liquidity": 0
+  },
+  "picks": []
+}
