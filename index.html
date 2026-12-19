@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>페이증권 | 연속 순매수·퀀트 스크리너</title>
+  <title>페이증권 | 국내 증시 수급·연속 순매수 스크리너</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
@@ -24,9 +24,9 @@
       <div class="flex items-center gap-2.5">
         <div class="w-7 h-7 rounded-md bg-slate-900 flex items-center justify-center text-white font-black text-sm">Q</div>
         <span class="font-bold text-lg text-slate-900">페이증권</span>
-        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">수급·모멘텀 허브</span>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">국내 증시 수급 검색</span>
       </div>
-      <nav class="flex items-center gap-2 text-xs flex-wrap" aria-label="주요 페이지">
+      <nav class="flex items-center gap-2 text-xs flex-wrap" aria-label="페이지 이동">
         <a href="./index.html" class="px-2.5 py-1.5 rounded-lg font-bold border border-slate-900 bg-slate-900 text-white transition">연속 순매수</a>
         <a href="./ai_picks.html" class="px-2.5 py-1.5 rounded-lg font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition">AI 모멘텀 픽</a>
         <a href="./quant_turnaround.html" class="px-2.5 py-1.5 rounded-lg font-semibold border border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 transition">턴어라운드 실험실</a>
@@ -37,27 +37,27 @@
   </header>
 
   <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5 flex-1">
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
-      <a href="./ai_picks.html" class="bg-white rounded-xl border border-emerald-200 p-4 hover:border-emerald-400 hover:shadow-sm transition">
-        <div class="text-xs font-semibold text-emerald-700">AI 모멘텀 픽</div>
-        <div id="kpiAiOverlap" class="text-base font-extrabold text-slate-900 mt-1">교집합 -종목</div>
-        <div id="kpiAiMeta" class="text-[11px] text-slate-500 mt-0.5">52주 최고가·상승 상위 반복 분석</div>
-      </a>
-      <a href="./quant_turnaround.html" class="bg-white rounded-xl border border-amber-200 p-4 hover:border-amber-400 hover:shadow-sm transition">
-        <div class="text-xs font-semibold text-amber-800">턴어라운드 실험실</div>
-        <div class="text-base font-extrabold text-slate-900 mt-1">Δ강도 · ret5d 비교</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">역행 수급 필터 및 스냅샷 검증</div>
-      </a>
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
       <div class="bg-white rounded-xl border border-slate-200 p-4">
         <div class="text-xs text-slate-500">기준 업데이트</div>
         <div id="kpiUpdated" class="text-sm font-bold text-slate-900 mt-1">-</div>
-        <div id="kpiSource" class="text-[11px] text-slate-400 mt-0.5">정적 JSON 동기화</div>
+        <div id="kpiSource" class="text-[11px] text-slate-400 mt-0.5 truncate">JSON 자동 탐색</div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 p-4">
-        <div class="text-xs text-slate-500">조회 대상 종목</div>
+        <div class="text-xs text-slate-500">검색·필터 결과</div>
         <div id="kpiCount" class="text-sm font-bold text-indigo-700 mt-1">-</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">필터 적용 후 기준</div>
+        <div id="kpiTotal" class="text-[11px] text-slate-400 mt-0.5">전체 -종목</div>
       </div>
+      <a href="./ai_picks.html" class="bg-white rounded-xl border border-emerald-200 p-4 hover:border-emerald-400 transition">
+        <div class="text-xs font-semibold text-emerald-700">AI 모멘텀 픽</div>
+        <div id="kpiAiOverlap" class="text-sm font-bold text-slate-900 mt-1">바로가기</div>
+        <div id="kpiAiMeta" class="text-[11px] text-slate-500 mt-0.5">최고가·상승 반복 교집합</div>
+      </a>
+      <a href="./quant_turnaround.html" class="bg-white rounded-xl border border-amber-200 p-4 hover:border-amber-400 transition">
+        <div class="text-xs font-semibold text-amber-800">턴어라운드 실험실</div>
+        <div class="text-sm font-bold text-slate-900 mt-1">Δ강도 · 비교군</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">역행 수급 및 스냅샷 검증</div>
+      </a>
     </section>
 
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -68,19 +68,29 @@
             <option value="KOSPI">KOSPI</option>
             <option value="KOSDAQ">KOSDAQ</option>
           </select>
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-semibold cursor-pointer">
-            <input id="dualBuyChk" type="checkbox" class="rounded border-slate-400 text-slate-900" />
-            <span>외인·기관 동반 순매수</span>
-          </label>
+          <select id="investorMode" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium">
+            <option value="ALL">전체 수급</option>
+            <option value="DUAL">외인·기관 동반 순매수</option>
+            <option value="FOREIGN">외국인 순매수</option>
+            <option value="INST">기관 순매수</option>
+          </select>
+          <select id="minStreakSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium">
+            <option value="0">연속일 제한 없음</option>
+            <option value="3">3일+ 연속 순매수</option>
+            <option value="5">5일+ 연속 순매수</option>
+            <option value="8">8일+ 연속 순매수</option>
+          </select>
         </div>
-        <div class="flex items-center gap-2 text-xs">
-          <input id="searchInput" type="search" placeholder="종목명/코드 검색" class="px-3 py-1.5 rounded-lg border border-slate-200 outline-none focus:border-slate-900" />
+
+        <div class="flex items-center gap-2 text-xs flex-wrap">
+          <input id="searchInput" type="search" placeholder="종목명 · 초성 · 코드 검색" class="w-56 px-3 py-1.5 rounded-lg border border-slate-200 outline-none focus:border-slate-900" />
+          <button id="resetBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-semibold hover:bg-slate-100">초기화</button>
           <a href="./ai_picks.html" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition">AI 픽 보기</a>
         </div>
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[820px] text-[13px] tabular-nums">
+        <table class="w-full text-left border-collapse min-w-[980px] text-[13px] tabular-nums">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
               <th class="py-3 px-3 text-center w-12">#</th>
@@ -89,11 +99,13 @@
               <th data-sort="changePct" class="sortable py-3 px-3 text-right">등락률</th>
               <th data-sort="foreignStreak" class="sortable py-3 px-3 text-center">외인 연속</th>
               <th data-sort="instStreak" class="sortable py-3 px-3 text-center">기관 연속</th>
-              <th data-sort="flowScore" class="sortable py-3 px-3 text-right">수급 강도</th>
+              <th data-sort="foreignNet" class="sortable py-3 px-3 text-right">외인 순매수</th>
+              <th data-sort="instNet" class="sortable py-3 px-3 text-right">기관 순매수</th>
+              <th data-sort="flowScore" class="sortable py-3 px-3 text-right">수급 점수</th>
             </tr>
           </thead>
           <tbody id="flowBody" class="divide-y divide-slate-100">
-            <tr><td colspan="7" class="py-12 text-center text-slate-400">데이터를 불러오는 중입니다...</td></tr>
+            <tr><td colspan="9" class="py-12 text-center text-slate-400">국내 증시 수급 데이터를 불러오는 중입니다...</td></tr>
           </tbody>
         </table>
       </div>
@@ -101,49 +113,98 @@
   </main>
 
   <script>
+    const DATA_CANDIDATES = [
+      "./data/flow_signals.json",
+      "./data/supply_demand.json",
+      "./data/investor_flow.json",
+      "./data/market_flow.json",
+      "./data/low52_signals.json"
+    ];
+    const CHOSUNG = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
     const num = (v, f = 0) => (Number.isFinite(Number(v)) ? Number(v) : f);
+    const fmtAmt = (v) => {
+      const n = num(v, 0);
+      if (!n) return "-";
+      const sign = n > 0 ? "+" : "";
+      return `${sign}${Math.round(n).toLocaleString()}`;
+    };
+    function toChosung(str) {
+      return Array.from(String(str || "")).map((ch) => {
+        const code = ch.charCodeAt(0) - 0xAC00;
+        return code >= 0 && code < 11172 ? CHOSUNG[Math.floor(code / 588)] : ch;
+      }).join("").toLowerCase();
+    }
+    function extractList(json) {
+      if (Array.isArray(json)) return json;
+      for (const k of ["stocks", "items", "flows", "signals", "candidates", "data", "topStocks"]) {
+        if (Array.isArray(json?.[k]) && json[k].length) return json[k];
+      }
+      if (json && typeof json === "object") {
+        const merged = [];
+        for (const k of ["kospi", "kosdaq", "KOSPI", "KOSDAQ"]) {
+          if (Array.isArray(json[k])) {
+            merged.push(...json[k].map((x) => ({ ...x, market: x.market || k.toUpperCase() })));
+          }
+        }
+        if (merged.length) return merged;
+      }
+      return [];
+    }
+    function normalizeRow(s) {
+      const code = String(s.code ?? s.ticker ?? s.symbol ?? "").trim().padStart(6, "0");
+      const name = String(s.name ?? s.stockName ?? s.종목명 ?? "").trim();
+      const foreignStreak = num(s.foreignStreak ?? s.foreignDays ?? s.fStreak ?? s.foreign_streak, 0);
+      const instStreak = num(s.instStreak ?? s.instDays ?? s.iStreak ?? s.inst_streak, 0);
+      const foreignNet = num(s.foreignNet ?? s.foreignNet10 ?? s.foreignBuy ?? s.foreign_net, 0);
+      const instNet = num(s.instNet ?? s.instNet10 ?? s.instBuy ?? s.inst_net, 0);
+      const flowScore = num(s.flowScore ?? s.score ?? s.dualIntensityPct ?? s.totalScore, foreignStreak + instStreak);
+      return {
+        code,
+        name,
+        cho: toChosung(name),
+        market: String(s.market ?? s.시장 ?? "").toUpperCase(),
+        price: num(s.price ?? s.close ?? s.currentPrice ?? s.종가, 0),
+        changePct: num(s.changePct ?? s.diffPct ?? s.changeRate ?? s.등락률, 0),
+        foreignStreak,
+        instStreak,
+        foreignNet,
+        instNet,
+        flowScore
+      };
+    }
+
     let rows = [];
     let sortKey = "flowScore";
     let sortDir = "desc";
 
-    function normalizeRow(s) {
-      const code = String(s.code || "").trim().padStart(6, "0");
-      const foreignStreak = num(s.foreignStreak ?? s.foreignDays ?? s.fStreak, 0);
-      const instStreak = num(s.instStreak ?? s.instDays ?? s.iStreak, 0);
-      const flowScore = num(s.flowScore ?? s.dualIntensityPct ?? s.score, foreignStreak + instStreak);
-      return {
-        code,
-        name: String(s.name || ""),
-        market: String(s.market || "").toUpperCase(),
-        price: num(s.price ?? s.close, 0),
-        changePct: num(s.changePct ?? s.diffPct, 0),
-        foreignStreak,
-        instStreak,
-        flowScore,
-      };
-    }
-
     function render() {
       const market = document.getElementById("marketSelect").value;
-      const dualOnly = document.getElementById("dualBuyChk").checked;
+      const mode = document.getElementById("investorMode").value;
+      const minStreak = num(document.getElementById("minStreakSelect").value, 0);
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
 
       const filtered = rows.filter((r) => {
         if (market !== "ALL" && r.market && !r.market.includes(market)) return false;
-        if (dualOnly && !(r.foreignStreak > 0 && r.instStreak > 0)) return false;
-        if (q && !r.name.toLowerCase().includes(q) && !r.code.toLowerCase().includes(q)) return false;
+        if (mode === "DUAL" && !(r.foreignStreak > 0 && r.instStreak > 0)) return false;
+        if (mode === "FOREIGN" && !(r.foreignStreak > 0 || r.foreignNet > 0)) return false;
+        if (mode === "INST" && !(r.instStreak > 0 || r.instNet > 0)) return false;
+        if (minStreak > 0 && Math.max(r.foreignStreak, r.instStreak) < minStreak) return false;
+        if (q && !r.name.toLowerCase().includes(q) && !r.cho.includes(q) && !r.code.toLowerCase().includes(q)) return false;
         return true;
       });
 
       const dir = sortDir === "asc" ? 1 : -1;
       filtered.sort((a, b) => sortKey === "name" ? a.name.localeCompare(b.name, "ko") * dir : (a[sortKey] - b[sortKey]) * dir);
 
-      document.getElementById("kpiCount").textContent = `${filtered.length}종목`;
+      document.getElementById("kpiTotal").textContent = `전체 ${rows.length.toLocaleString()}종목`;
+      document.getElementById("kpiCount").textContent = `${filtered.length.toLocaleString()}종목`;
+
       const tbody = document.getElementById("flowBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">조건에 맞는 종목이 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-12 text-center text-slate-400">검색·필터 조건에 맞는 종목이 없습니다.</td></tr>`;
         return;
       }
+
       tbody.innerHTML = filtered.map((r, i) => `
         <tr class="hover:bg-slate-50 transition">
           <td class="py-2.5 px-3 text-center text-slate-500 font-bold">${i + 1}</td>
@@ -151,10 +212,12 @@
             <a href="https://m.stock.naver.com/domestic/stock/${r.code}/total" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-emerald-700">${r.name}</a>
             <span class="text-xs text-slate-400 ml-1">${r.market || ""} · ${r.code}</span>
           </td>
-          <td class="py-2.5 px-3 text-right font-semibold">${r.price.toLocaleString()}</td>
+          <td class="py-2.5 px-3 text-right font-semibold">${r.price ? r.price.toLocaleString() : "-"}</td>
           <td class="py-2.5 px-3 text-right font-bold ${r.changePct >= 0 ? "text-rose-600" : "text-blue-600"}">${r.changePct >= 0 ? "+" : ""}${r.changePct.toFixed(2)}%</td>
-          <td class="py-2.5 px-3 text-center">${r.foreignStreak}일</td>
-          <td class="py-2.5 px-3 text-center">${r.instStreak}일</td>
+          <td class="py-2.5 px-3 text-center font-semibold ${r.foreignStreak > 0 ? "text-rose-600" : "text-slate-500"}">${r.foreignStreak}일</td>
+          <td class="py-2.5 px-3 text-center font-semibold ${r.instStreak > 0 ? "text-indigo-600" : "text-slate-500"}">${r.instStreak}일</td>
+          <td class="py-2.5 px-3 text-right ${r.foreignNet > 0 ? "text-rose-600 font-semibold" : r.foreignNet < 0 ? "text-blue-600" : "text-slate-400"}">${fmtAmt(r.foreignNet)}</td>
+          <td class="py-2.5 px-3 text-right ${r.instNet > 0 ? "text-indigo-600 font-semibold" : r.instNet < 0 ? "text-blue-600" : "text-slate-400"}">${fmtAmt(r.instNet)}</td>
           <td class="py-2.5 px-3 text-right font-bold text-slate-900">${r.flowScore.toFixed(1)}</td>
         </tr>
       `).join("");
@@ -166,28 +229,30 @@
         if (!res.ok) return;
         const ai = await res.json();
         document.getElementById("kpiAiOverlap").textContent = `교집합 ${num(ai.counts?.overlap)}종목`;
-        document.getElementById("kpiAiMeta").textContent = ai.date ? `${ai.date} 기준 · 이력 ${num(ai.historyDaysCount)}일` : "최신 AI 분석 반영";
+        document.getElementById("kpiAiMeta").textContent = ai.date ? `${ai.date} · 이력 ${num(ai.historyDaysCount)}일` : "최신 AI 분석 반영";
       } catch (_) {}
     }
 
     async function loadFlowData() {
-      const candidates = ["./data/flow_signals.json", "./data/low52_signals.json"];
-      for (const url of candidates) {
+      for (const url of DATA_CANDIDATES) {
         try {
           const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
           if (!res.ok) continue;
           const json = await res.json();
-          const rawList = Array.isArray(json) ? json : (json.items || json.candidates || json.stocks || []);
+          const rawList = extractList(json);
           if (!rawList.length) continue;
           const seen = new Set();
-          rows = rawList.map(normalizeRow).filter((r) => r.code && !seen.has(r.code) && seen.add(r.code));
+          rows = rawList
+            .map(normalizeRow)
+            .filter((r) => /^\d{6}$/.test(r.code) && r.name && !seen.has(r.code) && seen.add(r.code));
+          if (!rows.length) continue;
           document.getElementById("kpiUpdated").textContent = json.updatedAt || json.summary?.updatedAt || "-";
           document.getElementById("kpiSource").textContent = url.replace("./", "");
           render();
           return;
         } catch (_) {}
       }
-      document.getElementById("flowBody").innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">표시할 수급 JSON이 없습니다. 상단 <strong>AI 모멘텀 픽</strong> 또는 <strong>턴어라운드 실험실</strong>을 이용하세요.</td></tr>`;
+      document.getElementById("flowBody").innerHTML = `<tr><td colspan="9" class="py-12 text-center text-slate-400">수급 JSON 파일을 찾지 못했습니다. <strong>AI 모멘텀 픽</strong> 또는 <strong>턴어라운드 실험실</strong> 링크를 이용하세요.</td></tr>`;
     }
 
     document.querySelectorAll("th.sortable").forEach((th) => {
@@ -198,8 +263,17 @@
         render();
       });
     });
-    ["marketSelect", "dualBuyChk"].forEach((id) => document.getElementById(id).addEventListener("change", render));
+    ["marketSelect", "investorMode", "minStreakSelect"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", render);
+    });
     document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("marketSelect").value = "ALL";
+      document.getElementById("investorMode").value = "ALL";
+      document.getElementById("minStreakSelect").value = "0";
+      document.getElementById("searchInput").value = "";
+      render();
+    });
 
     loadAiSummary();
     loadFlowData();
