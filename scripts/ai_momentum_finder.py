@@ -5,7 +5,8 @@ import re
 from datetime import datetime, timedelta, timezone
 
 LOW52_PATH = "data/low52_signals.json"
-HIGH52_PATH = "data/high52_signals.json"
+HIGH52_BACKTEST_PATH = "data/high52_backtest.json"
+HIGH52_SIGNAL_PATH = "data/high52_signals.json"
 SNAPSHOTS_PATH = "data/quant_snapshots.json"
 HISTORY_PATH = "data/momentum_history.json"
 OUT_PATH = "data/ai_momentum_picks.json"
@@ -52,7 +53,21 @@ def elapsed_days(date_str, now_kst):
     return max(0, (now_kst.date() - dt.date()).days)
 
 
-def normalize_stock(s):
+def build_high52_ref_map(high52_bt, high52_sig):
+    ref_map = {}
+    for src in (high52_sig, high52_bt):
+        if not isinstance(src, dict):
+            continue
+        for key in ("items", "similarStocks", "candidates", "leaders", "breakouts"):
+            for raw in src.get(key) or []:
+                code = str(raw.get("code") or "").strip().zfill(6)
+                h52 = to_num(raw.get("high52Price"), 0.0)
+                if code.isdigit() and h52 > 0:
+                    ref_map[code] = max(ref_map.get(code, 0.0), h52)
+    return ref_map
+
+
+def normalize_stock(s, high52_ref_map):
     code = str(s.get("code") or "").strip().zfill(6)
     if not code or not code.isdigit():
         return None
@@ -61,14 +76,13 @@ def normalize_stock(s):
         return None
 
     sp = [to_num(x, 0.0) for x in (s.get("sparkline") or []) if to_num(x, 0.0) > 0]
-    high_ref = max(
-        to_num(s.get("high52Price"), 0.0),
-        to_num(s.get("recentHigh"), 0.0),
-        to_num(s.get("prevHigh"), 0.0),
-        max(sp) if sp else 0.0,
-        price,
-    )
-    pct_from_high = ((price - high_ref) / high_ref) * 100.0 if high_ref > 0 else -99.0
+    high52_price = max(to_num(s.get("high52Price"), 0.0), high52_ref_map.get(code, 0.0))
+    high52_missing = high52_price <= 0
+
+    if high52_price > 0:
+        pct_from_high = round(((price - high52_price) / high52_price) * 100.0, 2)
+    else:
+        pct_from_high = None
 
     ret5d = s.get("ret5d")
     if ret5d is None and len(sp) >= 6 and sp[-6] > 0:
@@ -88,42 +102,43 @@ def normalize_stock(s):
         "market": str(s.get("market") or ""),
         "price": price,
         "changePct": to_num(s.get("changePct") or s.get("diffPct"), 0.0),
-        "pctFromHigh": round(pct_from_high, 2),
+        "high52Price": high52_price if high52_price > 0 else None,
+        "high52Missing": high52_missing,
+        "pctFromHigh": pct_from_high,
         "pctFromLow": round(to_num(s.get("pctFromLow"), 999.0), 2),
         "ret5d": round(to_num(ret5d, 0.0), 2) if ret5d is not None else None,
         "ret10d": round(to_num(ret10d, 0.0), 2) if ret10d is not None else None,
         "dualIntensityPct": to_num(s.get("dualIntensityPct"), 0.0),
         "deltaDualIntensity": round(delta_int, 2),
         "flowNet10": to_num(s.get("foreignNet10"), 0.0) + to_num(s.get("instNet10"), 0.0),
+        "sparkline": sp[-20:],
     }
 
 
-def build_pools(low52, high52):
+def build_pools(low52, high52_bt, high52_sig, high52_ref_map):
     high52_pool = {}
     gainers_pool = {}
 
-    if isinstance(high52, dict):
-        for key in ("candidates", "leaders", "items", "breakouts", "upperLimitSamples"):
-            for raw in high52.get(key) or []:
-                item = normalize_stock(raw)
-                if item and (item["pctFromHigh"] >= -5.0 or key == "breakouts"):
+    for src in (high52_bt, high52_sig):
+        if not isinstance(src, dict):
+            continue
+        for key in ("items", "candidates", "leaders", "breakouts"):
+            for raw in src.get(key) or []:
+                item = normalize_stock(raw, high52_ref_map)
+                if not item or item["pctFromHigh"] is None:
+                    continue
+                if item["pctFromHigh"] >= -15.0 or key in ("items", "breakouts"):
                     high52_pool[item["code"]] = item
 
     gainer_candidates = []
     if isinstance(low52, dict):
         for raw in low52.get("upperLimitSamples") or []:
-            item = normalize_stock(raw)
+            item = normalize_stock(raw, high52_ref_map)
             if item:
                 gainer_candidates.append(item)
-                if item["pctFromHigh"] >= -5.0:
-                    high52_pool.setdefault(item["code"], item)
 
-        norm_cands = [normalize_stock(raw) for raw in (low52.get("candidates") or [])]
+        norm_cands = [normalize_stock(raw, high52_ref_map) for raw in (low52.get("candidates") or [])]
         norm_cands = [x for x in norm_cands if x is not None]
-        for item in norm_cands:
-            if item["pctFromHigh"] >= -3.0:
-                high52_pool.setdefault(item["code"], item)
-
         top_gainers = sorted(norm_cands, key=lambda x: x["changePct"], reverse=True)[:GAINERS_TOP_N]
         gainer_candidates.extend(top_gainers)
 
@@ -184,9 +199,10 @@ def pool_stats(code, days, pool_key):
 
 
 def score_high52(feat):
+    pct_h = feat["pctFromHigh"] if feat["pctFromHigh"] is not None else -30.0
     freq = min(35.0, feat["high52Hits10d"] * 4.5 + feat["high52Hits5d"] * 3.0)
     streak = min(15.0, feat["high52Streak"] * 4.0)
-    prox = 20.0 if feat["pctFromHigh"] >= -2.0 else max(0.0, 20.0 + feat["pctFromHigh"] * 1.2)
+    prox = 20.0 if pct_h >= -5.0 else max(0.0, 20.0 + (pct_h + 5.0) * 0.8)
     flow = max(0.0, min(20.0, (feat["dualIntensityPct"] + 2.0) * 2.2))
     low_turn_bonus = 10.0 if (feat["pctFromLow"] <= 25.0 and feat["deltaDualIntensity"] > 0) else 0.0
     chase_penalty = max(0.0, (feat["ret5d"] - 35.0) * 0.6)
@@ -204,8 +220,9 @@ def score_gainer(feat):
 
 
 def build_feature_vector(feat, change_pct, in_h, in_g):
+    pct_h = feat["pctFromHigh"] if feat["pctFromHigh"] is not None else -30.0
     return [
-        feat["pctFromHigh"],
+        pct_h,
         feat["pctFromLow"] if feat["pctFromLow"] < 900 else 50.0,
         feat["ret5d"],
         feat["dualIntensityPct"],
@@ -226,7 +243,6 @@ def fit_time_split_model(snapshots, latest_price_map, day_index, now_kst):
     if len(matured) < 2:
         return None
 
-    # 스냅샷 내 동일 종목의 다음 스냅샷 가격을 우선 사용해 현재가 역산 누수 완화
     ordered_snaps = sorted(
         [s for s in (snapshots or []) if isinstance(s, dict) and s.get("date")],
         key=lambda s: s["date"],
@@ -240,8 +256,7 @@ def fit_time_split_model(snapshots, latest_price_map, day_index, now_kst):
                 snap_price_series.setdefault(c, []).append((s["date"], p))
 
     def future_ref_price(code, s_date):
-        series = snap_price_series.get(code) or []
-        for d, p in series:
+        for d, p in snap_price_series.get(code) or []:
             if d > s_date:
                 return p
         return latest_price_map.get(code)
@@ -264,7 +279,7 @@ def fit_time_split_model(snapshots, latest_price_map, day_index, now_kst):
                 in_h = 1.0 if code in h_map else 0.0
                 in_g = 1.0 if code in g_map else 0.0
                 feat = {
-                    "pctFromHigh": to_num(st.get("pctFromHigh"), -15.0),
+                    "pctFromHigh": to_num(st.get("pctFromHigh"), -30.0),
                     "pctFromLow": to_num(st.get("pctFromLow"), to_num(it.get("pctFromLow"), 50.0)),
                     "ret5d": 0.0,
                     "dualIntensityPct": to_num(st.get("dualIntensityPct"), 0.0),
@@ -313,13 +328,15 @@ def fit_time_split_model(snapshots, latest_price_map, day_index, now_kst):
 def main():
     now_kst = datetime.now(KST)
     low52 = load_json(LOW52_PATH, {})
-    high52 = load_json(HIGH52_PATH, {})
+    high52_bt = load_json(HIGH52_BACKTEST_PATH, {})
+    high52_sig = load_json(HIGH52_SIGNAL_PATH, {})
     snapshots = (load_json(SNAPSHOTS_PATH, {}) or {}).get("snapshots") or []
 
     updated_at = str(((low52.get("summary") or {}).get("updatedAt")) or now_kst.strftime("%Y-%m-%d %H:%M KST"))
     date_key = extract_date_key(updated_at, now_kst)
 
-    high52_pool, gainers_pool = build_pools(low52, high52)
+    high52_ref_map = build_high52_ref_map(high52_bt, high52_sig)
+    high52_pool, gainers_pool = build_pools(low52, high52_bt, high52_sig, high52_ref_map)
     all_codes = sorted(set(high52_pool.keys()) | set(gainers_pool.keys()))
     if not all_codes:
         print("[SKIP] No pool records found")
@@ -373,7 +390,6 @@ def main():
             clf, _, _ = model_bundle
             vec = [build_feature_vector(feat, src["changePct"], in_h, in_g)]
             ml_prob = round(float(clf.predict_proba(vec)[0][1]) * 100.0, 1)
-            # 검증 통과 모델만 보수적 블렌딩(70:30)
             ai_score = round(base_score * 0.7 + ml_prob * 0.3, 1)
 
         rows.append({
@@ -382,6 +398,9 @@ def main():
             "market": src["market"],
             "price": src["price"],
             "changePct": src["changePct"],
+            "high52Price": src["high52Price"],
+            "high52Missing": src["high52Missing"],
+            "sparkline": src["sparkline"],
             "high52Score": h_score,
             "gainerScore": g_score,
             "aiScore": ai_score,
