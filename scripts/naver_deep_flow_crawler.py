@@ -12,6 +12,7 @@ HYPOTHESIS_REPORT_PATH = "data/low52_hypothesis_report.json"
 LOW52_SIGNALS_PATH = "data/low52_signals.json"
 HIGH52_BACKTEST_PATH = "data/high52_backtest.json"
 HIGH52_SIGNALS_PATH = "data/high52_signals.json"
+LATEST_FLOW_PATHS = ("data/latest_flow.json", "data/flow_latest.json", "data/stocks_flow.json")
 LEDGER_PATH = "data/signal_ledger.json"
 OUT_PATH = "data/deep_flow_picks.json"
 
@@ -23,7 +24,8 @@ TARGET_DAYS_LEADER = 40
 REQUEST_DELAY_SEC = 0.12
 REQUEST_TIMEOUT_SEC = 10
 
-MIN_AVG_VALUE_20D_KRW = 500_000_000   # 20일 평균 거래대금 최소 5억 원
+MIN_AVG_VALUE_20D_KRW = 500_000_000   # 최종 20일 평균 거래대금 최소 5억 원
+PRE_MIN_VALUE_KRW = 300_000_000       # 후보 풀 사전 거래대금 컷오프 3억 원
 MIN_REAL_BUY_KRW = 20_000_000         # 먼지 수급 제외: 일 순매수 2,000만 원 이상
 MIN_REAL_BUY_VOL_RATIO = 0.01         # 또는 당일 거래량 1% 이상
 DISCLOSURE_LOOKBACK_DAYS = 30
@@ -36,6 +38,12 @@ FCHART_ROW_RE = re.compile(r'data="(\d{8})\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|
 TR_RE = re.compile(r"<tr[^>]*>(.*?)</tr>", re.IGNORECASE | re.DOTALL)
 TD_RE = re.compile(r"<td[^>]*>(.*?)</td>", re.IGNORECASE | re.DOTALL)
 TAG_RE = re.compile(r"<[^>]+>")
+ETF_PREFIX_RE = re.compile(
+    r"^(KODEX|TIGER|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|TIMEFOLIO|KIWOOM|BNK|FOCUS|HERO|WOORI|KBSTAR|WON|1Q|KoAct|VITA|TREX|SMART|TRUSTON|KINDEX|UNICORN|MIGHTY|ITF|마이티|마이다스|에셋플러스|파워|히어로즈)\b|\b(ETF|ETN)\b",
+    re.IGNORECASE,
+)
+PREF_CODE_RE = re.compile(r"^\d{5}[5-9KLMN]$", re.IGNORECASE)
+PREF_NAME_RE = re.compile(r"(\d?우B?|\d?우\(전환\))$")
 
 DANGER_DISCLOSURE_KEYWORDS = (
     "유상증자",
@@ -124,6 +132,74 @@ def load_json(path, default):
         return default
 
 
+def load_latest_flow_map():
+    """저장소의 latest_flow.json(전종목 최신 수급)을 코드별 딕셔너리로 로드"""
+    for path in LATEST_FLOW_PATHS:
+        data = load_json(path, None)
+        if not data:
+            continue
+        rows = data if isinstance(data, list) else (data.get("stocks") or data.get("items") or data.get("data") or [])
+        if not isinstance(rows, list) or not rows:
+            continue
+
+        flow_map = {}
+        for r in rows:
+            if not isinstance(r, dict):
+                continue
+            code = str(r.get("code") or r.get("itemCode") or r.get("ticker") or "").strip().zfill(6)
+            if not code.isdigit():
+                continue
+            name = str(r.get("name") or r.get("stockName") or "").strip()
+            if not name:
+                continue
+
+            price = to_num(r.get("price") or r.get("closePrice") or r.get("currentPrice") or r.get("close"), 0.0)
+            raw_vol = r.get("volume", r.get("vol", r.get("tradingVolume", r.get("accVolume", r.get("trdVol")))))
+            has_vol = raw_vol is not None and str(raw_vol).strip() != ""
+            vol = to_num(raw_vol, -1.0) if has_vol else -1.0
+            raw_tval = r.get("tradingValue", r.get("trading_value", r.get("avgTradingValue")))
+            if raw_tval is not None and to_num(raw_tval, 0.0) > 0:
+                est_val = to_num(raw_tval, 0.0)
+            elif has_vol and vol >= 0 and price > 0:
+                est_val = price * vol
+            else:
+                est_val = None
+
+            f_net = to_num(r.get("foreignNet", r.get("foreign_net", r.get("foreign5d", 0.0))), 0.0)
+            i_net = to_num(r.get("instNet", r.get("inst_net", r.get("inst5d", 0.0))), 0.0)
+            f_streak = to_num(r.get("foreignStreak", r.get("foreign_streak", 0.0)), 0.0)
+            i_streak = to_num(r.get("instStreak", r.get("inst_streak", 0.0)), 0.0)
+
+            sp = [to_num(x, 0.0) for x in (r.get("sparkline") or []) if to_num(x, 0.0) > 0]
+            ret1m = ((sp[-1] - sp[0]) / sp[0]) * 100.0 if len(sp) >= 5 and sp[0] > 0 else None
+
+            mkt = str(r.get("market") or r.get("marketName") or r.get("marketCode") or "")
+            if "KOSDAQ" in mkt.upper() or "닥" in mkt:
+                mkt = "코스닥"
+            elif mkt:
+                mkt = "코스피"
+
+            flow_map[code] = {
+                "code": code,
+                "name": name,
+                "market": mkt,
+                "price": price,
+                "vol": vol,
+                "hasVol": has_vol,
+                "estTradingValue": est_val,
+                "foreignNet": f_net,
+                "instNet": i_net,
+                "dualNetValEst": (f_net + i_net) * price if price > 0 else 0.0,
+                "foreignStreak": f_streak,
+                "instStreak": i_streak,
+                "ret1m": ret1m,
+                "sparkline": sp,
+                "raw": r,
+            }
+        return flow_map
+    return {}
+
+
 def fetch_text(url, referer="https://m.stock.naver.com/", encoding="utf-8"):
     hdrs = dict(HEADERS)
     hdrs["Referer"] = referer
@@ -146,11 +222,18 @@ def fetch_json_api(url, referer="https://m.stock.naver.com/"):
         return None, f"json_err:{e}"
 
 
-def is_excluded_or_flat(raw):
+def is_excluded_or_flat(raw, code_override=""):
     if raw.get("isSpac") or raw.get("isPreferred") or raw.get("isReit") or raw.get("isEtf"):
         return True
-    name = str(raw.get("name") or "")
-    if any(k in name for k in ("스팩", "SPAC", "리츠", "REIT")):
+    if raw.get("isHalt") or raw.get("isHalted") or raw.get("halted") or raw.get("isTradingHalt") or raw.get("isSuspended"):
+        return True
+    name = str(raw.get("name") or raw.get("stockName") or "")
+    code = str(code_override or raw.get("code") or raw.get("itemCode") or "").strip().zfill(6)
+    if any(k in name for k in ("스팩", "SPAC", "기업인수", "리츠", "REIT", "거래정지", "매매정지")):
+        return True
+    if ETF_PREFIX_RE.search(name):
+        return True
+    if PREF_CODE_RE.match(code) or PREF_NAME_RE.search(name):
         return True
     sp = [to_num(x, 0.0) for x in (raw.get("sparkline") or []) if to_num(x, 0.0) > 0]
     if len(sp) >= 5 and min(sp) == max(sp):
@@ -158,58 +241,145 @@ def is_excluded_or_flat(raw):
     return False
 
 
-def build_candidate_pool(report, low52, max_candidates=MAX_CANDIDATES):
-    """하이브리드 후보 풀: low52 수급 상위(최대 20) + 1단계 가설 후보(나머지 슬롯)"""
+def estimate_candidate_liquidity(raw, flow_info):
+    """사전 거래대금 추정 (원). 정보가 없으면 None 반환"""
+    if flow_info:
+        if flow_info["hasVol"] and flow_info["vol"] == 0:
+            return 0.0
+        if flow_info["estTradingValue"] is not None:
+            return flow_info["estTradingValue"]
+    raw_tval = raw.get("avgTradingValue", raw.get("tradingValue", raw.get("avgValue20d")))
+    if raw_tval is not None and to_num(raw_tval, 0.0) > 0:
+        return to_num(raw_tval, 0.0)
+    price = to_num(raw.get("price") or raw.get("close"), 0.0)
+    vol = raw.get("volume", raw.get("vol"))
+    if vol is not None and price > 0:
+        return price * to_num(vol, 0.0)
+    return None
+
+
+def build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES):
+    """
+    40슬롯 최적화 하이브리드 풀:
+    1) low52 저점권(<=35%) ∩ latest_flow 최근 순매수/연속매수 + 사전 유동성 통과 (최대 22)
+    2) latest_flow 눌림목(-20%~+5%) ∩ 외인/기관 최근 매집 + 사전 유동성 통과 (최대 10)
+    3) 1단계 가설 리포트 통과 후보 중 사전 유동성 통과 (나머지 슬롯)
+    """
     pool = []
     seen = set()
-    meta = {"low52_flow": 0, "hypothesis": 0}
+    meta = {"low52_live_flow": 0, "pullback_flow": 0, "hypothesis": 0, "low52_rest": 0}
 
-    # 1) low52_signals.json 저점권 중 최근 수급·점수 상위 후보 선별
-    raw_low52 = []
+    # 1) low52_signals.json + latest_flow.json 조인 후보
+    low52_live = []
+    low52_rest = []
     for c in (low52.get("candidates") or []):
         code = str(c.get("code") or "").strip().zfill(6)
-        if not code.isdigit() or is_excluded_or_flat(c):
+        if not code.isdigit() or is_excluded_or_flat(c, code):
             continue
-        if to_num(c.get("pctFromLow"), 999.0) > 25.0:
+        pct_low = to_num(c.get("pctFromLow"), 999.0)
+        if pct_low > 35.0:
             continue
+
+        fi = flow_map.get(code)
+        if fi and is_excluded_or_flat(fi["raw"], code):
+            continue
+        est_liq = estimate_candidate_liquidity(c, fi)
+        if est_liq is not None and est_liq < PRE_MIN_VALUE_KRW:
+            continue
+
+        f_streak = fi["foreignStreak"] if fi else 0.0
+        i_streak = fi["instStreak"] if fi else 0.0
+        dual_val = fi["dualNetValEst"] if fi else 0.0
+        live_buy = (dual_val > 0) or (f_streak >= 1) or (i_streak >= 1)
+
         ew = c.get("eventWindow") or {}
-        post_int = to_num(ew.get("postDualIntensity"), 0.0)
-        delta_int = to_num(ew.get("deltaDualIntensity"), 0.0)
-        f5 = to_num(c.get("foreignNet5", c.get("foreign5d", 0.0)), 0.0)
-        i5 = to_num(c.get("instNet5", c.get("inst5d", 0.0)), 0.0)
         base_score = to_num(c.get("score"), 0.0)
-        pos_flow_flag = 1 if (post_int > 0 or (f5 + i5) > 0) else 0
-        raw_low52.append((
-            pos_flow_flag,
-            post_int,
-            delta_int,
+        item = {
+            "code": code,
+            "name": str(c.get("name") or (fi["name"] if fi else "")),
+            "market": str(c.get("market") or (fi["market"] if fi else "")),
+            "pctFromLow": pct_low,
+            "poolSource": "low52_live_flow" if live_buy else "low52_rest",
+        }
+        rank_tuple = (
+            1 if (f_streak >= 1 and i_streak >= 1) else 0,
+            f_streak + i_streak,
+            dual_val / 1e8,
+            to_num(ew.get("postDualIntensity"), 0.0),
             base_score,
-            {
-                "code": code,
-                "name": str(c.get("name") or ""),
-                "market": str(c.get("market") or ""),
-                "pctFromLow": to_num(c.get("pctFromLow"), 0.0),
-                "poolSource": "low52_flow",
-            },
-        ))
+            item,
+        )
+        if live_buy:
+            low52_live.append(rank_tuple)
+        else:
+            low52_rest.append(rank_tuple)
 
-    raw_low52.sort(key=lambda x: (x[0], x[1], x[2], x[3]), reverse=True)
-    low52_quota = max_candidates // 2
-
-    for _, _, _, _, item in raw_low52:
-        if len(pool) >= low52_quota:
+    low52_live.sort(key=lambda x: x[:5], reverse=True)
+    for rec in low52_live:
+        if meta["low52_live_flow"] >= 22 or len(pool) >= max_candidates:
             break
+        item = rec[5]
         if item["code"] not in seen:
             seen.add(item["code"])
             pool.append(item)
-            meta["low52_flow"] += 1
+            meta["low52_live_flow"] += 1
 
-    # 2) 1단계 가설 리포트 통과 후보 추가 (중복 제외)
+    # 2) latest_flow.json 전종목 중 1개월 눌림목(-20%~+5%) + 외인·기관 매집주 (최대 10)
+    pullbacks = []
+    for code, fi in flow_map.items():
+        if code in seen or is_excluded_or_flat(fi["raw"], code):
+            continue
+        if fi["price"] < 1000:
+            continue
+        est_liq = fi["estTradingValue"]
+        if est_liq is not None and est_liq < PRE_MIN_VALUE_KRW:
+            continue
+        ret1m = fi["ret1m"]
+        if ret1m is None or not (-20.0 <= ret1m <= 5.0):
+            continue
+
+        f_s, i_s = fi["foreignStreak"], fi["instStreak"]
+        dual_val = fi["dualNetValEst"]
+        both_buy = (fi["foreignNet"] > 0 and fi["instNet"] > 0)
+        strong_streak = (f_s >= 2 or i_s >= 2 or (f_s >= 1 and i_s >= 1))
+        if not ((both_buy or strong_streak) and dual_val >= MIN_REAL_BUY_KRW):
+            continue
+
+        pullbacks.append((
+            1 if both_buy else 0,
+            f_s + i_s,
+            dual_val / 1e8,
+            -abs(ret1m + 3.0),
+            {
+                "code": code,
+                "name": fi["name"],
+                "market": fi["market"],
+                "pctFromLow": None,
+                "poolSource": "pullback_flow",
+            },
+        ))
+
+    pullbacks.sort(key=lambda x: x[:4], reverse=True)
+    pb_quota = 10 if meta["low52_live_flow"] >= 15 else 18
+    for rec in pullbacks:
+        if meta["pullback_flow"] >= pb_quota or len(pool) >= max_candidates:
+            break
+        item = rec[4]
+        if item["code"] not in seen:
+            seen.add(item["code"])
+            pool.append(item)
+            meta["pullback_flow"] += 1
+
+    # 3) 1단계 가설 리포트 통과 후보 (사전 유동성 필터 적용)
     for c in (report.get("matchedCandidates") or []):
         if len(pool) >= max_candidates:
             break
         code = str(c.get("code") or "").strip().zfill(6)
-        if not code.isdigit() or code in seen or is_excluded_or_flat(c):
+        if not code.isdigit() or code in seen or is_excluded_or_flat(c, code):
+            continue
+        fi = flow_map.get(code)
+        est_liq = estimate_candidate_liquidity(c, fi)
+        if est_liq is not None and est_liq < PRE_MIN_VALUE_KRW:
             continue
         seen.add(code)
         pool.append({
@@ -221,15 +391,17 @@ def build_candidate_pool(report, low52, max_candidates=MAX_CANDIDATES):
         })
         meta["hypothesis"] += 1
 
-    # 3) 빈 슬롯이 남으면 low52 나머지 상위로 보충
+    # 4) 슬롯이 남으면 low52 나머지 유동성 통과 종목으로 보충
     if len(pool) < max_candidates:
-        for _, _, _, _, item in raw_low52:
+        low52_rest.sort(key=lambda x: x[:5], reverse=True)
+        for rec in low52_rest:
             if len(pool) >= max_candidates:
                 break
+            item = rec[5]
             if item["code"] not in seen:
                 seen.add(item["code"])
                 pool.append(item)
-                meta["low52_flow"] += 1
+                meta["low52_rest"] += 1
 
     return pool, meta
 
@@ -663,7 +835,7 @@ def build_leader_seed_list(high52_bt, high52_sig, low52, exclude_codes):
 
     def add_item(raw, source_tag, priority):
         code = str(raw.get("code") or "").strip().zfill(6)
-        if not code.isdigit() or code in exclude_codes or is_excluded_or_flat(raw):
+        if not code.isdigit() or code in exclude_codes or is_excluded_or_flat(raw, code):
             return
         sp = [to_num(x, 0.0) for x in (raw.get("sparkline") or []) if to_num(x, 0.0) > 0]
         ret20 = ((sp[-1] - sp[0]) / sp[0] * 100.0) if len(sp) >= 5 and sp[0] > 0 else to_num(raw.get("ret5d"), 0.0)
@@ -987,7 +1159,6 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
             matched_rules.append(f"{rule.get('label', key)} ≥ {thr}")
             w_sum += max(0.05, to_num(rule.get("auc"), 0.55) - 0.5)
 
-    # 최근 5일/20일 수급 강도와 실매수일 비중 반영 (상승장 저점주 배점 보정)
     rule_part = (w_sum / total_w) * weights["rule"] if active_rules else weights["rule"] * 0.5
     blended_flow_int = rec5_stat["dualIntensity"] * 0.65 + rec20_stat["dualIntensity"] * 0.35
     flow_part = clamp((blended_flow_int + 1.5) / 8.5, 0.0, 1.0) * weights["flow"]
@@ -1065,11 +1236,11 @@ def main():
     low52 = load_json(LOW52_SIGNALS_PATH, {})
     high52_bt = load_json(HIGH52_BACKTEST_PATH, {})
     high52_sig = load_json(HIGH52_SIGNALS_PATH, {})
+    flow_map = load_latest_flow_map()
 
     market_ctx = build_market_context()
     weights, tuning_status = load_closed_loop_weights()
 
-    # 수급 증가 방향(higher)인 검증 규칙만 채택해 역방향(lower) 편향 차단
     raw_active = [
         r for r in (report.get("activeRules") or [])
         if r.get("verdict") in ("ADOPT", "SUB") and r.get("threshold") is not None
@@ -1077,8 +1248,8 @@ def main():
     active_rules = [r for r in raw_active if r.get("direction", "higher") == "higher"]
     ignored_lower_rules = len(raw_active) - len(active_rules)
 
-    candidates, pool_meta = build_candidate_pool(report, low52, max_candidates=MAX_CANDIDATES)
-    source_mode = "hybrid_low52_and_report"
+    candidates, pool_meta = build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES)
+    source_mode = "latest_flow_joined_hybrid" if flow_map else "hybrid_low52_and_report"
 
     if not candidates:
         print("[SKIP] No candidates available for Naver deep flow crawling.")
@@ -1126,7 +1297,6 @@ def main():
         if isinstance(p.get("launchProfile"), dict):
             p["launchProfile"].pop("vector", None)
 
-    # 실전 랭킹: 심층 점수 우선 -> 출발지문 유사도 -> 5일 순매수 강도
     picks.sort(
         key=lambda x: (x["deepScore"], to_num(x.get("launchSimPct"), 0.0), x["recent5dDualIntensity"], x["rs5d"]),
         reverse=True,
@@ -1135,6 +1305,7 @@ def main():
     payload = {
         "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
         "sourceMode": source_mode,
+        "latestFlowCount": len(flow_map),
         "poolMeta": pool_meta,
         "signalGrade": report.get("signalGrade", "UNKNOWN"),
         "tuningStatus": tuning_status,
@@ -1152,6 +1323,7 @@ def main():
             "maxLeaders": MAX_LEADERS,
             "targetDays": TARGET_DAYS_CANDIDATE,
             "minAvgValue20dEok": round(MIN_AVG_VALUE_20D_KRW / 1e8, 1),
+            "preMinValueEok": round(PRE_MIN_VALUE_KRW / 1e8, 1),
             "minRealBuyMan": round(MIN_REAL_BUY_KRW / 1e4, 0),
             "minRealBuyVolRatioPct": round(MIN_REAL_BUY_VOL_RATIO * 100.0, 1),
             "disclosureLookbackDays": DISCLOSURE_LOOKBACK_DAYS,
@@ -1182,7 +1354,7 @@ def main():
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
     print(
-        f"[OK] {OUT_PATH} saved | regime={market_ctx['regime']} | pool={pool_meta} | "
+        f"[OK] {OUT_PATH} saved | regime={market_ctx['regime']} | flowMap={len(flow_map)} | pool={pool_meta} | "
         f"rules={len(active_rules)}(ignored_lower={ignored_lower_rules}) | "
         f"launchBench={launch_benchmark['verdict']}(AUC={launch_benchmark['looAuc']}, "
         f"qual={len(qualified_leaders)}/{len(leader_seeds)}) | "
