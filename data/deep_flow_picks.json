@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20 19:05:25 KST",
+  "updatedAt": "2026-12-20 19:24:18 KST",
   "sourceMode": "hypothesis_report",
   "signalGrade": "VALIDATED",
   "tuningStatus": "HEURISTIC_WAIT(0/60_closed)",
@@ -637,25 +637,97 @@
     }
   },
   "launchBenchmark": {
-    "status": "INSUFFICIENT",
+    "status": "READY",
     "verdict": "REJECT",
     "blendWeightPct": 0,
-    "looAuc": null,
+    "looAuc": 0.5,
     "counts": {
       "crawled": 24,
-      "qualified": 0,
-      "insufficient_days": 24,
-      "halted_or_low_liq": 0,
+      "qualified": 14,
+      "insufficient_days": 0,
+      "halted_or_low_liq": 3,
       "no_breakout_surge": 0,
-      "no_flow_spike": 0
+      "no_flow_spike": 7
     },
-    "avgProfile": null,
-    "sampleLeaders": []
+    "avgProfile": {
+      "realForeignDays10d": 5.0,
+      "realInstDays10d": 3.6,
+      "dualIntensity10d": 5.29,
+      "deltaIntensity5v5": 2.94,
+      "volRatio5v5": 1.03,
+      "ret10d": 1.8
+    },
+    "sampleLeaders": [
+      {
+        "code": "042510",
+        "name": "라온시큐어",
+        "breakoutDate": "2026.11.24",
+        "surge5dPct": 68.1,
+        "preDualIntensity10d": 1.16,
+        "preDelta5v5": -0.17
+      },
+      {
+        "code": "053800",
+        "name": "안랩",
+        "breakoutDate": "2026.11.20",
+        "surge5dPct": 58.6,
+        "preDualIntensity10d": 1.8,
+        "preDelta5v5": -2.05
+      },
+      {
+        "code": "041460",
+        "name": "한국전자인증",
+        "breakoutDate": "2026.12.02",
+        "surge5dPct": 58.0,
+        "preDualIntensity10d": 4.15,
+        "preDelta5v5": 9.85
+      },
+      {
+        "code": "437730",
+        "name": "삼현",
+        "breakoutDate": "2026.12.08",
+        "surge5dPct": 43.3,
+        "preDualIntensity10d": 1.9,
+        "preDelta5v5": -9.92
+      },
+      {
+        "code": "141000",
+        "name": "비아트론",
+        "breakoutDate": "2026.11.26",
+        "surge5dPct": 40.1,
+        "preDualIntensity10d": 0.02,
+        "preDelta5v5": 0.6
+      },
+      {
+        "code": "122350",
+        "name": "삼기",
+        "breakoutDate": "2026.12.10",
+        "surge5dPct": 37.5,
+        "preDualIntensity10d": 11.5,
+        "preDelta5v5": -8.35
+      },
+      {
+        "code": "032620",
+        "name": "GC메디아이",
+        "breakoutDate": "2026.12.11",
+        "surge5dPct": 35.9,
+        "preDualIntensity10d": 16.82,
+        "preDelta5v5": -13.46
+      },
+      {
+        "code": "041520",
+        "name": "이엘씨",
+        "breakoutDate": "2026.11.26",
+        "surge5dPct": 32.5,
+        "preDualIntensity10d": -1.31,
+        "preDelta5v5": 55.21
+      }
+    ]
   },
   "filters": {
     "maxCandidates": 40,
     "maxLeaders": 24,
-    "pagesPerStock": 3,
+    "targetDays": 60,
     "minAvgValue20dEok": 5.0,
     "minRealBuyMan": 2000.0,
     "minRealBuyVolRatioPct": 1.0,
@@ -698,10 +770,10 @@
   "counts": {
     "crawled": 40,
     "passed": 0,
-    "insufficient_days": 40,
+    "insufficient_days": 0,
     "halted_or_zero_vol": 0,
-    "low_liquidity": 0,
-    "minefield_drop": 0
+    "low_liquidity": 25,
+    "minefield_drop": 15
   },
   "picks": []
 }
