@@ -35,9 +35,13 @@ jobs:
           fi
 
       - name: Build low52 JSON
+        env:
+          TZ: Asia/Seoul
         run: python scripts/build_low52_json.py
 
       - name: Build high52 JSON
+        env:
+          TZ: Asia/Seoul
         run: |
           if [ -f scripts/build_high52_json.py ]; then
             python scripts/build_high52_json.py
