@@ -91,7 +91,7 @@
       <div id="tokenBar" class="hidden flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
         <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
           <span class="font-semibold text-slate-700">GitHub PAT:</span>
-          <input id="ghTokenInput" type="password" autocomplete="off" placeholder="github_pat_... (현재 탭 세션에만 저장)"
+          <input id="ghTokenInput" type="password" autocomplete="off" placeholder="github_pat_... (이 기기 브라우저에 유지 저장)"
             class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs outline-none focus:border-emerald-500 flex-1 min-w-[180px]" />
           <button id="saveTokenBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">
             저장
@@ -206,7 +206,7 @@
     const GH_REPO = "stockList";
     const GH_WORKFLOW = "Update_low52high52_json.yml";
     const GH_REF = "main";
-    const TOKEN_SESSION_KEY = "gjhvv_gh_actions_pat";
+    const TOKEN_STORAGE_KEY = "gjhvv_gh_actions_pat";
 
     const ETF_PREFIX_RE = /^(KODEX|TIGER|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|TIMEFOLIO|KIWOOM|BNK|FOCUS|HERO|WOORI|KBSTAR|WON|1Q|KoAct|VITA|TREX|SMART|TRUSTON|KINDEX|UNICORN|MIGHTY|ITF|마이티|마이다스|에셋플러스|파워|히어로즈)\b|\b(ETF|ETN)\b/i;
 
@@ -230,6 +230,7 @@
     const ghTokenInputEl = document.getElementById("ghTokenInput");
     const workflowStateEl = document.getElementById("workflowStateText");
     const runWorkflowBtnEl = document.getElementById("runWorkflowBtn");
+    const toggleTokenBarBtnEl = document.getElementById("toggleTokenBarBtn");
 
     const exclSpacEl = document.getElementById("exclSpac");
     const exclPrefEl = document.getElementById("exclPref");
@@ -630,8 +631,42 @@
       tableBodyEl.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-rose-500">data/latest_flow.json 또는 시그널 JSON 접근을 확인해 주세요.</td></tr>`;
     }
 
+    function readSavedToken() {
+      try {
+        return (localStorage.getItem(TOKEN_STORAGE_KEY) || "").trim();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function writeSavedToken(token) {
+      try {
+        localStorage.setItem(TOKEN_STORAGE_KEY, token);
+      } catch (_) {}
+    }
+
+    function clearSavedToken() {
+      try {
+        localStorage.removeItem(TOKEN_STORAGE_KEY);
+        sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+      } catch (_) {}
+    }
+
     function getGhToken() {
-      return (sessionStorage.getItem(TOKEN_SESSION_KEY) || ghTokenInputEl.value || "").trim();
+      return readSavedToken() || ghTokenInputEl.value.trim();
+    }
+
+    function updateTokenUiState(customStatus) {
+      const hasToken = Boolean(readSavedToken());
+      toggleTokenBarBtnEl.textContent = hasToken ? "토큰 설정 ✓" : "토큰 설정";
+      toggleTokenBarBtnEl.className = hasToken
+        ? "px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 transition"
+        : "px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition";
+      if (customStatus !== undefined) {
+        workflowStateEl.textContent = customStatus;
+      } else {
+        workflowStateEl.textContent = hasToken ? "토큰 저장됨 · 대기 중" : "대기 중";
+      }
     }
 
     function ghHeaders(token) {
@@ -693,6 +728,8 @@
       }
 
       runWorkflowBtnEl.disabled = true;
+      tokenBarEl.classList.remove("hidden");
+      tokenBarEl.classList.add("flex");
       workflowStateEl.textContent = "실행 요청 중...";
 
       try {
@@ -716,10 +753,12 @@
         }
 
         if (res.status === 401 || res.status === 403) {
-          sessionStorage.removeItem(TOKEN_SESSION_KEY);
+          clearSavedToken();
+          updateTokenUiState(`인증 실패 (${res.status}) · 토큰을 다시 저장하세요.`);
+        } else {
+          const errText = await res.text().catch(() => "");
+          workflowStateEl.textContent = `실패 (${res.status}) ${errText.slice(0, 80)}`;
         }
-        const errText = await res.text().catch(() => "");
-        workflowStateEl.textContent = `실패 (${res.status}) ${errText.slice(0, 80)}`;
         runWorkflowBtnEl.disabled = false;
       } catch (err) {
         workflowStateEl.textContent = `네트워크 오류: ${err.message || err}`;
@@ -727,24 +766,24 @@
       }
     }
 
-    document.getElementById("toggleTokenBarBtn").addEventListener("click", () => {
+    toggleTokenBarBtnEl.addEventListener("click", () => {
       tokenBarEl.classList.toggle("hidden");
       tokenBarEl.classList.toggle("flex");
-      ghTokenInputEl.value = sessionStorage.getItem(TOKEN_SESSION_KEY) || "";
+      ghTokenInputEl.value = readSavedToken();
     });
 
     document.getElementById("saveTokenBtn").addEventListener("click", () => {
       const t = ghTokenInputEl.value.trim();
       if (!t) return;
-      sessionStorage.setItem(TOKEN_SESSION_KEY, t);
+      writeSavedToken(t);
       ghTokenInputEl.value = "";
-      workflowStateEl.textContent = "세션에 토큰 저장됨";
+      updateTokenUiState("이 기기에 토큰 저장됨");
     });
 
     document.getElementById("clearTokenBtn").addEventListener("click", () => {
-      sessionStorage.removeItem(TOKEN_SESSION_KEY);
+      clearSavedToken();
       ghTokenInputEl.value = "";
-      workflowStateEl.textContent = "토큰 삭제됨";
+      updateTokenUiState("토큰 삭제됨");
     });
 
     runWorkflowBtnEl.addEventListener("click", triggerWorkflow);
@@ -844,6 +883,7 @@
       searchTimer = setTimeout(render, 50);
     });
 
+    updateTokenUiState();
     loadInitialData();
   </script>
 </body>
