@@ -1,0 +1,44 @@
+{
+  "updatedAt": "2026-12-20 12:42:35 KST",
+  "latestMarketDate": "2026.12.18",
+  "regime": "BULLISH",
+  "rules": {
+    "roundTripCostPct": 0.35,
+    "stopLossPct": -7.0,
+    "trailActivatePct": 12.0,
+    "trailPullbackPct": -5.0,
+    "defaultMaxHoldDays": 20,
+    "cooldownDays": 10
+  },
+  "summary": {
+    "totalCount": 0,
+    "openCount": 0,
+    "closedCount": 0,
+    "winRatePct": null,
+    "avgNetReturnPct": null,
+    "avgAlphaPct": null,
+    "avgWinPct": null,
+    "avgLossPct": null,
+    "payoffRatio": null,
+    "expectancyPct": null,
+    "maxDrawdownPct": null,
+    "openAvgNetReturnPct": null,
+    "openAvgAlphaPct": null,
+    "exitBreakdown": {},
+    "checkpoints": {
+      "5d": {
+        "count": 0,
+        "avgAlphaPct": null
+      },
+      "20d": {
+        "count": 0,
+        "avgAlphaPct": null
+      },
+      "60d": {
+        "count": 0,
+        "avgAlphaPct": null
+      }
+    }
+  },
+  "trades": []
+}
