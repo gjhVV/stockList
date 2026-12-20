@@ -10,19 +10,24 @@ from html.parser import HTMLParser
 
 HYPOTHESIS_REPORT_PATH = "data/low52_hypothesis_report.json"
 LOW52_SIGNALS_PATH = "data/low52_signals.json"
+HIGH52_BACKTEST_PATH = "data/high52_backtest.json"
+HIGH52_SIGNALS_PATH = "data/high52_signals.json"
 LEDGER_PATH = "data/signal_ledger.json"
 OUT_PATH = "data/deep_flow_picks.json"
 
 KST = timezone(timedelta(hours=9))
 MAX_CANDIDATES = 40
-PAGES_PER_STOCK = 3                   # 1페이지=20거래일 -> 3페이지=약 60거래일
-REQUEST_DELAY_SEC = 0.18
+MAX_LEADERS = 24                      # 1달 강세주 기준 풀 상한
+PAGES_PER_STOCK = 3                   # 후보: 3페이지=약 60거래일
+PAGES_PER_LEADER = 2                  # 강세주: 2페이지=약 40거래일
+REQUEST_DELAY_SEC = 0.16
 REQUEST_TIMEOUT_SEC = 10
 
 MIN_AVG_VALUE_20D_KRW = 500_000_000   # 20일 평균 거래대금 최소 5억 원
 MIN_REAL_BUY_KRW = 20_000_000         # 먼지 수급 제외: 일 순매수 2,000만 원 이상
 MIN_REAL_BUY_VOL_RATIO = 0.01         # 또는 당일 거래량 1% 이상
 DISCLOSURE_LOOKBACK_DAYS = 30
+LEADER_MIN_SURGE_5D_PCT = 8.0         # 강세주 출발점(t0) 최소 5일 상승폭
 CLOSED_LOOP_MIN_TRADES = 60
 
 DATE_RE = re.compile(r"^\d{4}\.\d{2}\.\d{2}$")
@@ -59,6 +64,10 @@ def to_num(val, default=0.0):
         return n if math.isfinite(n) else default
     except (TypeError, ValueError):
         return default
+
+
+def clamp(val, lo, hi):
+    return max(lo, min(hi, val))
 
 
 def parse_int(text):
@@ -103,6 +112,18 @@ def fetch_url(url, referer="https://finance.naver.com/", encoding="cp949"):
         return raw.decode(encoding, errors="replace")
     except (urllib.error.URLError, TimeoutError, OSError):
         return ""
+
+
+def is_excluded_or_flat(raw):
+    if raw.get("isSpac") or raw.get("isPreferred") or raw.get("isReit") or raw.get("isEtf"):
+        return True
+    name = str(raw.get("name") or "")
+    if any(k in name for k in ("스팩", "SPAC", "리츠", "REIT")):
+        return True
+    sp = [to_num(x, 0.0) for x in (raw.get("sparkline") or []) if to_num(x, 0.0) > 0]
+    if len(sp) >= 5 and min(sp) == max(sp):
+        return True
+    return False
 
 
 class NaverFrgnTableParser(HTMLParser):
@@ -161,7 +182,6 @@ class NaverMainFinanceParser(HTMLParser):
         super().__init__()
         self.wrap_depth = 0
         self.company_texts = []
-
         self.cop_depth = 0
         self.in_tbody = False
         self.in_tr = False
@@ -274,7 +294,6 @@ class NaverNoticeParser(HTMLParser):
 
 
 def fetch_index_series(symbol="KOSPI", count=70):
-    """fchart XML에서 지수 일봉 수집 (1회 요청)"""
     url = f"https://fchart.stock.naver.com/sise.nhn?symbol={symbol}&timeframe=day&count={count}&requestType=0"
     xml_text = fetch_url(url, encoding="utf-8")
     series = []
@@ -283,8 +302,7 @@ def fetch_index_series(symbol="KOSPI", count=70):
         close_v = parse_float_or_none(close_s)
         if close_v is None or close_v <= 0:
             continue
-        date_dot = f"{d8[:4]}.{d8[4:6]}.{d8[6:8]}"
-        series.append({"date": date_dot, "close": round(close_v, 2)})
+        series.append({"date": f"{d8[:4]}.{d8[4:6]}.{d8[6:8]}", "close": round(close_v, 2)})
 
     series.sort(key=lambda x: x["date"])
     for i, item in enumerate(series):
@@ -320,24 +338,18 @@ def build_market_context():
     kq_sum = summarize_idx(kosdaq)
 
     if ks_sum["aboveMa20"] and kq_sum["aboveMa20"]:
-        regime = "BULLISH"
-        max_new_entries = 5
+        regime, max_new_entries = "BULLISH", 5
     elif not ks_sum["aboveMa20"] and not kq_sum["aboveMa20"]:
-        regime = "DEFENSIVE"
-        max_new_entries = 3
+        regime, max_new_entries = "DEFENSIVE", 3
     else:
-        regime = "NEUTRAL"
-        max_new_entries = 4
+        regime, max_new_entries = "NEUTRAL", 4
 
     return {
         "regime": regime,
         "recommendedMaxNewEntries": max_new_entries,
         "KOSPI": ks_sum,
         "KOSDAQ": kq_sum,
-        "series": {
-            "KOSPI": kospi[-60:],
-            "KOSDAQ": kosdaq[-60:],
-        },
+        "series": {"KOSPI": kospi[-60:], "KOSDAQ": kosdaq[-60:]},
         "byDate": {
             "KOSPI": {x["date"]: x for x in kospi},
             "KOSDAQ": {x["date"]: x for x in kosdaq},
@@ -384,7 +396,6 @@ def fetch_stock_daily_flows(code, max_pages=PAGES_PER_STOCK):
 
 
 def check_financial_and_disclosure_safety(code, now_kst):
-    """네이버 main.naver 재무요약 + news_notice.naver 최근 30일 공시 지뢰 검사"""
     hard_reasons = []
     soft_warnings = []
     penalty = 0.0
@@ -401,7 +412,6 @@ def check_financial_and_disclosure_safety(code, now_kst):
             if tag in header_blob:
                 hard_reasons.append(f"시장경보:{tag}")
 
-        # cop_analysis: 보통 앞 4열이 연간 실적(최근 3개 확정 + 1개 추정), 뒤 6열이 분기 실적
         def find_row(keyword):
             for k, v in mp.finance_rows.items():
                 if keyword in k:
@@ -413,22 +423,16 @@ def check_financial_and_disclosure_safety(code, now_kst):
         roe_row = find_row("ROE")
         pbr_row = find_row("PBR")
 
-        # 연간 영업이익 3년 연속 적자 검사
-        annual_ops = [parse_float_or_none(x) for x in op_row[:4]]
-        valid_annual_ops = [x for x in annual_ops if x is not None]
+        valid_annual_ops = [x for x in (parse_float_or_none(c) for c in op_row[:4]) if x is not None]
         if len(valid_annual_ops) >= 3 and all(x < 0 for x in valid_annual_ops[-3:]):
             hard_reasons.append("3년연속영업적자")
 
-        # 최근 분기 영업적자 (Soft)
-        q_ops = [parse_float_or_none(x) for x in op_row[4:]]
-        valid_q_ops = [x for x in q_ops if x is not None]
+        valid_q_ops = [x for x in (parse_float_or_none(c) for c in op_row[4:]) if x is not None]
         if valid_q_ops and valid_q_ops[-1] < 0:
             soft_warnings.append("최근분기적자")
             penalty += 8.0
 
-        # 자본잠식 / 고부채 적자 위험 검사
-        debt_vals = [parse_float_or_none(x) for x in debt_row]
-        valid_debts = [x for x in debt_vals if x is not None]
+        valid_debts = [x for x in (parse_float_or_none(c) for c in debt_row) if x is not None]
         if valid_debts:
             latest_debt = valid_debts[-1]
             if latest_debt < 0:
@@ -436,9 +440,8 @@ def check_financial_and_disclosure_safety(code, now_kst):
             elif latest_debt >= 400.0 and valid_annual_ops and valid_annual_ops[-1] < 0:
                 hard_reasons.append(f"고부채적자(부채{latest_debt:.0f}%)")
 
-        # 저PBR + 마이너스 ROE 가치함정 주의 (Soft)
-        valid_pbr = [parse_float_or_none(x) for x in pbr_row if parse_float_or_none(x) is not None]
-        valid_roe = [parse_float_or_none(x) for x in roe_row if parse_float_or_none(x) is not None]
+        valid_pbr = [x for x in (parse_float_or_none(c) for c in pbr_row) if x is not None]
+        valid_roe = [x for x in (parse_float_or_none(c) for c in roe_row) if x is not None]
         if valid_pbr and valid_roe and 0 < valid_pbr[-1] < 0.3 and valid_roe[-1] < 0:
             soft_warnings.append("가치함정주의(저PBR적자)")
             penalty += 5.0
@@ -460,9 +463,8 @@ def check_financial_and_disclosure_safety(code, now_kst):
                 continue
             if nd < cutoff:
                 continue
-            title = item["title"]
             for kw in DANGER_DISCLOSURE_KEYWORDS:
-                if kw in title:
+                if kw in item["title"]:
                     hard_reasons.append(f"최근공시:{kw}({item['date'][5:]})")
                     break
             if len(hard_reasons) >= 3:
@@ -520,8 +522,271 @@ def summarize_window(window_rows):
     }
 
 
+def extract_10d_profile(slice10):
+    """10거래일 구간에서 출발 지문(Launch-Pad) 6차원 벡터와 요약 지표 추출"""
+    if len(slice10) < 10:
+        return None
+    first5 = slice10[:5]
+    last5 = slice10[5:]
+
+    s10 = summarize_window(slice10)
+    s_first5 = summarize_window(first5)
+    s_last5 = summarize_window(last5)
+
+    avg_v1 = sum(r["tradingValue"] for r in first5) / 5.0
+    avg_v2 = sum(r["tradingValue"] for r in last5) / 5.0
+    vol_ratio = clamp(avg_v2 / avg_v1, 0.3, 4.0) if avg_v1 > 0 else 1.0
+
+    p0, p1 = slice10[0]["close"], slice10[-1]["close"]
+    ret10 = clamp(((p1 - p0) / p0) * 100.0, -15.0, 25.0) if p0 > 0 else 0.0
+    delta_int = clamp(s_last5["dualIntensity"] - s_first5["dualIntensity"], -25.0, 25.0)
+    dual_int = clamp(s10["dualIntensity"], -20.0, 20.0)
+
+    return {
+        "vector": [
+            s10["foreignRate"],
+            s10["instRate"],
+            dual_int,
+            delta_int,
+            vol_ratio,
+            ret10,
+        ],
+        "realForeignDays10d": s10["realForeignDays"],
+        "realInstDays10d": s10["realInstDays"],
+        "foreignRate10d": s10["foreignRate"],
+        "instRate10d": s10["instRate"],
+        "dualIntensity10d": round(s10["dualIntensity"], 2),
+        "last5DualIntensity": round(s_last5["dualIntensity"], 2),
+        "deltaIntensity5v5": round(s_last5["dualIntensity"] - s_first5["dualIntensity"], 2),
+        "volRatio5v5": round(vol_ratio, 2),
+        "ret10d": round(ret10, 2),
+    }
+
+
+def build_leader_seed_list(high52_bt, high52_sig, low52, exclude_codes):
+    """최근 1달 52주 신고가 및 상승 상위 종목 풀 구성 (후보군과 중복 제거)"""
+    pool = {}
+
+    def add_item(raw, source_tag, priority):
+        code = str(raw.get("code") or "").strip().zfill(6)
+        if not code.isdigit() or code in exclude_codes or is_excluded_or_flat(raw):
+            return
+        sp = [to_num(x, 0.0) for x in (raw.get("sparkline") or []) if to_num(x, 0.0) > 0]
+        ret20 = ((sp[-1] - sp[0]) / sp[0] * 100.0) if len(sp) >= 5 and sp[0] > 0 else to_num(raw.get("ret5d"), 0.0)
+        score = priority + clamp(ret20, -20.0, 100.0) * 0.6 + clamp(to_num(raw.get("rallyPct"), 0.0), 0.0, 300.0) * 0.05
+        prev = pool.get(code)
+        if prev is None or score > prev["rankScore"]:
+            pool[code] = {
+                "code": code,
+                "name": str(raw.get("name") or ""),
+                "market": str(raw.get("market") or ""),
+                "sourceTag": source_tag,
+                "rankScore": round(score, 2),
+            }
+
+    for raw in (high52_bt.get("items") or []):
+        add_item(raw, "high52", 40.0)
+    for key in ("items", "leaders", "breakouts", "candidates"):
+        for raw in (high52_sig.get(key) or []):
+            add_item(raw, "high52", 35.0)
+    for raw in (low52.get("upperLimitSamples") or []):
+        add_item(raw, "upper1m", 28.0)
+    for raw in (low52.get("candidates") or []):
+        if to_num(raw.get("ret5d"), 0.0) >= 10.0:
+            add_item(raw, "surge1m", 15.0)
+
+    ranked = sorted(pool.values(), key=lambda x: x["rankScore"], reverse=True)
+    return ranked[:MAX_LEADERS]
+
+
+def analyze_leader_pre_breakout(seed, chron):
+    """강세주 40거래일에서 최근 1달 내 최대 5일 급등 출발점(t0)을 찾고 직전 10일 지문 추출"""
+    if len(chron) < 18:
+        return None, "insufficient_days"
+
+    recent20 = chron[-20:]
+    zero_vol_5 = sum(1 for r in chron[-5:] if r["volume"] <= 0)
+    if chron[-1]["volume"] <= 0 or zero_vol_5 >= 2:
+        return None, "halted_or_low_liq"
+
+    avg_val_20d = sum(r["tradingValue"] for r in recent20) / len(recent20)
+    if avg_val_20d < MIN_AVG_VALUE_20D_KRW:
+        return None, "halted_or_low_liq"
+
+    # 최근 ~22거래일 내에서 가장 강한 5거래일 상승 출발점 t0 탐색 (앞에 최소 10거래일 확보)
+    start_i = max(10, len(chron) - 22)
+    end_i = len(chron) - 3
+    if start_i > end_i:
+        return None, "insufficient_days"
+
+    best_t0 = -1
+    best_surge = -999.0
+    for idx in range(start_i, end_i + 1):
+        h_end = min(len(chron) - 1, idx + 5)
+        p0, p1 = chron[idx]["close"], chron[h_end]["close"]
+        if p0 <= 0:
+            continue
+        surge = ((p1 - p0) / p0) * 100.0
+        if surge > best_surge:
+            best_surge = surge
+            best_t0 = idx
+
+    if best_t0 < 10 or best_surge < LEADER_MIN_SURGE_5D_PCT:
+        return None, "no_breakout_surge"
+
+    pre10 = chron[best_t0 - 10:best_t0]
+    profile = extract_10d_profile(pre10)
+    if not profile:
+        return None, "insufficient_days"
+
+    # 무수급 개인 급등주 제외: 출발 직전 10일 또는 직전 5일 수급강도(+) & 실매수일 3일 이상
+    has_flow_backing = (
+        (profile["dualIntensity10d"] > 0.0 or profile["last5DualIntensity"] > 0.0)
+        and (profile["realForeignDays10d"] + profile["realInstDays10d"] >= 3)
+    )
+    if not has_flow_backing:
+        return None, "no_flow_spike"
+
+    return {
+        "code": seed["code"],
+        "name": seed["name"],
+        "sourceTag": seed["sourceTag"],
+        "breakoutDate": chron[best_t0]["date"],
+        "surge5dPct": round(best_surge, 1),
+        "avgValue20dEok": round(avg_val_20d / 1e8, 1),
+        "profile": profile,
+    }, "ok"
+
+
+def compute_roc_auc(pos_scores, neg_scores):
+    if not pos_scores or not neg_scores:
+        return 0.5
+    wins = 0.0
+    for p in pos_scores:
+        for n in neg_scores:
+            if p > n:
+                wins += 1.0
+            elif p == n:
+                wins += 0.5
+    return wins / (len(pos_scores) * len(neg_scores))
+
+
+def apply_launch_fingerprint_scoring(leaders, picks, leader_drop_counts, crawled_leaders):
+    """강세주 출발 직전 10일 지문 vs 저점 후보 최근 10일 수급 유사도 계산 + LOO-AUC 검증"""
+    feat_weights = [1.0, 1.0, 1.4, 1.3, 0.9, 0.8]
+    w_total = sum(feat_weights)
+
+    if len(leaders) < 3:
+        for p in picks:
+            p["launchSimPct"] = None
+            p["baseDeepScore"] = p["deepScore"]
+        return {
+            "status": "INSUFFICIENT",
+            "verdict": "REJECT",
+            "blendWeightPct": 0,
+            "looAuc": None,
+            "counts": {
+                "crawled": crawled_leaders,
+                "qualified": len(leaders),
+                **leader_drop_counts,
+            },
+            "avgProfile": None,
+            "sampleLeaders": [],
+        }
+
+    leader_vecs = [l["profile"]["vector"] for l in leaders]
+    cand_vecs = [p["launchProfile"]["vector"] for p in picks if p.get("launchProfile")]
+    all_vecs = leader_vecs + cand_vecs
+    dim = len(feat_weights)
+
+    means = [sum(v[i] for v in all_vecs) / len(all_vecs) for i in range(dim)]
+    stds = []
+    for i in range(dim):
+        var = sum((v[i] - means[i]) ** 2 for v in all_vecs) / max(1, len(all_vecs) - 1)
+        sd = math.sqrt(var)
+        stds.append(sd if sd > 1e-6 else 1.0)
+
+    def std_vec(v):
+        return [(v[i] - means[i]) / stds[i] for i in range(dim)]
+
+    z_leaders = [std_vec(v) for v in leader_vecs]
+    cent_all = [sum(z[i] for z in z_leaders) / len(z_leaders) for i in range(dim)]
+
+    def sim_to_cent(z, cent):
+        w_sq = sum(feat_weights[i] * ((z[i] - cent[i]) ** 2) for i in range(dim)) / w_total
+        dist = math.sqrt(w_sq)
+        return round(100.0 * math.exp(-0.42 * dist), 1)
+
+    # Leave-One-Out 방식으로 강세주 자신의 출발 지문 유사도 산출
+    leader_loo_sims = []
+    for idx, z in enumerate(z_leaders):
+        others = [z_leaders[j] for j in range(len(z_leaders)) if j != idx]
+        cent_loo = [sum(o[i] for o in others) / len(others) for i in range(dim)]
+        leader_loo_sims.append(sim_to_cent(z, cent_loo))
+
+    cand_sims = []
+    for p in picks:
+        lp = p.get("launchProfile")
+        if not lp:
+            p["launchSimPct"] = None
+            p["baseDeepScore"] = p["deepScore"]
+            continue
+        sim = sim_to_cent(std_vec(lp["vector"]), cent_all)
+        p["launchSimPct"] = sim
+        p["baseDeepScore"] = p["deepScore"]
+        cand_sims.append(sim)
+
+    loo_auc = round(compute_roc_auc(leader_loo_sims, cand_sims), 3) if len(cand_sims) >= 3 else 0.5
+    if loo_auc >= 0.65 and len(leaders) >= 5:
+        verdict, blend_w = "ADOPT", 0.20
+    elif loo_auc >= 0.58 and len(leaders) >= 3:
+        verdict, blend_w = "SUB", 0.10
+    else:
+        verdict, blend_w = "REJECT", 0.0
+
+    # 검증 통과 수준에 따라 deepScore에 적응형 반영
+    for p in picks:
+        if p.get("launchSimPct") is not None and blend_w > 0.0:
+            p["deepScore"] = round(p["baseDeepScore"] * (1.0 - blend_w) + p["launchSimPct"] * blend_w, 1)
+
+    n_l = len(leaders)
+    avg_profile = {
+        "realForeignDays10d": round(sum(l["profile"]["realForeignDays10d"] for l in leaders) / n_l, 1),
+        "realInstDays10d": round(sum(l["profile"]["realInstDays10d"] for l in leaders) / n_l, 1),
+        "dualIntensity10d": round(sum(l["profile"]["dualIntensity10d"] for l in leaders) / n_l, 2),
+        "deltaIntensity5v5": round(sum(l["profile"]["deltaIntensity5v5"] for l in leaders) / n_l, 2),
+        "volRatio5v5": round(sum(l["profile"]["volRatio5v5"] for l in leaders) / n_l, 2),
+        "ret10d": round(sum(l["profile"]["ret10d"] for l in leaders) / n_l, 1),
+    }
+
+    sample_leaders = [
+        {
+            "code": l["code"],
+            "name": l["name"],
+            "breakoutDate": l["breakoutDate"],
+            "surge5dPct": l["surge5dPct"],
+            "preDualIntensity10d": l["profile"]["dualIntensity10d"],
+            "preDelta5v5": l["profile"]["deltaIntensity5v5"],
+        }
+        for l in sorted(leaders, key=lambda x: x["surge5dPct"], reverse=True)[:8]
+    ]
+
+    return {
+        "status": "READY",
+        "verdict": verdict,
+        "blendWeightPct": int(round(blend_w * 100)),
+        "looAuc": loo_auc,
+        "counts": {
+            "crawled": crawled_leaders,
+            "qualified": len(leaders),
+            **leader_drop_counts,
+        },
+        "avgProfile": avg_profile,
+        "sampleLeaders": sample_leaders,
+    }
+
+
 def load_closed_loop_weights():
-    """Stage 4: 원장 CLOSED 거래 60건 이상 시 알파 기여도 기반 가중치 자동 조정"""
     default_w = {"rule": 42.0, "flow": 22.0, "rs": 16.0, "volSurge": 10.0, "downDay": 10.0}
     ledger = load_json(LEDGER_PATH, {})
     trades = [t for t in (ledger.get("trades") or []) if t.get("status") == "CLOSED" and t.get("alphaPct") is not None]
@@ -534,7 +799,7 @@ def load_closed_loop_weights():
         mid = len(vals) // 2
         low_avg = sum(a for _, a in vals[:mid]) / max(1, mid)
         high_avg = sum(a for _, a in vals[mid:]) / max(1, len(vals) - mid)
-        return max(-0.25, min(0.25, (high_avg - low_avg) / 20.0))
+        return clamp((high_avg - low_avg) / 20.0, -0.25, 0.25)
 
     raw = {
         "rule": default_w["rule"] * (1.0 + mean_alpha_edge("deltaDualIntensity")),
@@ -544,8 +809,7 @@ def load_closed_loop_weights():
         "downDay": default_w["downDay"],
     }
     scale = 100.0 / max(1.0, sum(raw.values()))
-    tuned = {k: round(v * scale, 1) for k, v in raw.items()}
-    return tuned, f"CLOSED_LOOP_ACTIVE({len(trades)}_closed)"
+    return {k: round(v * scale, 1) for k, v in raw.items()}, f"CLOSED_LOOP_ACTIVE({len(trades)}_closed)"
 
 
 def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
@@ -566,12 +830,10 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
         return None, "low_liquidity"
     vol_surge_ratio = round(avg_val_5d / avg_val_20d, 2) if avg_val_20d > 0 else 1.0
 
-    # Stage 2: 유동성 통과 종목에 대해서만 재무·공시 지뢰 검사
     safety = check_financial_and_disclosure_safety(cand["code"], now_kst)
     if safety["hardDrop"]:
         return None, "minefield_drop"
 
-    # 소속 시장 기준선 매칭 (RS 및 지수 하락일 버팀 수급)
     mkt_str = str(cand.get("market") or "")
     idx_key = "KOSDAQ" if ("닥" in mkt_str or "KOSDAQ" in mkt_str.upper()) else "KOSPI"
     idx_by_date = market_ctx["byDate"].get(idx_key) or {}
@@ -580,7 +842,6 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
     latest = chron[-1]
     ret5d = round(((latest["close"] - chron[-6]["close"]) / chron[-6]["close"]) * 100.0, 2) if len(chron) >= 6 and chron[-6]["close"] > 0 else 0.0
     ret20d = round(((latest["close"] - recent20[0]["close"]) / recent20[0]["close"]) * 100.0, 2) if recent20[0]["close"] > 0 else 0.0
-
     rs5d = round(ret5d - to_num(idx_sum.get("ret5d"), 0.0), 2)
     rs20d = round(ret20d - to_num(idx_sum.get("ret20d"), 0.0), 2)
 
@@ -593,7 +854,6 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
             if (r["foreignValue"] + r["instValue"]) >= MIN_REAL_BUY_KRW:
                 down_day_buy_hits += 1
 
-    # 60거래일 내 저점 기준 전/후 변곡 구간 설정
     low_idx = min(range(len(chron)), key=lambda i: chron[i]["close"])
     if low_idx >= 5 and (len(chron) - 1 - low_idx) >= 3:
         pre_slice = chron[low_idx - 5:low_idx]
@@ -608,6 +868,7 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
     post_stat = summarize_window(post_slice)
     rec5_stat = summarize_window(recent5)
     rec20_stat = summarize_window(recent20)
+    launch_profile = extract_10d_profile(recent10)
 
     metrics = {
         "preForeignRate": pre_stat["foreignRate"],
@@ -636,31 +897,22 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
         thr = to_num(rule.get("threshold"), 0.0)
         direction = rule.get("direction", "higher")
         val = metrics[key]
-        ok = (val >= thr) if direction == "higher" else (val <= thr)
-        if ok:
+        if (val >= thr) if direction == "higher" else (val <= thr):
             matched_rules.append(f"{rule.get('label', key)} {'≥' if direction == 'higher' else '≤'} {thr}")
             w_sum += max(0.05, to_num(rule.get("auc"), 0.55) - 0.5)
 
-    # 종합 점수 산출 (가중치 합 100 + 역행 가점 - 과열/재무 감점)
     rule_part = (w_sum / total_w) * weights["rule"] if active_rules else weights["rule"] * 0.5
-    flow_norm = max(0.0, min(1.0, (rec5_stat["dualIntensity"] + 1.0) / 8.0))
-    flow_part = flow_norm * weights["flow"]
-
-    rs_norm = max(0.0, min(1.0, ((rs5d * 0.6 + rs20d * 0.4) + 3.0) / 15.0))
-    rs_part = rs_norm * weights["rs"]
-
-    vol_norm = max(0.0, min(1.0, (vol_surge_ratio - 0.8) / 1.2))
-    vol_part = vol_norm * weights["volSurge"]
-
-    down_norm = (down_day_buy_hits / down_days_10) if down_days_10 > 0 else 0.35
-    down_part = down_norm * weights["downDay"]
+    flow_part = clamp((rec5_stat["dualIntensity"] + 1.0) / 8.0, 0.0, 1.0) * weights["flow"]
+    rs_part = clamp(((rs5d * 0.6 + rs20d * 0.4) + 3.0) / 15.0, 0.0, 1.0) * weights["rs"]
+    vol_part = clamp((vol_surge_ratio - 0.8) / 1.2, 0.0, 1.0) * weights["volSurge"]
+    down_part = ((down_day_buy_hits / down_days_10) if down_days_10 > 0 else 0.35) * weights["downDay"]
 
     divergence = ret5d < 0 and (rec5_stat["foreignValEok"] + rec5_stat["instValEok"]) > 0
     div_bonus = 6.0 if divergence else 0.0
     chase_penalty = max(0.0, (ret5d - 20.0) * 0.8) + max(0.0, (pct_from_low60 - 25.0) * 0.4)
 
     deep_score = round(
-        max(0.0, min(100.0, rule_part + flow_part + rs_part + vol_part + down_part + div_bonus - chase_penalty - safety["penalty"])),
+        clamp(rule_part + flow_part + rs_part + vol_part + down_part + div_bonus - chase_penalty - safety["penalty"], 0.0, 100.0),
         1,
     )
 
@@ -693,6 +945,7 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
             "inst": rec5_stat["realInstDays"],
         },
         "verifiedMetrics": metrics,
+        "launchProfile": launch_profile,
         "safety": safety,
         "isDivergence": divergence,
         "passCount": len(matched_rules),
@@ -716,6 +969,8 @@ def main():
     now_kst = datetime.now(KST)
     report = load_json(HYPOTHESIS_REPORT_PATH, {})
     low52 = load_json(LOW52_SIGNALS_PATH, {})
+    high52_bt = load_json(HIGH52_BACKTEST_PATH, {})
+    high52_sig = load_json(HIGH52_SIGNALS_PATH, {})
 
     market_ctx = build_market_context()
     weights, tuning_status = load_closed_loop_weights()
@@ -749,6 +1004,7 @@ def main():
         print("[SKIP] No candidates available for Naver deep flow crawling.")
         return
 
+    # Pass 1: 저점 후보 심층 수급·지뢰 제거
     drop_counts = {
         "insufficient_days": 0,
         "halted_or_zero_vol": 0,
@@ -756,11 +1012,12 @@ def main():
         "minefield_drop": 0,
     }
     picks = []
-
+    cand_codes = set()
     for cand in candidates:
         code = str(cand.get("code") or "").zfill(6)
         if not code.isdigit():
             continue
+        cand_codes.add(code)
         chron = fetch_stock_daily_flows(code, max_pages=PAGES_PER_STOCK)
         result, reason = analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst)
         if result is None:
@@ -768,8 +1025,35 @@ def main():
         else:
             picks.append(result)
 
+    # Pass 2: 최근 1달 강세주(52주 최고가·급등주) 출발 직전 10일 수급 지문 추출
+    leader_seeds = build_leader_seed_list(high52_bt, high52_sig, low52, exclude_codes=cand_codes)
+    leader_drops = {
+        "insufficient_days": 0,
+        "halted_or_low_liq": 0,
+        "no_breakout_surge": 0,
+        "no_flow_spike": 0,
+    }
+    qualified_leaders = []
+    for seed in leader_seeds:
+        chron = fetch_stock_daily_flows(seed["code"], max_pages=PAGES_PER_LEADER)
+        l_rec, reason = analyze_leader_pre_breakout(seed, chron)
+        if l_rec is None:
+            leader_drops[reason] = leader_drops.get(reason, 0) + 1
+        else:
+            qualified_leaders.append(l_rec)
+
+    # Pass 3: 출발 지문 유사도 계산 + LOO-AUC 검증 + 적응형 점수 반영
+    launch_benchmark = apply_launch_fingerprint_scoring(
+        qualified_leaders, picks, leader_drops, len(leader_seeds)
+    )
+
+    # JSON 경량화: 내부 계산용 vector 필드 제거 후 정렬
+    for p in picks:
+        if isinstance(p.get("launchProfile"), dict):
+            p["launchProfile"].pop("vector", None)
+
     picks.sort(
-        key=lambda x: (x["passCount"], x["deepScore"], x["rs5d"], x["recent5dDualIntensity"]),
+        key=lambda x: (x["passCount"], x["deepScore"], to_num(x.get("launchSimPct"), 0.0), x["rs5d"]),
         reverse=True,
     )
 
@@ -786,8 +1070,10 @@ def main():
             "KOSDAQ": market_ctx["KOSDAQ"],
             "series": market_ctx["series"],
         },
+        "launchBenchmark": launch_benchmark,
         "filters": {
             "maxCandidates": MAX_CANDIDATES,
+            "maxLeaders": MAX_LEADERS,
             "pagesPerStock": PAGES_PER_STOCK,
             "minAvgValue20dEok": round(MIN_AVG_VALUE_20D_KRW / 1e8, 1),
             "minRealBuyMan": round(MIN_REAL_BUY_KRW / 1e4, 0),
@@ -818,8 +1104,10 @@ def main():
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
     print(
-        f"[OK] {OUT_PATH} saved | regime={market_ctx['regime']} | tuning={tuning_status} | "
-        f"crawled={len(candidates)}, passed={len(picks)}, dropped={drop_counts}"
+        f"[OK] {OUT_PATH} saved | regime={market_ctx['regime']} | "
+        f"launchBench={launch_benchmark['verdict']}(AUC={launch_benchmark['looAuc']}, "
+        f"qual={len(qualified_leaders)}/{len(leader_seeds)}) | "
+        f"passed={len(picks)}/{len(candidates)}, dropped={drop_counts}"
     )
 
 
