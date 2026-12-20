@@ -62,6 +62,7 @@ HEADERS = {
 }
 
 FETCH_STATS = {"mobile_api": 0, "pc_html": 0, "failed": 0, "first_err": ""}
+MINEFIELD_REASONS = {}
 
 
 def to_num(val, default=0.0):
@@ -222,7 +223,6 @@ def build_market_context():
 
 
 def fetch_stock_daily_flows_mobile(code, target_days, now_kst):
-    """1순위: 네이버 모바일 JSON API (m.stock.naver.com/api/stock/{code}/trend)"""
     by_date = {}
     bizdate = now_kst.strftime("%Y%m%d")
     last_err = ""
@@ -297,7 +297,6 @@ def fetch_stock_daily_flows_mobile(code, target_days, now_kst):
 
 
 def fetch_stock_daily_flows_html_fallback(code, max_pages=3):
-    """2순위 폴백: PC frgn.naver 정규식 행 파서 (HTMLParser 중첩 깨짐 우회)"""
     by_date = {}
     last_err = ""
     for page in range(1, max_pages + 1):
@@ -358,7 +357,6 @@ def fetch_stock_daily_flows(code, target_days, now_kst):
 
 
 def extract_finance_values(fin_json, keyword, exclude_consensus=True):
-    """m.stock.naver.com /finance/{annual|quarter} JSON에서 지표 시계열 추출"""
     if not isinstance(fin_json, dict):
         return []
     info = fin_json.get("financeInfo") or fin_json
@@ -392,12 +390,21 @@ def check_financial_and_disclosure_safety(code, now_kst):
     penalty = 0.0
     ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
 
-    # 1) 기본 시장경보/거래정지 상태
+    # 1) 기본 시장경보/거래정지 상태 (주의: code="1", name="TRADING", text="운영.Trading"은 정상 거래)
     basic, _ = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/basic", referer=ref)
     if isinstance(basic, dict):
-        stop_info = basic.get("tradeStopType") or {}
-        if isinstance(stop_info, dict) and str(stop_info.get("code", "0")) not in ("0", "", "None"):
-            hard_reasons.append(f"시장경보:{stop_info.get('text') or '거래정지'}")
+        stop_info = basic.get("tradeStopType")
+        if isinstance(stop_info, dict):
+            stop_name = str(stop_info.get("name") or "").upper()
+            stop_text = str(stop_info.get("text") or "")
+            is_normal_trading = ("TRADING" in stop_name) or ("운영" in stop_text)
+            is_explicit_stop = (
+                ("정지" in stop_text)
+                or any(k in stop_name for k in ("STOP", "HALT", "SUSPEND"))
+            )
+            if is_explicit_stop and not is_normal_trading:
+                hard_reasons.append(f"시장경보:{stop_text or stop_name}")
+
         for fld in ("stockStatus", "marketWarning", "investmentCaution", "warningText"):
             txt = str(basic.get(fld) or "")
             for tag in ("관리종목", "투자경고", "투자위험", "거래정지"):
@@ -437,7 +444,7 @@ def check_financial_and_disclosure_safety(code, now_kst):
 
     time.sleep(REQUEST_DELAY_SEC)
 
-    # 3) 최근 30일 공시 지뢰 검사 (모바일 API -> 실패 시 PC 공시 정규식 폴백)
+    # 3) 최근 30일 공시 지뢰 검사
     cutoff = now_kst.date() - timedelta(days=DISCLOSURE_LOOKBACK_DAYS)
     disc_data, _ = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/disclosure?pageSize=15&page=1", referer=ref)
     notices = []
@@ -482,6 +489,10 @@ def check_financial_and_disclosure_safety(code, now_kst):
                 break
         if len(hard_reasons) >= 3:
             break
+
+    if hard_reasons:
+        key = hard_reasons[0].split("(")[0]
+        MINEFIELD_REASONS[key] = MINEFIELD_REASONS.get(key, 0) + 1
 
     return {
         "hardDrop": len(hard_reasons) > 0,
@@ -1096,6 +1107,7 @@ def main():
             "passed": len(picks),
             **drop_counts,
         },
+        "minefieldReasons": MINEFIELD_REASONS,
         "picks": picks[:30],
     }
 
@@ -1108,7 +1120,7 @@ def main():
         f"fetch={FETCH_STATS} | "
         f"launchBench={launch_benchmark['verdict']}(AUC={launch_benchmark['looAuc']}, "
         f"qual={len(qualified_leaders)}/{len(leader_seeds)}) | "
-        f"passed={len(picks)}/{len(candidates)}, dropped={drop_counts}"
+        f"passed={len(picks)}/{len(candidates)}, dropped={drop_counts}, minefields={MINEFIELD_REASONS}"
     )
 
 
