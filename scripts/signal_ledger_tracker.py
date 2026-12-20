@@ -12,15 +12,15 @@ DEEP_PICKS_PATH = "data/deep_flow_picks.json"
 LEDGER_PATH = "data/signal_ledger.json"
 
 KST = timezone(timedelta(hours=9))
-ROUND_TRIP_COST_PCT = 0.35        # 왕복 수수료·세금·슬리피지 보수적 차감
-STOP_LOSS_PCT = -7.0              # 하드 손절
-TRAIL_ACTIVATE_PCT = 12.0         # 트레일링 익절 발동 수익률
-TRAIL_PULLBACK_PCT = -5.0         # 고점 대비 반락 청산폭
-DEFAULT_MAX_HOLD_DAYS = 20        # 기본 시간 청산(거래일)
-COOLDOWN_DAYS = 10                # 동일 종목 재진입 쿨다운(캘린더일)
+ROUND_TRIP_COST_PCT = 0.35
+STOP_LOSS_PCT = -7.0
+TRAIL_ACTIVATE_PCT = 12.0
+TRAIL_PULLBACK_PCT = -5.0
+DEFAULT_MAX_HOLD_DAYS = 20
+COOLDOWN_DAYS = 10
 MAX_OPEN_NORMAL = 15
 MAX_OPEN_DEFENSIVE = 8
-MAX_LEDGER_TRADES = 500           # 저장소 경량화 롤링 상한
+MAX_LEDGER_TRADES = 500
 REQUEST_DELAY_SEC = 0.16
 
 DATE_RE = re.compile(r"^\d{4}\.\d{2}\.\d{2}$")
@@ -109,7 +109,6 @@ class SimpleFrgnParser(HTMLParser):
 
 
 def fetch_latest_stock_snapshot(code):
-    """OPEN 보유 종목의 최신 종가·최근 5일 수급 조회 (1페이지)"""
     url = f"https://finance.naver.com/item/frgn.naver?code={code}&page=1"
     hdrs = dict(HEADERS)
     hdrs["Referer"] = f"https://finance.naver.com/item/frgn.naver?code={code}"
@@ -156,7 +155,6 @@ def fetch_latest_stock_snapshot(code):
         "close": daily[-1]["close"],
         "dualIntensity5d": round(dual_int5, 2),
         "consecDualSellDays": consec_sell,
-        "dailyCloses": {x["date"]: x["close"] for x in daily},
     }
 
 
@@ -193,16 +191,11 @@ def calc_summary(trades):
     expectancy = None
     if closed_trades:
         p_w = len(wins) / len(closed_trades)
-        p_l = 1.0 - p_w
-        expectancy = round(p_w * avg_win - p_l * avg_loss, 2)
+        expectancy = round(p_w * avg_win - (1.0 - p_w) * avg_loss, 2)
 
-    # 누적 에쿼티 곡선 기반 MDD 계산 (동일 비중 가정)
-    eq = 100.0
-    peak = 100.0
-    mdd = 0.0
+    eq, peak, mdd = 100.0, 100.0, 0.0
     for t in sorted(closed_trades, key=lambda x: x.get("exitDate") or ""):
-        r = to_num(t.get("netReturnPct"), 0.0)
-        eq *= (1.0 + r / 100.0)
+        eq *= (1.0 + to_num(t.get("netReturnPct"), 0.0) / 100.0)
         if eq > peak:
             peak = eq
         dd = ((eq - peak) / peak) * 100.0
@@ -214,7 +207,6 @@ def calc_summary(trades):
         reason = t.get("exitReason") or "OTHER"
         exit_breakdown[reason] = exit_breakdown.get(reason, 0) + 1
 
-    # 체크포인트(5일·20일·60일) 초과수익률 집계
     checkpoints = {}
     for cp in ("5d", "20d", "60d"):
         key = f"alpha{cp}"
@@ -262,10 +254,7 @@ def main():
     max_open = MAX_OPEN_DEFENSIVE if regime == "DEFENSIVE" else MAX_OPEN_NORMAL
 
     idx_series = mkt.get("series") or {}
-    idx_latest = {
-        "KOSPI": (mkt.get("KOSPI") or {}),
-        "KOSDAQ": (mkt.get("KOSDAQ") or {}),
-    }
+    idx_latest = {"KOSPI": (mkt.get("KOSPI") or {}), "KOSDAQ": (mkt.get("KOSDAQ") or {})}
     idx_dates_map = {
         k: [x["date"] for x in (idx_series.get(k) or []) if x.get("date")]
         for k in ("KOSPI", "KOSDAQ")
@@ -278,7 +267,6 @@ def main():
 
     picks_by_code = {p["code"]: p for p in (deep.get("picks") or []) if p.get("code")}
 
-    # 1. 기존 OPEN 거래 최신화 및 청산 규칙 판정
     updated_open = 0
     closed_today = 0
     for t in trades:
@@ -291,7 +279,6 @@ def main():
         entry_price = to_num(t.get("entryPrice"), 0.0)
         entry_idx = to_num(t.get("entryIndexClose"), 0.0)
 
-        # 오늘 심층 픽에 이미 있으면 재요청 생략, 없으면 1페이지 경량 조회
         snap = None
         if code in picks_by_code:
             p = picks_by_code[code]
@@ -338,7 +325,6 @@ def main():
         t["indexReturnPct"] = idx_ret
         t["alphaPct"] = alpha
 
-        # 5일·20일·60일 체크포인트 알파 기록
         if hold_days >= 5 and t.get("alpha5d") is None:
             t["alpha5d"] = alpha
             t["ret5dRealized"] = net_ret
@@ -349,7 +335,6 @@ def main():
             t["alpha60d"] = alpha
             t["ret60dRealized"] = net_ret
 
-        # 진입 당일에는 청산 판정하지 않음
         if cur_date <= t["entryDate"]:
             continue
 
@@ -373,7 +358,6 @@ def main():
             t["exitReason"] = exit_reason
             closed_today += 1
 
-    # 2. 신규 진입 (국면 한도·보유 상한·쿨다운 준수)
     open_codes = {t["code"] for t in trades if t.get("status") == "OPEN"}
     recent_closed_codes = {
         t["code"]
@@ -390,7 +374,6 @@ def main():
             continue
         if (p.get("safety") or {}).get("grade") == "DROP":
             continue
-        # 최소 품질 기준: 심층 점수 55점 이상 & 5일 합산 순매수 플러스
         net5_eok = to_num(p.get("recent5dForeignEok")) + to_num(p.get("recent5dInstEok"))
         if to_num(p.get("deepScore")) < 55.0 or net5_eok <= 0:
             continue
@@ -435,6 +418,7 @@ def main():
             "exitReason": None,
             "entryMetrics": {
                 "deepScore": p.get("deepScore"),
+                "launchSimPct": p.get("launchSimPct"),
                 "rs5d": p.get("rs5d"),
                 "rs20d": p.get("rs20d"),
                 "volSurgeRatio": p.get("volSurgeRatio"),
@@ -446,7 +430,6 @@ def main():
         open_codes.add(code)
         added_today += 1
 
-    # 롤링 500건 유지 (OPEN 우선 보존 + 최신 CLOSED 순)
     open_list = [t for t in trades if t.get("status") == "OPEN"]
     closed_list = sorted(
         [t for t in trades if t.get("status") == "CLOSED"],
@@ -485,4 +468,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
