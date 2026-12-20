@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20 20:12:46 KST",
+  "updatedAt": "2026-12-20 20:22:14 KST",
   "latestMarketDate": "2026.12.18",
   "regime": "BULLISH",
   "rules": {
@@ -12,8 +12,8 @@
     "cooldownDays": 10
   },
   "summary": {
-    "totalCount": 0,
-    "openCount": 0,
+    "totalCount": 2,
+    "openCount": 2,
     "closedCount": 0,
     "winRatePct": null,
     "avgNetReturnPct": null,
@@ -23,8 +23,8 @@
     "payoffRatio": null,
     "expectancyPct": null,
     "maxDrawdownPct": null,
-    "openAvgNetReturnPct": null,
-    "openAvgAlphaPct": null,
+    "openAvgNetReturnPct": -0.35,
+    "openAvgAlphaPct": -0.35,
     "exitBreakdown": {},
     "checkpoints": {
       "5d": {
@@ -41,5 +41,84 @@
       }
     }
   },
-  "trades": []
+  "trades": [
+    {
+      "id": "20261217-005430",
+      "code": "005430",
+      "name": "한국공항",
+      "market": "코스피",
+      "indexKey": "KOSPI",
+      "status": "OPEN",
+      "entryDate": "2026.12.17",
+      "entryPrice": 97800.0,
+      "entryIndexClose": 5150.48,
+      "entryRegime": "BULLISH",
+      "stopLow60d": 77300.0,
+      "maxHoldDays": 20,
+      "lastDate": "2026.12.17",
+      "lastPrice": 97800.0,
+      "maxPrice": 97800.0,
+      "maxReturnPct": 0.0,
+      "holdTradingDays": 0,
+      "grossReturnPct": 0.0,
+      "netReturnPct": -0.35,
+      "indexReturnPct": 0.0,
+      "alphaPct": -0.35,
+      "alpha5d": null,
+      "alpha20d": null,
+      "alpha60d": null,
+      "exitDate": null,
+      "exitPrice": null,
+      "exitReason": null,
+      "entryMetrics": {
+        "deepScore": 69.7,
+        "launchSimPct": 54.4,
+        "rs5d": -0.67,
+        "rs20d": -17.99,
+        "volSurgeRatio": 0.67,
+        "recent5dDualIntensity": 53.12,
+        "deltaDualIntensity": 37.75,
+        "safetyGrade": "SAFE"
+      }
+    },
+    {
+      "id": "20261217-089010",
+      "code": "089010",
+      "name": "켐트로닉스",
+      "market": "코스닥",
+      "indexKey": "KOSDAQ",
+      "status": "OPEN",
+      "entryDate": "2026.12.17",
+      "entryPrice": 19980.0,
+      "entryIndexClose": 746.92,
+      "entryRegime": "BULLISH",
+      "stopLow60d": 16190.0,
+      "maxHoldDays": 20,
+      "lastDate": "2026.12.17",
+      "lastPrice": 19980.0,
+      "maxPrice": 19980.0,
+      "maxReturnPct": 0.0,
+      "holdTradingDays": 0,
+      "grossReturnPct": 0.0,
+      "netReturnPct": -0.35,
+      "indexReturnPct": 0.0,
+      "alphaPct": -0.35,
+      "alpha5d": null,
+      "alpha20d": null,
+      "alpha60d": null,
+      "exitDate": null,
+      "exitPrice": null,
+      "exitReason": null,
+      "entryMetrics": {
+        "deepScore": 53.1,
+        "launchSimPct": 77.6,
+        "rs5d": -2.69,
+        "rs20d": 1.67,
+        "volSurgeRatio": 0.77,
+        "recent5dDualIntensity": 0.6,
+        "deltaDualIntensity": 6.75,
+        "safetyGrade": "SAFE"
+      }
+    }
+  ]
 }
