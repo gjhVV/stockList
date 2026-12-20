@@ -35,9 +35,9 @@
     <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">4단계 수급 검증 파이프라인 · 지뢰 제거 · 실전 알파 추적</h1>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">4단계 수급 검증 · 1달 강세주 출발지문 대조 · 실전 알파 원장</h1>
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-            성공군 vs 대조군 통계 검증 → 지수 상대강도(RS)·거래대금 급증·재무/공시 지뢰 제거 → 진입·청산 규칙 원장으로 실제 초과수익을 채점합니다.
+            성공군 vs 대조군 통계 검증 → 1달 수급 동반 강세주 출발 직전 10일 지문 대조·재무 지뢰 제거 → 진입·청산 원장으로 초과수익을 채점합니다.
           </p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
@@ -119,6 +119,10 @@
             </button>
           </div>
           <div id="filterControls" class="flex items-center gap-2.5 flex-wrap">
+            <label id="launchSimLabel" class="inline-flex items-center gap-1 text-slate-600 cursor-pointer">
+              <input id="launchSimOnlyChk" type="checkbox" class="rounded border-slate-300 text-emerald-600" />
+              <span>출발지문 ≥ 70%</span>
+            </label>
             <label id="netBuyLabel" class="inline-flex items-center gap-1 text-slate-600 cursor-pointer">
               <input id="netBuyOnlyChk" type="checkbox" class="rounded border-slate-300 text-emerald-600" />
               <span>5일 합산 순매수(+)</span>
@@ -138,26 +142,42 @@
       </div>
 
       <!-- 탭 1: 네이버 심층 수급 검증 픽 -->
-      <div id="deepPanel" class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[1160px] text-[13px] tabular-nums">
-          <thead>
-            <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
-              <th class="py-3 px-3 text-center w-10">#</th>
-              <th class="py-3 px-3 min-w-[155px]">종목명</th>
-              <th class="py-3 px-3 text-center w-28">미니차트</th>
-              <th class="py-3 px-3 text-right w-24">현재가</th>
-              <th class="py-3 px-3 text-right w-28">상대강도 RS<br/><span class="text-[10px] font-normal">5일 / 20일</span></th>
-              <th class="py-3 px-3 text-right w-28">20일 대금<br/><span class="text-[10px] font-normal">5일 급증비</span></th>
-              <th class="py-3 px-3 text-right w-36">5일 외인 / 기관<br/><span class="text-[10px] font-normal">실순매수(억)·실매수일</span></th>
-              <th class="py-3 px-3 text-right w-28">5일 합산(억)<br/><span class="text-[10px] font-normal">5일 수급강도</span></th>
-              <th class="py-3 px-3 text-left min-w-[195px]">재무안전 · 통과 조건</th>
-              <th class="py-3 px-3 text-center w-24">심층 점수</th>
-            </tr>
-          </thead>
-          <tbody id="deepBody" class="divide-y divide-slate-100">
-            <tr><td colspan="10" class="py-10 text-center text-slate-400">심층 수급 데이터 확인 중...</td></tr>
-          </tbody>
-        </table>
+      <div id="deepPanel">
+        <!-- 1달 강세주 출발 직전 10거래일 지문 요약 배너 -->
+        <div id="launchBenchmarkBox" class="hidden px-4 py-3 bg-gradient-to-r from-emerald-50/80 via-white to-indigo-50/70 border-b border-slate-200 text-xs space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-extrabold text-slate-900">1달 강세주 출발 직전(10일) 수급 지문</span>
+              <span id="lbVerdictBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">-</span>
+              <span id="lbSampleMeta" class="text-[11px] text-slate-500 tabular-nums">-</span>
+            </div>
+            <div id="lbAvgMetrics" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-700 tabular-nums"></div>
+          </div>
+          <div id="lbLeaderChips" class="flex flex-wrap items-center gap-1.5 text-[10px]"></div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[1240px] text-[13px] tabular-nums">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
+                <th class="py-3 px-3 text-center w-10">#</th>
+                <th class="py-3 px-3 min-w-[155px]">종목명</th>
+                <th class="py-3 px-3 text-center w-28">미니차트</th>
+                <th class="py-3 px-3 text-right w-24">현재가</th>
+                <th class="py-3 px-3 text-right w-24">상대강도 RS<br/><span class="text-[10px] font-normal">5일 / 20일</span></th>
+                <th class="py-3 px-3 text-center w-28">출발지문<br/><span class="text-[10px] font-normal">유사도 · 10일매수</span></th>
+                <th class="py-3 px-3 text-right w-24">20일 대금<br/><span class="text-[10px] font-normal">5일 급증비</span></th>
+                <th class="py-3 px-3 text-right w-36">5일 외인 / 기관<br/><span class="text-[10px] font-normal">실순매수(억)·실매수일</span></th>
+                <th class="py-3 px-3 text-right w-24">5일 합산(억)<br/><span class="text-[10px] font-normal">5일 수급강도</span></th>
+                <th class="py-3 px-3 text-left min-w-[185px]">재무안전 · 통과 조건</th>
+                <th class="py-3 px-3 text-center w-20">심층 점수</th>
+              </tr>
+            </thead>
+            <tbody id="deepBody" class="divide-y divide-slate-100">
+              <tr><td colspan="11" class="py-10 text-center text-slate-400">심층 수급 데이터 확인 중...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <!-- 탭 2: 성과 검증판 (원장·알파) -->
@@ -190,7 +210,7 @@
         </div>
 
         <div class="text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-          <span id="ldRuleDesc">청산 규칙: 하드손절 -7%(또는 60일 저점 이탈) · 수급이탈(3일 연속 순매도) · 트레일링(+12% 후 -5%) · 시간청산(20거래일) · 왕복비용 0.35% 차감</span>
+          <span>청산 규칙: 하드손절 -7%(또는 60일 저점 이탈) · 수급이탈(3일 연속 순매도) · 트레일링(+12% 후 -5%) · 시간청산(20거래일) · 왕복비용 0.35% 차감</span>
           <div class="flex items-center gap-1.5">
             <button data-ldfilter="ALL" class="ld-filter-btn px-2 py-0.5 rounded font-bold bg-slate-900 text-white">전체</button>
             <button data-ldfilter="OPEN" class="ld-filter-btn px-2 py-0.5 rounded font-semibold bg-white border border-slate-200 text-slate-600">보유중(OPEN)</button>
@@ -209,7 +229,7 @@
                 <th class="py-2.5 px-3 text-right">순수익률 (최고)</th>
                 <th class="py-2.5 px-3 text-right">지수대비 알파</th>
                 <th class="py-2.5 px-3 text-center">보유일 · 청산사유</th>
-                <th class="py-2.5 px-3 text-center">진입 RS / 점수</th>
+                <th class="py-2.5 px-3 text-center">진입 RS · 지문 · 점수</th>
               </tr>
             </thead>
             <tbody id="ledgerBody" class="divide-y divide-slate-100">
@@ -335,6 +355,46 @@
       }).join("");
     }
 
+    function renderLaunchBenchmarkBanner(lb) {
+      const box = document.getElementById("launchBenchmarkBox");
+      if (!lb || !lb.avgProfile) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+
+      const vMap = {
+        ADOPT: [`채택 · LOO-AUC ${num(lb.looAuc).toFixed(3)} (반영 ${num(lb.blendWeightPct)}%)`, "bg-emerald-100 text-emerald-800"],
+        SUB: [`보조 · LOO-AUC ${num(lb.looAuc).toFixed(3)} (반영 ${num(lb.blendWeightPct)}%)`, "bg-amber-100 text-amber-800"],
+        REJECT: [`참고용 · LOO-AUC ${num(lb.looAuc).toFixed(3)} (미반영)`, "bg-slate-200 text-slate-600"],
+      };
+      const [vText, vCls] = vMap[lb.verdict] || ["확인 중", "bg-slate-100 text-slate-600"];
+      const badge = document.getElementById("lbVerdictBadge");
+      badge.textContent = vText;
+      badge.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${vCls}`;
+
+      const c = lb.counts || {};
+      document.getElementById("lbSampleMeta").textContent =
+        `수급동반 강세주 ${num(c.qualified)}/${num(c.crawled)}종목 (무수급 급등 제외 ${num(c.no_flow_spike)})`;
+
+      const ap = lb.avgProfile;
+      document.getElementById("lbAvgMetrics").innerHTML = `
+        <span>외인 실매수 <strong>${ap.realForeignDays10d}일</strong></span>
+        <span>기관 실매수 <strong>${ap.realInstDays10d}일</strong></span>
+        <span>10일 강도 <strong class="text-emerald-700">${ap.dualIntensity10d > 0 ? "+" : ""}${ap.dualIntensity10d}%</strong></span>
+        <span>5→5일 Δ강도 <strong>${ap.deltaIntensity5v5 > 0 ? "+" : ""}${ap.deltaIntensity5v5}</strong></span>
+        <span>거래대금 <strong>${ap.volRatio5v5}x</strong></span>`;
+
+      const chips = (lb.sampleLeaders || []).map((l) => `
+        <a href="https://m.stock.naver.com/domestic/stock/${l.code}/total" target="_blank" rel="noopener noreferrer"
+           class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-emerald-400">
+          <strong>${l.name}</strong> <span class="text-rose-600">+${l.surge5dPct}%</span>
+          <span class="text-slate-400">(${String(l.breakoutDate || "").slice(5)})</span>
+        </a>`).join("");
+      document.getElementById("lbLeaderChips").innerHTML =
+        `<span class="text-slate-400 font-semibold mr-1">기준 강세주:</span>${chips}`;
+    }
+
     function buildDailyFlowDetailHtml(flows) {
       if (!Array.isArray(flows) || !flows.length) return `<div class="text-xs text-slate-400">일별 수급 상세 데이터가 없습니다.</div>`;
       const cols = flows.slice().reverse().map((d) => {
@@ -353,7 +413,7 @@
     function renderDeepPicks() {
       const tbody = document.getElementById("deepBody");
       if (!deepData || !Array.isArray(deepData.picks)) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-12 text-center text-slate-400"><code>data/deep_flow_picks.json</code>이 아직 생성되지 않았습니다. GitHub Actions를 실행하면 RS·재무안전·60일 실수급 검증 결과가 표시됩니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="py-12 text-center text-slate-400"><code>data/deep_flow_picks.json</code>이 아직 생성되지 않았습니다. GitHub Actions를 실행하면 1달 강세주 출발지문·RS·재무안전·60일 실수급 결과가 표시됩니다.</td></tr>`;
         return;
       }
 
@@ -361,18 +421,20 @@
       const divOnly = document.getElementById("divOnlyChk").checked;
       const netBuyOnly = document.getElementById("netBuyOnlyChk").checked;
       const rsPlusOnly = document.getElementById("rsPlusOnlyChk").checked;
+      const launchOnly = document.getElementById("launchSimOnlyChk").checked;
 
       const rows = deepData.picks.filter((r) => {
         const netSum = num(r.recent5dForeignEok) + num(r.recent5dInstEok);
         if (divOnly && !r.isDivergence) return false;
         if (netBuyOnly && netSum <= 0) return false;
         if (rsPlusOnly && num(r.rs5d) <= 0) return false;
+        if (launchOnly && num(r.launchSimPct, -1) < 70) return false;
         if (q && !String(r.name || "").toLowerCase().includes(q) && !String(r.code || "").includes(q)) return false;
         return true;
       });
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-10 text-center text-slate-400">필터 조건에 맞는 심층 수급 종목이 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="py-10 text-center text-slate-400">필터 조건에 맞는 심층 수급 종목이 없습니다.</td></tr>`;
         return;
       }
 
@@ -387,6 +449,15 @@
         const rs5 = num(r.rs5d);
         const rs20 = num(r.rs20d);
         const volSurge = num(r.volSurgeRatio, 1);
+
+        const simVal = r.launchSimPct !== null && r.launchSimPct !== undefined ? num(r.launchSimPct) : null;
+        const simCls = simVal === null ? "bg-slate-100 text-slate-400"
+          : simVal >= 75 ? "bg-emerald-100 text-emerald-800"
+          : simVal >= 60 ? "bg-indigo-100 text-indigo-800"
+          : "bg-slate-100 text-slate-600";
+        const lp = r.launchProfile || {};
+        const simSub = lp.realForeignDays10d !== undefined ? `외${lp.realForeignDays10d}·기${lp.realInstDays10d}일` : "-";
+
         const safetyGrade = r.safety?.grade || "SAFE";
         const safetyBadge = safetyGrade === "SAFE"
           ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">재무안전</span>`
@@ -416,6 +487,10 @@
               <div class="${valColor(rs5)}">5일 ${fmtPct(rs5, 1)}</div>
               <div class="${rs20 >= 0 ? "text-emerald-700 font-semibold" : "text-slate-400"}">20일 ${fmtPct(rs20, 1)}</div>
             </td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${simCls}">${simVal !== null ? `${simVal.toFixed(1)}%` : "-"}</span>
+              <div class="text-[10px] text-slate-400 mt-0.5">${simSub}</div>
+            </td>
             <td class="py-2.5 px-3 text-right text-xs">
               <div class="font-bold text-slate-800">${num(r.avgTradingValue20dEok).toFixed(1)}억</div>
               <div class="${volSurge >= 1.3 ? "text-rose-600 font-bold" : "text-slate-500"}">급증 ${volSurge.toFixed(2)}x</div>
@@ -438,7 +513,7 @@
             </td>
           </tr>
           <tr id="${detailId}" class="hidden bg-slate-50/90">
-            <td colspan="10" class="px-4 py-3">
+            <td colspan="11" class="px-4 py-3">
               <div class="text-[11px] font-bold text-slate-600 mb-1.5">최근 10거래일 네이버 실순매수 추이 (억원, 최신순)</div>
               ${buildDailyFlowDetailHtml(r.recentDailyFlows)}
             </td>
@@ -496,6 +571,7 @@
           : `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-semibold">CLOSED</span>`;
         const curPrice = isOpen ? t.lastPrice : t.exitPrice;
         const em = t.entryMetrics || {};
+        const simTxt = em.launchSimPct !== null && em.launchSimPct !== undefined ? `지문 ${num(em.launchSimPct).toFixed(0)}%` : "";
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-3 text-center">${statusBadge}</td>
@@ -525,7 +601,7 @@
             </td>
             <td class="py-2.5 px-3 text-center text-xs">
               <div class="${valColor(em.rs5d)}">RS ${fmtPct(em.rs5d, 1)}</div>
-              <div class="text-[10px] text-slate-500">점수 ${em.deepScore ?? "-"}</div>
+              <div class="text-[10px] text-slate-500">${simTxt ? `${simTxt} · ` : ""}점수 ${em.deepScore ?? "-"}</div>
             </td>
           </tr>`;
       }).join("");
@@ -584,6 +660,7 @@
       document.getElementById("deepPanel").classList.toggle("hidden", tab !== "deep");
       document.getElementById("ledgerPanel").classList.toggle("hidden", tab !== "ledger");
       document.getElementById("labPanel").classList.toggle("hidden", tab !== "lab");
+      document.getElementById("launchSimLabel").classList.toggle("hidden", tab !== "deep");
       document.getElementById("netBuyLabel").classList.toggle("hidden", tab !== "deep");
       document.getElementById("rsPlusLabel").classList.toggle("hidden", tab !== "deep");
 
@@ -640,6 +717,8 @@
       const badge = document.getElementById("regimeBadge");
       badge.textContent = `${rText} · KOSPI ${fmtPct(mc.KOSPI?.ret5d, 1)} / KOSDAQ ${fmtPct(mc.KOSDAQ?.ret5d, 1)}`;
       badge.className = `text-xs font-bold px-2.5 py-1 rounded-full border ${rCls}`;
+
+      renderLaunchBenchmarkBanner(data?.launchBenchmark);
       renderDeepPicks();
     }
 
@@ -680,7 +759,7 @@
       renderLedger();
     }));
 
-    ["candSearch", "divOnlyChk", "netBuyOnlyChk", "rsPlusOnlyChk"].forEach((id) => {
+    ["candSearch", "divOnlyChk", "netBuyOnlyChk", "rsPlusOnlyChk", "launchSimOnlyChk"].forEach((id) => {
       const ev = id === "candSearch" ? "input" : "change";
       document.getElementById(id).addEventListener(ev, () => {
         if (currentPickTab === "deep") renderDeepPicks();
