@@ -1,8 +1,9 @@
 {
-  "updatedAt": "2026-12-20 19:35:51 KST",
+  "updatedAt": "2026-12-20 19:44:38 KST",
   "latestMarketDate": "2026.12.18",
   "regime": "BULLISH",
   "rules": {
+    "minEntryDeepScore": 45.0,
     "roundTripCostPct": 0.35,
     "stopLossPct": -7.0,
     "trailActivatePct": 12.0,
