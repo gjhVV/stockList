@@ -1,3 +1,4 @@
+import html as html_lib
 import json
 import math
 import os
@@ -6,7 +7,6 @@ import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
-from html.parser import HTMLParser
 
 DEEP_PICKS_PATH = "data/deep_flow_picks.json"
 LEDGER_PATH = "data/signal_ledger.json"
@@ -21,9 +21,15 @@ COOLDOWN_DAYS = 10
 MAX_OPEN_NORMAL = 15
 MAX_OPEN_DEFENSIVE = 8
 MAX_LEDGER_TRADES = 500
-REQUEST_DELAY_SEC = 0.16
+MIN_ENTRY_DEEP_SCORE = 45.0
+REQUEST_DELAY_SEC = 0.14
 
-DATE_RE = re.compile(r"^\d{4}\.\d{2}\.\d{2}$")
+DATE_DOT_RE = re.compile(r"^\d{4}\.\d{2}\.\d{2}$")
+DATE_ANY_RE = re.compile(r"(\d{4})[.\-]?(\d{2})[.\-]?(\d{2})")
+TR_RE = re.compile(r"<tr[^>]*>(.*?)</tr>", re.IGNORECASE | re.DOTALL)
+TD_RE = re.compile(r"<td[^>]*>(.*?)</td>", re.IGNORECASE | re.DOTALL)
+TAG_RE = re.compile(r"<[^>]+>")
+
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -42,13 +48,24 @@ def to_num(val, default=0.0):
 
 
 def parse_int(text):
-    cleaned = re.sub(r"[^\d\-]", "", str(text or ""))
-    if not cleaned or cleaned == "-":
+    if isinstance(text, (int, float)) and math.isfinite(text):
+        return int(round(text))
+    cleaned = re.sub(r"[^\d.\-]", "", str(text or ""))
+    if not cleaned or cleaned in ("-", ".", "-."):
         return 0
     try:
-        return int(cleaned)
+        return int(round(float(cleaned)))
     except ValueError:
         return 0
+
+
+def normalize_date_dot(raw):
+    m = DATE_ANY_RE.search(str(raw or ""))
+    return f"{m.group(1)}.{m.group(2)}.{m.group(3)}" if m else ""
+
+
+def strip_html(raw):
+    return " ".join(html_lib.unescape(TAG_RE.sub(" ", raw or "")).split())
 
 
 def load_json(path, default):
@@ -62,97 +79,100 @@ def load_json(path, default):
         return default
 
 
-class SimpleFrgnParser(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.in_table = False
-        self.depth = 0
-        self.in_tr = False
-        self.in_td = False
-        self.cell = []
-        self.row = []
-        self.rows = []
-
-    def handle_starttag(self, tag, attrs):
-        am = dict(attrs)
-        if tag == "table":
-            if not self.in_table and "type2" in am.get("class", "").split():
-                self.in_table = True
-                self.depth = 1
-            elif self.in_table:
-                self.depth += 1
-        elif self.in_table and tag == "tr":
-            self.in_tr = True
-            self.row = []
-        elif self.in_table and self.in_tr and tag == "td":
-            self.in_td = True
-            self.cell = []
-
-    def handle_endtag(self, tag):
-        if not self.in_table:
-            return
-        if tag == "td" and self.in_td:
-            self.in_td = False
-            self.row.append("".join(self.cell).strip())
-        elif tag == "tr" and self.in_tr:
-            self.in_tr = False
-            if len(self.row) == 9 and DATE_RE.match(self.row[0]):
-                self.rows.append(self.row)
-        elif tag == "table":
-            self.depth -= 1
-            if self.depth <= 0:
-                self.in_table = False
-
-    def handle_data(self, data):
-        if self.in_td:
-            self.cell.append(data)
+def count_recent_consec_dual_sell(flows):
+    consec = 0
+    for f in reversed((flows or [])[-5:]):
+        if (to_num(f.get("foreignEok")) + to_num(f.get("instEok"))) < 0:
+            consec += 1
+        else:
+            break
+    return consec
 
 
-def fetch_latest_stock_snapshot(code):
-    url = f"https://finance.naver.com/item/frgn.naver?code={code}&page=1"
-    hdrs = dict(HEADERS)
-    hdrs["Referer"] = f"https://finance.naver.com/item/frgn.naver?code={code}"
-    req = urllib.request.Request(url, headers=hdrs)
-    try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            html = resp.read().decode("cp949", errors="replace")
-    except (urllib.error.URLError, TimeoutError, OSError):
-        return None
-
-    p = SimpleFrgnParser()
-    p.feed(html)
+def fetch_latest_stock_snapshot(code, now_kst):
+    """OPEN 보유 종목의 최신 종가·최근 5일 수급 조회 (모바일 API 우선 + 정규식 폴백)"""
     daily = []
-    for cells in p.rows:
-        close_p = parse_int(cells[1])
-        vol = parse_int(cells[4])
-        inst_q = parse_int(cells[5])
-        frgn_q = parse_int(cells[6])
-        if close_p <= 0:
+    bizdate = now_kst.strftime("%Y%m%d")
+    ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
+    hdrs = dict(HEADERS)
+    hdrs["Referer"] = ref
+
+    for url in (
+        f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=10&bizdate={bizdate}",
+        f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=10",
+    ):
+        try:
+            req = urllib.request.Request(url, headers=hdrs)
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            items = data if isinstance(data, list) else (data.get("dealTrendInfos") or data.get("result") or [])
+            for row in items:
+                if not isinstance(row, dict):
+                    continue
+                d_dot = normalize_date_dot(row.get("bizdate") or row.get("localTradedAt"))
+                close_p = parse_int(row.get("closePrice"))
+                vol = parse_int(row.get("accumulatedTradingVolume"))
+                inst_q = parse_int(row.get("organPureBuyQuant"))
+                frgn_q = parse_int(row.get("foreignerPureBuyQuant"))
+                if d_dot and close_p > 0:
+                    daily.append({
+                        "date": d_dot,
+                        "close": close_p,
+                        "volume": vol,
+                        "tradingValue": close_p * vol,
+                        "dualVal": (inst_q + frgn_q) * close_p,
+                    })
+            if daily:
+                break
+        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
             continue
-        daily.append({
-            "date": cells[0],
-            "close": close_p,
-            "volume": vol,
-            "tradingValue": close_p * vol,
-            "dualVal": (inst_q + frgn_q) * close_p,
-        })
+
+    if not daily:
+        try:
+            url_pc = f"https://finance.naver.com/item/frgn.naver?code={code}&page=1"
+            hdrs_pc = dict(HEADERS)
+            hdrs_pc["Referer"] = f"https://finance.naver.com/item/frgn.naver?code={code}"
+            req = urllib.request.Request(url_pc, headers=hdrs_pc)
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                html = resp.read().decode("cp949", errors="replace")
+            for tr_inner in TR_RE.findall(html):
+                tds = [strip_html(c) for c in TD_RE.findall(tr_inner)]
+                if len(tds) < 7 or not DATE_DOT_RE.match(tds[0]):
+                    continue
+                close_p = parse_int(tds[1])
+                vol = parse_int(tds[4])
+                inst_q = parse_int(tds[5])
+                frgn_q = parse_int(tds[6])
+                if close_p > 0:
+                    daily.append({
+                        "date": tds[0],
+                        "close": close_p,
+                        "volume": vol,
+                        "tradingValue": close_p * vol,
+                        "dualVal": (inst_q + frgn_q) * close_p,
+                    })
+        except (urllib.error.URLError, TimeoutError, OSError):
+            return None
+
     if not daily:
         return None
-    daily.sort(key=lambda x: x["date"])
-    rec5 = daily[-5:]
+
+    by_date = {x["date"]: x for x in daily}
+    chron = sorted(by_date.values(), key=lambda x: x["date"])
+    rec5 = chron[-5:]
     tot_val = sum(x["tradingValue"] for x in rec5)
     dual_sum = sum(x["dualVal"] for x in rec5)
     dual_int5 = ((dual_sum / tot_val) * 100.0) if tot_val > 0 else 0.0
     consec_sell = 0
-    for r in reversed(daily[-5:]):
+    for r in reversed(chron[-5:]):
         if r["dualVal"] < 0:
             consec_sell += 1
         else:
             break
 
     return {
-        "date": daily[-1]["date"],
-        "close": daily[-1]["close"],
+        "date": chron[-1]["date"],
+        "close": chron[-1]["close"],
         "dualIntensity5d": round(dual_int5, 2),
         "consecDualSellDays": consec_sell,
     }
@@ -265,7 +285,8 @@ def main():
         or now_kst.strftime("%Y.%m.%d")
     )
 
-    picks_by_code = {p["code"]: p for p in (deep.get("picks") or []) if p.get("code")}
+    picks = list(deep.get("picks") or [])
+    picks_by_code = {p["code"]: p for p in picks if p.get("code")}
 
     updated_open = 0
     closed_today = 0
@@ -283,20 +304,14 @@ def main():
         if code in picks_by_code:
             p = picks_by_code[code]
             flows = p.get("recentDailyFlows") or []
-            consec_sell = 0
-            for f in reversed(flows[-5:]):
-                if (to_num(f.get("foreignEok")) + to_num(f.get("instEok"))) < 0:
-                    consec_sell += 1
-                else:
-                    break
             snap = {
                 "date": flows[-1]["date"] if flows else latest_market_date,
                 "close": to_num(p.get("price"), 0.0),
                 "dualIntensity5d": to_num(p.get("recent5dDualIntensity"), 0.0),
-                "consecDualSellDays": consec_sell,
+                "consecDualSellDays": count_recent_consec_dual_sell(flows),
             }
         else:
-            snap = fetch_latest_stock_snapshot(code)
+            snap = fetch_latest_stock_snapshot(code, now_kst)
             time.sleep(REQUEST_DELAY_SEC)
 
         if not snap or snap["close"] <= 0 or entry_price <= 0:
@@ -365,17 +380,36 @@ def main():
         if t.get("status") == "CLOSED" and date_diff_calendar(t.get("exitDate", ""), latest_market_date) < COOLDOWN_DAYS
     }
 
+    skip_stats = {"dup_or_cool": 0, "safety_drop": 0, "low_score": 0, "neg_flow": 0, "consec_sell": 0}
+    top_score = max((to_num(p.get("deepScore"), 0.0) for p in picks), default=0.0)
+    pos_net5_cnt = sum(1 for p in picks if (to_num(p.get("recent5dForeignEok")) + to_num(p.get("recent5dInstEok"))) > 0)
+
     added_today = 0
-    for p in (deep.get("picks") or []):
+    for p in picks:
         if len(open_codes) >= max_open or added_today >= max_new:
             break
         code = p.get("code")
         if not code or code in open_codes or code in recent_closed_codes:
+            skip_stats["dup_or_cool"] += 1
             continue
         if (p.get("safety") or {}).get("grade") == "DROP":
+            skip_stats["safety_drop"] += 1
             continue
+
+        score = to_num(p.get("deepScore"), 0.0)
+        if score < MIN_ENTRY_DEEP_SCORE:
+            skip_stats["low_score"] += 1
+            continue
+
         net5_eok = to_num(p.get("recent5dForeignEok")) + to_num(p.get("recent5dInstEok"))
-        if to_num(p.get("deepScore")) < 55.0 or net5_eok <= 0:
+        int20 = to_num(p.get("recent20dDualIntensity"), 0.0)
+        if net5_eok <= 0 and int20 <= 0:
+            skip_stats["neg_flow"] += 1
+            continue
+
+        flows = p.get("recentDailyFlows") or []
+        if count_recent_consec_dual_sell(flows) >= 3:
+            skip_stats["consec_sell"] += 1
             continue
 
         idx_key = p.get("indexKey") or ("KOSDAQ" if "닥" in str(p.get("market") or "") else "KOSPI")
@@ -384,7 +418,6 @@ def main():
         if entry_price <= 0:
             continue
 
-        flows = p.get("recentDailyFlows") or []
         entry_date = flows[-1]["date"] if flows else latest_market_date
         vm = p.get("verifiedMetrics") or {}
 
@@ -444,6 +477,7 @@ def main():
         "latestMarketDate": latest_market_date,
         "regime": regime,
         "rules": {
+            "minEntryDeepScore": MIN_ENTRY_DEEP_SCORE,
             "roundTripCostPct": ROUND_TRIP_COST_PCT,
             "stopLossPct": STOP_LOSS_PCT,
             "trailActivatePct": TRAIL_ACTIVATE_PCT,
@@ -460,8 +494,9 @@ def main():
         json.dump(out, f, ensure_ascii=False, indent=2)
 
     print(
-        f"[OK] {LEDGER_PATH} saved | updatedOpen={updated_open}, closedToday={closed_today}, "
-        f"addedToday={added_today} | open={summary['openCount']}, closed={summary['closedCount']}, "
+        f"[OK] {LEDGER_PATH} saved | picks={len(picks)}(topScore={top_score}, posNet5={pos_net5_cnt}) | "
+        f"updatedOpen={updated_open}, closedToday={closed_today}, addedToday={added_today}, skipped={skip_stats} | "
+        f"open={summary['openCount']}, closed={summary['closedCount']}, "
         f"winRate={summary['winRatePct']}%, avgAlpha={summary['avgAlphaPct']}%"
     )
 
