@@ -158,6 +158,82 @@ def is_excluded_or_flat(raw):
     return False
 
 
+def build_candidate_pool(report, low52, max_candidates=MAX_CANDIDATES):
+    """하이브리드 후보 풀: low52 수급 상위(최대 20) + 1단계 가설 후보(나머지 슬롯)"""
+    pool = []
+    seen = set()
+    meta = {"low52_flow": 0, "hypothesis": 0}
+
+    # 1) low52_signals.json 저점권 중 최근 수급·점수 상위 후보 선별
+    raw_low52 = []
+    for c in (low52.get("candidates") or []):
+        code = str(c.get("code") or "").strip().zfill(6)
+        if not code.isdigit() or is_excluded_or_flat(c):
+            continue
+        if to_num(c.get("pctFromLow"), 999.0) > 25.0:
+            continue
+        ew = c.get("eventWindow") or {}
+        post_int = to_num(ew.get("postDualIntensity"), 0.0)
+        delta_int = to_num(ew.get("deltaDualIntensity"), 0.0)
+        f5 = to_num(c.get("foreignNet5", c.get("foreign5d", 0.0)), 0.0)
+        i5 = to_num(c.get("instNet5", c.get("inst5d", 0.0)), 0.0)
+        base_score = to_num(c.get("score"), 0.0)
+        pos_flow_flag = 1 if (post_int > 0 or (f5 + i5) > 0) else 0
+        raw_low52.append((
+            pos_flow_flag,
+            post_int,
+            delta_int,
+            base_score,
+            {
+                "code": code,
+                "name": str(c.get("name") or ""),
+                "market": str(c.get("market") or ""),
+                "pctFromLow": to_num(c.get("pctFromLow"), 0.0),
+                "poolSource": "low52_flow",
+            },
+        ))
+
+    raw_low52.sort(key=lambda x: (x[0], x[1], x[2], x[3]), reverse=True)
+    low52_quota = max_candidates // 2
+
+    for _, _, _, _, item in raw_low52:
+        if len(pool) >= low52_quota:
+            break
+        if item["code"] not in seen:
+            seen.add(item["code"])
+            pool.append(item)
+            meta["low52_flow"] += 1
+
+    # 2) 1단계 가설 리포트 통과 후보 추가 (중복 제외)
+    for c in (report.get("matchedCandidates") or []):
+        if len(pool) >= max_candidates:
+            break
+        code = str(c.get("code") or "").strip().zfill(6)
+        if not code.isdigit() or code in seen or is_excluded_or_flat(c):
+            continue
+        seen.add(code)
+        pool.append({
+            "code": code,
+            "name": str(c.get("name") or ""),
+            "market": str(c.get("market") or ""),
+            "pctFromLow": to_num(c.get("pctFromLow"), 0.0),
+            "poolSource": "hypothesis",
+        })
+        meta["hypothesis"] += 1
+
+    # 3) 빈 슬롯이 남으면 low52 나머지 상위로 보충
+    if len(pool) < max_candidates:
+        for _, _, _, _, item in raw_low52:
+            if len(pool) >= max_candidates:
+                break
+            if item["code"] not in seen:
+                seen.add(item["code"])
+                pool.append(item)
+                meta["low52_flow"] += 1
+
+    return pool, meta
+
+
 def fetch_index_series(symbol="KOSPI", count=70):
     url = f"https://fchart.stock.naver.com/sise.nhn?symbol={symbol}&timeframe=day&count={count}&requestType=0"
     xml_text, _ = fetch_text(url, referer="https://finance.naver.com/", encoding="utf-8")
@@ -384,13 +460,11 @@ def extract_finance_values(fin_json, keyword, exclude_consensus=True):
 
 
 def check_financial_and_disclosure_safety(code, now_kst):
-    """모바일 JSON API 기반 시장경보·연간/분기 재무·최근 30일 공시 지뢰 검사"""
     hard_reasons = []
     soft_warnings = []
     penalty = 0.0
     ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
 
-    # 1) 기본 시장경보/거래정지 상태 (주의: code="1", name="TRADING", text="운영.Trading"은 정상 거래)
     basic, _ = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/basic", referer=ref)
     if isinstance(basic, dict):
         stop_info = basic.get("tradeStopType")
@@ -413,7 +487,6 @@ def check_financial_and_disclosure_safety(code, now_kst):
 
     time.sleep(REQUEST_DELAY_SEC)
 
-    # 2) 연간/분기 재무 요약
     annual, _ = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/finance/annual", referer=ref)
     if isinstance(annual, dict):
         op_annual = extract_finance_values(annual, "영업이익", exclude_consensus=True)
@@ -444,7 +517,6 @@ def check_financial_and_disclosure_safety(code, now_kst):
 
     time.sleep(REQUEST_DELAY_SEC)
 
-    # 3) 최근 30일 공시 지뢰 검사
     cutoff = now_kst.date() - timedelta(days=DISCLOSURE_LOOKBACK_DAYS)
     disc_data, _ = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/disclosure?pageSize=15&page=1", referer=ref)
     notices = []
@@ -802,7 +874,7 @@ def apply_launch_fingerprint_scoring(leaders, picks, leader_drop_counts, crawled
 
 
 def load_closed_loop_weights():
-    default_w = {"rule": 42.0, "flow": 22.0, "rs": 16.0, "volSurge": 10.0, "downDay": 10.0}
+    default_w = {"rule": 34.0, "flow": 28.0, "rs": 16.0, "volSurge": 12.0, "downDay": 10.0}
     ledger = load_json(LEDGER_PATH, {})
     trades = [t for t in (ledger.get("trades") or []) if t.get("status") == "CLOSED" and t.get("alphaPct") is not None]
     if len(trades) < CLOSED_LOOP_MIN_TRADES:
@@ -910,17 +982,23 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
         if key not in metrics or rule.get("threshold") is None:
             continue
         thr = to_num(rule.get("threshold"), 0.0)
-        direction = rule.get("direction", "higher")
         val = metrics[key]
-        if (val >= thr) if direction == "higher" else (val <= thr):
-            matched_rules.append(f"{rule.get('label', key)} {'≥' if direction == 'higher' else '≤'} {thr}")
+        if val >= thr:
+            matched_rules.append(f"{rule.get('label', key)} ≥ {thr}")
             w_sum += max(0.05, to_num(rule.get("auc"), 0.55) - 0.5)
 
+    # 최근 5일/20일 수급 강도와 실매수일 비중 반영 (상승장 저점주 배점 보정)
     rule_part = (w_sum / total_w) * weights["rule"] if active_rules else weights["rule"] * 0.5
-    flow_part = clamp((rec5_stat["dualIntensity"] + 1.0) / 8.0, 0.0, 1.0) * weights["flow"]
-    rs_part = clamp(((rs5d * 0.6 + rs20d * 0.4) + 3.0) / 15.0, 0.0, 1.0) * weights["rs"]
-    vol_part = clamp((vol_surge_ratio - 0.8) / 1.2, 0.0, 1.0) * weights["volSurge"]
-    down_part = ((down_day_buy_hits / down_days_10) if down_days_10 > 0 else 0.35) * weights["downDay"]
+    blended_flow_int = rec5_stat["dualIntensity"] * 0.65 + rec20_stat["dualIntensity"] * 0.35
+    flow_part = clamp((blended_flow_int + 1.5) / 8.5, 0.0, 1.0) * weights["flow"]
+    rs_part = clamp(((rs5d * 0.6 + rs20d * 0.4) + 6.0) / 16.0, 0.0, 1.0) * weights["rs"]
+    vol_part = clamp((vol_surge_ratio - 0.7) / 1.3, 0.0, 1.0) * weights["volSurge"]
+
+    if down_days_10 > 0:
+        down_norm = down_day_buy_hits / down_days_10
+    else:
+        down_norm = clamp((rec5_stat["realForeignDays"] + rec5_stat["realInstDays"]) / 8.0, 0.0, 1.0)
+    down_part = down_norm * weights["downDay"]
 
     divergence = ret5d < 0 and (rec5_stat["foreignValEok"] + rec5_stat["instValEok"]) > 0
     div_bonus = 6.0 if divergence else 0.0
@@ -935,6 +1013,7 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
         "code": cand["code"],
         "name": cand["name"],
         "market": cand.get("market", ""),
+        "poolSource": cand.get("poolSource", "hypothesis"),
         "indexKey": idx_key,
         "price": latest["close"],
         "changePct": latest["changePct"],
@@ -990,30 +1069,16 @@ def main():
     market_ctx = build_market_context()
     weights, tuning_status = load_closed_loop_weights()
 
-    active_rules = [
+    # 수급 증가 방향(higher)인 검증 규칙만 채택해 역방향(lower) 편향 차단
+    raw_active = [
         r for r in (report.get("activeRules") or [])
         if r.get("verdict") in ("ADOPT", "SUB") and r.get("threshold") is not None
     ]
-    candidates = (report.get("matchedCandidates") or [])[:MAX_CANDIDATES]
+    active_rules = [r for r in raw_active if r.get("direction", "higher") == "higher"]
+    ignored_lower_rules = len(raw_active) - len(active_rules)
 
-    source_mode = "hypothesis_report"
-    if not candidates:
-        source_mode = "low52_fallback"
-        raw_cands = [
-            c for c in (low52.get("candidates") or [])
-            if to_num(c.get("pctFromLow"), 999.0) <= 25.0
-        ]
-        raw_cands.sort(key=lambda x: to_num(x.get("score"), 0.0), reverse=True)
-        candidates = [
-            {
-                "code": str(c.get("code") or "").zfill(6),
-                "name": str(c.get("name") or ""),
-                "market": str(c.get("market") or ""),
-                "pctFromLow": to_num(c.get("pctFromLow"), 0.0),
-            }
-            for c in raw_cands[:MAX_CANDIDATES]
-            if str(c.get("code") or "").zfill(6).isdigit()
-        ]
+    candidates, pool_meta = build_candidate_pool(report, low52, max_candidates=MAX_CANDIDATES)
+    source_mode = "hybrid_low52_and_report"
 
     if not candidates:
         print("[SKIP] No candidates available for Naver deep flow crawling.")
@@ -1028,9 +1093,7 @@ def main():
     picks = []
     cand_codes = set()
     for cand in candidates:
-        code = str(cand.get("code") or "").zfill(6)
-        if not code.isdigit():
-            continue
+        code = cand["code"]
         cand_codes.add(code)
         chron = fetch_stock_daily_flows(code, TARGET_DAYS_CANDIDATE, now_kst)
         result, reason = analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst)
@@ -1063,14 +1126,16 @@ def main():
         if isinstance(p.get("launchProfile"), dict):
             p["launchProfile"].pop("vector", None)
 
+    # 실전 랭킹: 심층 점수 우선 -> 출발지문 유사도 -> 5일 순매수 강도
     picks.sort(
-        key=lambda x: (x["passCount"], x["deepScore"], to_num(x.get("launchSimPct"), 0.0), x["rs5d"]),
+        key=lambda x: (x["deepScore"], to_num(x.get("launchSimPct"), 0.0), x["recent5dDualIntensity"], x["rs5d"]),
         reverse=True,
     )
 
     payload = {
         "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
         "sourceMode": source_mode,
+        "poolMeta": pool_meta,
         "signalGrade": report.get("signalGrade", "UNKNOWN"),
         "tuningStatus": tuning_status,
         "weights": weights,
@@ -1090,6 +1155,7 @@ def main():
             "minRealBuyMan": round(MIN_REAL_BUY_KRW / 1e4, 0),
             "minRealBuyVolRatioPct": round(MIN_REAL_BUY_VOL_RATIO * 100.0, 1),
             "disclosureLookbackDays": DISCLOSURE_LOOKBACK_DAYS,
+            "ignoredLowerRules": ignored_lower_rules,
         },
         "validatedRulesUsed": [
             {
@@ -1116,8 +1182,8 @@ def main():
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
     print(
-        f"[OK] {OUT_PATH} saved | regime={market_ctx['regime']} | "
-        f"fetch={FETCH_STATS} | "
+        f"[OK] {OUT_PATH} saved | regime={market_ctx['regime']} | pool={pool_meta} | "
+        f"rules={len(active_rules)}(ignored_lower={ignored_lower_rules}) | "
         f"launchBench={launch_benchmark['verdict']}(AUC={launch_benchmark['looAuc']}, "
         f"qual={len(qualified_leaders)}/{len(leader_seeds)}) | "
         f"passed={len(picks)}/{len(candidates)}, dropped={drop_counts}, minefields={MINEFIELD_REASONS}"
