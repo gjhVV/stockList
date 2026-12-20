@@ -1,3 +1,4 @@
+import html as html_lib
 import json
 import math
 import os
@@ -6,7 +7,6 @@ import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
-from html.parser import HTMLParser
 
 HYPOTHESIS_REPORT_PATH = "data/low52_hypothesis_report.json"
 LOW52_SIGNALS_PATH = "data/low52_signals.json"
@@ -17,21 +17,25 @@ OUT_PATH = "data/deep_flow_picks.json"
 
 KST = timezone(timedelta(hours=9))
 MAX_CANDIDATES = 40
-MAX_LEADERS = 24                      # 1달 강세주 기준 풀 상한
-PAGES_PER_STOCK = 3                   # 후보: 3페이지=약 60거래일
-PAGES_PER_LEADER = 2                  # 강세주: 2페이지=약 40거래일
-REQUEST_DELAY_SEC = 0.16
+MAX_LEADERS = 24
+TARGET_DAYS_CANDIDATE = 60
+TARGET_DAYS_LEADER = 40
+REQUEST_DELAY_SEC = 0.12
 REQUEST_TIMEOUT_SEC = 10
 
 MIN_AVG_VALUE_20D_KRW = 500_000_000   # 20일 평균 거래대금 최소 5억 원
 MIN_REAL_BUY_KRW = 20_000_000         # 먼지 수급 제외: 일 순매수 2,000만 원 이상
 MIN_REAL_BUY_VOL_RATIO = 0.01         # 또는 당일 거래량 1% 이상
 DISCLOSURE_LOOKBACK_DAYS = 30
-LEADER_MIN_SURGE_5D_PCT = 8.0         # 강세주 출발점(t0) 최소 5일 상승폭
+LEADER_MIN_SURGE_5D_PCT = 8.0
 CLOSED_LOOP_MIN_TRADES = 60
 
-DATE_RE = re.compile(r"^\d{4}\.\d{2}\.\d{2}$")
+DATE_DOT_RE = re.compile(r"^\d{4}\.\d{2}\.\d{2}$")
+DATE_ANY_RE = re.compile(r"(\d{4})[.\-]?(\d{2})[.\-]?(\d{2})")
 FCHART_ROW_RE = re.compile(r'data="(\d{8})\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|([^"]+)"')
+TR_RE = re.compile(r"<tr[^>]*>(.*?)</tr>", re.IGNORECASE | re.DOTALL)
+TD_RE = re.compile(r"<td[^>]*>(.*?)</td>", re.IGNORECASE | re.DOTALL)
+TAG_RE = re.compile(r"<[^>]+>")
 
 DANGER_DISCLOSURE_KEYWORDS = (
     "유상증자",
@@ -57,6 +61,8 @@ HEADERS = {
     "Accept-Language": "ko-KR,ko;q=0.9",
 }
 
+FETCH_STATS = {"mobile_api": 0, "pc_html": 0, "failed": 0, "first_err": ""}
+
 
 def to_num(val, default=0.0):
     try:
@@ -71,16 +77,20 @@ def clamp(val, lo, hi):
 
 
 def parse_int(text):
-    cleaned = re.sub(r"[^\d\-]", "", str(text or ""))
-    if not cleaned or cleaned == "-":
+    if isinstance(text, (int, float)) and math.isfinite(text):
+        return int(round(text))
+    cleaned = re.sub(r"[^\d.\-]", "", str(text or ""))
+    if not cleaned or cleaned in ("-", ".", "-."):
         return 0
     try:
-        return int(cleaned)
+        return int(round(float(cleaned)))
     except ValueError:
         return 0
 
 
 def parse_float_or_none(text):
+    if isinstance(text, (int, float)) and math.isfinite(text):
+        return float(text)
     cleaned = re.sub(r"[^\d.\-]", "", str(text or ""))
     if not cleaned or cleaned in ("-", ".", "-."):
         return None
@@ -89,6 +99,17 @@ def parse_float_or_none(text):
         return n if math.isfinite(n) else None
     except ValueError:
         return None
+
+
+def normalize_date_dot(raw):
+    m = DATE_ANY_RE.search(str(raw or ""))
+    if not m:
+        return ""
+    return f"{m.group(1)}.{m.group(2)}.{m.group(3)}"
+
+
+def strip_html(raw):
+    return " ".join(html_lib.unescape(TAG_RE.sub(" ", raw or "")).split())
 
 
 def load_json(path, default):
@@ -102,16 +123,26 @@ def load_json(path, default):
         return default
 
 
-def fetch_url(url, referer="https://finance.naver.com/", encoding="cp949"):
+def fetch_text(url, referer="https://m.stock.naver.com/", encoding="utf-8"):
     hdrs = dict(HEADERS)
     hdrs["Referer"] = referer
     req = urllib.request.Request(url, headers=hdrs)
     try:
         with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_SEC) as resp:
             raw = resp.read()
-        return raw.decode(encoding, errors="replace")
-    except (urllib.error.URLError, TimeoutError, OSError):
-        return ""
+        return raw.decode(encoding, errors="replace"), ""
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return "", str(e)
+
+
+def fetch_json_api(url, referer="https://m.stock.naver.com/"):
+    text, err = fetch_text(url, referer=referer, encoding="utf-8")
+    if not text:
+        return None, err
+    try:
+        return json.loads(text), ""
+    except json.JSONDecodeError as e:
+        return None, f"json_err:{e}"
 
 
 def is_excluded_or_flat(raw):
@@ -126,176 +157,9 @@ def is_excluded_or_flat(raw):
     return False
 
 
-class NaverFrgnTableParser(HTMLParser):
-    """네이버 투자자별 매매동향(frgn.naver) table.type2 파서"""
-
-    def __init__(self):
-        super().__init__()
-        self.table_depth = 0
-        self.in_target_table = False
-        self.in_tr = False
-        self.in_td = False
-        self.cur_cell = []
-        self.cur_row = []
-        self.rows = []
-
-    def handle_starttag(self, tag, attrs):
-        attr_map = dict(attrs)
-        if tag == "table":
-            cls = attr_map.get("class", "")
-            if not self.in_target_table and "type2" in cls.split():
-                self.in_target_table = True
-                self.table_depth = 1
-            elif self.in_target_table:
-                self.table_depth += 1
-        elif self.in_target_table and tag == "tr":
-            self.in_tr = True
-            self.cur_row = []
-        elif self.in_target_table and self.in_tr and tag == "td":
-            self.in_td = True
-            self.cur_cell = []
-
-    def handle_endtag(self, tag):
-        if not self.in_target_table:
-            return
-        if tag == "td" and self.in_td:
-            self.in_td = False
-            self.cur_row.append("".join(self.cur_cell).strip())
-        elif tag == "tr" and self.in_tr:
-            self.in_tr = False
-            if len(self.cur_row) == 9 and DATE_RE.match(self.cur_row[0]):
-                self.rows.append(self.cur_row)
-        elif tag == "table":
-            self.table_depth -= 1
-            if self.table_depth <= 0:
-                self.in_target_table = False
-
-    def handle_data(self, data):
-        if self.in_td:
-            self.cur_cell.append(data)
-
-
-class NaverMainFinanceParser(HTMLParser):
-    """네이버 main.naver의 wrap_company 배지 및 cop_analysis 재무표 파서"""
-
-    def __init__(self):
-        super().__init__()
-        self.wrap_depth = 0
-        self.company_texts = []
-        self.cop_depth = 0
-        self.in_tbody = False
-        self.in_tr = False
-        self.cell_tag = None
-        self.cur_cell = []
-        self.cur_th = ""
-        self.cur_tds = []
-        self.finance_rows = {}
-
-    def handle_starttag(self, tag, attrs):
-        attr_map = dict(attrs)
-        cls_list = attr_map.get("class", "").split()
-
-        if tag == "div":
-            if self.wrap_depth > 0:
-                self.wrap_depth += 1
-            elif "wrap_company" in cls_list:
-                self.wrap_depth = 1
-
-            if self.cop_depth > 0:
-                self.cop_depth += 1
-            elif "cop_analysis" in cls_list:
-                self.cop_depth = 1
-
-        if self.wrap_depth > 0 and tag == "img":
-            alt = attr_map.get("alt", "").strip()
-            if alt:
-                self.company_texts.append(alt)
-
-        if self.cop_depth > 0:
-            if tag == "tbody":
-                self.in_tbody = True
-            elif self.in_tbody and tag == "tr":
-                self.in_tr = True
-                self.cur_th = ""
-                self.cur_tds = []
-            elif self.in_tr and tag in ("th", "td"):
-                self.cell_tag = tag
-                self.cur_cell = []
-
-    def handle_endtag(self, tag):
-        if tag == "div":
-            if self.wrap_depth > 0:
-                self.wrap_depth -= 1
-            if self.cop_depth > 0:
-                self.cop_depth -= 1
-
-        if self.cop_depth > 0:
-            if tag == "tbody":
-                self.in_tbody = False
-            elif tag in ("th", "td") and self.cell_tag == tag:
-                text = " ".join("".join(self.cur_cell).split())
-                if tag == "th":
-                    self.cur_th = text
-                else:
-                    self.cur_tds.append(text)
-                self.cell_tag = None
-            elif tag == "tr" and self.in_tr:
-                self.in_tr = False
-                if self.cur_th and self.cur_tds:
-                    self.finance_rows[self.cur_th] = self.cur_tds
-
-    def handle_data(self, data):
-        if self.wrap_depth > 0:
-            t = data.strip()
-            if t:
-                self.company_texts.append(t)
-        if self.cell_tag:
-            self.cur_cell.append(data)
-
-
-class NaverNoticeParser(HTMLParser):
-    """네이버 item/news_notice.naver 공시 목록 파서"""
-
-    def __init__(self):
-        super().__init__()
-        self.in_tr = False
-        self.cur_td_class = ""
-        self.cur_cell = []
-        self.cur_title = ""
-        self.cur_date = ""
-        self.notices = []
-
-    def handle_starttag(self, tag, attrs):
-        attr_map = dict(attrs)
-        if tag == "tr":
-            self.in_tr = True
-            self.cur_title = ""
-            self.cur_date = ""
-        elif self.in_tr and tag == "td":
-            self.cur_td_class = attr_map.get("class", "")
-            self.cur_cell = []
-
-    def handle_endtag(self, tag):
-        if tag == "td" and self.cur_td_class:
-            txt = " ".join("".join(self.cur_cell).split())
-            if "title" in self.cur_td_class:
-                self.cur_title = txt
-            elif "date" in self.cur_td_class:
-                self.cur_date = txt
-            self.cur_td_class = ""
-        elif tag == "tr" and self.in_tr:
-            self.in_tr = False
-            if self.cur_title and DATE_RE.match(self.cur_date):
-                self.notices.append({"date": self.cur_date, "title": self.cur_title})
-
-    def handle_data(self, data):
-        if self.cur_td_class:
-            self.cur_cell.append(data)
-
-
 def fetch_index_series(symbol="KOSPI", count=70):
     url = f"https://fchart.stock.naver.com/sise.nhn?symbol={symbol}&timeframe=day&count={count}&requestType=0"
-    xml_text = fetch_url(url, encoding="utf-8")
+    xml_text, _ = fetch_text(url, referer="https://finance.naver.com/", encoding="utf-8")
     series = []
     for m in FCHART_ROW_RE.finditer(xml_text):
         d8, _, _, _, close_s, _ = m.groups()
@@ -357,29 +221,109 @@ def build_market_context():
     }
 
 
-def fetch_stock_daily_flows(code, max_pages=PAGES_PER_STOCK):
+def fetch_stock_daily_flows_mobile(code, target_days, now_kst):
+    """1순위: 네이버 모바일 JSON API (m.stock.naver.com/api/stock/{code}/trend)"""
     by_date = {}
+    bizdate = now_kst.strftime("%Y%m%d")
+    last_err = ""
+
+    for attempt in range(4):
+        if len(by_date) >= target_days:
+            break
+        url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize={target_days}&bizdate={bizdate}"
+        data, err = fetch_json_api(url, referer=f"https://m.stock.naver.com/domestic/stock/{code}/total")
+        if data is None and attempt == 0:
+            url2 = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize={target_days}"
+            data, err = fetch_json_api(url2, referer=f"https://m.stock.naver.com/domestic/stock/{code}/total")
+        if err:
+            last_err = err
+        if data is None:
+            break
+
+        items = data if isinstance(data, list) else (data.get("dealTrendInfos") or data.get("result") or data.get("items") or [])
+        if not isinstance(items, list) or not items:
+            break
+
+        added = 0
+        oldest_d8 = None
+        for row in items:
+            if not isinstance(row, dict):
+                continue
+            d_dot = normalize_date_dot(row.get("bizdate") or row.get("localTradedAt") or row.get("date"))
+            if not d_dot:
+                continue
+            d8 = d_dot.replace(".", "")
+            if oldest_d8 is None or d8 < oldest_d8:
+                oldest_d8 = d8
+
+            close_p = parse_int(row.get("closePrice"))
+            vol = parse_int(row.get("accumulatedTradingVolume"))
+            inst_qty = parse_int(row.get("organPureBuyQuant"))
+            frgn_qty = parse_int(row.get("foreignerPureBuyQuant"))
+            if close_p <= 0 or d_dot in by_date:
+                continue
+
+            chg_pct = parse_float_or_none(row.get("fluctuationsRatio"))
+            by_date[d_dot] = {
+                "date": d_dot,
+                "close": close_p,
+                "changePct": chg_pct,
+                "volume": vol,
+                "tradingValue": close_p * vol,
+                "instQty": inst_qty,
+                "foreignQty": frgn_qty,
+                "instValue": inst_qty * close_p,
+                "foreignValue": frgn_qty * close_p,
+            }
+            added += 1
+
+        if added == 0 or not oldest_d8 or len(by_date) >= target_days:
+            break
+        try:
+            prev_day = datetime.strptime(oldest_d8, "%Y%m%d").date() - timedelta(days=1)
+            bizdate = prev_day.strftime("%Y%m%d")
+        except ValueError:
+            break
+        time.sleep(REQUEST_DELAY_SEC)
+
+    chron = sorted(by_date.values(), key=lambda x: x["date"])
+    for i, r in enumerate(chron):
+        if r["changePct"] is None:
+            if i > 0 and chron[i - 1]["close"] > 0:
+                r["changePct"] = round(((r["close"] - chron[i - 1]["close"]) / chron[i - 1]["close"]) * 100.0, 2)
+            else:
+                r["changePct"] = 0.0
+    return chron, last_err
+
+
+def fetch_stock_daily_flows_html_fallback(code, max_pages=3):
+    """2순위 폴백: PC frgn.naver 정규식 행 파서 (HTMLParser 중첩 깨짐 우회)"""
+    by_date = {}
+    last_err = ""
     for page in range(1, max_pages + 1):
         url = f"https://finance.naver.com/item/frgn.naver?code={code}&page={page}"
-        html = fetch_url(url, referer=f"https://finance.naver.com/item/frgn.naver?code={code}")
+        html, err = fetch_text(url, referer=f"https://finance.naver.com/item/frgn.naver?code={code}", encoding="cp949")
+        if err:
+            last_err = err
         if not html:
             break
-        parser = NaverFrgnTableParser()
-        parser.feed(html)
-        if not parser.rows:
-            break
+
         added = 0
-        for cells in parser.rows:
-            close_p = parse_int(cells[1])
-            vol = parse_int(cells[4])
-            inst_qty = parse_int(cells[5])
-            frgn_qty = parse_int(cells[6])
-            if close_p <= 0 or cells[0] in by_date:
+        for tr_inner in TR_RE.findall(html):
+            tds = [strip_html(c) for c in TD_RE.findall(tr_inner)]
+            if len(tds) < 7 or not DATE_DOT_RE.match(tds[0]):
                 continue
-            by_date[cells[0]] = {
-                "date": cells[0],
+            d_dot = tds[0]
+            close_p = parse_int(tds[1])
+            vol = parse_int(tds[4])
+            inst_qty = parse_int(tds[5])
+            frgn_qty = parse_int(tds[6])
+            if close_p <= 0 or d_dot in by_date:
+                continue
+            by_date[d_dot] = {
+                "date": d_dot,
                 "close": close_p,
-                "changePct": parse_float_or_none(cells[3]) or 0.0,
+                "changePct": parse_float_or_none(tds[3]) or 0.0,
                 "volume": vol,
                 "tradingValue": close_p * vol,
                 "instQty": inst_qty,
@@ -392,83 +336,152 @@ def fetch_stock_daily_flows(code, max_pages=PAGES_PER_STOCK):
             break
         time.sleep(REQUEST_DELAY_SEC)
 
-    return sorted(by_date.values(), key=lambda x: x["date"])
+    return sorted(by_date.values(), key=lambda x: x["date"]), last_err
+
+
+def fetch_stock_daily_flows(code, target_days, now_kst):
+    chron, err1 = fetch_stock_daily_flows_mobile(code, target_days, now_kst)
+    if len(chron) >= 15:
+        FETCH_STATS["mobile_api"] += 1
+        return chron
+
+    max_pages = max(2, math.ceil(target_days / 20))
+    chron_fb, err2 = fetch_stock_daily_flows_html_fallback(code, max_pages=max_pages)
+    if len(chron_fb) >= 15:
+        FETCH_STATS["pc_html"] += 1
+        return chron_fb
+
+    FETCH_STATS["failed"] += 1
+    if not FETCH_STATS["first_err"]:
+        FETCH_STATS["first_err"] = f"{code}:mobile({len(chron)},{err1})|html({len(chron_fb)},{err2})"
+    return chron if len(chron) >= len(chron_fb) else chron_fb
+
+
+def extract_finance_values(fin_json, keyword, exclude_consensus=True):
+    """m.stock.naver.com /finance/{annual|quarter} JSON에서 지표 시계열 추출"""
+    if not isinstance(fin_json, dict):
+        return []
+    info = fin_json.get("financeInfo") or fin_json
+    titles = info.get("trTitleList") or []
+    rows = info.get("rowList") or []
+    valid_keys = [
+        t.get("key") for t in titles
+        if t.get("key") and (not exclude_consensus or str(t.get("isConsensus", "N")).upper() != "Y")
+    ]
+    if not valid_keys:
+        valid_keys = [t.get("key") for t in titles if t.get("key")]
+
+    for row in rows:
+        if keyword in str(row.get("title") or ""):
+            cols = row.get("columns") or {}
+            vals = []
+            for k in valid_keys:
+                cell = cols.get(k)
+                raw_v = cell.get("value") if isinstance(cell, dict) else cell
+                v = parse_float_or_none(raw_v)
+                if v is not None:
+                    vals.append(v)
+            return vals
+    return []
 
 
 def check_financial_and_disclosure_safety(code, now_kst):
+    """모바일 JSON API 기반 시장경보·연간/분기 재무·최근 30일 공시 지뢰 검사"""
     hard_reasons = []
     soft_warnings = []
     penalty = 0.0
+    ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
 
-    main_html = fetch_url(
-        f"https://finance.naver.com/item/main.naver?code={code}",
-        referer=f"https://finance.naver.com/item/main.naver?code={code}",
-    )
-    if main_html:
-        mp = NaverMainFinanceParser()
-        mp.feed(main_html)
-        header_blob = " ".join(mp.company_texts)
-        for tag in ("관리종목", "투자경고", "투자위험", "매매거래정지", "거래정지"):
-            if tag in header_blob:
-                hard_reasons.append(f"시장경보:{tag}")
-
-        def find_row(keyword):
-            for k, v in mp.finance_rows.items():
-                if keyword in k:
-                    return v
-            return []
-
-        op_row = find_row("영업이익")
-        debt_row = find_row("부채비율")
-        roe_row = find_row("ROE")
-        pbr_row = find_row("PBR")
-
-        valid_annual_ops = [x for x in (parse_float_or_none(c) for c in op_row[:4]) if x is not None]
-        if len(valid_annual_ops) >= 3 and all(x < 0 for x in valid_annual_ops[-3:]):
-            hard_reasons.append("3년연속영업적자")
-
-        valid_q_ops = [x for x in (parse_float_or_none(c) for c in op_row[4:]) if x is not None]
-        if valid_q_ops and valid_q_ops[-1] < 0:
-            soft_warnings.append("최근분기적자")
-            penalty += 8.0
-
-        valid_debts = [x for x in (parse_float_or_none(c) for c in debt_row) if x is not None]
-        if valid_debts:
-            latest_debt = valid_debts[-1]
-            if latest_debt < 0:
-                hard_reasons.append("자본잠식(부채비율음수)")
-            elif latest_debt >= 400.0 and valid_annual_ops and valid_annual_ops[-1] < 0:
-                hard_reasons.append(f"고부채적자(부채{latest_debt:.0f}%)")
-
-        valid_pbr = [x for x in (parse_float_or_none(c) for c in pbr_row) if x is not None]
-        valid_roe = [x for x in (parse_float_or_none(c) for c in roe_row) if x is not None]
-        if valid_pbr and valid_roe and 0 < valid_pbr[-1] < 0.3 and valid_roe[-1] < 0:
-            soft_warnings.append("가치함정주의(저PBR적자)")
-            penalty += 5.0
+    # 1) 기본 시장경보/거래정지 상태
+    basic, _ = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/basic", referer=ref)
+    if isinstance(basic, dict):
+        stop_info = basic.get("tradeStopType") or {}
+        if isinstance(stop_info, dict) and str(stop_info.get("code", "0")) not in ("0", "", "None"):
+            hard_reasons.append(f"시장경보:{stop_info.get('text') or '거래정지'}")
+        for fld in ("stockStatus", "marketWarning", "investmentCaution", "warningText"):
+            txt = str(basic.get(fld) or "")
+            for tag in ("관리종목", "투자경고", "투자위험", "거래정지"):
+                if tag in txt and f"시장경보:{tag}" not in hard_reasons:
+                    hard_reasons.append(f"시장경보:{tag}")
 
     time.sleep(REQUEST_DELAY_SEC)
 
-    notice_html = fetch_url(
-        f"https://finance.naver.com/item/news_notice.naver?code={code}&page=1",
-        referer=f"https://finance.naver.com/item/news.naver?code={code}",
-    )
-    if notice_html:
-        np = NaverNoticeParser()
-        np.feed(notice_html)
-        cutoff = now_kst.date() - timedelta(days=DISCLOSURE_LOOKBACK_DAYS)
-        for item in np.notices[:15]:
-            try:
-                nd = datetime.strptime(item["date"], "%Y.%m.%d").date()
-            except ValueError:
-                continue
-            if nd < cutoff:
-                continue
-            for kw in DANGER_DISCLOSURE_KEYWORDS:
-                if kw in item["title"]:
-                    hard_reasons.append(f"최근공시:{kw}({item['date'][5:]})")
-                    break
-            if len(hard_reasons) >= 3:
+    # 2) 연간/분기 재무 요약
+    annual, _ = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/finance/annual", referer=ref)
+    if isinstance(annual, dict):
+        op_annual = extract_finance_values(annual, "영업이익", exclude_consensus=True)
+        debt_annual = extract_finance_values(annual, "부채비율", exclude_consensus=True)
+        roe_annual = extract_finance_values(annual, "ROE", exclude_consensus=True)
+        pbr_annual = extract_finance_values(annual, "PBR", exclude_consensus=True)
+
+        if len(op_annual) >= 3 and all(x < 0 for x in op_annual[-3:]):
+            hard_reasons.append("3년연속영업적자")
+
+        if debt_annual:
+            latest_debt = debt_annual[-1]
+            if latest_debt < 0:
+                hard_reasons.append("자본잠식(부채비율음수)")
+            elif latest_debt >= 400.0 and op_annual and op_annual[-1] < 0:
+                hard_reasons.append(f"고부채적자(부채{latest_debt:.0f}%)")
+
+        if pbr_annual and roe_annual and 0 < pbr_annual[-1] < 0.3 and roe_annual[-1] < 0:
+            soft_warnings.append("가치함정주의(저PBR적자)")
+            penalty += 5.0
+
+    quarter, _ = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/finance/quarter", referer=ref)
+    if isinstance(quarter, dict):
+        op_q = extract_finance_values(quarter, "영업이익", exclude_consensus=True)
+        if op_q and op_q[-1] < 0:
+            soft_warnings.append("최근분기적자")
+            penalty += 8.0
+
+    time.sleep(REQUEST_DELAY_SEC)
+
+    # 3) 최근 30일 공시 지뢰 검사 (모바일 API -> 실패 시 PC 공시 정규식 폴백)
+    cutoff = now_kst.date() - timedelta(days=DISCLOSURE_LOOKBACK_DAYS)
+    disc_data, _ = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/disclosure?pageSize=15&page=1", referer=ref)
+    notices = []
+    if isinstance(disc_data, list):
+        raw_list = disc_data
+    elif isinstance(disc_data, dict):
+        raw_list = disc_data.get("disclosures") or disc_data.get("items") or disc_data.get("result") or []
+    else:
+        raw_list = []
+
+    for item in raw_list:
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title") or item.get("tit") or "").strip()
+        d_dot = normalize_date_dot(item.get("datetime") or item.get("date") or item.get("regDate") or item.get("dt"))
+        if title and d_dot:
+            notices.append({"date": d_dot, "title": title})
+
+    if not notices:
+        n_html, _ = fetch_text(
+            f"https://finance.naver.com/item/news_notice.naver?code={code}&page=1",
+            referer=f"https://finance.naver.com/item/news.naver?code={code}",
+            encoding="cp949",
+        )
+        for tr_inner in TR_RE.findall(n_html):
+            tds = [strip_html(c) for c in TD_RE.findall(tr_inner)]
+            if len(tds) >= 3:
+                d_dot = normalize_date_dot(tds[-1])
+                if d_dot and tds[0]:
+                    notices.append({"date": d_dot, "title": tds[0]})
+
+    for item in notices[:15]:
+        try:
+            nd = datetime.strptime(item["date"], "%Y.%m.%d").date()
+        except ValueError:
+            continue
+        if nd < cutoff:
+            continue
+        for kw in DANGER_DISCLOSURE_KEYWORDS:
+            if kw in item["title"]:
+                hard_reasons.append(f"최근공시:{kw}({item['date'][5:]})")
                 break
+        if len(hard_reasons) >= 3:
+            break
 
     return {
         "hardDrop": len(hard_reasons) > 0,
@@ -523,7 +536,6 @@ def summarize_window(window_rows):
 
 
 def extract_10d_profile(slice10):
-    """10거래일 구간에서 출발 지문(Launch-Pad) 6차원 벡터와 요약 지표 추출"""
     if len(slice10) < 10:
         return None
     first5 = slice10[:5]
@@ -564,7 +576,6 @@ def extract_10d_profile(slice10):
 
 
 def build_leader_seed_list(high52_bt, high52_sig, low52, exclude_codes):
-    """최근 1달 52주 신고가 및 상승 상위 종목 풀 구성 (후보군과 중복 제거)"""
     pool = {}
 
     def add_item(raw, source_tag, priority):
@@ -600,7 +611,6 @@ def build_leader_seed_list(high52_bt, high52_sig, low52, exclude_codes):
 
 
 def analyze_leader_pre_breakout(seed, chron):
-    """강세주 40거래일에서 최근 1달 내 최대 5일 급등 출발점(t0)을 찾고 직전 10일 지문 추출"""
     if len(chron) < 18:
         return None, "insufficient_days"
 
@@ -613,7 +623,6 @@ def analyze_leader_pre_breakout(seed, chron):
     if avg_val_20d < MIN_AVG_VALUE_20D_KRW:
         return None, "halted_or_low_liq"
 
-    # 최근 ~22거래일 내에서 가장 강한 5거래일 상승 출발점 t0 탐색 (앞에 최소 10거래일 확보)
     start_i = max(10, len(chron) - 22)
     end_i = len(chron) - 3
     if start_i > end_i:
@@ -639,7 +648,6 @@ def analyze_leader_pre_breakout(seed, chron):
     if not profile:
         return None, "insufficient_days"
 
-    # 무수급 개인 급등주 제외: 출발 직전 10일 또는 직전 5일 수급강도(+) & 실매수일 3일 이상
     has_flow_backing = (
         (profile["dualIntensity10d"] > 0.0 or profile["last5DualIntensity"] > 0.0)
         and (profile["realForeignDays10d"] + profile["realInstDays10d"] >= 3)
@@ -672,7 +680,6 @@ def compute_roc_auc(pos_scores, neg_scores):
 
 
 def apply_launch_fingerprint_scoring(leaders, picks, leader_drop_counts, crawled_leaders):
-    """강세주 출발 직전 10일 지문 vs 저점 후보 최근 10일 수급 유사도 계산 + LOO-AUC 검증"""
     feat_weights = [1.0, 1.0, 1.4, 1.3, 0.9, 0.8]
     w_total = sum(feat_weights)
 
@@ -714,10 +721,8 @@ def apply_launch_fingerprint_scoring(leaders, picks, leader_drop_counts, crawled
 
     def sim_to_cent(z, cent):
         w_sq = sum(feat_weights[i] * ((z[i] - cent[i]) ** 2) for i in range(dim)) / w_total
-        dist = math.sqrt(w_sq)
-        return round(100.0 * math.exp(-0.42 * dist), 1)
+        return round(100.0 * math.exp(-0.42 * math.sqrt(w_sq)), 1)
 
-    # Leave-One-Out 방식으로 강세주 자신의 출발 지문 유사도 산출
     leader_loo_sims = []
     for idx, z in enumerate(z_leaders):
         others = [z_leaders[j] for j in range(len(z_leaders)) if j != idx]
@@ -744,7 +749,6 @@ def apply_launch_fingerprint_scoring(leaders, picks, leader_drop_counts, crawled
     else:
         verdict, blend_w = "REJECT", 0.0
 
-    # 검증 통과 수준에 따라 deepScore에 적응형 반영
     for p in picks:
         if p.get("launchSimPct") is not None and blend_w > 0.0:
             p["deepScore"] = round(p["baseDeepScore"] * (1.0 - blend_w) + p["launchSimPct"] * blend_w, 1)
@@ -1004,7 +1008,6 @@ def main():
         print("[SKIP] No candidates available for Naver deep flow crawling.")
         return
 
-    # Pass 1: 저점 후보 심층 수급·지뢰 제거
     drop_counts = {
         "insufficient_days": 0,
         "halted_or_zero_vol": 0,
@@ -1018,14 +1021,13 @@ def main():
         if not code.isdigit():
             continue
         cand_codes.add(code)
-        chron = fetch_stock_daily_flows(code, max_pages=PAGES_PER_STOCK)
+        chron = fetch_stock_daily_flows(code, TARGET_DAYS_CANDIDATE, now_kst)
         result, reason = analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst)
         if result is None:
             drop_counts[reason] = drop_counts.get(reason, 0) + 1
         else:
             picks.append(result)
 
-    # Pass 2: 최근 1달 강세주(52주 최고가·급등주) 출발 직전 10일 수급 지문 추출
     leader_seeds = build_leader_seed_list(high52_bt, high52_sig, low52, exclude_codes=cand_codes)
     leader_drops = {
         "insufficient_days": 0,
@@ -1035,19 +1037,17 @@ def main():
     }
     qualified_leaders = []
     for seed in leader_seeds:
-        chron = fetch_stock_daily_flows(seed["code"], max_pages=PAGES_PER_LEADER)
+        chron = fetch_stock_daily_flows(seed["code"], TARGET_DAYS_LEADER, now_kst)
         l_rec, reason = analyze_leader_pre_breakout(seed, chron)
         if l_rec is None:
             leader_drops[reason] = leader_drops.get(reason, 0) + 1
         else:
             qualified_leaders.append(l_rec)
 
-    # Pass 3: 출발 지문 유사도 계산 + LOO-AUC 검증 + 적응형 점수 반영
     launch_benchmark = apply_launch_fingerprint_scoring(
         qualified_leaders, picks, leader_drops, len(leader_seeds)
     )
 
-    # JSON 경량화: 내부 계산용 vector 필드 제거 후 정렬
     for p in picks:
         if isinstance(p.get("launchProfile"), dict):
             p["launchProfile"].pop("vector", None)
@@ -1074,7 +1074,7 @@ def main():
         "filters": {
             "maxCandidates": MAX_CANDIDATES,
             "maxLeaders": MAX_LEADERS,
-            "pagesPerStock": PAGES_PER_STOCK,
+            "targetDays": TARGET_DAYS_CANDIDATE,
             "minAvgValue20dEok": round(MIN_AVG_VALUE_20D_KRW / 1e8, 1),
             "minRealBuyMan": round(MIN_REAL_BUY_KRW / 1e4, 0),
             "minRealBuyVolRatioPct": round(MIN_REAL_BUY_VOL_RATIO * 100.0, 1),
@@ -1105,6 +1105,7 @@ def main():
 
     print(
         f"[OK] {OUT_PATH} saved | regime={market_ctx['regime']} | "
+        f"fetch={FETCH_STATS} | "
         f"launchBench={launch_benchmark['verdict']}(AUC={launch_benchmark['looAuc']}, "
         f"qual={len(qualified_leaders)}/{len(leader_seeds)}) | "
         f"passed={len(picks)}/{len(candidates)}, dropped={drop_counts}"
