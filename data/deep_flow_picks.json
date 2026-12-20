@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20 12:41:33 KST",
+  "updatedAt": "2026-12-20 19:05:25 KST",
   "sourceMode": "hypothesis_report",
   "signalGrade": "VALIDATED",
   "tuningStatus": "HEURISTIC_WAIT(0/60_closed)",
@@ -636,8 +636,25 @@
       ]
     }
   },
+  "launchBenchmark": {
+    "status": "INSUFFICIENT",
+    "verdict": "REJECT",
+    "blendWeightPct": 0,
+    "looAuc": null,
+    "counts": {
+      "crawled": 24,
+      "qualified": 0,
+      "insufficient_days": 24,
+      "halted_or_low_liq": 0,
+      "no_breakout_surge": 0,
+      "no_flow_spike": 0
+    },
+    "avgProfile": null,
+    "sampleLeaders": []
+  },
   "filters": {
     "maxCandidates": 40,
+    "maxLeaders": 24,
     "pagesPerStock": 3,
     "minAvgValue20dEok": 5.0,
     "minRealBuyMan": 2000.0,
