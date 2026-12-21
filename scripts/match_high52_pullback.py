@@ -20,10 +20,13 @@ MAX_CANDIDATES = 180
 HARD_MIN_VAL_20D_KRW = 300_000_000      # 3억 미만 제외
 MIN_INVEST_VAL_20D_KRW = 1_000_000_000  # 10억 미만 진입 제외
 MIN_FLOW_DEEP_SCORE = 45.0
-MAX_PULLBACK_DD_PCT = -20.0             # 고점 대비 -20% 초과 하락주는 Track B에서 제외
+MAX_PULLBACK_DD_PCT = -20.0
 
 FCHART_ROW_RE = re.compile(r'data="(\d{8})\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|([^"]+)"')
 CODE_RE = re.compile(r"^[0-9A-Z]{6}$")
+
+FLOW_CONTAINERS = ("picks", "qualified", "trades", "items", "candidates", "signals", "stocks", "rows", "passed")
+SKIP_KEYS = {"launchBenchmark", "sampleLeaders", "marketContext", "series"}
 
 TIER_RANK = {
     "A_DOUBLE_PASS": 0,
@@ -36,7 +39,6 @@ TIER_RANK = {
 
 
 def normalize_market_opt(mkt):
-    """값이 비어 있으면 빈 문자열을 반환해 기존 시장 정보를 덮어쓰지 않도록 보호"""
     s = str(mkt or "").strip().upper()
     if s in ("코스피", "KOSPI", "KS", "STK"):
         return "KOSPI"
@@ -89,24 +91,34 @@ def mean_safe(vals):
 
 
 def extract_flow_fields(rec, source_name):
+    vm = rec.get("verifiedMetrics") if isinstance(rec.get("verifiedMetrics"), dict) else {}
+    sf = rec.get("safety") if isinstance(rec.get("safety"), dict) else {}
+    lp = rec.get("launchProfile") if isinstance(rec.get("launchProfile"), dict) else {}
     em = rec.get("entryMetrics") if isinstance(rec.get("entryMetrics"), dict) else {}
-    dicts = (em, rec)
 
-    deep_score = to_float(pick_val(dicts, ("deepScore", "deep_score", "flowScore", "score")))
-    dual5 = to_float(pick_val(dicts, ("recent5dDualIntensity", "dualIntensity5d", "dual5d")))
-    delta_dual = to_float(pick_val(dicts, ("deltaDualIntensity", "deltaDual", "dualDelta")))
-    rs5d = to_float(pick_val(dicts, ("rs5d",)))
-    rs20d = to_float(pick_val(dicts, ("rs20d",)))
-    raw_grade = pick_val(dicts, ("safetyGrade", "safety_grade", "riskGrade", "grade"))
+    deep_score = to_float(pick_val((rec, em), ("deepScore", "deep_score", "flowScore", "score")))
+    dual5 = to_float(pick_val((rec, lp, em), ("recent5dDualIntensity", "last5DualIntensity", "dualIntensity5d", "dual5d")))
+    delta_dual = to_float(pick_val((vm, rec, em), ("deltaDualIntensity", "deltaDual", "dualDelta")))
+    delta_5v5 = to_float(pick_val((lp, rec), ("deltaIntensity5v5",)))
+    pre_dual = to_float(pick_val((vm,), ("preDualIntensity",)))
+    post_dual = to_float(pick_val((vm,), ("postDualIntensity",)))
+    rs5d = to_float(pick_val((rec, em), ("rs5d",)))
+    rs20d = to_float(pick_val((rec, em), ("rs20d",)))
+
+    raw_grade = sf.get("grade") or pick_val((em, rec), ("safetyGrade", "safety_grade", "riskGrade", "grade"))
     safety_grade = str(raw_grade).strip().upper() if raw_grade else "UNKNOWN"
 
-    if all(x is None for x in (deep_score, dual5, delta_dual)) and safety_grade == "UNKNOWN":
+    if all(x is None for x in (deep_score, dual5, delta_dual, delta_5v5)) and safety_grade == "UNKNOWN":
         return None
 
     return {
         "deepScore": round(deep_score, 1) if deep_score is not None else None,
         "recent5dDualIntensity": round(dual5, 2) if dual5 is not None else None,
         "deltaDualIntensity": round(delta_dual, 2) if delta_dual is not None else None,
+        "deltaIntensity5v5": round(delta_5v5, 2) if delta_5v5 is not None else None,
+        "flowFadeWarn": bool(delta_5v5 is not None and delta_5v5 < -10.0),
+        "preDualIntensity": round(pre_dual, 2) if pre_dual is not None else None,
+        "postDualIntensity": round(post_dual, 2) if post_dual is not None else None,
         "rs5d": round(rs5d, 2) if rs5d is not None else None,
         "rs20d": round(rs20d, 2) if rs20d is not None else None,
         "safetyGrade": safety_grade,
@@ -114,17 +126,35 @@ def extract_flow_fields(rec, source_name):
     }
 
 
-def walk_records(obj, out):
+def walk_flow_records(obj, out):
     if isinstance(obj, list):
         for x in obj:
-            walk_records(x, out)
+            walk_flow_records(x, out)
     elif isinstance(obj, dict):
         code = norm_code(obj.get("code") or obj.get("itemCode") or obj.get("ticker"))
         if code:
             out.append((code, obj))
-        for v in obj.values():
+        for k in FLOW_CONTAINERS:
+            if k in SKIP_KEYS:
+                continue
+            v = obj.get(k)
             if isinstance(v, (list, dict)):
-                walk_records(v, out)
+                walk_flow_records(v, out)
+
+
+def walk_cand_records(obj, out):
+    if isinstance(obj, list):
+        for x in obj:
+            walk_cand_records(x, out)
+    elif isinstance(obj, dict):
+        code = norm_code(obj.get("code") or obj.get("itemCode") or obj.get("ticker"))
+        if code:
+            out.append((code, obj))
+        for k, v in obj.items():
+            if k in SKIP_KEYS:
+                continue
+            if isinstance(v, (list, dict)):
+                walk_cand_records(v, out)
 
 
 def load_flow_map():
@@ -135,7 +165,7 @@ def load_flow_map():
         if not data:
             return
         recs = []
-        walk_records(data, recs)
+        walk_flow_records(data, recs)
         for code, rec in recs:
             parsed = extract_flow_fields(rec, source_name)
             if not parsed:
@@ -200,7 +230,6 @@ def is_flow_sustain_pass(flow):
 
 
 def is_event_pinned(rows, vol_dry_ratio):
-    """공개매수 가격 고정·거래정지 등 비정상 평탄화 구간 탐지"""
     last3 = [r["c"] for r in rows[-3:]]
     if len(last3) == 3:
         avg3 = mean_safe(last3)
@@ -257,7 +286,10 @@ def collect_candidates(flow_map):
         if not data:
             continue
         recs = []
-        walk_records(data, recs)
+        if tag in ("deep_flow_picks.json", "signal_ledger.json"):
+            walk_flow_records(data, recs)
+        else:
+            walk_cand_records(data, recs)
         for code, r in recs:
             prev = cands.get(code)
             name = r.get("name") or r.get("stockName") or (prev["name"] if prev else code)
@@ -335,7 +367,6 @@ def main():
         if not (curr_close >= ma60 and ma20 >= ma60):
             return "downtrend", None
 
-        # 단기 과열(ma20 +7% 초과)을 BREAKOUT_ZONE보다 먼저 차단
         if ma20_dist > 7.0:
             zone = "EXTENDED"
         elif dd_from_high >= -2.0:
@@ -347,7 +378,6 @@ def main():
         else:
             zone = "DEEP_PULLBACK"
 
-        # 기본점수 50점 기준 (최대 100점)
         t_score = 50.0
         if -15.0 <= dd_from_high <= -2.0:
             t_score += 20.0
