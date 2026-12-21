@@ -20,6 +20,7 @@ MAX_CANDIDATES = 180
 HARD_MIN_VAL_20D_KRW = 300_000_000      # 3억 미만 제외
 MIN_INVEST_VAL_20D_KRW = 1_000_000_000  # 10억 미만 진입 제외
 MIN_FLOW_DEEP_SCORE = 45.0
+MAX_PULLBACK_DD_PCT = -20.0             # 고점 대비 -20% 초과 하락주는 Track B에서 제외
 
 FCHART_ROW_RE = re.compile(r'data="(\d{8})\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|([^"]+)"')
 CODE_RE = re.compile(r"^[0-9A-Z]{6}$")
@@ -34,13 +35,14 @@ TIER_RANK = {
 }
 
 
-def normalize_market(mkt):
-    s = str(mkt or "KOSPI").strip().upper()
+def normalize_market_opt(mkt):
+    """값이 비어 있으면 빈 문자열을 반환해 기존 시장 정보를 덮어쓰지 않도록 보호"""
+    s = str(mkt or "").strip().upper()
     if s in ("코스피", "KOSPI", "KS", "STK"):
         return "KOSPI"
     if s in ("코스닥", "KOSDAQ", "KQ", "KSQ"):
         return "KOSDAQ"
-    return s or "KOSPI"
+    return ""
 
 
 def norm_code(raw):
@@ -197,6 +199,18 @@ def is_flow_sustain_pass(flow):
     )
 
 
+def is_event_pinned(rows, vol_dry_ratio):
+    """공개매수 가격 고정·거래정지 등 비정상 평탄화 구간 탐지"""
+    last3 = [r["c"] for r in rows[-3:]]
+    if len(last3) == 3:
+        avg3 = mean_safe(last3)
+        if avg3 > 0 and (max(last3) - min(last3)) / avg3 <= 0.002:
+            return True
+    if rows[-1]["v"] == 0 or vol_dry_ratio < 0.35:
+        return True
+    return False
+
+
 def fetch_ohlcv(symbol, count=FCHART_COUNT):
     url = f"https://fchart.stock.naver.com/sise.nhn?symbol={symbol}&timeframe=day&count={count}&requestType=0"
     try:
@@ -244,19 +258,21 @@ def collect_candidates(flow_map):
             continue
         recs = []
         walk_records(data, recs)
-        # 같은 종목이 여러 날짜 로그에 있으면 뒤쪽(최신) 정보로 갱신
         for code, r in recs:
-            name = r.get("name") or r.get("stockName") or (cands.get(code, {}).get("name")) or code
-            mkt = normalize_market(r.get("indexKey") or r.get("market") or (cands.get(code, {}).get("market")))
+            prev = cands.get(code)
+            name = r.get("name") or r.get("stockName") or (prev["name"] if prev else code)
+            mkt_new = normalize_market_opt(
+                r.get("indexKey") or r.get("market") or r.get("marketName") or r.get("mkt")
+            )
+            mkt = mkt_new or (prev["market"] if prev else "")
             cands[code] = {
                 "code": code,
                 "name": name,
                 "market": mkt,
-                "source": tag,
+                "source": prev["source"] if (prev and tag == "deep_flow_picks.json") else tag,
                 "hasFlow": code in flow_map,
             }
 
-    # 수급 데이터가 존재하는 종목 우선 배치 후 상한 적용
     ordered = sorted(cands.values(), key=lambda x: (0 if x["hasFlow"] else 1, x["code"]))
     return ordered[:MAX_CANDIDATES], [tag for _, tag in sources]
 
@@ -292,6 +308,9 @@ def main():
             return "short", None
 
         dd_from_high = round((curr_close - high240) / high240 * 100.0, 2)
+        if dd_from_high < MAX_PULLBACK_DD_PCT:
+            return "deep_dd", None
+
         ma20_dist = round((curr_close - ma20) / ma20 * 100.0, 2)
         ma60_dist = round((curr_close - ma60) / ma60 * 100.0, 2)
 
@@ -299,10 +318,12 @@ def main():
         v20 = max(1.0, mean_safe([r["v"] for r in rows[-20:]]))
         vol_dry_ratio = round(v5 / v20, 2)
 
-        # 60거래일 지수 대비 상대강도(RS60)
+        mkt_key = cand["market"] or "KOSPI"
+        market_unknown = not bool(cand["market"])
+
         c60 = rows[-61]["c"]
         stock_ret60 = (curr_close - c60) / c60 * 100.0 if c60 > 0 else 0.0
-        m_idx = idx_map.get(cand["market"]) or {}
+        m_idx = idx_map.get(mkt_key) or {}
         idx_now = m_idx.get(rows[-1]["d"])
         idx_prev = m_idx.get(rows[-61]["d"])
         if idx_now and idx_prev and idx_prev > 0:
@@ -311,11 +332,13 @@ def main():
         else:
             rs60_pct = round(stock_ret60, 2)
 
-        is_uptrend = curr_close >= ma60 and ma20 >= ma60
-        if not is_uptrend:
+        if not (curr_close >= ma60 and ma20 >= ma60):
             return "downtrend", None
 
-        if dd_from_high >= -2.0:
+        # 단기 과열(ma20 +7% 초과)을 BREAKOUT_ZONE보다 먼저 차단
+        if ma20_dist > 7.0:
+            zone = "EXTENDED"
+        elif dd_from_high >= -2.0:
             zone = "BREAKOUT_ZONE"
         elif -15.0 <= dd_from_high < -2.0 and -3.0 <= ma20_dist <= 5.0:
             zone = "PULLBACK_SWEET"
@@ -324,53 +347,56 @@ def main():
         else:
             zone = "DEEP_PULLBACK"
 
-        # 추세 눌림목 점수
-        t_score = 50.0 + 15.0
+        # 기본점수 50점 기준 (최대 100점)
+        t_score = 50.0
         if -15.0 <= dd_from_high <= -2.0:
-            t_score += 15.0
+            t_score += 20.0
         elif -2.0 < dd_from_high <= 0.0:
-            t_score += 8.0
-        else:
-            t_score += max(-15.0, (dd_from_high + 15.0) * 1.5)
-
-        if -3.0 <= ma20_dist <= 4.0:
             t_score += 10.0
-        elif 4.0 < ma20_dist <= 7.0:
-            t_score += 4.0
+        else:
+            t_score += max(-20.0, (dd_from_high + 15.0) * 3.0)
+
+        if -3.0 <= ma20_dist <= 5.0:
+            t_score += 15.0
+        elif 5.0 < ma20_dist <= 7.0:
+            t_score += 5.0
         elif ma20_dist > 7.0:
-            t_score += max(-15.0, 4.0 - (ma20_dist - 7.0) * 3.0)
+            t_score += max(-25.0, 5.0 - (ma20_dist - 7.0) * 2.5)
         else:
-            t_score += max(-10.0, (ma20_dist + 3.0) * 2.0)
+            t_score += max(-15.0, (ma20_dist + 3.0) * 2.5)
 
-        if 0.4 <= vol_dry_ratio <= 0.85:
-            t_score += 10.0
-        elif vol_dry_ratio <= 1.1:
-            t_score += 4.0
+        if 0.40 <= vol_dry_ratio <= 0.90:
+            t_score += 15.0
+        elif vol_dry_ratio < 0.40:
+            t_score -= 15.0
+        elif vol_dry_ratio <= 1.15:
+            t_score += 5.0
         else:
-            t_score += max(-10.0, -(vol_dry_ratio - 1.1) * 10.0)
+            t_score += max(-15.0, -(vol_dry_ratio - 1.15) * 10.0)
 
         trend_score = round(max(0.0, min(100.0, t_score)), 1)
 
         flow = flow_map.get(cand["code"])
         flow_score = calc_flow_score(flow)
         risk_blocked = is_risk_blocked(flow)
+        event_pinned = is_event_pinned(rows, vol_dry_ratio)
         flow_ok = is_flow_sustain_pass(flow)
         liq_pass_10eok = avg_val_20d >= MIN_INVEST_VAL_20D_KRW
 
         flow_eff = flow_score if flow_score is not None else 35.0
         action_score = round(max(0.0, min(100.0, trend_score * 0.55 + flow_eff * 0.45)), 1)
 
-        if risk_blocked:
+        if risk_blocked or event_pinned:
             tier, double_pass = "RISK_BLOCK", False
-        elif not liq_pass_10eok or dd_from_high < -20.0:
+        elif not liq_pass_10eok:
             tier, double_pass = "D_SKIP", False
         elif flow and flow.get("deltaDualIntensity") is not None and flow["deltaDualIntensity"] < 0:
             tier, double_pass = "D_SKIP", False
-        elif zone == "PULLBACK_SWEET" and vol_dry_ratio <= 0.90 and flow_ok:
+        elif zone == "PULLBACK_SWEET" and 0.40 <= vol_dry_ratio <= 0.90 and flow_ok:
             tier, double_pass = "A_DOUBLE_PASS", True
         elif zone == "BREAKOUT_ZONE" and flow_ok:
             tier, double_pass = "B_BREAKOUT_WAIT", False
-        elif zone == "PULLBACK_SWEET" and vol_dry_ratio <= 0.90:
+        elif zone == "PULLBACK_SWEET" and 0.40 <= vol_dry_ratio <= 0.90:
             tier, double_pass = "B_TREND_READY", False
         else:
             tier, double_pass = "C_WATCH", False
@@ -380,7 +406,8 @@ def main():
         return "ok", {
             "code": cand["code"],
             "name": cand["name"],
-            "market": cand["market"],
+            "market": mkt_key,
+            "marketUnknown": market_unknown,
             "source": cand["source"],
             "currClose": int(curr_close),
             "high240": int(high240),
@@ -398,6 +425,7 @@ def main():
             "tier": tier,
             "doublePass": double_pass,
             "riskBlocked": risk_blocked,
+            "eventPinned": event_pinned,
             "trendScore": trend_score,
             "flowScore": flow_score,
             "actionScore": action_score,
@@ -408,6 +436,7 @@ def main():
     results = []
     dropped_liq = 0
     dropped_downtrend = 0
+    dropped_deep_dd = 0
     dropped_short = 0
 
     with ThreadPoolExecutor(max_workers=6) as ex:
@@ -418,6 +447,8 @@ def main():
                 dropped_liq += 1
             elif tag == "downtrend":
                 dropped_downtrend += 1
+            elif tag == "deep_dd":
+                dropped_deep_dd += 1
             else:
                 dropped_short += 1
 
@@ -434,9 +465,11 @@ def main():
         "matchedCount": len(results),
         "flowJoinedCount": sum(1 for r in results if r.get("flow") is not None),
         "doublePassCount": sum(1 for r in results if r.get("doublePass")),
+        "eventPinnedCount": sum(1 for r in results if r.get("eventPinned")),
         "tierCounts": tier_counts,
         "droppedLowLiq": dropped_liq,
         "droppedDownTrend": dropped_downtrend,
+        "droppedDeepDD": dropped_deep_dd,
         "droppedShortHist": dropped_short,
         "items": results,
     }
@@ -447,8 +480,9 @@ def main():
 
     print(
         f"[HIGH52 PULLBACK] saved {OUT_JSON} | pool={len(candidates)} | matched={len(results)} | "
-        f"double_pass={payload['doublePassCount']} | tiers={tier_counts} | "
-        f"dropped_liq={dropped_liq} | dropped_downtrend={dropped_downtrend}"
+        f"flow_joined={payload['flowJoinedCount']} | double_pass={payload['doublePassCount']} | "
+        f"event_pinned={payload['eventPinnedCount']} | tiers={tier_counts} | "
+        f"dropped_liq={dropped_liq} | dropped_downtrend={dropped_downtrend} | dropped_deep_dd={dropped_deep_dd}"
     )
 
 
