@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22 05:52:42 KST",
+  "updatedAt": "2026-12-22 07:18:14 KST",
   "migratedFrom": "data/signal_ledger.json",
   "positions": [
     {
@@ -30,7 +30,11 @@
       "maxClose": 19230.0,
       "netRetPct": -0.35,
       "indexReturnPct": 0.0,
-      "alphaPct": -0.35
+      "alphaPct": -0.35,
+      "latestSafetyGrade": "CAUTION",
+      "latestRebalanceFlag": true,
+      "latestDual5d": -10.86,
+      "riskReviewFlag": true
     },
     {
       "code": "099190",
@@ -317,6 +321,7 @@
   "costAssumedPct": 0.35,
   "rules": {
     "minEntryValEok": 10.0,
+    "maxKosdaqPerTrackPerDay": 2,
     "roundTripCostPct": 0.35,
     "stopLossPct": -7.0,
     "trailActivatePct": 12.0,
