@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 23:18:21 KST",
+  "updatedAt": "2026-12-22 05:13:37 KST",
   "migratedFrom": "data/signal_ledger.json",
   "positions": [
     {
@@ -299,7 +299,7 @@
       "entryPre60RsPct": 75.5,
       "holdDays": 0,
       "lastPrice": 18830,
-      "maxClose": 18830,
+      "maxClose": 18830.0,
       "grossRetPct": 0.0,
       "netRetPct": -0.35,
       "lastRetPct": -0.35,
@@ -308,7 +308,7 @@
       "mfePct": 0.0,
       "maePct": 0.0,
       "lastCheckedDate": "2026-12-21",
-      "priceSource": "entry_snapshot",
+      "priceSource": "fchart_live",
       "entryMa60Price": 14823,
       "entryT0Price": 0
     }

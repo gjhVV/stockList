@@ -1,11 +1,12 @@
 {
-  "updatedAt": "2026-12-21 23:18:21 KST",
+  "updatedAt": "2026-12-22 05:13:37 KST",
   "latestMarketDate": "2026-12-21",
   "ledgerFile": "data/t0_sim_ledger.json",
   "migratedFromLegacy": false,
   "dailyGuardSkippedTracks": [
     "CHALLENGER_HYBRID",
-    "CHAMPION_SIM"
+    "CHAMPION_SIM",
+    "TRACK_B_PULLBACK"
   ],
   "rules": {
     "minEntryValEok": 10.0,
@@ -55,11 +56,11 @@
     }
   },
   "todayDelta": {
-    "added": 1,
+    "added": 0,
     "byTrack": {
       "CHAMPION_SIM": 0,
       "CHALLENGER_HYBRID": 0,
-      "TRACK_B_PULLBACK": 1
+      "TRACK_B_PULLBACK": 0
     },
     "closed": 0
   },
