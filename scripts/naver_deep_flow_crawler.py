@@ -6,6 +6,7 @@ import re
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 HYPOTHESIS_REPORT_PATH = "data/low52_hypothesis_report.json"
@@ -19,19 +20,22 @@ OUT_PATH = "data/deep_flow_picks.json"
 KST = timezone(timedelta(hours=9))
 MAX_CANDIDATES = 40
 MAX_LEADERS = 24
+MAX_PRECHECK_POOL = 180
 TARGET_DAYS_CANDIDATE = 60
 TARGET_DAYS_LEADER = 40
 REQUEST_DELAY_SEC = 0.12
 REQUEST_TIMEOUT_SEC = 10
 
 MIN_AVG_VALUE_20D_KRW = 500_000_000   # 최종 20일 평균 거래대금 최소 5억 원
-PRE_MIN_VALUE_KRW = 300_000_000       # 후보 풀 사전 거래대금 컷오프 3억 원
+PRE_MIN_VALUE_KRW = 500_000_000       # 사전 fchart 거래대금 컷오프도 5억으로 일치시켜 슬롯 낭비 차단
 MIN_REAL_BUY_KRW = 20_000_000         # 먼지 수급 제외: 일 순매수 2,000만 원 이상
 MIN_REAL_BUY_VOL_RATIO = 0.01         # 또는 당일 거래량 1% 이상
-DISCLOSURE_LOOKBACK_DAYS = 30
+DISCLOSURE_LOOKBACK_DAYS = 30         # 최근 30일 위험공시 → hardDrop
+OVERHANG_WARN_DAYS = 180              # 31~180일 오버행 공시 → softWarning(CAUTION)
 LEADER_MIN_SURGE_5D_PCT = 8.0
 CLOSED_LOOP_MIN_TRADES = 60
 
+CODE_RE = re.compile(r"^[0-9A-Z]{6}$")
 DATE_DOT_RE = re.compile(r"^\d{4}\.\d{2}\.\d{2}$")
 DATE_ANY_RE = re.compile(r"(\d{4})[.\-]?(\d{2})[.\-]?(\d{2})")
 FCHART_ROW_RE = re.compile(r'data="(\d{8})\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|([^"]+)"')
@@ -39,7 +43,7 @@ TR_RE = re.compile(r"<tr[^>]*>(.*?)</tr>", re.IGNORECASE | re.DOTALL)
 TD_RE = re.compile(r"<td[^>]*>(.*?)</td>", re.IGNORECASE | re.DOTALL)
 TAG_RE = re.compile(r"<[^>]+>")
 ETF_PREFIX_RE = re.compile(
-    r"^(KODEX|TIGER|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|TIMEFOLIO|KIWOOM|BNK|FOCUS|HERO|WOORI|KBSTAR|WON|1Q|KoAct|VITA|TREX|SMART|TRUSTON|KINDEX|UNICORN|MIGHTY|ITF|마이티|마이다스|에셋플러스|파워|히어로즈)\b|\b(ETF|ETN)\b",
+    r"^(KODEX|TIGER|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|TIMEFOLIO|TIME|KIWOOM|BNK|FOCUS|HERO|WOORI|KBSTAR|WON|1Q|KoAct|VITA|TREX|SMART|TRUSTON|KINDEX|UNICORN|MIGHTY|ITF|N2|MIDAS|마이티|마이다스|에셋플러스|파워|히어로즈)\b|\b(ETF|ETN)\b",
     re.IGNORECASE,
 )
 PREF_CODE_RE = re.compile(r"^\d{5}[5-9KLMN]$", re.IGNORECASE)
@@ -60,6 +64,7 @@ DANGER_DISCLOSURE_KEYWORDS = (
     "매매거래정지",
     "관리종목지정",
 )
+OVERHANG_KEYWORDS = ("유상증자", "전환사채", "신주인수권부사채", "교환사채", "감자결정", "자본감소")
 
 HEADERS = {
     "User-Agent": (
@@ -83,6 +88,15 @@ def to_num(val, default=0.0):
 
 def clamp(val, lo, hi):
     return max(lo, min(hi, val))
+
+
+def norm_code(raw):
+    s = str(raw or "").strip().upper()
+    if s.isdigit() and len(s) < 6:
+        s = s.zfill(6)
+    if CODE_RE.match(s) and sum(ch.isdigit() for ch in s) >= 4:
+        return s
+    return ""
 
 
 def parse_int(text):
@@ -133,7 +147,7 @@ def load_json(path, default):
 
 
 def load_latest_flow_map():
-    """저장소의 latest_flow.json(전종목 최신 수급)을 코드별 딕셔너리로 로드"""
+    """저장소의 latest_flow.json 전종목 수급을 일관된 5거래일(foreign5d/inst5d) 기준으로 로드"""
     for path in LATEST_FLOW_PATHS:
         data = load_json(path, None)
         if not data:
@@ -141,13 +155,15 @@ def load_latest_flow_map():
         rows = data if isinstance(data, list) else (data.get("stocks") or data.get("items") or data.get("data") or [])
         if not isinstance(rows, list) or not rows:
             continue
+        updated_at = str(data.get("updatedAt") or "") if isinstance(data, dict) else ""
+        raw_count = int(data.get("count") or len(rows)) if isinstance(data, dict) else len(rows)
 
         flow_map = {}
         for r in rows:
             if not isinstance(r, dict):
                 continue
-            code = str(r.get("code") or r.get("itemCode") or r.get("ticker") or "").strip().zfill(6)
-            if not code.isdigit():
+            code = norm_code(r.get("code") or r.get("itemCode") or r.get("ticker"))
+            if not code:
                 continue
             name = str(r.get("name") or r.get("stockName") or "").strip()
             if not name:
@@ -165,15 +181,23 @@ def load_latest_flow_map():
             else:
                 est_val = None
 
-            f_net = to_num(r.get("foreignNet", r.get("foreign_net", r.get("foreign5d", 0.0))), 0.0)
-            i_net = to_num(r.get("instNet", r.get("inst_net", r.get("inst5d", 0.0))), 0.0)
+            # streak 누적치(foreignNet/instNet)와 혼용하지 않고 고정 5거래일(foreign5d/inst5d) 우선 사용
+            raw_f5 = r.get("foreign5d")
+            raw_i5 = r.get("inst5d")
+            raw_p5 = r.get("indiv5d")
+            f_5d = to_num(raw_f5 if raw_f5 is not None else r.get("foreignNet", r.get("foreign_net", 0.0)), 0.0)
+            i_5d = to_num(raw_i5 if raw_i5 is not None else r.get("instNet", r.get("inst_net", 0.0)), 0.0)
+            p_5d = to_num(raw_p5 if raw_p5 is not None else r.get("indivNet", 0.0), 0.0)
+
             f_streak = to_num(r.get("foreignStreak", r.get("foreign_streak", 0.0)), 0.0)
             i_streak = to_num(r.get("instStreak", r.get("inst_streak", 0.0)), 0.0)
+            p_streak = to_num(r.get("indivStreak", r.get("indiv_streak", 0.0)), 0.0)
+            mval_eok = to_num(r.get("marketValue"), 0.0)
 
             sp = [to_num(x, 0.0) for x in (r.get("sparkline") or []) if to_num(x, 0.0) > 0]
             ret1m = ((sp[-1] - sp[0]) / sp[0]) * 100.0 if len(sp) >= 5 and sp[0] > 0 else None
 
-            mkt = str(r.get("market") or r.get("marketName") or r.get("marketCode") or "")
+            mkt = str(r.get("marketCode") or r.get("market") or r.get("marketName") or "")
             if "KOSDAQ" in mkt.upper() or "닥" in mkt:
                 mkt = "코스닥"
             elif mkt:
@@ -184,20 +208,25 @@ def load_latest_flow_map():
                 "name": name,
                 "market": mkt,
                 "price": price,
+                "marketValueEok": mval_eok,
                 "vol": vol,
                 "hasVol": has_vol,
                 "estTradingValue": est_val,
-                "foreignNet": f_net,
-                "instNet": i_net,
-                "dualNetValEst": (f_net + i_net) * price if price > 0 else 0.0,
+                "foreign5d": f_5d,
+                "inst5d": i_5d,
+                "indiv5d": p_5d,
+                "dual5dValEst": (f_5d + i_5d) * price if price > 0 else 0.0,
                 "foreignStreak": f_streak,
                 "instStreak": i_streak,
+                "indivStreak": p_streak,
+                "foreignNetStreakSum": to_num(r.get("foreignNet"), 0.0),
+                "instNetStreakSum": to_num(r.get("instNet"), 0.0),
                 "ret1m": ret1m,
                 "sparkline": sp,
                 "raw": r,
             }
-        return flow_map
-    return {}
+        return flow_map, updated_at, raw_count, path
+    return {}, "", 0, ""
 
 
 def fetch_text(url, referer="https://m.stock.naver.com/", encoding="utf-8"):
@@ -222,13 +251,37 @@ def fetch_json_api(url, referer="https://m.stock.naver.com/"):
         return None, f"json_err:{e}"
 
 
+def fetch_avg_val_20d_fchart(code):
+    """사전 유동성 필터용 경량 fchart 20일 평균 거래대금(원) 조회"""
+    url = f"https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count=25&requestType=0"
+    xml_text, _ = fetch_text(url, referer="https://finance.naver.com/", encoding="utf-8")
+    if not xml_text:
+        return None
+    vals = []
+    last_v = -1.0
+    for m in FCHART_ROW_RE.finditer(xml_text):
+        _, _, _, _, close_s, vol_s = m.groups()
+        c = parse_float_or_none(close_s)
+        v = parse_float_or_none(vol_s)
+        if c is None or c <= 0 or v is None or v < 0:
+            continue
+        vals.append(c * v)
+        last_v = v
+    if len(vals) < 10:
+        return None
+    if last_v == 0:
+        return 0.0
+    recent = vals[-20:]
+    return sum(recent) / len(recent)
+
+
 def is_excluded_or_flat(raw, code_override=""):
     if raw.get("isSpac") or raw.get("isPreferred") or raw.get("isReit") or raw.get("isEtf"):
         return True
     if raw.get("isHalt") or raw.get("isHalted") or raw.get("halted") or raw.get("isTradingHalt") or raw.get("isSuspended"):
         return True
     name = str(raw.get("name") or raw.get("stockName") or "")
-    code = str(code_override or raw.get("code") or raw.get("itemCode") or "").strip().zfill(6)
+    code = norm_code(code_override or raw.get("code") or raw.get("itemCode"))
     if any(k in name for k in ("스팩", "SPAC", "기업인수", "리츠", "REIT", "거래정지", "매매정지")):
         return True
     if ETF_PREFIX_RE.search(name):
@@ -242,7 +295,6 @@ def is_excluded_or_flat(raw, code_override=""):
 
 
 def estimate_candidate_liquidity(raw, flow_info):
-    """사전 거래대금 추정 (원). 정보가 없으면 None 반환"""
     if flow_info:
         if flow_info["hasVol"] and flow_info["vol"] == 0:
             return 0.0
@@ -260,21 +312,17 @@ def estimate_candidate_liquidity(raw, flow_info):
 
 def build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES):
     """
-    40슬롯 최적화 하이브리드 풀:
-    1) low52 저점권(<=35%) ∩ latest_flow 최근 순매수/연속매수 + 사전 유동성 통과 (최대 22)
-    2) latest_flow 눌림목(-20%~+5%) ∩ 외인/기관 최근 매집 + 사전 유동성 통과 (최대 10)
-    3) 1단계 가설 리포트 통과 후보 중 사전 유동성 통과 (나머지 슬롯)
+    40슬롯 하이브리드 풀 + fchart 사전 유동성 검증(≥5억)으로 저유동 슬롯 낭비 차단:
+    1) low52 저점권(<=35%) ∩ latest_flow 5일 순매수/연속매수 (최대 22)
+    2) latest_flow 눌림목(-20%~+5%) ∩ foreign5d/inst5d 매집주 (최대 10, 부족 시 18)
+    3) 1단계 가설 리포트 통과 후보
+    4) 슬롯 잔여 시 low52 나머지 후보
     """
-    pool = []
-    seen = set()
-    meta = {"low52_live_flow": 0, "pullback_flow": 0, "hypothesis": 0, "low52_rest": 0}
-
-    # 1) low52_signals.json + latest_flow.json 조인 후보
     low52_live = []
     low52_rest = []
     for c in (low52.get("candidates") or []):
-        code = str(c.get("code") or "").strip().zfill(6)
-        if not code.isdigit() or is_excluded_or_flat(c, code):
+        code = norm_code(c.get("code"))
+        if not code or is_excluded_or_flat(c, code):
             continue
         pct_low = to_num(c.get("pctFromLow"), 999.0)
         if pct_low > 35.0:
@@ -283,14 +331,11 @@ def build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES)
         fi = flow_map.get(code)
         if fi and is_excluded_or_flat(fi["raw"], code):
             continue
-        est_liq = estimate_candidate_liquidity(c, fi)
-        if est_liq is not None and est_liq < PRE_MIN_VALUE_KRW:
-            continue
 
         f_streak = fi["foreignStreak"] if fi else 0.0
         i_streak = fi["instStreak"] if fi else 0.0
-        dual_val = fi["dualNetValEst"] if fi else 0.0
-        live_buy = (dual_val > 0) or (f_streak >= 1) or (i_streak >= 1)
+        dual_val = fi["dual5dValEst"] if fi else 0.0
+        live_buy = (dual_val > 0) or (f_streak >= 2) or (i_streak >= 2) or (f_streak >= 1 and i_streak >= 1 and dual_val >= 0)
 
         ew = c.get("eventWindow") or {}
         base_score = to_num(c.get("score"), 0.0)
@@ -300,9 +345,10 @@ def build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES)
             "market": str(c.get("market") or (fi["market"] if fi else "")),
             "pctFromLow": pct_low,
             "poolSource": "low52_live_flow" if live_buy else "low52_rest",
+            "localLiq": estimate_candidate_liquidity(c, fi),
         }
         rank_tuple = (
-            1 if (f_streak >= 1 and i_streak >= 1) else 0,
+            1 if (fi and fi["foreign5d"] > 0 and fi["inst5d"] > 0) else 0,
             f_streak + i_streak,
             dual_val / 1e8,
             to_num(ew.get("postDualIntensity"), 0.0),
@@ -315,32 +361,21 @@ def build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES)
             low52_rest.append(rank_tuple)
 
     low52_live.sort(key=lambda x: x[:5], reverse=True)
-    for rec in low52_live:
-        if meta["low52_live_flow"] >= 22 or len(pool) >= max_candidates:
-            break
-        item = rec[5]
-        if item["code"] not in seen:
-            seen.add(item["code"])
-            pool.append(item)
-            meta["low52_live_flow"] += 1
+    low52_rest.sort(key=lambda x: x[:5], reverse=True)
 
-    # 2) latest_flow.json 전종목 중 1개월 눌림목(-20%~+5%) + 외인·기관 매집주 (최대 10)
     pullbacks = []
     for code, fi in flow_map.items():
-        if code in seen or is_excluded_or_flat(fi["raw"], code):
+        if is_excluded_or_flat(fi["raw"], code):
             continue
         if fi["price"] < 1000:
-            continue
-        est_liq = fi["estTradingValue"]
-        if est_liq is not None and est_liq < PRE_MIN_VALUE_KRW:
             continue
         ret1m = fi["ret1m"]
         if ret1m is None or not (-20.0 <= ret1m <= 5.0):
             continue
 
         f_s, i_s = fi["foreignStreak"], fi["instStreak"]
-        dual_val = fi["dualNetValEst"]
-        both_buy = (fi["foreignNet"] > 0 and fi["instNet"] > 0)
+        dual_val = fi["dual5dValEst"]
+        both_buy = (fi["foreign5d"] > 0 and fi["inst5d"] > 0)
         strong_streak = (f_s >= 2 or i_s >= 2 or (f_s >= 1 and i_s >= 1))
         if not ((both_buy or strong_streak) and dual_val >= MIN_REAL_BUY_KRW):
             continue
@@ -356,57 +391,119 @@ def build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES)
                 "market": fi["market"],
                 "pctFromLow": None,
                 "poolSource": "pullback_flow",
+                "localLiq": fi["estTradingValue"],
             },
         ))
-
     pullbacks.sort(key=lambda x: x[:4], reverse=True)
+
+    hyp_items = []
+    for c in (report.get("matchedCandidates") or []):
+        code = norm_code(c.get("code"))
+        if not code or is_excluded_or_flat(c, code):
+            continue
+        fi = flow_map.get(code)
+        hyp_items.append({
+            "code": code,
+            "name": str(c.get("name") or (fi["name"] if fi else "")),
+            "market": str(c.get("market") or (fi["market"] if fi else "")),
+            "pctFromLow": to_num(c.get("pctFromLow"), 0.0),
+            "poolSource": "hypothesis",
+            "localLiq": estimate_candidate_liquidity(c, fi),
+        })
+
+    # 사전 유동성 검증할 중복 제거 shortlist 구성 (fchart 병렬 조회)
+    to_check = []
+    check_seen = set()
+    for bucket, limit in (
+        ([x[5] for x in low52_live], 70),
+        ([x[4] for x in pullbacks], 60),
+        (hyp_items, 30),
+        ([x[5] for x in low52_rest], 20),
+    ):
+        cnt = 0
+        for item in bucket:
+            if cnt >= limit or len(to_check) >= MAX_PRECHECK_POOL:
+                break
+            code = item["code"]
+            if code in check_seen:
+                continue
+            if item["localLiq"] is not None and item["localLiq"] < PRE_MIN_VALUE_KRW:
+                continue
+            check_seen.add(code)
+            to_check.append(code)
+            cnt += 1
+
+    liq_cache = {}
+    if to_check:
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            for code, avg_v in zip(to_check, ex.map(fetch_avg_val_20d_fchart, to_check)):
+                liq_cache[code] = avg_v
+
+    precheck_dropped = 0
+
+    def is_liq_ok(item):
+        nonlocal precheck_dropped
+        if item["localLiq"] is not None and item["localLiq"] < PRE_MIN_VALUE_KRW:
+            precheck_dropped += 1
+            return False
+        code = item["code"]
+        if code in liq_cache and liq_cache[code] is not None:
+            if liq_cache[code] < PRE_MIN_VALUE_KRW:
+                precheck_dropped += 1
+                return False
+            return True
+        return item["localLiq"] is None or item["localLiq"] >= PRE_MIN_VALUE_KRW
+
+    pool = []
+    seen = set()
+    meta = {"low52_live_flow": 0, "pullback_flow": 0, "hypothesis": 0, "low52_rest": 0}
+
+    for rec in low52_live:
+        if meta["low52_live_flow"] >= 22 or len(pool) >= max_candidates:
+            break
+        item = rec[5]
+        if item["code"] not in seen and item["code"] in liq_cache and is_liq_ok(item):
+            seen.add(item["code"])
+            item_clean = {k: v for k, v in item.items() if k != "localLiq"}
+            pool.append(item_clean)
+            meta["low52_live_flow"] += 1
+
     pb_quota = 10 if meta["low52_live_flow"] >= 15 else 18
     for rec in pullbacks:
         if meta["pullback_flow"] >= pb_quota or len(pool) >= max_candidates:
             break
         item = rec[4]
-        if item["code"] not in seen:
+        if item["code"] not in seen and item["code"] in liq_cache and is_liq_ok(item):
             seen.add(item["code"])
-            pool.append(item)
+            item_clean = {k: v for k, v in item.items() if k != "localLiq"}
+            pool.append(item_clean)
             meta["pullback_flow"] += 1
 
-    # 3) 1단계 가설 리포트 통과 후보 (사전 유동성 필터 적용)
-    for c in (report.get("matchedCandidates") or []):
+    for item in hyp_items:
         if len(pool) >= max_candidates:
             break
-        code = str(c.get("code") or "").strip().zfill(6)
-        if not code.isdigit() or code in seen or is_excluded_or_flat(c, code):
-            continue
-        fi = flow_map.get(code)
-        est_liq = estimate_candidate_liquidity(c, fi)
-        if est_liq is not None and est_liq < PRE_MIN_VALUE_KRW:
-            continue
-        seen.add(code)
-        pool.append({
-            "code": code,
-            "name": str(c.get("name") or ""),
-            "market": str(c.get("market") or ""),
-            "pctFromLow": to_num(c.get("pctFromLow"), 0.0),
-            "poolSource": "hypothesis",
-        })
-        meta["hypothesis"] += 1
+        if item["code"] not in seen and item["code"] in liq_cache and is_liq_ok(item):
+            seen.add(item["code"])
+            item_clean = {k: v for k, v in item.items() if k != "localLiq"}
+            pool.append(item_clean)
+            meta["hypothesis"] += 1
 
-    # 4) 슬롯이 남으면 low52 나머지 유동성 통과 종목으로 보충
     if len(pool) < max_candidates:
-        low52_rest.sort(key=lambda x: x[:5], reverse=True)
         for rec in low52_rest:
             if len(pool) >= max_candidates:
                 break
             item = rec[5]
-            if item["code"] not in seen:
+            if item["code"] not in seen and item["code"] in liq_cache and is_liq_ok(item):
                 seen.add(item["code"])
-                pool.append(item)
+                item_clean = {k: v for k, v in item.items() if k != "localLiq"}
+                pool.append(item_clean)
                 meta["low52_rest"] += 1
 
-    return pool, meta
+    precheck_stats = {"checked": len(to_check), "droppedLowLiq": precheck_dropped, "selected": len(pool)}
+    return pool, meta, precheck_stats
 
 
-def fetch_index_series(symbol="KOSPI", count=70):
+def fetch_index_series(symbol="KOSPI", count=90):
     url = f"https://fchart.stock.naver.com/sise.nhn?symbol={symbol}&timeframe=day&count={count}&requestType=0"
     xml_text, _ = fetch_text(url, referer="https://finance.naver.com/", encoding="utf-8")
     series = []
@@ -427,9 +524,9 @@ def fetch_index_series(symbol="KOSPI", count=70):
 
 
 def build_market_context():
-    kospi = fetch_index_series("KOSPI", count=70)
+    kospi = fetch_index_series("KOSPI", count=90)
     time.sleep(REQUEST_DELAY_SEC)
-    kosdaq = fetch_index_series("KOSDAQ", count=70)
+    kosdaq = fetch_index_series("KOSDAQ", count=90)
 
     def summarize_idx(series):
         if len(series) < 20:
@@ -463,11 +560,35 @@ def build_market_context():
         "KOSPI": ks_sum,
         "KOSDAQ": kq_sum,
         "series": {"KOSPI": kospi[-60:], "KOSDAQ": kosdaq[-60:]},
+        "fullSeries": {"KOSPI": kospi, "KOSDAQ": kosdaq},
         "byDate": {
             "KOSPI": {x["date"]: x for x in kospi},
             "KOSDAQ": {x["date"]: x for x in kosdaq},
         },
     }
+
+
+def aligned_index_ret(idx_series, start_date, end_date):
+    """종목의 실제 수급 날짜 구간(start_date~end_date)에 맞춘 지수 수익률(%) 계산"""
+    if not idx_series:
+        return None
+    end_c = None
+    start_c = None
+    for row in idx_series:
+        d = row["date"]
+        if d <= end_date:
+            end_c = row["close"]
+        if d <= start_date:
+            start_c = row["close"]
+    if start_c is None or end_c is None or start_c <= 0:
+        return None
+    return ((end_c - start_c) / start_c) * 100.0
+
+
+def count_lag_trading_days(idx_series, stock_latest_date):
+    if not idx_series or not stock_latest_date:
+        return 0
+    return sum(1 for r in idx_series if r["date"] > stock_latest_date)
 
 
 def fetch_stock_daily_flows_mobile(code, target_days, now_kst):
@@ -689,8 +810,9 @@ def check_financial_and_disclosure_safety(code, now_kst):
 
     time.sleep(REQUEST_DELAY_SEC)
 
-    cutoff = now_kst.date() - timedelta(days=DISCLOSURE_LOOKBACK_DAYS)
-    disc_data, _ = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/disclosure?pageSize=15&page=1", referer=ref)
+    hard_cutoff = now_kst.date() - timedelta(days=DISCLOSURE_LOOKBACK_DAYS)
+    warn_cutoff = now_kst.date() - timedelta(days=OVERHANG_WARN_DAYS)
+    disc_data, _ = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/disclosure?pageSize=40&page=1", referer=ref)
     notices = []
     if isinstance(disc_data, list):
         raw_list = disc_data
@@ -720,17 +842,29 @@ def check_financial_and_disclosure_safety(code, now_kst):
                 if d_dot and tds[0]:
                     notices.append({"date": d_dot, "title": tds[0]})
 
-    for item in notices[:15]:
+    seen_overhang = set()
+    overhang_pen_added = False
+    for item in notices[:40]:
         try:
             nd = datetime.strptime(item["date"], "%Y.%m.%d").date()
         except ValueError:
             continue
-        if nd < cutoff:
+        if nd < warn_cutoff:
             continue
-        for kw in DANGER_DISCLOSURE_KEYWORDS:
-            if kw in item["title"]:
-                hard_reasons.append(f"최근공시:{kw}({item['date'][5:]})")
-                break
+        if nd >= hard_cutoff:
+            for kw in DANGER_DISCLOSURE_KEYWORDS:
+                if kw in item["title"]:
+                    hard_reasons.append(f"최근공시:{kw}({item['date'][5:]})")
+                    break
+        else:
+            for kw in OVERHANG_KEYWORDS:
+                if kw in item["title"] and kw not in seen_overhang:
+                    seen_overhang.add(kw)
+                    soft_warnings.append(f"오버행주의:{kw}({item['date'][5:]})")
+                    if not overhang_pen_added:
+                        penalty += 10.0
+                        overhang_pen_added = True
+                    break
         if len(hard_reasons) >= 3:
             break
 
@@ -751,6 +885,21 @@ def is_real_buy_day(net_qty, net_val, volume):
     if net_qty <= 0 or volume <= 0:
         return False
     return (net_val >= MIN_REAL_BUY_KRW) or ((net_qty / volume) >= MIN_REAL_BUY_VOL_RATIO)
+
+
+def detect_rebalance_spikes(rows, avg_val_20d):
+    """선물·옵션 만기일·지수 리밸런싱 등 외인/기관 대규모 반대매매 스파이크 일자 탐지"""
+    if avg_val_20d <= 0:
+        return []
+    spikes = []
+    for r in rows:
+        fv = r["foreignValue"]
+        iv = r["instValue"]
+        opp_cross = (fv * iv < 0) and (abs(fv) >= avg_val_20d * 0.75) and (abs(iv) >= avg_val_20d * 0.75)
+        huge_gap = abs(fv - iv) >= avg_val_20d * 2.5
+        if opp_cross or huge_gap:
+            spikes.append(r["date"])
+    return spikes
 
 
 def summarize_window(window_rows):
@@ -834,8 +983,8 @@ def build_leader_seed_list(high52_bt, high52_sig, low52, exclude_codes):
     pool = {}
 
     def add_item(raw, source_tag, priority):
-        code = str(raw.get("code") or "").strip().zfill(6)
-        if not code.isdigit() or code in exclude_codes or is_excluded_or_flat(raw, code):
+        code = norm_code(raw.get("code"))
+        if not code or code in exclude_codes or is_excluded_or_flat(raw, code):
             return
         sp = [to_num(x, 0.0) for x in (raw.get("sparkline") or []) if to_num(x, 0.0) > 0]
         ret20 = ((sp[-1] - sp[0]) / sp[0] * 100.0) if len(sp) >= 5 and sp[0] > 0 else to_num(raw.get("ret5d"), 0.0)
@@ -1096,13 +1245,26 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
     mkt_str = str(cand.get("market") or "")
     idx_key = "KOSDAQ" if ("닥" in mkt_str or "KOSDAQ" in mkt_str.upper()) else "KOSPI"
     idx_by_date = market_ctx["byDate"].get(idx_key) or {}
+    idx_series = market_ctx["fullSeries"].get(idx_key) or []
     idx_sum = market_ctx.get(idx_key) or {}
 
     latest = chron[-1]
+    flow_latest_date = latest["date"]
+    flow_lag_td = count_lag_trading_days(idx_series, flow_latest_date)
+
     ret5d = round(((latest["close"] - chron[-6]["close"]) / chron[-6]["close"]) * 100.0, 2) if len(chron) >= 6 and chron[-6]["close"] > 0 else 0.0
     ret20d = round(((latest["close"] - recent20[0]["close"]) / recent20[0]["close"]) * 100.0, 2) if recent20[0]["close"] > 0 else 0.0
-    rs5d = round(ret5d - to_num(idx_sum.get("ret5d"), 0.0), 2)
-    rs20d = round(ret20d - to_num(idx_sum.get("ret20d"), 0.0), 2)
+
+    # 지수 수익률을 종목 수급의 실제 날짜(flow_latest_date)에 맞춰 계산 (1거래일 시차 왜곡 제거)
+    idx_ret5d = aligned_index_ret(idx_series, chron[-6]["date"], flow_latest_date) if len(chron) >= 6 else None
+    idx_ret20d = aligned_index_ret(idx_series, recent20[0]["date"], flow_latest_date)
+    if idx_ret5d is None:
+        idx_ret5d = to_num(idx_sum.get("ret5d"), 0.0)
+    if idx_ret20d is None:
+        idx_ret20d = to_num(idx_sum.get("ret20d"), 0.0)
+
+    rs5d = round(ret5d - idx_ret5d, 2)
+    rs20d = round(ret20d - idx_ret20d, 2)
 
     down_days_10 = 0
     down_day_buy_hits = 0
@@ -1112,6 +1274,8 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
             down_days_10 += 1
             if (r["foreignValue"] + r["instValue"]) >= MIN_REAL_BUY_KRW:
                 down_day_buy_hits += 1
+
+    rebalance_spikes = detect_rebalance_spikes(recent10, avg_val_20d)
 
     low_idx = min(range(len(chron)), key=lambda i: chron[i]["close"])
     if low_idx >= 5 and (len(chron) - 1 - low_idx) >= 3:
@@ -1187,6 +1351,10 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
         "poolSource": cand.get("poolSource", "hypothesis"),
         "indexKey": idx_key,
         "price": latest["close"],
+        "flowLatestDate": flow_latest_date,
+        "flowLagTradingDays": flow_lag_td,
+        "rebalanceSpikeDates": rebalance_spikes,
+        "rebalanceFlag": bool(rebalance_spikes),
         "changePct": latest["changePct"],
         "ret5d": ret5d,
         "ret20d": ret20d,
@@ -1236,7 +1404,7 @@ def main():
     low52 = load_json(LOW52_SIGNALS_PATH, {})
     high52_bt = load_json(HIGH52_BACKTEST_PATH, {})
     high52_sig = load_json(HIGH52_SIGNALS_PATH, {})
-    flow_map = load_latest_flow_map()
+    flow_map, latest_flow_updated_at, latest_flow_raw_count, latest_flow_path = load_latest_flow_map()
 
     market_ctx = build_market_context()
     weights, tuning_status = load_closed_loop_weights()
@@ -1248,7 +1416,7 @@ def main():
     active_rules = [r for r in raw_active if r.get("direction", "higher") == "higher"]
     ignored_lower_rules = len(raw_active) - len(active_rules)
 
-    candidates, pool_meta = build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES)
+    candidates, pool_meta, precheck_stats = build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES)
     source_mode = "latest_flow_joined_hybrid" if flow_map else "hybrid_low52_and_report"
 
     if not candidates:
@@ -1302,10 +1470,17 @@ def main():
         reverse=True,
     )
 
+    flow_max_date = max((p.get("flowLatestDate") or "" for p in picks), default="")
     payload = {
         "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
         "sourceMode": source_mode,
+        "latestFlowSource": latest_flow_path,
+        "latestFlowUpdatedAt": latest_flow_updated_at,
+        "latestFlowRawCount": latest_flow_raw_count,
         "latestFlowCount": len(flow_map),
+        "flowAlignedMaxDate": flow_max_date,
+        "indexLatestDate": market_ctx["KOSPI"].get("latestDate", ""),
+        "precheck": precheck_stats,
         "poolMeta": pool_meta,
         "signalGrade": report.get("signalGrade", "UNKNOWN"),
         "tuningStatus": tuning_status,
@@ -1327,6 +1502,7 @@ def main():
             "minRealBuyMan": round(MIN_REAL_BUY_KRW / 1e4, 0),
             "minRealBuyVolRatioPct": round(MIN_REAL_BUY_VOL_RATIO * 100.0, 1),
             "disclosureLookbackDays": DISCLOSURE_LOOKBACK_DAYS,
+            "overhangWarnDays": OVERHANG_WARN_DAYS,
             "ignoredLowerRules": ignored_lower_rules,
         },
         "validatedRulesUsed": [
@@ -1354,8 +1530,8 @@ def main():
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
     print(
-        f"[OK] {OUT_PATH} saved | regime={market_ctx['regime']} | flowMap={len(flow_map)} | pool={pool_meta} | "
-        f"rules={len(active_rules)}(ignored_lower={ignored_lower_rules}) | "
+        f"[OK] {OUT_PATH} saved | regime={market_ctx['regime']} | flowMap={len(flow_map)}/{latest_flow_raw_count} | "
+        f"precheck={precheck_stats} | pool={pool_meta} | flowDate={flow_max_date} | idxDate={payload['indexLatestDate']} | "
         f"launchBench={launch_benchmark['verdict']}(AUC={launch_benchmark['looAuc']}, "
         f"qual={len(qualified_leaders)}/{len(leader_seeds)}) | "
         f"passed={len(picks)}/{len(candidates)}, dropped={drop_counts}, minefields={MINEFIELD_REASONS}"
