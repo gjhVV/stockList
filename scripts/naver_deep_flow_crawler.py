@@ -27,8 +27,8 @@ REQUEST_DELAY_SEC = 0.12
 REQUEST_TIMEOUT_SEC = 10
 
 MIN_AVG_VALUE_20D_KRW = 500_000_000   # 최종 20일 평균 거래대금 최소 5억 원
-PRE_MIN_VALUE_KRW = 500_000_000       # 사전 fchart 거래대금 컷오프도 5억으로 일치시켜 슬롯 낭비 차단
-MIN_REAL_BUY_KRW = 20_000_000         # 먼지 수급 제외: 일 순매수 2,000만 원 이상
+PRE_MIN_VALUE_KRW = 500_000_000       # 사전 fchart 거래대금 컷오프 5억 원
+MIN_REAL_BUY_KRW = 20_000_000         # 일 순매수 2,000만 원 이상
 MIN_REAL_BUY_VOL_RATIO = 0.01         # 또는 당일 거래량 1% 이상
 DISCLOSURE_LOOKBACK_DAYS = 30         # 최근 30일 위험공시 → hardDrop
 OVERHANG_WARN_DAYS = 180              # 31~180일 오버행 공시 → softWarning(CAUTION)
@@ -63,6 +63,11 @@ DANGER_DISCLOSURE_KEYWORDS = (
     "회생절차",
     "매매거래정지",
     "관리종목지정",
+    "공개매수",
+    "주식교환",
+    "간이주식교환",
+    "상장폐지",
+    "정리매매",
 )
 OVERHANG_KEYWORDS = ("유상증자", "전환사채", "신주인수권부사채", "교환사채", "감자결정", "자본감소")
 
@@ -76,6 +81,7 @@ HEADERS = {
 
 FETCH_STATS = {"mobile_api": 0, "pc_html": 0, "failed": 0, "first_err": ""}
 MINEFIELD_REASONS = {}
+EVENT_PINNED_COUNT = 0
 
 
 def to_num(val, default=0.0):
@@ -147,7 +153,6 @@ def load_json(path, default):
 
 
 def load_latest_flow_map():
-    """저장소의 latest_flow.json 전종목 수급을 일관된 5거래일(foreign5d/inst5d) 기준으로 로드"""
     for path in LATEST_FLOW_PATHS:
         data = load_json(path, None)
         if not data:
@@ -181,7 +186,6 @@ def load_latest_flow_map():
             else:
                 est_val = None
 
-            # streak 누적치(foreignNet/instNet)와 혼용하지 않고 고정 5거래일(foreign5d/inst5d) 우선 사용
             raw_f5 = r.get("foreign5d")
             raw_i5 = r.get("inst5d")
             raw_p5 = r.get("indiv5d")
@@ -219,8 +223,6 @@ def load_latest_flow_map():
                 "foreignStreak": f_streak,
                 "instStreak": i_streak,
                 "indivStreak": p_streak,
-                "foreignNetStreakSum": to_num(r.get("foreignNet"), 0.0),
-                "instNetStreakSum": to_num(r.get("instNet"), 0.0),
                 "ret1m": ret1m,
                 "sparkline": sp,
                 "raw": r,
@@ -252,7 +254,6 @@ def fetch_json_api(url, referer="https://m.stock.naver.com/"):
 
 
 def fetch_avg_val_20d_fchart(code):
-    """사전 유동성 필터용 경량 fchart 20일 평균 거래대금(원) 조회"""
     url = f"https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count=25&requestType=0"
     xml_text, _ = fetch_text(url, referer="https://finance.naver.com/", encoding="utf-8")
     if not xml_text:
@@ -282,7 +283,7 @@ def is_excluded_or_flat(raw, code_override=""):
         return True
     name = str(raw.get("name") or raw.get("stockName") or "")
     code = norm_code(code_override or raw.get("code") or raw.get("itemCode"))
-    if any(k in name for k in ("스팩", "SPAC", "기업인수", "리츠", "REIT", "거래정지", "매매정지")):
+    if any(k in name for k in ("스팩", "SPAC", "기업인수", "리츠", "REIT", "인프라", "거래정지", "매매정지")):
         return True
     if ETF_PREFIX_RE.search(name):
         return True
@@ -292,6 +293,21 @@ def is_excluded_or_flat(raw, code_override=""):
     if len(sp) >= 5 and min(sp) == max(sp):
         return True
     return False
+
+
+def is_event_pinned_series(rows):
+    """공개매수·주식교환 등으로 최근 15거래일 종가 변동폭이 극단적으로 고정된 패턴 감지"""
+    if len(rows) < 15:
+        return False
+    closes = [float(r["close"]) for r in rows[-15:] if r.get("close", 0) > 0]
+    if len(closes) < 15:
+        return False
+    min_c, max_c = min(closes), max(closes)
+    if min_c <= 0:
+        return False
+    band_pct = ((max_c - min_c) / min_c) * 100.0
+    distinct_ratio = len({round(c, 1) for c in closes}) / len(closes)
+    return band_pct <= 2.2 and distinct_ratio <= 0.6
 
 
 def estimate_candidate_liquidity(raw, flow_info):
@@ -311,13 +327,6 @@ def estimate_candidate_liquidity(raw, flow_info):
 
 
 def build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES):
-    """
-    40슬롯 하이브리드 풀 + fchart 사전 유동성 검증(≥5억)으로 저유동 슬롯 낭비 차단:
-    1) low52 저점권(<=35%) ∩ latest_flow 5일 순매수/연속매수 (최대 22)
-    2) latest_flow 눌림목(-20%~+5%) ∩ foreign5d/inst5d 매집주 (최대 10, 부족 시 18)
-    3) 1단계 가설 리포트 통과 후보
-    4) 슬롯 잔여 시 low52 나머지 후보
-    """
     low52_live = []
     low52_rest = []
     for c in (low52.get("candidates") or []):
@@ -411,7 +420,6 @@ def build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES)
             "localLiq": estimate_candidate_liquidity(c, fi),
         })
 
-    # 사전 유동성 검증할 중복 제거 shortlist 구성 (fchart 병렬 조회)
     to_check = []
     check_seen = set()
     for bucket, limit in (
@@ -464,8 +472,7 @@ def build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES)
         item = rec[5]
         if item["code"] not in seen and item["code"] in liq_cache and is_liq_ok(item):
             seen.add(item["code"])
-            item_clean = {k: v for k, v in item.items() if k != "localLiq"}
-            pool.append(item_clean)
+            pool.append({k: v for k, v in item.items() if k != "localLiq"})
             meta["low52_live_flow"] += 1
 
     pb_quota = 10 if meta["low52_live_flow"] >= 15 else 18
@@ -475,8 +482,7 @@ def build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES)
         item = rec[4]
         if item["code"] not in seen and item["code"] in liq_cache and is_liq_ok(item):
             seen.add(item["code"])
-            item_clean = {k: v for k, v in item.items() if k != "localLiq"}
-            pool.append(item_clean)
+            pool.append({k: v for k, v in item.items() if k != "localLiq"})
             meta["pullback_flow"] += 1
 
     for item in hyp_items:
@@ -484,8 +490,7 @@ def build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES)
             break
         if item["code"] not in seen and item["code"] in liq_cache and is_liq_ok(item):
             seen.add(item["code"])
-            item_clean = {k: v for k, v in item.items() if k != "localLiq"}
-            pool.append(item_clean)
+            pool.append({k: v for k, v in item.items() if k != "localLiq"})
             meta["hypothesis"] += 1
 
     if len(pool) < max_candidates:
@@ -495,8 +500,7 @@ def build_candidate_pool(report, low52, flow_map, max_candidates=MAX_CANDIDATES)
             item = rec[5]
             if item["code"] not in seen and item["code"] in liq_cache and is_liq_ok(item):
                 seen.add(item["code"])
-                item_clean = {k: v for k, v in item.items() if k != "localLiq"}
-                pool.append(item_clean)
+                pool.append({k: v for k, v in item.items() if k != "localLiq"})
                 meta["low52_rest"] += 1
 
     precheck_stats = {"checked": len(to_check), "droppedLowLiq": precheck_dropped, "selected": len(pool)}
@@ -569,7 +573,6 @@ def build_market_context():
 
 
 def aligned_index_ret(idx_series, start_date, end_date):
-    """종목의 실제 수급 날짜 구간(start_date~end_date)에 맞춘 지수 수익률(%) 계산"""
     if not idx_series:
         return None
     end_c = None
@@ -888,7 +891,6 @@ def is_real_buy_day(net_qty, net_val, volume):
 
 
 def detect_rebalance_spikes(rows, avg_val_20d):
-    """선물·옵션 만기일·지수 리밸런싱 등 외인/기관 대규모 반대매매 스파이크 일자 탐지"""
     if avg_val_20d <= 0:
         return []
     spikes = []
@@ -1221,12 +1223,14 @@ def load_closed_loop_weights():
 
 
 def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
+    global EVENT_PINNED_COUNT
     if len(chron) < 15:
         return None, "insufficient_days"
 
     recent5 = chron[-5:]
     recent10 = chron[-10:]
     recent20 = chron[-20:]
+    win60 = chron[-60:]
 
     zero_vol_5 = sum(1 for r in recent5 if r["volume"] <= 0)
     if recent5[-1]["volume"] <= 0 or zero_vol_5 >= 2:
@@ -1237,6 +1241,12 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
     if avg_val_20d < MIN_AVG_VALUE_20D_KRW:
         return None, "low_liquidity"
     vol_surge_ratio = round(avg_val_5d / avg_val_20d, 2) if avg_val_20d > 0 else 1.0
+
+    event_pinned = is_event_pinned_series(chron)
+    if event_pinned:
+        EVENT_PINNED_COUNT += 1
+        MINEFIELD_REASONS["이벤트가격고정"] = MINEFIELD_REASONS.get("이벤트가격고정", 0) + 1
+        return None, "minefield_drop"
 
     safety = check_financial_and_disclosure_safety(cand["code"], now_kst)
     if safety["hardDrop"]:
@@ -1255,7 +1265,6 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
     ret5d = round(((latest["close"] - chron[-6]["close"]) / chron[-6]["close"]) * 100.0, 2) if len(chron) >= 6 and chron[-6]["close"] > 0 else 0.0
     ret20d = round(((latest["close"] - recent20[0]["close"]) / recent20[0]["close"]) * 100.0, 2) if recent20[0]["close"] > 0 else 0.0
 
-    # 지수 수익률을 종목 수급의 실제 날짜(flow_latest_date)에 맞춰 계산 (1거래일 시차 왜곡 제거)
     idx_ret5d = aligned_index_ret(idx_series, chron[-6]["date"], flow_latest_date) if len(chron) >= 6 else None
     idx_ret20d = aligned_index_ret(idx_series, recent20[0]["date"], flow_latest_date)
     if idx_ret5d is None:
@@ -1277,10 +1286,14 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
 
     rebalance_spikes = detect_rebalance_spikes(recent10, avg_val_20d)
 
-    low_idx = min(range(len(chron)), key=lambda i: chron[i]["close"])
-    if low_idx >= 5 and (len(chron) - 1 - low_idx) >= 3:
-        pre_slice = chron[low_idx - 5:low_idx]
-        post_slice = chron[low_idx + 1:min(len(chron), low_idx + 7)]
+    low_idx_60 = min(range(len(win60)), key=lambda i: win60[i]["close"])
+    low_60d = win60[low_idx_60]["close"]
+    low_60d_date = win60[low_idx_60]["date"]
+    pct_from_low60 = round(((latest["close"] - low_60d) / low_60d) * 100.0, 2) if low_60d > 0 else 0.0
+
+    if low_idx_60 >= 5 and (len(win60) - 1 - low_idx_60) >= 3:
+        pre_slice = win60[low_idx_60 - 5:low_idx_60]
+        post_slice = win60[low_idx_60 + 1:min(len(win60), low_idx_60 + 7)]
         window_type = "low_turn"
     else:
         pre_slice = chron[-10:-5]
@@ -1306,9 +1319,6 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
         "deltaInstRate": round(post_stat["instRate"] - pre_stat["instRate"], 2),
         "deltaDualIntensity": round(post_stat["dualIntensity"] - pre_stat["dualIntensity"], 2),
     }
-
-    low_60d = chron[low_idx]["close"]
-    pct_from_low60 = round(((latest["close"] - low_60d) / low_60d) * 100.0, 2) if low_60d > 0 else 0.0
 
     matched_rules = []
     w_sum = 0.0
@@ -1338,9 +1348,19 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
     divergence = ret5d < 0 and (rec5_stat["foreignValEok"] + rec5_stat["instValEok"]) > 0
     div_bonus = 6.0 if divergence else 0.0
     chase_penalty = max(0.0, (ret5d - 20.0) * 0.8) + max(0.0, (pct_from_low60 - 25.0) * 0.4)
+    flow_dump_penalty = 0.0
+    if rec5_stat["dualIntensity"] < -5.0:
+        flow_dump_penalty += min(15.0, abs(rec5_stat["dualIntensity"] + 5.0) * 0.8)
+    if ret5d <= -12.0 and (rec5_stat["foreignValEok"] + rec5_stat["instValEok"]) < 0:
+        flow_dump_penalty += 8.0
 
     deep_score = round(
-        clamp(rule_part + flow_part + rs_part + vol_part + down_part + div_bonus - chase_penalty - safety["penalty"], 0.0, 100.0),
+        clamp(
+            rule_part + flow_part + rs_part + vol_part + down_part + div_bonus
+            - chase_penalty - flow_dump_penalty - safety["penalty"],
+            0.0,
+            100.0,
+        ),
         1,
     )
 
@@ -1355,6 +1375,7 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
         "flowLagTradingDays": flow_lag_td,
         "rebalanceSpikeDates": rebalance_spikes,
         "rebalanceFlag": bool(rebalance_spikes),
+        "eventPinned": event_pinned,
         "changePct": latest["changePct"],
         "ret5d": ret5d,
         "ret20d": ret20d,
@@ -1365,7 +1386,7 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
         "pctFromLow": cand.get("pctFromLow"),
         "pctFromLow60d": pct_from_low60,
         "low60dPrice": low_60d,
-        "low60dDate": chron[low_idx]["date"],
+        "low60dDate": low_60d_date,
         "windowType": window_type,
         "avgTradingValue20dEok": round(avg_val_20d / 1e8, 1),
         "volSurgeRatio": vol_surge_ratio,
@@ -1381,6 +1402,7 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
         "launchProfile": launch_profile,
         "safety": safety,
         "isDivergence": divergence,
+        "flowDumpPenalty": round(flow_dump_penalty, 1),
         "passCount": len(matched_rules),
         "ruleCount": len(active_rules),
         "matchedActiveRules": matched_rules,
@@ -1480,6 +1502,7 @@ def main():
         "latestFlowCount": len(flow_map),
         "flowAlignedMaxDate": flow_max_date,
         "indexLatestDate": market_ctx["KOSPI"].get("latestDate", ""),
+        "eventPinnedDroppedCount": EVENT_PINNED_COUNT,
         "precheck": precheck_stats,
         "poolMeta": pool_meta,
         "signalGrade": report.get("signalGrade", "UNKNOWN"),
@@ -1531,7 +1554,8 @@ def main():
 
     print(
         f"[OK] {OUT_PATH} saved | regime={market_ctx['regime']} | flowMap={len(flow_map)}/{latest_flow_raw_count} | "
-        f"precheck={precheck_stats} | pool={pool_meta} | flowDate={flow_max_date} | idxDate={payload['indexLatestDate']} | "
+        f"precheck={precheck_stats} | pool={pool_meta} | eventPinnedDrop={EVENT_PINNED_COUNT} | "
+        f"flowDate={flow_max_date} | idxDate={payload['indexLatestDate']} | "
         f"launchBench={launch_benchmark['verdict']}(AUC={launch_benchmark['looAuc']}, "
         f"qual={len(qualified_leaders)}/{len(leader_seeds)}) | "
         f"passed={len(picks)}/{len(candidates)}, dropped={drop_counts}, minefields={MINEFIELD_REASONS}"
