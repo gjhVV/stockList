@@ -17,18 +17,28 @@ KST = timezone(timedelta(hours=9))
 FCHART_COUNT = 200
 LOOKBACK_52W = 120
 SPARK_LEN = 60
+MAX_DAYS_FROM_T0 = 45
 MIN_CAND_AVG_VAL_20D_KRW = 200_000_000
 FCHART_ROW_RE = re.compile(r'data="(\d{8})\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|([^"]+)"')
 
 FEATURES = [
-    ("pre60_avg_range_pct", "60일 평균 변동폭(%)", 1.0),
-    ("pre20_avg_range_pct", "20일 평균 변동폭(%)", 1.1),
-    ("pre20_vol_ratio_vs60", "거래량 비율(20/60일)", 1.2),
-    ("pre10_vol_ratio_vs60", "거래량 비율(10/60일)", 1.1),
-    ("pre10_ret_pct", "최근 10일 등락률(%)", 0.9),
-    ("pre20_ret_pct", "최근 20일 등락률(%)", 0.8),
-    ("pre60_rs_pct", "60일 상대강도(%)", 1.15),
+    ("pre60_avg_range_pct", "60일 변동폭", 1.0),
+    ("pre20_avg_range_pct", "20일 변동폭", 1.1),
+    ("pre20_vol_ratio_vs60", "거래량 20/60", 1.25),
+    ("pre10_vol_ratio_vs60", "거래량 10/60", 1.15),
+    ("pre10_ret_pct", "10일 등락", 0.9),
+    ("pre20_ret_pct", "20일 등락", 0.8),
+    ("pre60_rs_pct", "60일 상대강도", 1.2),
 ]
+
+
+def normalize_market(mkt):
+    s = str(mkt or "KOSPI").strip().upper()
+    if s in ("코스피", "KOSPI", "KS", "STK"):
+        return "KOSPI"
+    if s in ("코스닥", "KOSDAQ", "KQ", "KSQ"):
+        return "KOSDAQ"
+    return s or "KOSPI"
 
 
 def load_json(path, default):
@@ -73,12 +83,12 @@ def build_index_map(index_series):
             c = r.get("c")
             if d and c:
                 m[d] = float(c)
-        out[mkt.upper()] = m
+        out[normalize_market(mkt)] = m
     return out
 
 
 def calc_rs_pct(rows, end_idx, idx_map, market):
-    m = idx_map.get((market or "KOSPI").upper()) or {}
+    m = idx_map.get(normalize_market(market)) or {}
     if not m or end_idx < 60:
         return 0.0
     d_now = rows[end_idx]["d"]
@@ -93,7 +103,6 @@ def calc_rs_pct(rows, end_idx, idx_map, market):
     idx_now = m.get(d_now)
     idx_prev = m.get(d_prev)
     if not idx_now or not idx_prev:
-        # 가장 가까운 날짜 매칭
         prev_dates = [d for d in dates if d <= d_now]
         if len(prev_dates) > 60:
             idx_now = m[prev_dates[-1]]
@@ -129,8 +138,6 @@ def calc_window_features(rows, end_idx, idx_map=None, market="KOSPI"):
     if c_end <= 0 or c_10 <= 0 or c_20 <= 0:
         return None
 
-    rs_pct = calc_rs_pct(rows, end_idx, idx_map or {}, market)
-
     return {
         "pre60_avg_range_pct": round(avg_range_pct(s60), 3),
         "pre20_avg_range_pct": round(avg_range_pct(s20), 3),
@@ -138,7 +145,7 @@ def calc_window_features(rows, end_idx, idx_map=None, market="KOSPI"):
         "pre10_vol_ratio_vs60": round(v10 / v60, 3),
         "pre10_ret_pct": round((c_end - c_10) / c_10 * 100.0, 2),
         "pre20_ret_pct": round((c_end - c_20) / c_20 * 100.0, 2),
-        "pre60_rs_pct": rs_pct,
+        "pre60_rs_pct": calc_rs_pct(rows, end_idx, idx_map or {}, market),
     }
 
 
@@ -180,11 +187,11 @@ def collect_candidates():
                 cands[code] = {
                     "code": code,
                     "name": r.get("name") or code,
-                    "market": r.get("market") or "KOSPI",
+                    "market": normalize_market(r.get("market")),
                     "source": "watchlist",
                     "t0Date": r.get("t0Date") or "",
                     "pctFromT0": r.get("pctFromT0"),
-                    "watchlistStatus": r.get("status") or ("SIGNAL" if key == "signals" else "WATCHING"),
+                    "watchlistStatus": str(r.get("status") or ("SIGNAL" if key == "signals" else "WATCHING")).upper(),
                     "adoptsMatched": r.get("adoptsMatched") or "",
                 }
 
@@ -198,7 +205,7 @@ def collect_candidates():
                 cands[code] = {
                     "code": code,
                     "name": r.get("name") or r.get("stockName") or code,
-                    "market": r.get("market") or "KOSPI",
+                    "market": normalize_market(r.get("market")),
                     "source": "low52_sig",
                     "t0Date": r.get("t0Date") or "",
                     "pctFromT0": r.get("pctFromT0"),
@@ -214,7 +221,7 @@ def similarity_score(vec, center, scale):
     details = []
     for key, label, w in FEATURES:
         d = abs(vec[key] - center[key]) / max(scale[key], 1e-6)
-        item_sim = math.exp(-0.55 * d) * 100.0
+        item_sim = math.exp(-1.15 * d) * 100.0
         num += item_sim * w
         den += w
         details.append({
@@ -228,14 +235,37 @@ def similarity_score(vec, center, scale):
     return round(num / den, 1), details
 
 
+def calc_rebound_metrics(rows, t0_idx):
+    curr_close = rows[-1]["c"]
+    ma20 = mean_safe([r["c"] for r in rows[-20:]])
+    ma20_reclaim_pct = round((curr_close - ma20) / ma20 * 100.0, 2) if ma20 > 0 else 0.0
+
+    pre_seg = rows[max(0, t0_idx - 19):t0_idx + 1]
+    post_seg = rows[t0_idx + 1:] if t0_idx + 1 < len(rows) else rows[-3:]
+    pre_vol = max(1.0, mean_safe([r["v"] for r in pre_seg]))
+    post_vol = mean_safe([r["v"] for r in post_seg])
+    vol_rebound_ratio = round(post_vol / pre_vol, 2)
+
+    score = 50.0
+    if ma20_reclaim_pct >= 0:
+        score += min(25.0, ma20_reclaim_pct * 2.5)
+    else:
+        score += max(-20.0, ma20_reclaim_pct * 1.5)
+
+    if vol_rebound_ratio >= 1.2:
+        score += min(25.0, (vol_rebound_ratio - 1.0) * 18.0)
+    else:
+        score += max(-15.0, (vol_rebound_ratio - 1.0) * 15.0)
+
+    return round(max(0.0, min(100.0, score)), 1), vol_rebound_ratio, ma20_reclaim_pct
+
+
 def days_age_factor(days_from_t0):
-    """T0 경과일이 너무 길거나 0일 직후일 때 과신 방지용 완만한 보정 (0.88~1.03)"""
-    if 3 <= days_from_t0 <= 35:
+    if 2 <= days_from_t0 <= 30:
         return 1.03
-    if days_from_t0 <= 60:
-        return 1.0
-    excess = days_from_t0 - 60
-    return max(0.88, 1.0 - excess * 0.002)
+    if days_from_t0 <= 45:
+        return 0.96
+    return 0.80
 
 
 def main():
@@ -253,7 +283,7 @@ def main():
             continue
         rows = st.get("rows") or []
         t0_pos = int(st.get("t0Pos", 65))
-        mkt = st.get("market") or "KOSPI"
+        mkt = normalize_market(st.get("market"))
         feats = calc_window_features(rows, t0_pos, idx_map=idx_map, market=mkt)
         if feats:
             success_profiles.append({
@@ -274,14 +304,15 @@ def main():
     for key, _, _ in FEATURES:
         vals = [p["feats"][key] for p in success_profiles]
         center[key] = median(vals)
-        scale[key] = iqr(vals) * 1.1
+        scale[key] = iqr(vals) * 1.05
 
     candidates = collect_candidates()
     results = []
     dropped_low_liq = 0
+    dropped_stale_t0 = 0
 
     def process_cand(cand):
-        nonlocal dropped_low_liq
+        nonlocal dropped_low_liq, dropped_stale_t0
         rows = fetch_ohlcv(cand["code"])
         if len(rows) < 70:
             return None
@@ -294,14 +325,21 @@ def main():
 
         w_start = max(0, len(rows) - LOOKBACK_52W)
         t0_idx = min(range(w_start, len(rows)), key=lambda i: rows[i]["c"])
-        eval_idx = len(rows) - 1
-        feats = calc_window_features(rows, eval_idx, idx_map=idx_map, market=cand["market"])
+        days_from_t0 = len(rows) - 1 - t0_idx
+        if days_from_t0 > MAX_DAYS_FROM_T0:
+            dropped_stale_t0 += 1
+            return None
+
+        feats = calc_window_features(rows, len(rows) - 1, idx_map=idx_map, market=cand["market"])
         if not feats:
             return None
 
         raw_score, details = similarity_score(feats, center, scale)
-        days_from_t0 = len(rows) - 1 - t0_idx
-        adj_score = round(min(99.9, raw_score * days_age_factor(days_from_t0)), 1)
+        sim_score = round(min(99.9, raw_score * days_age_factor(days_from_t0)), 1)
+
+        rebound_score, vol_rebound_ratio, ma20_reclaim_pct = calc_rebound_metrics(rows, t0_idx)
+        status_bonus = 6.0 if cand["watchlistStatus"] == "SIGNAL" else (2.5 if cand["watchlistStatus"].startswith("WATCH") else 0.0)
+        action_score = round(sim_score * 0.55 + rebound_score * 0.45 + status_bonus, 1)
 
         best_peer = None
         best_peer_sim = -1.0
@@ -331,8 +369,12 @@ def main():
             "daysFromT0": days_from_t0,
             "currClose": int(curr_close),
             "pctFromT0": pct_from_t0,
-            "similarityScore": adj_score,
+            "actionScore": action_score,
+            "similarityScore": sim_score,
             "rawSimilarityScore": raw_score,
+            "reboundScore": rebound_score,
+            "volReboundRatio": vol_rebound_ratio,
+            "ma20ReclaimPct": ma20_reclaim_pct,
             "spark60": spark_closes,
             "t0PosInSpark": t0_pos_spark if 0 <= t0_pos_spark < len(spark_closes) else None,
             "nearestPeer": {
@@ -342,7 +384,7 @@ def main():
                 "maxRallyPct": best_peer["maxRallyPct"],
                 "peerSim": best_peer_sim,
             } if best_peer else None,
-            "topMatches": details[:3],
+            "topMatches": details[:2],
             "features": feats,
         }
 
@@ -351,14 +393,16 @@ def main():
             if rec is not None:
                 results.append(rec)
 
-    results.sort(key=lambda x: -x["similarityScore"])
+    results.sort(key=lambda x: (-x["actionScore"], -x["similarityScore"]))
 
     payload = {
         "updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"),
         "chartWindowDays": SPARK_LEN,
+        "maxDaysFromT0": MAX_DAYS_FROM_T0,
         "successCount": len(success_profiles),
         "candidateCount": len(results),
         "droppedLowLiq": dropped_low_liq,
+        "droppedStaleT0": dropped_stale_t0,
         "targetProfile": {
             key: {"label": label, "median": round(center[key], 3), "iqr": round(scale[key], 3)}
             for key, label, _ in FEATURES
@@ -372,7 +416,7 @@ def main():
 
     print(
         f"[T0 SIMILARITY] saved {OUT_JSON} | success={len(success_profiles)} | "
-        f"matched={len(results)} | dropped_low_liq={dropped_low_liq}"
+        f"matched={len(results)} | dropped_liq={dropped_low_liq} | dropped_stale={dropped_stale_t0}"
     )
 
 
