@@ -13,6 +13,14 @@
       color: #1e293b;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s;
+    }
+    th.sortable:hover {
+      background-color: #eef2f6;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -86,15 +94,15 @@
         <table class="w-full text-left border-collapse min-w-[920px] text-[13px] tabular-nums">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
-              <th class="py-3 px-3 w-20 text-center">구간</th>
-              <th class="py-3 px-3 min-w-[190px]">지표명</th>
-              <th class="py-3 px-3 text-right">성공군 (평균/중앙)</th>
-              <th class="py-3 px-3 text-right">대조군 (평균/중앙)</th>
-              <th class="py-3 px-3 text-right">평균 차이</th>
-              <th class="py-3 px-3 text-right">Cohen's d</th>
-              <th class="py-3 px-3 text-center w-32">분리력 (AUC)</th>
-              <th class="py-3 px-3 text-center">최적 임계값 · 리프트</th>
-              <th class="py-3 px-3 text-center w-20">판정</th>
+              <th data-table="metrics" data-sort="phase" class="sortable py-3 px-3 w-20 text-center">구간 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-table="metrics" data-sort="label" class="sortable py-3 px-3 min-w-[190px]">지표명 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-table="metrics" data-sort="successMean" class="sortable py-3 px-3 text-right">성공군 (평균/중앙) <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-table="metrics" data-sort="controlMean" class="sortable py-3 px-3 text-right">대조군 (평균/중앙) <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-table="metrics" data-sort="meanDiff" class="sortable py-3 px-3 text-right">평균 차이 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-table="metrics" data-sort="cohenD" class="sortable py-3 px-3 text-right">Cohen's d <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-table="metrics" data-sort="auc" class="sortable py-3 px-3 text-center w-36">분리력 (AUC) <span class="sort-indicator text-emerald-700">▼</span></th>
+              <th data-table="metrics" data-sort="lift" class="sortable py-3 px-3 text-center">최적 임계값 · 리프트 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-table="metrics" data-sort="verdict" class="sortable py-3 px-3 text-center w-20">판정 <span class="sort-indicator text-slate-300">↕</span></th>
             </tr>
           </thead>
           <tbody id="metricsBody" class="divide-y divide-slate-100">
@@ -160,17 +168,17 @@
           <table class="w-full text-left border-collapse min-w-[1240px] text-[13px] tabular-nums">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
-                <th class="py-3 px-3 text-center w-10">#</th>
-                <th class="py-3 px-3 min-w-[155px]">종목명</th>
-                <th class="py-3 px-3 text-center w-28">미니차트</th>
-                <th class="py-3 px-3 text-right w-24">현재가</th>
-                <th class="py-3 px-3 text-right w-24">상대강도 RS<br/><span class="text-[10px] font-normal">5일 / 20일</span></th>
-                <th class="py-3 px-3 text-center w-28">출발지문<br/><span class="text-[10px] font-normal">유사도 · 10일매수</span></th>
-                <th class="py-3 px-3 text-right w-24">20일 대금<br/><span class="text-[10px] font-normal">5일 급증비</span></th>
-                <th class="py-3 px-3 text-right w-36">5일 외인 / 기관<br/><span class="text-[10px] font-normal">실순매수(억)·실매수일</span></th>
-                <th class="py-3 px-3 text-right w-24">5일 합산(억)<br/><span class="text-[10px] font-normal">5일 수급강도</span></th>
-                <th class="py-3 px-3 text-left min-w-[185px]">재무안전 · 통과 조건</th>
-                <th class="py-3 px-3 text-center w-20">심층 점수</th>
+                <th data-table="deep" data-sort="rank" class="sortable py-3 px-3 text-center w-12"># <span class="sort-indicator text-slate-300">↕</span></th>
+                <th data-table="deep" data-sort="name" class="sortable py-3 px-3 min-w-[155px]">종목명 <span class="sort-indicator text-slate-300">↕</span></th>
+                <th data-table="deep" data-sort="chartRet" class="sortable py-3 px-3 text-center w-28">미니차트 <span class="sort-indicator text-slate-300">↕</span></th>
+                <th data-table="deep" data-sort="price" class="sortable py-3 px-3 text-right w-24">현재가 <span class="sort-indicator text-slate-300">↕</span></th>
+                <th data-table="deep" data-sort="rs5d" class="sortable py-3 px-3 text-right w-28">상대강도 RS <span class="sort-indicator text-slate-300">↕</span><br/><span class="text-[10px] font-normal">5일 / 20일</span></th>
+                <th data-table="deep" data-sort="launchSimPct" class="sortable py-3 px-3 text-center w-28">출발지문 <span class="sort-indicator text-slate-300">↕</span><br/><span class="text-[10px] font-normal">유사도 · 10일매수</span></th>
+                <th data-table="deep" data-sort="avgTradingValue20dEok" class="sortable py-3 px-3 text-right w-28">20일 대금 <span class="sort-indicator text-slate-300">↕</span><br/><span class="text-[10px] font-normal">5일 급증비</span></th>
+                <th data-table="deep" data-sort="foreign5d" class="sortable py-3 px-3 text-right w-36">5일 외인 / 기관 <span class="sort-indicator text-slate-300">↕</span><br/><span class="text-[10px] font-normal">실순매수(억)·실매수일</span></th>
+                <th data-table="deep" data-sort="netSum5d" class="sortable py-3 px-3 text-right w-28">5일 합산(억) <span class="sort-indicator text-slate-300">↕</span><br/><span class="text-[10px] font-normal">5일 수급강도</span></th>
+                <th data-table="deep" data-sort="passCount" class="sortable py-3 px-3 text-left min-w-[185px]">재무안전 · 통과 조건 <span class="sort-indicator text-slate-300">↕</span></th>
+                <th data-table="deep" data-sort="deepScore" class="sortable py-3 px-3 text-center w-24">심층 점수 <span class="sort-indicator text-emerald-700">▼</span></th>
               </tr>
             </thead>
             <tbody id="deepBody" class="divide-y divide-slate-100">
@@ -222,14 +230,14 @@
           <table class="w-full text-left border-collapse min-w-[960px] text-[13px] tabular-nums">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
-                <th class="py-2.5 px-3 text-center w-20">상태</th>
-                <th class="py-2.5 px-3 min-w-[140px]">종목명</th>
-                <th class="py-2.5 px-3 text-center">진입일 · 국면</th>
-                <th class="py-2.5 px-3 text-right">진입가 → 현재/청산가</th>
-                <th class="py-2.5 px-3 text-right">순수익률 (최고)</th>
-                <th class="py-2.5 px-3 text-right">지수대비 알파</th>
-                <th class="py-2.5 px-3 text-center">보유일 · 청산사유</th>
-                <th class="py-2.5 px-3 text-center">진입 RS · 지문 · 점수</th>
+                <th data-table="ledger" data-sort="status" class="sortable py-2.5 px-3 text-center w-20">상태 <span class="sort-indicator text-slate-300">↕</span></th>
+                <th data-table="ledger" data-sort="name" class="sortable py-2.5 px-3 min-w-[140px]">종목명 <span class="sort-indicator text-slate-300">↕</span></th>
+                <th data-table="ledger" data-sort="entryDate" class="sortable py-2.5 px-3 text-center">진입일 · 국면 <span class="sort-indicator text-emerald-700">▼</span></th>
+                <th data-table="ledger" data-sort="curPrice" class="sortable py-2.5 px-3 text-right">진입가 → 현재/청산가 <span class="sort-indicator text-slate-300">↕</span></th>
+                <th data-table="ledger" data-sort="netReturnPct" class="sortable py-2.5 px-3 text-right">순수익률 (최고) <span class="sort-indicator text-slate-300">↕</span></th>
+                <th data-table="ledger" data-sort="alphaPct" class="sortable py-2.5 px-3 text-right">지수대비 알파 <span class="sort-indicator text-slate-300">↕</span></th>
+                <th data-table="ledger" data-sort="holdTradingDays" class="sortable py-2.5 px-3 text-center">보유일 · 청산사유 <span class="sort-indicator text-slate-300">↕</span></th>
+                <th data-table="ledger" data-sort="deepScore" class="sortable py-2.5 px-3 text-center">진입 RS · 지문 · 점수 <span class="sort-indicator text-slate-300">↕</span></th>
               </tr>
             </thead>
             <tbody id="ledgerBody" class="divide-y divide-slate-100">
@@ -244,14 +252,14 @@
         <table class="w-full text-left border-collapse min-w-[940px] text-[13px] tabular-nums">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
-              <th class="py-3 px-3 text-center w-12">#</th>
-              <th class="py-3 px-3 min-w-[150px]">종목명</th>
-              <th class="py-3 px-3 text-center w-28">미니차트</th>
-              <th class="py-3 px-3 text-right w-24">현재가</th>
-              <th class="py-3 px-3 text-right w-24">저점 대비</th>
-              <th class="py-3 px-3 text-right w-28">전→후 강도 (Δ)</th>
-              <th class="py-3 px-3 text-left min-w-[220px]">통과 검증 조건</th>
-              <th class="py-3 px-3 text-center w-24">검증 점수</th>
+              <th data-table="lab" data-sort="rank" class="sortable py-3 px-3 text-center w-12"># <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-table="lab" data-sort="name" class="sortable py-3 px-3 min-w-[150px]">종목명 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-table="lab" data-sort="chartRet" class="sortable py-3 px-3 text-center w-28">미니차트 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-table="lab" data-sort="price" class="sortable py-3 px-3 text-right w-24">현재가 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-table="lab" data-sort="pctFromLow" class="sortable py-3 px-3 text-right w-28">저점 대비 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-table="lab" data-sort="deltaDualIntensity" class="sortable py-3 px-3 text-right w-32">전→후 강도 (Δ) <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-table="lab" data-sort="passCount" class="sortable py-3 px-3 text-left min-w-[220px]">통과 검증 조건 <span class="sort-indicator text-slate-300">↕</span></th>
+              <th data-table="lab" data-sort="labScore" class="sortable py-3 px-3 text-center w-24">검증 점수 <span class="sort-indicator text-emerald-700">▼</span></th>
             </tr>
           </thead>
           <tbody id="candBody" class="divide-y divide-slate-100">
@@ -264,12 +272,55 @@
 
   <script>
     const num = (v, f = 0) => (Number.isFinite(Number(v)) ? Number(v) : f);
+    const numOrNull = (v) => (v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+
     let report = null;
     let deepData = null;
     let ledgerData = null;
     let currentCohort = "overall";
     let currentPickTab = "deep";
     let ledgerFilter = "ALL";
+
+    const sortState = {
+      metrics: { key: "auc", dir: "desc" },
+      deep: { key: "deepScore", dir: "desc" },
+      ledger: { key: "entryDate", dir: "desc" },
+      lab: { key: "labScore", dir: "desc" },
+    };
+
+    const ASC_DEFAULT_KEYS = new Set(["rank", "name", "label", "phase", "pctFromLow"]);
+
+    function compareValues(va, vb, dir, isString = false) {
+      const aMissing = va === null || va === undefined || va === "" || (typeof va === "number" && !Number.isFinite(va));
+      const bMissing = vb === null || vb === undefined || vb === "" || (typeof vb === "number" && !Number.isFinite(vb));
+      if (aMissing && bMissing) return 0;
+      if (aMissing) return 1;
+      if (bMissing) return -1;
+      const mul = dir === "asc" ? 1 : -1;
+      if (isString) return String(va).localeCompare(String(vb), "ko") * mul;
+      return (Number(va) - Number(vb)) * mul;
+    }
+
+    function updateTableSortIndicators(tableName) {
+      const st = sortState[tableName];
+      document.querySelectorAll(`th.sortable[data-table="${tableName}"]`).forEach((th) => {
+        const ind = th.querySelector(".sort-indicator");
+        if (!ind) return;
+        if (th.dataset.sort === st.key) {
+          ind.textContent = st.dir === "asc" ? "▲" : "▼";
+          ind.className = "sort-indicator text-emerald-700";
+        } else {
+          ind.textContent = "↕";
+          ind.className = "sort-indicator text-slate-300";
+        }
+      });
+    }
+
+    function calcSparklineRet(sp) {
+      const series = Array.isArray(sp) ? sp.map((v) => num(v, 0)).filter((v) => v > 0) : [];
+      if (series.length < 2 || series[0] <= 0) return null;
+      return ((series[series.length - 1] - series[0]) / series[0]) * 100;
+    }
 
     function fmtEok(v) {
       const n = num(v, 0);
@@ -323,12 +374,34 @@
     }
 
     function renderMetrics() {
-      const list = (report?.cohorts?.[currentCohort]) || [];
+      const rawList = (report?.cohorts?.[currentCohort]) || [];
       const tbody = document.getElementById("metricsBody");
-      if (!list.length) {
+      updateTableSortIndicators("metrics");
+
+      if (!rawList.length) {
         tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">해당 유형의 유효 표본이 부족합니다 (최소 성공군 3종목 이상 필요).</td></tr>`;
         return;
       }
+
+      const phaseOrder = { pre: 1, post: 2, delta: 3 };
+      const verdictOrder = { ADOPT: 3, SUB: 2, REJECT: 1 };
+      const { key, dir } = sortState.metrics;
+
+      const list = rawList.slice().sort((a, b) => {
+        switch (key) {
+          case "phase": return compareValues(phaseOrder[a.phase] ?? 9, phaseOrder[b.phase] ?? 9, dir);
+          case "label": return compareValues(a.label, b.label, dir, true);
+          case "successMean": return compareValues(numOrNull(a.successMean), numOrNull(b.successMean), dir);
+          case "controlMean": return compareValues(numOrNull(a.controlMean), numOrNull(b.controlMean), dir);
+          case "meanDiff": return compareValues(numOrNull(a.meanDiff), numOrNull(b.meanDiff), dir);
+          case "cohenD": return compareValues(numOrNull(a.cohenD), numOrNull(b.cohenD), dir);
+          case "lift": return compareValues(numOrNull(a.lift), numOrNull(b.lift), dir);
+          case "verdict": return compareValues(verdictOrder[a.verdict] ?? 0, verdictOrder[b.verdict] ?? 0, dir);
+          case "auc":
+          default: return compareValues(numOrNull(a.auc), numOrNull(b.auc), dir);
+        }
+      });
+
       tbody.innerHTML = list.map((m) => {
         const aucPct = Math.max(0, Math.min(100, (num(m.auc) - 0.5) * 200));
         const sign = m.direction === "higher" ? "≥" : "≤";
@@ -412,6 +485,8 @@
 
     function renderDeepPicks() {
       const tbody = document.getElementById("deepBody");
+      updateTableSortIndicators("deep");
+
       if (!deepData || !Array.isArray(deepData.picks)) {
         tbody.innerHTML = `<tr><td colspan="11" class="py-12 text-center text-slate-400"><code>data/deep_flow_picks.json</code>이 아직 생성되지 않았습니다. GitHub Actions를 실행하면 1달 강세주 출발지문·RS·재무안전·60일 실수급 결과가 표시됩니다.</td></tr>`;
         return;
@@ -423,22 +498,51 @@
       const rsPlusOnly = document.getElementById("rsPlusOnlyChk").checked;
       const launchOnly = document.getElementById("launchSimOnlyChk").checked;
 
-      const rows = deepData.picks.filter((r) => {
-        const netSum = num(r.recent5dForeignEok) + num(r.recent5dInstEok);
-        if (divOnly && !r.isDivergence) return false;
-        if (netBuyOnly && netSum <= 0) return false;
-        if (rsPlusOnly && num(r.rs5d) <= 0) return false;
-        if (launchOnly && num(r.launchSimPct, -1) < 70) return false;
-        if (q && !String(r.name || "").toLowerCase().includes(q) && !String(r.code || "").includes(q)) return false;
-        return true;
+      const filtered = deepData.picks
+        .map((item, origIdx) => ({ item, origIdx }))
+        .filter(({ item: r }) => {
+          const netSum = num(r.recent5dForeignEok) + num(r.recent5dInstEok);
+          if (divOnly && !r.isDivergence) return false;
+          if (netBuyOnly && netSum <= 0) return false;
+          if (rsPlusOnly && num(r.rs5d) <= 0) return false;
+          if (launchOnly && num(r.launchSimPct, -1) < 70) return false;
+          if (q && !String(r.name || "").toLowerCase().includes(q) && !String(r.code || "").includes(q)) return false;
+          return true;
+        });
+
+      const { key, dir } = sortState.deep;
+      filtered.sort((a, b) => {
+        const ra = a.item, rb = b.item;
+        let cmp = 0;
+        switch (key) {
+          case "rank": cmp = compareValues(a.origIdx, b.origIdx, dir); break;
+          case "name": cmp = compareValues(ra.name, rb.name, dir, true); break;
+          case "chartRet": cmp = compareValues(calcSparklineRet(ra.sparkline), calcSparklineRet(rb.sparkline), dir); break;
+          case "price": cmp = compareValues(numOrNull(ra.price), numOrNull(rb.price), dir); break;
+          case "rs5d": cmp = compareValues(numOrNull(ra.rs5d), numOrNull(rb.rs5d), dir); break;
+          case "launchSimPct": cmp = compareValues(numOrNull(ra.launchSimPct), numOrNull(rb.launchSimPct), dir); break;
+          case "avgTradingValue20dEok": cmp = compareValues(numOrNull(ra.avgTradingValue20dEok), numOrNull(rb.avgTradingValue20dEok), dir); break;
+          case "foreign5d": cmp = compareValues(numOrNull(ra.recent5dForeignEok), numOrNull(rb.recent5dForeignEok), dir); break;
+          case "netSum5d": cmp = compareValues(num(ra.recent5dForeignEok) + num(ra.recent5dInstEok), num(rb.recent5dForeignEok) + num(rb.recent5dInstEok), dir); break;
+          case "passCount":
+            cmp = compareValues(
+              num(ra.passCount) * 1000 + num(ra.verifiedMetrics?.deltaDualIntensity),
+              num(rb.passCount) * 1000 + num(rb.verifiedMetrics?.deltaDualIntensity),
+              dir
+            );
+            break;
+          case "deepScore":
+          default: cmp = compareValues(numOrNull(ra.deepScore), numOrNull(rb.deepScore), dir); break;
+        }
+        return cmp !== 0 ? cmp : (a.origIdx - b.origIdx);
       });
 
-      if (!rows.length) {
+      if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="11" class="py-10 text-center text-slate-400">필터 조건에 맞는 심층 수급 종목이 없습니다.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = rows.map((r, i) => {
+      tbody.innerHTML = filtered.map(({ item: r }, i) => {
         const ch = num(r.changePct);
         const fEok = num(r.recent5dForeignEok);
         const iEok = num(r.recent5dInstEok);
@@ -530,6 +634,8 @@
 
     function renderLedger() {
       const tbody = document.getElementById("ledgerBody");
+      updateTableSortIndicators("ledger");
+
       if (!ledgerData || !Array.isArray(ledgerData.trades)) {
         tbody.innerHTML = `<tr><td colspan="8" class="py-12 text-center text-slate-400"><code>data/signal_ledger.json</code>이 아직 생성되지 않았습니다. GitHub Actions를 실행하면 오늘부터 원장 진입·청산·알파가 누적됩니다.</td></tr>`;
         return;
@@ -550,6 +656,23 @@
         if (ledgerFilter !== "ALL" && t.status !== ledgerFilter) return false;
         if (q && !String(t.name || "").toLowerCase().includes(q) && !String(t.code || "").includes(q)) return false;
         return true;
+      });
+
+      const { key, dir } = sortState.ledger;
+      rows.sort((a, b) => {
+        const curA = a.status === "OPEN" ? a.lastPrice : a.exitPrice;
+        const curB = b.status === "OPEN" ? b.lastPrice : b.exitPrice;
+        switch (key) {
+          case "status": return compareValues(a.status === "OPEN" ? 1 : 0, b.status === "OPEN" ? 1 : 0, dir);
+          case "name": return compareValues(a.name, b.name, dir, true);
+          case "entryDate": return compareValues(a.entryDate || "", b.entryDate || "", dir, true);
+          case "curPrice": return compareValues(numOrNull(curA), numOrNull(curB), dir);
+          case "netReturnPct": return compareValues(numOrNull(a.netReturnPct), numOrNull(b.netReturnPct), dir);
+          case "alphaPct": return compareValues(numOrNull(a.alphaPct), numOrNull(b.alphaPct), dir);
+          case "holdTradingDays": return compareValues(numOrNull(a.holdTradingDays), numOrNull(b.holdTradingDays), dir);
+          case "deepScore": return compareValues(numOrNull(a.entryMetrics?.deepScore), numOrNull(b.entryMetrics?.deepScore), dir);
+          default: return 0;
+        }
       });
 
       if (!rows.length) {
@@ -610,19 +733,41 @@
     function renderLabCandidates() {
       const q = document.getElementById("candSearch").value.trim().toLowerCase();
       const divOnly = document.getElementById("divOnlyChk").checked;
-      const rows = (report?.matchedCandidates || []).filter((r) => {
-        if (divOnly && !r.isDivergence) return false;
-        if (q && !r.name.toLowerCase().includes(q) && !r.code.includes(q)) return false;
-        return true;
+      updateTableSortIndicators("lab");
+
+      const filtered = (report?.matchedCandidates || [])
+        .map((item, origIdx) => ({ item, origIdx }))
+        .filter(({ item: r }) => {
+          if (divOnly && !r.isDivergence) return false;
+          if (q && !String(r.name || "").toLowerCase().includes(q) && !String(r.code || "").includes(q)) return false;
+          return true;
+        });
+
+      const { key, dir } = sortState.lab;
+      filtered.sort((a, b) => {
+        const ra = a.item, rb = b.item;
+        let cmp = 0;
+        switch (key) {
+          case "rank": cmp = compareValues(a.origIdx, b.origIdx, dir); break;
+          case "name": cmp = compareValues(ra.name, rb.name, dir, true); break;
+          case "chartRet": cmp = compareValues(calcSparklineRet(ra.sparkline), calcSparklineRet(rb.sparkline), dir); break;
+          case "price": cmp = compareValues(numOrNull(ra.price), numOrNull(rb.price), dir); break;
+          case "pctFromLow": cmp = compareValues(numOrNull(ra.pctFromLow), numOrNull(rb.pctFromLow), dir); break;
+          case "deltaDualIntensity": cmp = compareValues(numOrNull(ra.deltaDualIntensity), numOrNull(rb.deltaDualIntensity), dir); break;
+          case "passCount": cmp = compareValues(numOrNull(ra.passCount), numOrNull(rb.passCount), dir); break;
+          case "labScore":
+          default: cmp = compareValues(numOrNull(ra.labScore), numOrNull(rb.labScore), dir); break;
+        }
+        return cmp !== 0 ? cmp : (a.origIdx - b.origIdx);
       });
 
       const tbody = document.getElementById("candBody");
-      if (!rows.length) {
+      if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">조건을 만족하는 저점 후보가 없습니다.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = rows.map((r, i) => {
+      tbody.innerHTML = filtered.map(({ item: r }, i) => {
         const ch = num(r.changePct);
         const pills = (r.matchedRules || []).map((t) => `<span class="px-1.5 py-0.5 rounded bg-violet-50 text-violet-800 border border-violet-200 text-[10px] font-semibold">${t}</span>`).join(" ");
         const divTag = r.isDivergence ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">역행수급</span>` : "";
@@ -734,6 +879,27 @@
         mainAlpha !== null && mainAlpha !== undefined ? `${fmtPct(mainAlpha, 2)} (${s.closedCount > 0 ? "실현" : "보유"})` : "초기 누적 중";
       renderLedger();
     }
+
+    document.querySelectorAll("th.sortable").forEach((th) => {
+      th.addEventListener("click", () => {
+        const table = th.dataset.table;
+        const key = th.dataset.sort;
+        const st = sortState[table];
+        if (!st) return;
+
+        if (st.key === key) {
+          st.dir = st.dir === "asc" ? "desc" : "asc";
+        } else {
+          st.key = key;
+          st.dir = ASC_DEFAULT_KEYS.has(key) ? "asc" : "desc";
+        }
+
+        if (table === "metrics") renderMetrics();
+        else if (table === "deep") renderDeepPicks();
+        else if (table === "ledger") renderLedger();
+        else if (table === "lab") renderLabCandidates();
+      });
+    });
 
     document.querySelectorAll(".cohort-btn").forEach((btn) => btn.addEventListener("click", () => {
       currentCohort = btn.dataset.cohort;
