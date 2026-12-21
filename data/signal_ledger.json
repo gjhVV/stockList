@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 20:16:48 KST",
+  "updatedAt": "2026-12-21 22:20:28 KST",
   "latestMarketDate": "2026.12.21",
   "regime": "BULLISH",
   "rules": {
@@ -275,6 +275,98 @@
         "deltaDualIntensity": 9.56,
         "safetyGrade": "SAFE"
       }
+    }
+  ],
+  "positions": [
+    {
+      "code": "213420",
+      "name": "덕산네오룩스",
+      "market": "KOSDAQ",
+      "track": "CHAMPION_SIM",
+      "status": "OPEN",
+      "entryDate": "2026-12-21",
+      "entryPrice": 19230.0,
+      "watchlistStatus": "CANDIDATE",
+      "entryActionScore": 61.1,
+      "entrySimScore": 74.7,
+      "entryReboundScore": 44.4,
+      "entryVolReboundRatio": 0.68,
+      "entryMa20ReclaimPct": -0.55,
+      "entryPre60RsPct": -24.22,
+      "holdDays": 0,
+      "lastRetPct": 0.0
+    },
+    {
+      "code": "099190",
+      "name": "아이센스",
+      "market": "KOSDAQ",
+      "track": "CHAMPION_SIM",
+      "status": "OPEN",
+      "entryDate": "2026-12-21",
+      "entryPrice": 13140.0,
+      "watchlistStatus": "CANDIDATE",
+      "entryActionScore": 59.7,
+      "entrySimScore": 71.5,
+      "entryReboundScore": 45.2,
+      "entryVolReboundRatio": 0.37,
+      "entryMa20ReclaimPct": 1.84,
+      "entryPre60RsPct": -8.71,
+      "holdDays": 0,
+      "lastRetPct": 0.0
+    },
+    {
+      "code": "009240",
+      "name": "한샘",
+      "market": "KOSPI",
+      "track": "CHALLENGER_HYBRID",
+      "status": "OPEN",
+      "entryDate": "2026-12-21",
+      "entryPrice": 34100.0,
+      "watchlistStatus": "CANDIDATE",
+      "entryActionScore": 67.5,
+      "entrySimScore": 41.0,
+      "entryReboundScore": 100.0,
+      "entryVolReboundRatio": 2.65,
+      "entryMa20ReclaimPct": 12.22,
+      "entryPre60RsPct": 11.27,
+      "holdDays": 0,
+      "lastRetPct": 0.0
+    },
+    {
+      "code": "320000",
+      "name": "한울반도체",
+      "market": "KOSDAQ",
+      "track": "CHALLENGER_HYBRID",
+      "status": "OPEN",
+      "entryDate": "2026-12-21",
+      "entryPrice": 4855.0,
+      "watchlistStatus": "CANDIDATE",
+      "entryActionScore": 64.5,
+      "entrySimScore": 53.6,
+      "entryReboundScore": 77.8,
+      "entryVolReboundRatio": 2.5,
+      "entryMa20ReclaimPct": 1.14,
+      "entryPre60RsPct": -44.31,
+      "holdDays": 0,
+      "lastRetPct": 0.0
+    },
+    {
+      "code": "115450",
+      "name": "HLB테라퓨틱스",
+      "market": "KOSDAQ",
+      "track": "CHALLENGER_HYBRID",
+      "status": "OPEN",
+      "entryDate": "2026-12-21",
+      "entryPrice": 1000.0,
+      "watchlistStatus": "SIGNAL",
+      "entryActionScore": 63.8,
+      "entrySimScore": 68.5,
+      "entryReboundScore": 44.8,
+      "entryVolReboundRatio": 1.19,
+      "entryMa20ReclaimPct": -5.39,
+      "entryPre60RsPct": -40.74,
+      "holdDays": 0,
+      "lastRetPct": 0.0
     }
   ]
 }

@@ -1,0 +1,52 @@
+{
+  "updatedAt": "2026-12-21 22:20:28 KST",
+  "regimeGate": {
+    "KOSPI": "RISK_ON",
+    "KOSDAQ": "RISK_ON"
+  },
+  "todayDelta": {
+    "added": 5,
+    "closed": 0
+  },
+  "championStats": {
+    "closed": 0,
+    "winRatePct": 0.0,
+    "avgRetPct": 0.0,
+    "avgHoldDays": 0.0
+  },
+  "challengerStats": {
+    "closed": 0,
+    "winRatePct": 0.0,
+    "avgRetPct": 0.0,
+    "avgHoldDays": 0.0
+  },
+  "openPositions": 5,
+  "featureComparison": {
+    "entrySimScore": {
+      "label": "유사도 점수",
+      "winnerMedian": 0.0,
+      "loserMedian": 0.0
+    },
+    "entryReboundScore": {
+      "label": "반전 점수",
+      "winnerMedian": 0.0,
+      "loserMedian": 0.0
+    },
+    "entryVolReboundRatio": {
+      "label": "거래량 반전 배수",
+      "winnerMedian": 0.0,
+      "loserMedian": 0.0
+    },
+    "entryMa20ReclaimPct": {
+      "label": "20일선 이격(%)",
+      "winnerMedian": 0.0,
+      "loserMedian": 0.0
+    },
+    "entryPre60RsPct": {
+      "label": "60일 상대강도(%)",
+      "winnerMedian": 0.0,
+      "loserMedian": 0.0
+    }
+  },
+  "promotionAdvice": "표본 축적 중 (각 트랙 청산 20건 이상 후 승격 판단 권장)"
+}
