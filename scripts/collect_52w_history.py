@@ -5,10 +5,14 @@ import math
 import os
 import random
 import re
+import threading
 import time
-import urllib.error
-import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 HIGH52_BT_PATH = "data/high52_backtest.json"
 HIGH52_SIG_PATH = "data/high52_signals.json"
@@ -16,9 +20,15 @@ LATEST_FLOW_PATHS = ("data/latest_flow.json", "data/flow_latest.json", "data/sto
 OUT_RAW_GZ = "data/raw_52w_daily.json.gz"
 
 KST = timezone(timedelta(hours=9))
-REQUEST_TIMEOUT_SEC = 10
-FCHART_DELAY_SEC = 0.06
-TREND_DELAY_SEC = 0.08
+CONNECT_TIMEOUT_SEC = 5
+READ_TIMEOUT_SEC = 10
+
+FCHART_WORKERS = 6          # 정적 XML 수정주가 스크리닝 병렬 수
+TREND_WORKERS = 4           # 네이버 수급 API 병렬 수 (호출 제한 고려)
+FCHART_JITTER_RANGE = (0.01, 0.04)
+TREND_PAGE_DELAY_SEC = 0.03 # 같은 종목의 연속 페이지 호출 간 최소 대기
+THROTTLE_COOLDOWN_SEC = 1.8 # 429/403/5xx 감지 시 공통 쿨다운
+MAX_THROTTLE_SLEEP_SEC = 4.0
 
 FCHART_COUNT = 380          # ~18개월 (52주 탐색 250일 + 사전 여유 130일)
 LOOKBACK_52W = 250
@@ -28,6 +38,7 @@ MIN_PRE_REQUIRED = 65
 MIN_POST_REQUIRED = 35
 
 MIN_RECENT_VAL_20D_KRW = 500_000_000   # 최근 20일 평균 거래대금 최소 5억 원
+PRE_MIN_VAL_KRW = 300_000_000          # latest_flow.json 사전 컷오프 (정보 있을 때만)
 MIN_T0_VAL_20D_KRW = 200_000_000       # 저점(T0) 전후 20일 평균 거래대금 최소 2억 원
 MIN_SUCCESS_RALLY_PCT = 40.0           # 성공군: T0 종가 대비 이후 최고 +40% 이상
 MAX_SUCCESS_FROM_HIGH_PCT = -18.0      # 성공군: 현재가 52주 최고 종가 대비 -18% 이내
@@ -37,7 +48,11 @@ MAX_CTRL_CURR_PCT = 18.0               # 비교군: 현재가 T0 종가 대비 +
 MAX_SUCCESS_STOCKS = 120
 MAX_CONTROL_STOCKS = 150
 MAX_CONTROL_SCREEN = 650
+MAX_CONTROL_RAW_POOL = 260
+CTRL_POOL_MULT = 2.0
+CTRL_BATCH_SIZE = 30
 MAX_TREND_PAGES = 14
+HTML_FALLBACK_MAX_PAGES = 12
 MIN_FLOW_COVERAGE_RATIO = 0.70
 
 FCHART_ROW_RE = re.compile(r'data="(\d{8})\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|([^"]+)"')
@@ -63,7 +78,73 @@ HEADERS = {
     "Accept-Language": "ko-KR,ko;q=0.9",
 }
 
-STATS = {"mobile_api": 0, "pc_html": 0, "low_cov_drop": 0, "failed": 0, "first_err": ""}
+_THREAD_LOCAL = threading.local()
+_SESSIONS_LOCK = threading.Lock()
+_SESSIONS = []
+
+_THROTTLE_LOCK = threading.Lock()
+_THROTTLE_UNTIL = 0.0
+_THROTTLED_COUNT = 0
+
+
+def get_session():
+    sess = getattr(_THREAD_LOCAL, "session", None)
+    if sess is not None:
+        return sess
+
+    retry = Retry(
+        total=2,
+        connect=2,
+        read=1,
+        status=2,
+        backoff_factor=0.4,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=frozenset(["GET"]),
+        raise_on_status=False,
+    )
+    adapter = HTTPAdapter(pool_connections=4, pool_maxsize=4, max_retries=retry)
+
+    sess = requests.Session()
+    sess.headers.update(HEADERS)
+    sess.mount("https://", adapter)
+    sess.mount("http://", adapter)
+
+    with _SESSIONS_LOCK:
+        _SESSIONS.append(sess)
+    _THREAD_LOCAL.session = sess
+    return sess
+
+
+def close_all_sessions():
+    with _SESSIONS_LOCK:
+        sessions = list(_SESSIONS)
+        _SESSIONS.clear()
+    for sess in sessions:
+        try:
+            sess.close()
+        except Exception:
+            pass
+
+
+def trigger_throttle(cooldown_sec=THROTTLE_COOLDOWN_SEC):
+    global _THROTTLE_UNTIL, _THROTTLED_COUNT
+    with _THROTTLE_LOCK:
+        _THROTTLED_COUNT += 1
+        target = time.monotonic() + cooldown_sec
+        if target > _THROTTLE_UNTIL:
+            _THROTTLE_UNTIL = target
+
+
+def respect_throttle():
+    with _THROTTLE_LOCK:
+        wait = _THROTTLE_UNTIL - time.monotonic()
+    if wait > 0:
+        time.sleep(min(wait, MAX_THROTTLE_SLEEP_SEC))
+
+
+def get_throttled_count():
+    with _THROTTLE_LOCK:
+        return _THROTTLED_COUNT
 
 
 def to_num(val, default=0.0):
@@ -119,15 +200,60 @@ def load_json(path, default):
         return default
 
 
-def fetch_text(url, referer="https://m.stock.naver.com/", encoding="utf-8"):
-    hdrs = dict(HEADERS)
-    hdrs["Referer"] = referer
-    req = urllib.request.Request(url, headers=hdrs)
+def load_cached_flows():
+    """기존 raw_52w_daily.json.gz의 수급 구간 캐시 로드 (BP_FORCE_REFRESH=1이면 비활성)"""
+    if os.environ.get("BP_FORCE_REFRESH", "").strip() == "1":
+        return {}
+    if not os.path.exists(OUT_RAW_GZ):
+        return {}
     try:
-        with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_SEC) as resp:
-            raw = resp.read()
+        with gzip.open(OUT_RAW_GZ, "rt", encoding="utf-8") as f:
+            raw = json.load(f)
+    except (OSError, EOFError, json.JSONDecodeError):
+        return {}
+
+    cache = {}
+    for st in (raw.get("stocks") or []):
+        code = str(st.get("code") or "").strip().zfill(6)
+        t0_date = str(st.get("t0Date") or "").strip()
+        t0_close = to_num(st.get("t0Close"), 0.0)
+        cov = to_num(st.get("flowCoverage"), 0.0)
+        rows = st.get("rows") or []
+        if not code or not t0_date or t0_close <= 0 or cov < MIN_FLOW_COVERAGE_RATIO or not rows:
+            continue
+        by_date = {}
+        for r in rows:
+            d = r.get("d")
+            if d and r.get("fq") is not None and r.get("iq") is not None and r.get("tv") is not None:
+                by_date[d] = {
+                    "fQty": r["fq"],
+                    "iQty": r["iq"],
+                    "fVal": r["fv"],
+                    "iVal": r["iv"],
+                    "tVal": r["tv"],
+                }
+        if by_date:
+            cache[code] = (t0_date, t0_close, by_date)
+    return cache
+
+
+def fetch_text(url, referer="https://m.stock.naver.com/", encoding="utf-8"):
+    respect_throttle()
+    sess = get_session()
+    try:
+        with sess.get(
+            url,
+            headers={"Referer": referer},
+            timeout=(CONNECT_TIMEOUT_SEC, READ_TIMEOUT_SEC),
+        ) as resp:
+            if resp.status_code in (403, 429) or resp.status_code >= 500:
+                trigger_throttle()
+                return "", f"http_{resp.status_code}"
+            if resp.status_code != 200:
+                return "", f"http_{resp.status_code}"
+            raw = resp.content
         return raw.decode(encoding, errors="replace"), ""
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
+    except (requests.RequestException, OSError) as e:
         return "", str(e)
 
 
@@ -254,8 +380,10 @@ def load_high52_seeds(flow_mkt_map):
 
 
 def load_control_seeds(flow_rows, exclude_codes):
+    """latest_flow.json 기반 비교군 후보 추출 (명시적 저유동·정지·평탄 종목 사전 제거)"""
     out = []
     seen = set(exclude_codes)
+    prefiltered = 0
     for r in flow_rows:
         if not isinstance(r, dict):
             continue
@@ -265,7 +393,32 @@ def load_control_seeds(flow_rows, exclude_codes):
             continue
         price = to_num(r.get("price") or r.get("closePrice") or r.get("currentPrice") or r.get("close"), 0.0)
         if price < 1000:
+            prefiltered += 1
             continue
+
+        sp = [to_num(x, 0.0) for x in (r.get("sparkline") or []) if to_num(x, 0.0) > 0]
+        if len(sp) >= 5 and min(sp) == max(sp):
+            prefiltered += 1
+            continue
+
+        raw_vol = r.get("volume", r.get("vol", r.get("tradingVolume", r.get("accVolume", r.get("trdVol")))))
+        has_vol = raw_vol is not None and str(raw_vol).strip() != ""
+        vol = to_num(raw_vol, -1.0) if has_vol else -1.0
+        if has_vol and vol == 0:
+            prefiltered += 1
+            continue
+
+        raw_tval = r.get("tradingValue", r.get("trading_value", r.get("avgTradingValue")))
+        if raw_tval is not None and to_num(raw_tval, 0.0) > 0:
+            est_val = to_num(raw_tval, 0.0)
+        elif has_vol and vol > 0 and price > 0:
+            est_val = price * vol
+        else:
+            est_val = None
+        if est_val is not None and est_val < PRE_MIN_VAL_KRW:
+            prefiltered += 1
+            continue
+
         seen.add(code)
         out.append({
             "code": code,
@@ -273,7 +426,7 @@ def load_control_seeds(flow_rows, exclude_codes):
             "market": normalize_market(r.get("market") or r.get("marketName") or r.get("marketCode")),
             "source": "latest_flow_ctrl",
         })
-    return out
+    return out, prefiltered
 
 
 def evaluate_ohlcv_event(seed, chron, mode):
@@ -313,7 +466,6 @@ def evaluate_ohlcv_event(seed, chron, mode):
     high52_close = max(r["close"] for r in chron[w_start:])
     pct_from_high52 = ((chron[-1]["close"] - high52_close) / high52_close) * 100.0 if high52_close > 0 else -100.0
 
-    # 저점 후 5거래일 이상 거래정지 종목 제외
     zero_vol_around_t0 = sum(1 for r in chron[t0_idx:min(n, t0_idx + 20)] if r["volume"] <= 0)
     if zero_vol_around_t0 >= 2:
         return None, "halted_t0"
@@ -347,6 +499,15 @@ def evaluate_ohlcv_event(seed, chron, mode):
     }, "ok"
 
 
+def screen_seed_worker(args):
+    seed, mode = args
+    time.sleep(random.uniform(*FCHART_JITTER_RANGE))
+    chron, err = fetch_fchart_ohlcv(seed["code"], count=FCHART_COUNT)
+    if not chron:
+        return None, f"fetch_fail:{err[:24]}" if err else "fetch_empty"
+    return evaluate_ohlcv_event(seed, chron, mode=mode)
+
+
 def match_controls_to_success(success_list, control_list, max_ctrl):
     """성공군과 저점 거래대금·T0 시기가 가장 가까운 비교군을 라운드로빈 매칭"""
     if not control_list:
@@ -357,7 +518,6 @@ def match_controls_to_success(success_list, control_list, max_ctrl):
 
     used = set()
     picked = []
-    # 라운드로빈으로 성공군별 가장 가까운 비교군 선택
     while len(picked) < target_n and len(used) < len(control_list):
         added_round = 0
         for s in success_list:
@@ -386,8 +546,10 @@ def match_controls_to_success(success_list, control_list, max_ctrl):
 
 def fetch_flows_mobile_window(code, start_dot, end_dot):
     by_date = {}
+    seen_dates = set()
     bizdate = end_dot.replace(".", "")
     start_d8 = start_dot.replace(".", "")
+    end_d8 = end_dot.replace(".", "")
     last_err = ""
     ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
 
@@ -406,7 +568,7 @@ def fetch_flows_mobile_window(code, start_dot, end_dot):
         if not isinstance(items, list) or not items:
             break
 
-        added = 0
+        added_any = False
         oldest_d8 = None
         for row in items:
             if not isinstance(row, dict):
@@ -417,8 +579,10 @@ def fetch_flows_mobile_window(code, start_dot, end_dot):
             d8 = d_dot.replace(".", "")
             if oldest_d8 is None or d8 < oldest_d8:
                 oldest_d8 = d8
-            if d_dot in by_date:
+            if d_dot in seen_dates:
                 continue
+            seen_dates.add(d_dot)
+            added_any = True
 
             close_p = parse_int(row.get("closePrice"))
             vol = parse_int(row.get("accumulatedTradingVolume"))
@@ -427,33 +591,36 @@ def fetch_flows_mobile_window(code, start_dot, end_dot):
             if close_p <= 0:
                 continue
 
-            by_date[d_dot] = {
-                "tClose": close_p,
-                "tVol": max(0, vol),
-                "fQty": frgn_qty,
-                "iQty": inst_qty,
-                "fVal": frgn_qty * close_p,
-                "iVal": inst_qty * close_p,
-                "tVal": close_p * max(0, vol),
-            }
-            added += 1
+            if start_d8 <= d8 <= end_d8:
+                by_date[d_dot] = {
+                    "tClose": close_p,
+                    "tVol": max(0, vol),
+                    "fQty": frgn_qty,
+                    "iQty": inst_qty,
+                    "fVal": frgn_qty * close_p,
+                    "iVal": inst_qty * close_p,
+                    "tVal": close_p * max(0, vol),
+                }
 
-        if added == 0 or not oldest_d8 or oldest_d8 <= start_d8:
+        if not added_any or not oldest_d8 or oldest_d8 <= start_d8:
             break
         try:
             prev_day = datetime.strptime(oldest_d8, "%Y%m%d").date() - timedelta(days=1)
             bizdate = prev_day.strftime("%Y%m%d")
         except ValueError:
             break
-        time.sleep(TREND_DELAY_SEC)
+        time.sleep(TREND_PAGE_DELAY_SEC + random.uniform(0.0, 0.03))
 
     return by_date, last_err
 
 
-def fetch_flows_html_fallback(code, start_dot, max_pages=10):
+def fetch_flows_html_fallback(code, start_dot, end_dot, max_pages=HTML_FALLBACK_MAX_PAGES):
     by_date = {}
+    seen_dates = set()
     start_d8 = start_dot.replace(".", "")
+    end_d8 = end_dot.replace(".", "")
     last_err = ""
+
     for page in range(1, max_pages + 1):
         url = f"https://finance.naver.com/item/frgn.naver?code={code}&page={page}"
         html_txt, err = fetch_text(url, referer=f"https://finance.naver.com/item/frgn.naver?code={code}", encoding="cp949")
@@ -462,7 +629,7 @@ def fetch_flows_html_fallback(code, start_dot, max_pages=10):
         if not html_txt:
             break
 
-        added = 0
+        added_any = False
         oldest_d8 = None
         for tr_inner in TR_RE.findall(html_txt):
             tds = [strip_html(c) for c in TD_RE.findall(tr_inner)]
@@ -472,62 +639,36 @@ def fetch_flows_html_fallback(code, start_dot, max_pages=10):
             d8 = d_dot.replace(".", "")
             if oldest_d8 is None or d8 < oldest_d8:
                 oldest_d8 = d8
-            if d_dot in by_date:
+            if d_dot in seen_dates:
                 continue
+            seen_dates.add(d_dot)
+            added_any = True
+
             close_p = parse_int(tds[1])
             vol = parse_int(tds[4])
             inst_qty = parse_int(tds[5])
             frgn_qty = parse_int(tds[6])
             if close_p <= 0:
                 continue
-            by_date[d_dot] = {
-                "tClose": close_p,
-                "tVol": max(0, vol),
-                "fQty": frgn_qty,
-                "iQty": inst_qty,
-                "fVal": frgn_qty * close_p,
-                "iVal": inst_qty * close_p,
-                "tVal": close_p * max(0, vol),
-            }
-            added += 1
+            if start_d8 <= d8 <= end_d8:
+                by_date[d_dot] = {
+                    "tClose": close_p,
+                    "tVol": max(0, vol),
+                    "fQty": frgn_qty,
+                    "iQty": inst_qty,
+                    "fVal": frgn_qty * close_p,
+                    "iVal": inst_qty * close_p,
+                    "tVal": close_p * max(0, vol),
+                }
 
-        if added == 0 or (oldest_d8 and oldest_d8 <= start_d8):
+        if not added_any or (oldest_d8 and oldest_d8 <= start_d8):
             break
-        time.sleep(TREND_DELAY_SEC)
+        time.sleep(TREND_PAGE_DELAY_SEC + random.uniform(0.0, 0.03))
 
     return by_date, last_err
 
 
-def attach_flow_window(ev):
-    chron = ev["chron"]
-    t0_idx = ev["t0Idx"]
-    win_start = t0_idx - PRE_BUF
-    win_end = t0_idx + POST_BUF
-    slice_rows = chron[win_start:win_end + 1]
-    start_dot = slice_rows[0]["date"]
-    end_dot = slice_rows[-1]["date"]
-
-    flow_map, err1 = fetch_flows_mobile_window(ev["code"], start_dot, end_dot)
-    cov_mob = sum(1 for r in slice_rows if r["date"] in flow_map) / len(slice_rows)
-    if cov_mob >= MIN_FLOW_COVERAGE_RATIO:
-        STATS["mobile_api"] += 1
-    else:
-        fb_map, err2 = fetch_flows_html_fallback(ev["code"], start_dot, max_pages=10)
-        fb_cov = sum(1 for r in slice_rows if r["date"] in fb_map) / len(slice_rows)
-        if fb_cov > cov_mob:
-            flow_map = fb_map
-            cov_mob = fb_cov
-        if cov_mob >= MIN_FLOW_COVERAGE_RATIO:
-            STATS["pc_html"] += 1
-        elif cov_mob < 0.50:
-            STATS["failed"] += 1
-            if not STATS["first_err"]:
-                STATS["first_err"] = f"{ev['code']}:cov={cov_mob:.2f}|m={err1}|h={err2}"
-            return None
-        else:
-            STATS["low_cov_drop"] += 1
-            return None
-
+def build_stock_record(ev, slice_rows, flow_map, cov):
     aligned = []
     for r in slice_rows:
         fl = flow_map.get(r["date"])
@@ -562,122 +703,198 @@ def attach_flow_window(ev):
         "pctFromHigh52": ev["pctFromHigh52"],
         "avgVal20dEok": ev["avgVal20dEok"],
         "avgValT0Eok": ev["avgValT0Eok"],
-        "flowCoverage": round(cov_mob, 3),
+        "flowCoverage": round(cov, 3),
         "rows": aligned,
     }
+
+
+def attach_flow_worker(args):
+    ev, cached_flows = args
+    chron = ev["chron"]
+    t0_idx = ev["t0Idx"]
+    slice_rows = chron[t0_idx - PRE_BUF:t0_idx + POST_BUF + 1]
+    start_dot = slice_rows[0]["date"]
+    end_dot = slice_rows[-1]["date"]
+
+    # 캐시 히트: 같은 T0 날짜 및 유사 수정주가(0.5% 이내)일 때만 재사용
+    cached = cached_flows.get(ev["code"])
+    if cached is not None:
+        c_t0_date, c_t0_close, c_flow_map = cached
+        price_diff_ratio = abs(c_t0_close - ev["t0Close"]) / max(ev["t0Close"], 1e-6)
+        if c_t0_date == ev["t0Date"] and price_diff_ratio < 0.005:
+            cov_c = sum(1 for r in slice_rows if r["date"] in c_flow_map) / len(slice_rows)
+            if cov_c >= MIN_FLOW_COVERAGE_RATIO:
+                return build_stock_record(ev, slice_rows, c_flow_map, cov_c), "cache_hit", ""
+
+    time.sleep(random.uniform(0.01, 0.04))
+    flow_map, err1 = fetch_flows_mobile_window(ev["code"], start_dot, end_dot)
+    cov_mob = sum(1 for r in slice_rows if r["date"] in flow_map) / len(slice_rows)
+    if cov_mob >= MIN_FLOW_COVERAGE_RATIO:
+        return build_stock_record(ev, slice_rows, flow_map, cov_mob), "mobile_api", ""
+
+    fb_map, err2 = fetch_flows_html_fallback(ev["code"], start_dot, end_dot)
+    fb_cov = sum(1 for r in slice_rows if r["date"] in fb_map) / len(slice_rows)
+    if fb_cov > cov_mob:
+        flow_map = fb_map
+        cov_mob = fb_cov
+
+    if cov_mob >= MIN_FLOW_COVERAGE_RATIO:
+        return build_stock_record(ev, slice_rows, flow_map, cov_mob), "pc_html", ""
+    if cov_mob < 0.50:
+        return None, "failed", f"{ev['code']}:cov={cov_mob:.2f}|m={err1}|h={err2}"
+    return None, "low_cov_drop", ""
 
 
 def main():
     t_start = time.time()
     now_kst = datetime.now(KST)
-
-    print("[1/4] Fetching KOSPI/KOSDAQ index series (420d)...")
-    kospi, _ = fetch_fchart_ohlcv("KOSPI", count=420)
-    time.sleep(FCHART_DELAY_SEC)
-    kosdaq, _ = fetch_fchart_ohlcv("KOSDAQ", count=420)
-
-    flow_rows = load_latest_flow_list()
-    flow_mkt_map = {}
-    for r in flow_rows:
-        if isinstance(r, dict):
-            c = str(r.get("code") or r.get("itemCode") or "").strip().zfill(6)
-            if c:
-                flow_mkt_map[c] = r.get("market") or r.get("marketName") or r.get("marketCode") or ""
-
-    high52_seeds = load_high52_seeds(flow_mkt_map)
-    high52_codes = {s["code"] for s in high52_seeds}
-    ctrl_seeds = load_control_seeds(flow_rows, exclude_codes=high52_codes)
-    random.Random(42).shuffle(ctrl_seeds)
-
-    print(f"[2/4] Pre-screening OHLCV (high52_seeds={len(high52_seeds)}, ctrl_pool={len(ctrl_seeds)})...")
-
-    success_events = []
-    s_drops = {}
-    for seed in high52_seeds:
-        chron, _ = fetch_fchart_ohlcv(seed["code"], count=FCHART_COUNT)
-        ev, reason = evaluate_ohlcv_event(seed, chron, mode="high52")
-        if ev is None:
-            s_drops[reason] = s_drops.get(reason, 0) + 1
-        else:
-            success_events.append(ev)
-        time.sleep(FCHART_DELAY_SEC)
-
-    success_events.sort(key=lambda x: x["avgValT0Eok"], reverse=True)
-    success_events = success_events[:MAX_SUCCESS_STOCKS]
-
-    control_events = []
-    c_drops = {}
-    ctrl_screened = 0
-    for seed in ctrl_seeds:
-        if ctrl_screened >= MAX_CONTROL_SCREEN:
-            break
-        ctrl_screened += 1
-        chron, _ = fetch_fchart_ohlcv(seed["code"], count=FCHART_COUNT)
-        ev, reason = evaluate_ohlcv_event(seed, chron, mode="control")
-        if ev is None:
-            c_drops[reason] = c_drops.get(reason, 0) + 1
-        else:
-            control_events.append(ev)
-        time.sleep(FCHART_DELAY_SEC)
-
-    matched_controls = match_controls_to_success(success_events, control_events, MAX_CONTROL_STOCKS)
-    print(
-        f"      OHLCV screened | success={len(success_events)} (drops={s_drops}) | "
-        f"control_valid={len(control_events)}/{ctrl_screened} -> matched={len(matched_controls)} (drops={c_drops})"
-    )
-
-    if not success_events or not matched_controls:
-        print("[ERROR] Insufficient success or control candidates after OHLCV screening.")
-        return
-
-    print(f"[3/4] Collecting Naver daily investor flows around [T0-{PRE_BUF} .. T0+{POST_BUF}]...")
-    dataset = []
-    for ev in success_events + matched_controls:
-        rec = attach_flow_window(ev)
-        if rec is not None:
-            dataset.append(rec)
-
-    s_final = sum(1 for x in dataset if x["label"] == 1)
-    c_final = sum(1 for x in dataset if x["label"] == 0)
-
-    payload = {
-        "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
-        "config": {
-            "fchartCount": FCHART_COUNT,
-            "lookback52w": LOOKBACK_52W,
-            "preBuf": PRE_BUF,
-            "postBuf": POST_BUF,
-            "minRecentVal20dEok": MIN_RECENT_VAL_20D_KRW / 1e8,
-            "minT0Val20dEok": MIN_T0_VAL_20D_KRW / 1e8,
-            "minSuccessRallyPct": MIN_SUCCESS_RALLY_PCT,
-            "maxCtrlRallyPct": MAX_CTRL_RALLY_PCT,
-        },
-        "counts": {
-            "high52Seeds": len(high52_seeds),
-            "ctrlScreened": ctrl_screened,
-            "successFinal": s_final,
-            "controlFinal": c_final,
-            "fetchStats": STATS,
-        },
-        "indexSeries": {
-            "KOSPI": [{"d": x["date"], "c": x["close"]} for x in kospi],
-            "KOSDAQ": [{"d": x["date"], "c": x["close"]} for x in kosdaq],
-        },
-        "stocks": dataset,
+    stats = {
+        "mobile_api": 0,
+        "pc_html": 0,
+        "cache_hit": 0,
+        "low_cov_drop": 0,
+        "failed": 0,
+        "throttled": 0,
+        "ctrl_prefiltered": 0,
+        "first_err": "",
     }
 
-    os.makedirs(os.path.dirname(OUT_RAW_GZ), exist_ok=True)
-    with gzip.open(OUT_RAW_GZ, "wt", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False)
+    try:
+        print("[1/4] Fetching KOSPI/KOSDAQ index series (420d)...")
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            f_ks = ex.submit(fetch_fchart_ohlcv, "KOSPI", 420)
+            f_kq = ex.submit(fetch_fchart_ohlcv, "KOSDAQ", 420)
+            kospi, _ = f_ks.result()
+            kosdaq, _ = f_kq.result()
 
-    elapsed = round(time.time() - t_start, 1)
-    size_kb = round(os.path.getsize(OUT_RAW_GZ) / 1024.0, 1)
-    print(
-        f"[4/4] Saved {OUT_RAW_GZ} ({size_kb} KB) in {elapsed}s | "
-        f"success={s_final}, control={c_final} | fetch={STATS}"
-    )
+        flow_rows = load_latest_flow_list()
+        flow_mkt_map = {}
+        for r in flow_rows:
+            if isinstance(r, dict):
+                c = str(r.get("code") or r.get("itemCode") or "").strip().zfill(6)
+                if c:
+                    flow_mkt_map[c] = r.get("market") or r.get("marketName") or r.get("marketCode") or ""
+
+        high52_seeds = load_high52_seeds(flow_mkt_map)
+        high52_codes = {s["code"] for s in high52_seeds}
+        ctrl_seeds, ctrl_prefiltered = load_control_seeds(flow_rows, exclude_codes=high52_codes)
+        stats["ctrl_prefiltered"] = ctrl_prefiltered
+        random.Random(42).shuffle(ctrl_seeds)
+
+        print(
+            f"[2/4] Pre-screening OHLCV (workers={FCHART_WORKERS}, high52_seeds={len(high52_seeds)}, "
+            f"ctrl_pool={len(ctrl_seeds)}, ctrl_prefiltered={ctrl_prefiltered})..."
+        )
+
+        success_events = []
+        s_drops = {}
+        with ThreadPoolExecutor(max_workers=FCHART_WORKERS) as ex:
+            for ev, reason in ex.map(screen_seed_worker, [(s, "high52") for s in high52_seeds]):
+                if ev is None:
+                    key = reason.split(":")[0]
+                    s_drops[key] = s_drops.get(key, 0) + 1
+                else:
+                    success_events.append(ev)
+
+        success_events.sort(key=lambda x: (-x["avgValT0Eok"], x["code"]))
+        success_events = success_events[:MAX_SUCCESS_STOCKS]
+
+        if not success_events:
+            print(f"[ERROR] No valid success events after OHLCV screening (drops={s_drops}).")
+            return
+
+        target_match = min(MAX_CONTROL_STOCKS, max(len(success_events), int(len(success_events) * 1.3)))
+        target_ctrl_pool = min(MAX_CONTROL_RAW_POOL, max(80, int(target_match * CTRL_POOL_MULT)))
+
+        ctrl_candidates = ctrl_seeds[:MAX_CONTROL_SCREEN]
+        control_events = []
+        c_drops = {}
+        ctrl_screened = 0
+
+        with ThreadPoolExecutor(max_workers=FCHART_WORKERS) as ex:
+            for start_i in range(0, len(ctrl_candidates), CTRL_BATCH_SIZE):
+                batch = ctrl_candidates[start_i:start_i + CTRL_BATCH_SIZE]
+                ctrl_screened += len(batch)
+                for ev, reason in ex.map(screen_seed_worker, [(s, "control") for s in batch]):
+                    if ev is None:
+                        key = reason.split(":")[0]
+                        c_drops[key] = c_drops.get(key, 0) + 1
+                    else:
+                        control_events.append(ev)
+                if len(control_events) >= target_ctrl_pool:
+                    break
+
+        control_events.sort(key=lambda x: x["code"])
+        matched_controls = match_controls_to_success(success_events, control_events, MAX_CONTROL_STOCKS)
+        print(
+            f"      OHLCV screened | success={len(success_events)} (drops={s_drops}) | "
+            f"control_valid={len(control_events)}/{ctrl_screened} (target_pool={target_ctrl_pool}) "
+            f"-> matched={len(matched_controls)} (drops={c_drops})"
+        )
+
+        if not matched_controls:
+            print("[ERROR] Insufficient matched control candidates after OHLCV screening.")
+            return
+
+        cached_flows = load_cached_flows()
+        targets = success_events + matched_controls
+        print(
+            f"[3/4] Collecting Naver daily investor flows (workers={TREND_WORKERS}, "
+            f"targets={len(targets)}, cache_entries={len(cached_flows)})..."
+        )
+
+        dataset = []
+        with ThreadPoolExecutor(max_workers=TREND_WORKERS) as ex:
+            for rec, tag, err_msg in ex.map(attach_flow_worker, [(ev, cached_flows) for ev in targets]):
+                stats[tag] = stats.get(tag, 0) + 1
+                if err_msg and not stats["first_err"]:
+                    stats["first_err"] = err_msg
+                if rec is not None:
+                    dataset.append(rec)
+
+        stats["throttled"] = get_throttled_count()
+        s_final = sum(1 for x in dataset if x["label"] == 1)
+        c_final = sum(1 for x in dataset if x["label"] == 0)
+
+        payload = {
+            "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
+            "config": {
+                "fchartCount": FCHART_COUNT,
+                "lookback52w": LOOKBACK_52W,
+                "preBuf": PRE_BUF,
+                "postBuf": POST_BUF,
+                "minRecentVal20dEok": MIN_RECENT_VAL_20D_KRW / 1e8,
+                "minT0Val20dEok": MIN_T0_VAL_20D_KRW / 1e8,
+                "minSuccessRallyPct": MIN_SUCCESS_RALLY_PCT,
+                "maxCtrlRallyPct": MAX_CTRL_RALLY_PCT,
+            },
+            "counts": {
+                "high52Seeds": len(high52_seeds),
+                "ctrlScreened": ctrl_screened,
+                "successFinal": s_final,
+                "controlFinal": c_final,
+                "fetchStats": stats,
+            },
+            "indexSeries": {
+                "KOSPI": [{"d": x["date"], "c": x["close"]} for x in kospi],
+                "KOSDAQ": [{"d": x["date"], "c": x["close"]} for x in kosdaq],
+            },
+            "stocks": dataset,
+        }
+
+        os.makedirs(os.path.dirname(OUT_RAW_GZ), exist_ok=True)
+        with gzip.open(OUT_RAW_GZ, "wt", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False)
+
+        elapsed = round(time.time() - t_start, 1)
+        size_kb = round(os.path.getsize(OUT_RAW_GZ) / 1024.0, 1)
+        print(
+            f"[4/4] Saved {OUT_RAW_GZ} ({size_kb} KB) in {elapsed}s | "
+            f"success={s_final}, control={c_final} | fetch={stats}"
+        )
+    finally:
+        close_all_sessions()
 
 
 if __name__ == "__main__":
     main()
-
