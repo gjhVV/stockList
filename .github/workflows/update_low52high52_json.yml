@@ -17,10 +17,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-stocklist-data
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,10 +38,65 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests numpy pandas scikit-learn
+          pip install requests numpy pandas scikit-learn beautifulsoup4 lxml
 
+      # ── 1단계: 전종목 수급 · low52/high52 기본 수집 · 스냅샷 · AI 모멘텀 ──
+      - name: Fetch all stocks flow (latest_flow.json)
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+        continue-on-error: true
+        run: python scripts/fetch_all_stocks_flow.py
+
+      - name: Build low52 & high52 JSON
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+        continue-on-error: true
+        run: |
+          python scripts/build_low52_json.py
+          python scripts/build_high52_json.py
+
+      - name: Update quant snapshots & AI momentum picks
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+        continue-on-error: true
+        run: |
+          python scripts/update_quant_snapshots.py
+          python scripts/ai_momentum_finder.py
+
+      # ── 2단계: 가설 검증 · 정밀 수급 크롤러 · 기존 수급 원장 ──
+      - name: Run low52 hypothesis lab
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+        continue-on-error: true
+        run: python scripts/low52_hypothesis_lab.py
+
+      - name: Crawl deep flow picks (Naver Finance)
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+        continue-on-error: true
+        run: python scripts/naver_deep_flow_crawler.py
+
+      - name: Guard T0 ledger migration before signal_ledger_tracker
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+        run: |
+          python - <<'EOF'
+          import json, os
+          dst = "data/t0_sim_ledger.json"
+          src = "data/signal_ledger.json"
+          if not os.path.exists(dst) and os.path.exists(src):
+              with open(src, "r", encoding="utf-8") as f:
+                  d = json.load(f)
+              p = d.get("positions") if isinstance(d, dict) else None
+              if isinstance(p, list) and p:
+                  with open(dst, "w", encoding="utf-8") as f:
+                      json.dump({"migratedFrom": src, "positions": p}, f, ensure_ascii=False, indent=2)
+                  print(f"[MIGRATE] {len(p)} positions -> {dst}")
+          EOF
+
+      - name: Track deep flow signal ledger
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+        continue-on-error: true
+        run: python scripts/signal_ledger_tracker.py
+
+      # ── 3단계: 일일 로그 · 워치리스트 · (수동 실행 시) 블루프린트 ──
       - name: Run daily low52/high52 log & watchlist tracker
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+        continue-on-error: true
         run: |
           python scripts/log_high52_daily.py
           python scripts/low52_watchlist_tracker.py
@@ -57,14 +116,7 @@ jobs:
         continue-on-error: true
         run: python scripts/low52_watchlist_tracker.py
 
-      # 같은 저장소 scripts/ 폴더로 통합할 경우에만 아래 주석을 해제하세요 (외부 중복 실행은 중지).
-      # - name: Update deep flow picks & signal ledger
-      #   if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
-      #   continue-on-error: true
-      #   run: |
-      #     python scripts/naver_deep_flow_crawler.py
-      #     python scripts/signal_ledger_tracker.py
-
+      # ── 4단계: Track A/B 매칭 · T0 전용 원장 · 헬스체크 ──
       - name: Match current low52 stocks to historical high52 T0 patterns (Track A)
         continue-on-error: true
         run: python scripts/match_t0_similarity.py
@@ -89,7 +141,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No data changes to commit."
           else
-            git commit -m "Update low52/high52 data, Track A/B picks, and T0 ledger"
+            git commit -m "Update all stocks flow, deep flow, Track A/B, and ledgers"
             git pull --rebase --autostash origin HEAD
             git push
           fi
