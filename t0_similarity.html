@@ -42,12 +42,13 @@
       padding: 3px 7px; border-radius: 4px;
     }
     .brand h1 { margin: 0; font-size: 1.12rem; font-weight: 700; }
-    .top-actions { display: flex; gap: 8px; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .top-link {
       color: #fff; text-decoration: none; font-size: 0.82rem; font-weight: 600;
       padding: 5px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.45);
       background: rgba(0,0,0,0.08);
     }
+    .top-link:hover { background: rgba(0,0,0,0.18); }
     .wrap { max-width: 1360px; margin: 0 auto; padding: 16px; }
     .meta-bar {
       display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.82rem; color: var(--muted);
@@ -127,6 +128,7 @@
         <h1>52주 신고가 T0 유사 종목 탐색</h1>
       </div>
       <div class="top-actions">
+        <a class="top-link" href="./signal_ledger.html">성과 원장</a>
         <a class="top-link" href="./blueprint_52w.html">설계도</a>
         <a class="top-link" href="./index.html">홈</a>
       </div>
