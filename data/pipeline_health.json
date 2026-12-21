@@ -1,0 +1,47 @@
+{
+  "checkedAt": "2026-12-21 21:54:19 KST",
+  "files": {
+    "high52_log": {
+      "path": "data/high52_history_log.json",
+      "ok": true,
+      "updatedAt": "2026-12-21 21:52:11 KST"
+    },
+    "watchlist": {
+      "path": "data/low52_watchlist.json",
+      "ok": true,
+      "updatedAt": "2026-12-21 21:53:50 KST"
+    },
+    "similarity": {
+      "path": "data/low52_t0_similarity.json",
+      "ok": true,
+      "updatedAt": "2026-12-21 21:54:19 KST"
+    },
+    "blueprint": {
+      "path": "data/blueprint_52w_report.json",
+      "ok": true,
+      "updatedAt": "2026-12-21 21:53:50 KST"
+    },
+    "ledger": {
+      "path": "data/signal_ledger.json",
+      "ok": true,
+      "updatedAt": "2026-12-21 20:16:48 KST"
+    }
+  },
+  "alerts": [
+    "LOW_SAMPLE: successCount=19 (<50, 유사도 점수는 참고 지표로만 사용 권장)"
+  ],
+  "similarity": {
+    "successCount": 19,
+    "candidateCount": 124,
+    "droppedLowLiq": 126,
+    "watchlistOverlap": 1,
+    "topScore": 85.5
+  },
+  "high52Log": {
+    "accumulatedDays": 0
+  },
+  "ledger": {
+    "totalRecords": 0,
+    "openPositions": 0
+  }
+}
