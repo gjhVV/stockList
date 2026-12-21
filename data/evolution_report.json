@@ -1,14 +1,20 @@
 {
-  "updatedAt": "2026-12-21 22:50:08 KST",
+  "updatedAt": "2026-12-21 23:18:21 KST",
   "latestMarketDate": "2026-12-21",
   "ledgerFile": "data/t0_sim_ledger.json",
-  "migratedFromLegacy": true,
+  "migratedFromLegacy": false,
   "dailyGuardSkippedTracks": [
     "CHALLENGER_HYBRID",
     "CHAMPION_SIM"
   ],
-  "costAssumedPct": 0.35,
-  "maxHoldTradingDays": 20,
+  "rules": {
+    "minEntryValEok": 10.0,
+    "roundTripCostPct": 0.35,
+    "stopLossPct": -7.0,
+    "trailActivatePct": 12.0,
+    "trailPullbackPct": -5.0,
+    "maxHoldTradingDays": 20
+  },
   "regimeGate": {
     "KOSPI": "RISK_ON",
     "KOSDAQ": "RISK_ON"
@@ -31,27 +37,75 @@
       "source": "fchart_live"
     }
   },
+  "regimeQuotas": {
+    "RISK_ON": {
+      "CHAMPION_SIM": 3,
+      "CHALLENGER_HYBRID": 2,
+      "TRACK_B_PULLBACK": 3
+    },
+    "NEUTRAL": {
+      "CHAMPION_SIM": 3,
+      "CHALLENGER_HYBRID": 3,
+      "TRACK_B_PULLBACK": 2
+    },
+    "RISK_OFF": {
+      "CHAMPION_SIM": 0,
+      "CHALLENGER_HYBRID": 0,
+      "TRACK_B_PULLBACK": 0
+    }
+  },
   "todayDelta": {
-    "added": 0,
+    "added": 1,
+    "byTrack": {
+      "CHAMPION_SIM": 0,
+      "CHALLENGER_HYBRID": 0,
+      "TRACK_B_PULLBACK": 1
+    },
     "closed": 0
   },
   "championStats": {
     "closed": 0,
     "winRatePct": 0.0,
     "avgRetPct": 0.0,
+    "avgAlphaPct": 0.0,
+    "avgWinPct": 0.0,
+    "avgLossPct": 0.0,
+    "payoffRatio": null,
+    "expectancyPct": 0.0,
     "avgHoldDays": 0.0,
     "avgMfePct": 0.0,
-    "avgMaePct": 0.0
+    "avgMaePct": 0.0,
+    "maxDrawdownPct": 0.0
   },
   "challengerStats": {
     "closed": 0,
     "winRatePct": 0.0,
     "avgRetPct": 0.0,
+    "avgAlphaPct": 0.0,
+    "avgWinPct": 0.0,
+    "avgLossPct": 0.0,
+    "payoffRatio": null,
+    "expectancyPct": 0.0,
     "avgHoldDays": 0.0,
     "avgMfePct": 0.0,
-    "avgMaePct": 0.0
+    "avgMaePct": 0.0,
+    "maxDrawdownPct": 0.0
   },
-  "openPositions": 9,
+  "trackBStats": {
+    "closed": 0,
+    "winRatePct": 0.0,
+    "avgRetPct": 0.0,
+    "avgAlphaPct": 0.0,
+    "avgWinPct": 0.0,
+    "avgLossPct": 0.0,
+    "payoffRatio": null,
+    "expectancyPct": 0.0,
+    "avgHoldDays": 0.0,
+    "avgMfePct": 0.0,
+    "avgMaePct": 0.0,
+    "maxDrawdownPct": 0.0
+  },
+  "openPositions": 10,
   "featureComparison": {
     "entrySimScore": {
       "label": "유사도 점수",
@@ -59,12 +113,17 @@
       "loserMedian": 0.0
     },
     "entryReboundScore": {
-      "label": "반전 점수",
+      "label": "반전/눌림 점수",
+      "winnerMedian": 0.0,
+      "loserMedian": 0.0
+    },
+    "entryFlowScore": {
+      "label": "수급 점수",
       "winnerMedian": 0.0,
       "loserMedian": 0.0
     },
     "entryVolReboundRatio": {
-      "label": "거래량 반전 배수",
+      "label": "거래량 배수",
       "winnerMedian": 0.0,
       "loserMedian": 0.0
     },
@@ -79,5 +138,5 @@
       "loserMedian": 0.0
     }
   },
-  "promotionAdvice": "표본 축적 중 (각 트랙 청산 20건 이상 후 승격 판단 권장)"
+  "promotionAdvice": "표본 축적 중 (최소 2개 트랙이 청산 20건 이상 쌓인 뒤 승격·비중 조정 권장)"
 }

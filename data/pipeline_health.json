@@ -1,20 +1,20 @@
 {
-  "checkedAt": "2026-12-21 22:50:10 KST",
+  "checkedAt": "2026-12-21 23:18:23 KST",
   "files": {
     "high52_log": {
       "path": "data/high52_history_log.json",
       "ok": true,
-      "updatedAt": "2026-12-21 22:49:30 KST"
+      "updatedAt": "2026-12-21 23:17:18 KST"
     },
     "watchlist": {
       "path": "data/low52_watchlist.json",
       "ok": true,
-      "updatedAt": "2026-12-21 22:49:32 KST"
+      "updatedAt": "2026-12-21 23:17:21 KST"
     },
     "similarity": {
       "path": "data/low52_t0_similarity.json",
       "ok": true,
-      "updatedAt": "2026-12-21 22:50:08 KST"
+      "updatedAt": "2026-12-21 23:18:04 KST"
     },
     "blueprint": {
       "path": "data/blueprint_52w_report.json",
@@ -32,10 +32,10 @@
   ],
   "similarity": {
     "successCount": 19,
-    "candidateCount": 93,
-    "droppedLowLiq": 126,
+    "candidateCount": 72,
+    "droppedLowLiq": 158,
     "watchlistOverlap": 1,
-    "topScore": 77.6
+    "topScore": 57.4
   },
   "high52Log": {
     "accumulatedDays": 0
