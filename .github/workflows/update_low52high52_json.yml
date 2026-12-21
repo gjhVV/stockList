@@ -57,9 +57,13 @@ jobs:
         continue-on-error: true
         run: python scripts/low52_watchlist_tracker.py
 
-      - name: Match current low52 stocks to historical high52 T0 patterns
+      - name: Match current low52 stocks to historical high52 T0 patterns (Track A)
         continue-on-error: true
         run: python scripts/match_t0_similarity.py
+
+      - name: Scan 52w high pullback & flow alignment (Track B)
+        continue-on-error: true
+        run: python scripts/match_high52_pullback.py
 
       - name: Run self-evolving ledger & champion-challenger loop
         continue-on-error: true
@@ -77,7 +81,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No data changes to commit."
           else
-            git commit -m "Update low52/high52 data, blueprint, and T0 similarity"
+            git commit -m "Update low52/high52 data, Track A/B picks, and T0 ledger"
             git pull --rebase --autostash origin HEAD
             git push
           fi
