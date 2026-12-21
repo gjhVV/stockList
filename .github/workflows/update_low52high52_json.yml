@@ -2,98 +2,135 @@ name: Update low52high52 JSON
 
 on:
   schedule:
-    - cron: "15 11 * * 1-5" # KST 20:15 (평일 장 마감 후)
+    - cron: "15 11 * * 1-5" # 평일 20:15 KST (11:15 UTC)
   workflow_dispatch:
+    inputs:
+      run_blueprint:
+        description: "52주 최고가/최저가 패턴 설계도 분석 실행"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: stocklist-data-pipeline
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  update-data:
+  update_data:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
+        uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-          cache: "pip"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then
             pip install -r requirements.txt
+          else
+            pip install scikit-learn requests beautifulsoup4 pandas
           fi
 
-      - name: Build low52 JSON
-        env:
-          TZ: Asia/Seoul
-        run: python scripts/build_low52_json.py
+      # 기존 워크플로우에 data/latest_flow.json 생성 스크립트가 따로 있다면 이 위치에 유지하세요.
 
-      - name: Build high52 JSON
-        env:
-          TZ: Asia/Seoul
+      - name: Build 52w low signals JSON
+        run: |
+          if [ -f scripts/build_low52_json.py ]; then
+            python scripts/build_low52_json.py
+          else
+            echo "[SKIP] scripts/build_low52_json.py not found"
+          fi
+
+      - name: Build 52w high signals JSON
         run: |
           if [ -f scripts/build_high52_json.py ]; then
             python scripts/build_high52_json.py
+          else
+            echo "[SKIP] scripts/build_high52_json.py not found"
           fi
 
       - name: Update quant snapshots
-        env:
-          TZ: Asia/Seoul
-        run: python scripts/update_quant_snapshots.py
+        run: |
+          if [ -f scripts/update_quant_snapshots.py ]; then
+            python scripts/update_quant_snapshots.py
+          else
+            echo "[SKIP] scripts/update_quant_snapshots.py not found"
+          fi
 
       - name: Run AI momentum finder
-        env:
-          TZ: Asia/Seoul
         run: |
           if [ -f scripts/ai_momentum_finder.py ]; then
             python scripts/ai_momentum_finder.py
+          else
+            echo "[SKIP] scripts/ai_momentum_finder.py not found"
           fi
 
-      - name: Run Low52 Hypothesis Lab
-        env:
-          TZ: Asia/Seoul
-        run: python scripts/low52_hypothesis_lab.py
+      - name: Run low52 hypothesis lab
+        run: |
+          if [ -f scripts/low52_hypothesis_lab.py ]; then
+            python scripts/low52_hypothesis_lab.py
+          else
+            echo "[SKIP] scripts/low52_hypothesis_lab.py not found"
+          fi
 
       - name: Run Naver Deep Flow Crawler
-        env:
-          TZ: Asia/Seoul
         run: python scripts/naver_deep_flow_crawler.py
 
       - name: Run Signal Ledger Tracker
-        env:
-          TZ: Asia/Seoul
         run: python scripts/signal_ledger_tracker.py
 
-      - name: Commit and push updated data
+      - name: Commit daily data updates
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          ls -la data/
-          FILES="data/low52_signals.json data/quant_snapshots.json"
-          for f in data/high52_signals.json data/high52_backtest.json data/momentum_history.json data/ai_momentum_picks.json data/low52_hypothesis_report.json data/deep_flow_picks.json data/signal_ledger.json; do
-            if [ -f "$f" ]; then
-              FILES="$FILES $f"
-            fi
-          done
-
-          git add -f $FILES || true
-          if git diff --staged --quiet; then
-            echo "[INFO] No data changes to commit."
-            exit 0
+          git add data/
+          if git diff --cached --quiet; then
+            echo "[SKIP] No daily data changes to commit."
+          else
+            git commit -m "Auto update stock data ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
-          git commit -m "chore: update low52/high52, hypothesis lab, deep flow picks, and signal ledger"
-          git pull --rebase --autostash origin "$(git rev-parse --abbrev-ref HEAD)"
-          git push
+      - name: Collect 52w high & matched control histories
+        id: collect_bp
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_blueprint == true }}
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python scripts/collect_52w_history.py
+
+      - name: Analyze optimal pre/post windows & blueprint rules
+        id: analyze_bp
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_blueprint == true && steps.collect_bp.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python scripts/analyze_52w_blueprint.py
+
+      - name: Commit blueprint research outputs
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_blueprint == true && steps.analyze_bp.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in data/raw_52w_daily.json.gz data/blueprint_52w_features.csv data/blueprint_52w_report.json; do
+            if [ -f "$f" ]; then
+              git add "$f"
+            fi
+          done
+          if git diff --cached --quiet; then
+            echo "[SKIP] No blueprint output changes to commit."
+          else
+            git commit -m "Update 52w blueprint raw dataset & analysis"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
