@@ -3,32 +3,34 @@ import json
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 import requests
 
-KST = timezone(timedelta(hours=9))
+KST = timezone(datetime.utcnow().tzinfo or timezone.utc) if False else timezone(
+    __import__("datetime").timedelta(hours=9)
+)
 
 SIM_JSON = "data/low52_t0_similarity.json"
 PULLBACK_JSON = "data/high52_pullback.json"
+DEEP_FLOW_JSON = "data/deep_flow_picks.json"
 RAW_52W_GZ = "data/raw_52w_daily.json.gz"
 LEDGER_JSON = "data/t0_sim_ledger.json"
 LEGACY_LEDGER_JSON = "data/signal_ledger.json"
 OUT_REPORT = "data/evolution_report.json"
 
-# ④ 매도 규칙 (Deep Flow signal_ledger.json 기준과 통일)
 MAX_HOLD_TRADING_DAYS = 20
 STOP_LOSS_PCT = -7.0
-TRAIL_ACTIVATE_PCT = 12.0       # 종가 기준 +12% 이상 도달 후
-TRAIL_PULLBACK_PCT = -5.0       # 고점 종가 대비 -5% 이하 반락 시 트레일링 청산
-T0_BREAK_BUFFER = 0.99          # Track A: 고정 진입 T0가 대비 -1% 이탈 시 손절
-MA60_BREAK_BUFFER = 0.99        # Track B: 고정 진입 60일선 대비 -1% 이탈 시 손절
-ROUND_TRIP_COST_PCT = 0.35      # 왕복 수수료·세금·슬리피지 추정치(%)
-MIN_ENTRY_VAL_EOK = 10.0        # ① 20일 평균 거래대금 최소 10억 원
+TRAIL_ACTIVATE_PCT = 12.0
+TRAIL_PULLBACK_PCT = -5.0
+T0_BREAK_BUFFER = 0.99
+MA60_BREAK_BUFFER = 0.99
+ROUND_TRIP_COST_PCT = 0.35
+MIN_ENTRY_VAL_EOK = 10.0
+MAX_KOSDAQ_PER_TRACK_PER_DAY = 2
 
 TRACKS = ("CHAMPION_SIM", "CHALLENGER_HYBRID", "TRACK_B_PULLBACK")
 
-# ③ 시장 레짐별 신규 편입 상한
 REGIME_QUOTAS = {
     "RISK_ON": {"CHAMPION_SIM": 3, "CHALLENGER_HYBRID": 2, "TRACK_B_PULLBACK": 3},
     "NEUTRAL": {"CHAMPION_SIM": 3, "CHALLENGER_HYBRID": 3, "TRACK_B_PULLBACK": 2},
@@ -253,6 +255,9 @@ def main():
     pb_data = load_json(PULLBACK_JSON, {})
     pb_items = pb_data.get("items") or []
 
+    deep_data = load_json(DEEP_FLOW_JSON, {})
+    deep_map = {str(p.get("code")): p for p in (deep_data.get("picks") or []) if p.get("code")}
+
     ledger, migrated = load_t0_ledger(now_str)
     positions = ledger["positions"]
 
@@ -275,8 +280,8 @@ def main():
                 if rows:
                     ohlcv_cache[code] = rows
 
-    # 1) OPEN 포지션 평가 + 일별 순차 청산 판정 (손절 / T0·MA60 이탈 / 트레일링 스탑 / 20거래일 만기)
     closed_today = 0
+    risk_watch_codes = []
     for pos in positions:
         if str(pos.get("status") or "").upper() != "OPEN":
             continue
@@ -288,6 +293,20 @@ def main():
         entry_price = float(pos.get("entryPrice") or 0)
         if entry_price <= 0:
             continue
+
+        # 최신 deep_flow 리스크 플래그 동기화(기존 포지션 삭제 없이 경고 태그만 갱신)
+        dp = deep_map.get(code)
+        if dp:
+            safety_g = (dp.get("safety") or {}).get("grade")
+            reb = bool(dp.get("rebalanceFlag"))
+            d5 = dp.get("recent5dDualIntensity")
+            pos["latestSafetyGrade"] = safety_g
+            pos["latestRebalanceFlag"] = reb
+            pos["latestDual5d"] = d5
+            warn = (safety_g == "CAUTION" and reb) or (d5 is not None and float(d5) < -10.0)
+            pos["riskReviewFlag"] = bool(warn)
+            if warn:
+                risk_watch_codes.append(f"{code}({track})")
 
         entry_date_s = str(pos.get("entryDate") or market_date).replace(".", "-")
         if not pos.get("entryT0Price") and track != "TRACK_B_PULLBACK":
@@ -382,7 +401,6 @@ def main():
                     closed_today += 1
                     break
 
-    # 2) 당일 중복 편입 방지 + 레짐별 2트랙 쿼터 진입
     guard_dates = {market_date, today_str}
     entered_tracks_today = {
         str(p.get("track") or "")
@@ -396,19 +414,32 @@ def main():
         for p in positions
         if str(p.get("status") or "").upper() == "OPEN"
     }
+    codes_entered_today = {
+        str(p.get("code"))
+        for p in positions
+        if str(p.get("entryDate") or "").replace(".", "-") in guard_dates
+    }
 
     added_per_track = {t: 0 for t in TRACKS}
+    kosdaq_per_track = {t: 0 for t in TRACKS}
 
-    def try_add(row, track):
+    def try_add(row, track, require_flow=False):
         code = str(row.get("code") or "")
-        if not code or (code, track) in open_keys:
+        if not code or (code, track) in open_keys or code in codes_entered_today:
             return False
         if row.get("riskBlocked"):
             return False
         if float(row.get("avgVal20dEok") or 0.0) < MIN_ENTRY_VAL_EOK:
             return False
 
+        flow = row.get("flow") or {}
+        if require_flow and not flow:
+            return False
+
         mkt = str(row.get("market") or "KOSPI").upper()
+        if mkt == "KOSDAQ" and kosdaq_per_track[track] >= MAX_KOSDAQ_PER_TRACK_PER_DAY:
+            return False
+
         mkt_regime = regime.get(mkt, "NEUTRAL")
         quota = REGIME_QUOTAS.get(mkt_regime, REGIME_QUOTAS["NEUTRAL"]).get(track, 0)
         if added_per_track[track] >= quota:
@@ -419,7 +450,6 @@ def main():
             return False
 
         idx_e = lookup_idx_close(idx_maps.get(mkt), market_date)
-        flow = row.get("flow") or {}
         feats = row.get("features") or {}
         entry_rec = {
             "code": code,
@@ -467,18 +497,19 @@ def main():
 
         positions.append(entry_rec)
         open_keys.add((code, track))
+        codes_entered_today.add(code)
         added_per_track[track] += 1
+        if mkt == "KOSDAQ":
+            kosdaq_per_track[track] += 1
         return True
 
-    # Track A 벤치마크: 유사도 상위
     if "CHAMPION_SIM" not in entered_tracks_today:
         by_sim = sorted(sim_items, key=lambda x: -float(x.get("similarityScore") or 0))
         for r in by_sim:
             if added_per_track["CHAMPION_SIM"] >= 3:
                 break
-            try_add(r, "CHAMPION_SIM")
+            try_add(r, "CHAMPION_SIM", require_flow=False)
 
-    # Track A 개선판: 과열 제외 + DOUBLE_PASS 우선 (RISK_ON일 때는 A_DOUBLE_PASS 우선)
     if "CHALLENGER_HYBRID" not in entered_tracks_today:
         tier_order = {"A_DOUBLE_PASS": 0, "B_PRICE_READY": 1, "C_WATCH": 2}
         eligible_a = [
@@ -491,23 +522,22 @@ def main():
             mkt_r = regime.get(str(r.get("market") or "KOSPI").upper(), "NEUTRAL")
             if mkt_r == "RISK_ON" and r.get("tier") != "A_DOUBLE_PASS":
                 continue
-            try_add(r, "CHALLENGER_HYBRID")
+            try_add(r, "CHALLENGER_HYBRID", require_flow=False)
 
-    # Track B: 52주 신고가 눌림목 + 수급 지속
     if "TRACK_B_PULLBACK" not in entered_tracks_today and pb_items:
         tier_order_b = {"A_DOUBLE_PASS": 0, "B_TREND_READY": 1}
         eligible_b = [r for r in pb_items if r.get("tier") in ("A_DOUBLE_PASS", "B_TREND_READY")]
         eligible_b.sort(key=lambda x: (tier_order_b.get(x.get("tier"), 9), -float(x.get("actionScore") or 0)))
         for r in eligible_b:
-            try_add(r, "TRACK_B_PULLBACK")
+            try_add(r, "TRACK_B_PULLBACK", require_flow=True)
 
     added_today = sum(added_per_track.values())
 
-    # 3) 전용 원장 저장 (signal_ledger.json은 건드리지 않음)
     ledger["updatedAt"] = now_str
     ledger["latestMarketDate"] = market_date
     ledger["rules"] = {
         "minEntryValEok": MIN_ENTRY_VAL_EOK,
+        "maxKosdaqPerTrackPerDay": MAX_KOSDAQ_PER_TRACK_PER_DAY,
         "roundTripCostPct": ROUND_TRIP_COST_PCT,
         "stopLossPct": STOP_LOSS_PCT,
         "trailActivatePct": TRAIL_ACTIVATE_PCT,
@@ -519,7 +549,6 @@ def main():
     with open(LEDGER_JSON, "w", encoding="utf-8") as f:
         json.dump(ledger, f, ensure_ascii=False, indent=2)
 
-    # 4) 트랙별 통계 및 승패 피처 비교 리포트
     stats_by_track = {t: calc_group_stats([p for p in positions if p.get("track") == t]) for t in TRACKS}
     closed_all = [p for p in positions if p.get("status") == "CLOSED"]
     winners = [p for p in closed_all if float(p.get("finalRetPct") or 0) > 0]
@@ -556,6 +585,7 @@ def main():
         "ledgerFile": LEDGER_JSON,
         "migratedFromLegacy": migrated,
         "dailyGuardSkippedTracks": skipped_tracks,
+        "riskReviewOpenPositions": risk_watch_codes,
         "rules": ledger["rules"],
         "regimeGate": regime,
         "regimeDetail": regime_detail,
@@ -574,7 +604,8 @@ def main():
 
     print(
         f"[EVOLVE] ledger={LEDGER_JSON} | marketDate={market_date} | regime={regime} | "
-        f"added={added_per_track} | closed={closed_today} | skipped={skipped_tracks} | open={report['openPositions']}"
+        f"added={added_per_track} | closed={closed_today} | skipped={skipped_tracks} | "
+        f"riskWatch={risk_watch_codes} | open={report['openPositions']}"
     )
 
 
