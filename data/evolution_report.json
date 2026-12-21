@@ -1,5 +1,12 @@
 {
-  "updatedAt": "2026-12-21 22:37:47 KST",
+  "updatedAt": "2026-12-21 22:50:08 KST",
+  "latestMarketDate": "2026-12-21",
+  "ledgerFile": "data/t0_sim_ledger.json",
+  "migratedFromLegacy": true,
+  "dailyGuardSkippedTracks": [
+    "CHALLENGER_HYBRID",
+    "CHAMPION_SIM"
+  ],
   "costAssumedPct": 0.35,
   "maxHoldTradingDays": 20,
   "regimeGate": {
@@ -25,7 +32,7 @@
     }
   },
   "todayDelta": {
-    "added": 4,
+    "added": 0,
     "closed": 0
   },
   "championStats": {
