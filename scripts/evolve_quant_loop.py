@@ -11,7 +11,8 @@ KST = timezone(timedelta(hours=9))
 
 SIM_JSON = "data/low52_t0_similarity.json"
 RAW_52W_GZ = "data/raw_52w_daily.json.gz"
-LEDGER_JSON = "data/signal_ledger.json"
+LEDGER_JSON = "data/t0_sim_ledger.json"
+LEGACY_LEDGER_JSON = "data/signal_ledger.json"
 OUT_REPORT = "data/evolution_report.json"
 
 MAX_HOLD_TRADING_DAYS = 20
@@ -32,6 +33,26 @@ def load_json(path, default):
         return json.loads(txt) if txt else default
     except (OSError, json.JSONDecodeError):
         return default
+
+
+def load_t0_ledger(now_str):
+    """전용 원장(t0_sim_ledger.json)을 우선 로드하고, 최초 1회만 기존 signal_ledger.json의 positions를 이관"""
+    if os.path.exists(LEDGER_JSON):
+        data = load_json(LEDGER_JSON, {"updatedAt": now_str, "positions": []})
+        if not isinstance(data.get("positions"), list):
+            data["positions"] = []
+        return data, False
+
+    legacy = load_json(LEGACY_LEDGER_JSON, {})
+    legacy_pos = legacy.get("positions") if isinstance(legacy, dict) else None
+    if isinstance(legacy_pos, list) and legacy_pos:
+        return {
+            "updatedAt": now_str,
+            "migratedFrom": LEGACY_LEDGER_JSON,
+            "positions": legacy_pos,
+        }, True
+
+    return {"updatedAt": now_str, "positions": []}, False
 
 
 def median(vals):
@@ -171,12 +192,15 @@ def main():
     items = sim_data.get("items") or []
     price_map = {str(r.get("code")): r for r in items if r.get("code")}
 
-    ledger = load_json(LEDGER_JSON, {"updatedAt": now_str, "positions": []})
-    positions = ledger.get("positions")
-    if not isinstance(positions, list):
-        positions = ledger.get("items") if isinstance(ledger.get("items"), list) else []
+    ledger, migrated = load_t0_ledger(now_str)
+    positions = ledger["positions"]
 
     regime, regime_detail = check_market_regime()
+    market_date = (
+        (regime_detail.get("KOSPI") or {}).get("lastDate")
+        or (regime_detail.get("KOSDAQ") or {}).get("lastDate")
+        or today_str
+    )
 
     # 1) 모든 OPEN 포지션의 최근 60거래일 OHLCV를 fchart에서 직접 병렬 조회 (유령 포지션 방지)
     open_codes = sorted({
@@ -202,13 +226,12 @@ def main():
             continue
 
         live = price_map.get(code)
-        # 기존 포지션에 entryT0Price가 비어 있으면 1회 자동 보정
         if not pos.get("entryT0Price"):
             inferred_t0 = infer_t0_price(live)
             if inferred_t0 > 0:
                 pos["entryT0Price"] = inferred_t0
 
-        entry_date_s = str(pos.get("entryDate") or today_str).replace(".", "-")
+        entry_date_s = str(pos.get("entryDate") or market_date).replace(".", "-")
         rows = ohlcv_cache.get(code) or []
 
         if rows:
@@ -231,7 +254,7 @@ def main():
             pos["priceSource"] = "fchart_live"
         elif live and float(live.get("currClose") or 0) > 0:
             curr_price = float(live["currClose"])
-            last_trade_date = today_str
+            last_trade_date = market_date
             try:
                 hold_td = max(0, (now_kst.date() - datetime.strptime(entry_date_s, "%Y-%m-%d").date()).days)
             except ValueError:
@@ -247,7 +270,6 @@ def main():
         pos["lastCheckedDate"] = last_trade_date
         pos["holdDays"] = hold_td
 
-        # 진입 당일(hold_td == 0)에는 청산하지 않고, 최소 1거래일 경과 후 판정
         if hold_td < 1:
             continue
 
@@ -271,7 +293,15 @@ def main():
             pos["exitReason"] = exit_reason
             closed_today += 1
 
-    # 3) 신규 편입 (Champion: 유사도 상위 / Challenger: 합산점수 상위 + 게이트 통과)
+    # 3) 신규 편입 + 당일 중복 편입 방지 가드 (같은 marketDate/today에 이미 편입한 트랙은 스킵)
+    guard_dates = {market_date, today_str}
+    entered_tracks_today = {
+        str(p.get("track") or "")
+        for p in positions
+        if str(p.get("entryDate") or "").replace(".", "-") in guard_dates
+    }
+    skipped_tracks = sorted(t for t in ("CHAMPION_SIM", "CHALLENGER_HYBRID") if t in entered_tracks_today)
+
     open_keys = {
         (str(p.get("code")), str(p.get("track") or "CHALLENGER_HYBRID"))
         for p in positions
@@ -302,7 +332,7 @@ def main():
             "market": mkt,
             "track": track,
             "status": "OPEN",
-            "entryDate": today_str,
+            "entryDate": market_date,
             "entryPrice": int(entry_px),
             "entryT0Price": int(infer_t0_price(row)),
             "watchlistStatus": row.get("watchlistStatus") or "CANDIDATE",
@@ -318,22 +348,26 @@ def main():
             "lastRetPct": 0.0,
             "mfePct": 0.0,
             "maePct": 0.0,
+            "lastCheckedDate": market_date,
             "priceSource": "entry_snapshot",
         })
         open_keys.add((code, track))
         added_today += 1
 
-    by_sim = sorted(items, key=lambda x: -float(x.get("similarityScore") or 0))
-    for r in by_sim[:3]:
-        try_add(r, "CHAMPION_SIM")
+    if "CHAMPION_SIM" not in entered_tracks_today:
+        by_sim = sorted(items, key=lambda x: -float(x.get("similarityScore") or 0))
+        for r in by_sim[:3]:
+            try_add(r, "CHAMPION_SIM")
 
-    by_action = sorted(items, key=lambda x: -float(x.get("actionScore") or 0))
-    for r in by_action[:5]:
-        if str(r.get("watchlistStatus") or "").upper() in ("SIGNAL", "WATCHING") or float(r.get("ma20ReclaimPct") or -99) >= 0:
-            try_add(r, "CHALLENGER_HYBRID")
+    if "CHALLENGER_HYBRID" not in entered_tracks_today:
+        by_action = sorted(items, key=lambda x: -float(x.get("actionScore") or 0))
+        for r in by_action[:5]:
+            if str(r.get("watchlistStatus") or "").upper() in ("SIGNAL", "WATCHING") or float(r.get("ma20ReclaimPct") or -99) >= 0:
+                try_add(r, "CHALLENGER_HYBRID")
 
-    # 4) 원장 저장
+    # 4) 전용 원장(t0_sim_ledger.json) 저장 — signal_ledger.json에는 쓰지 않음
     ledger["updatedAt"] = now_str
+    ledger["latestMarketDate"] = market_date
     ledger["costAssumedPct"] = ROUND_TRIP_COST_PCT
     ledger["positions"] = positions
     os.makedirs(os.path.dirname(LEDGER_JSON), exist_ok=True)
@@ -369,6 +403,10 @@ def main():
 
     report = {
         "updatedAt": now_str,
+        "latestMarketDate": market_date,
+        "ledgerFile": LEDGER_JSON,
+        "migratedFromLegacy": migrated,
+        "dailyGuardSkippedTracks": skipped_tracks,
         "costAssumedPct": ROUND_TRIP_COST_PCT,
         "maxHoldTradingDays": MAX_HOLD_TRADING_DAYS,
         "regimeGate": regime,
@@ -393,8 +431,9 @@ def main():
         json.dump(report, f, ensure_ascii=False, indent=2)
 
     print(
-        f"[EVOLVE] regime={regime} | added={added_today} | closed={closed_today} | "
-        f"open={report['openPositions']} | advice={report['promotionAdvice']}"
+        f"[EVOLVE] ledger={LEDGER_JSON} | migrated={migrated} | marketDate={market_date} | "
+        f"regime={regime} | added={added_today} | closed={closed_today} | "
+        f"skipped={skipped_tracks} | open={report['openPositions']}"
     )
 
 
