@@ -13,6 +13,7 @@ WATCHLIST_JSON = "data/low52_watchlist.json"
 LOW52_SIG_JSON = "data/low52_signals.json"
 DEEP_FLOW_JSON = "data/deep_flow_picks.json"
 DEEP_LEDGER_JSON = "data/signal_ledger.json"
+LATEST_FLOW_PATHS = ("data/latest_flow.json", "data/flow_latest.json", "data/stocks_flow.json")
 OUT_JSON = "data/low52_t0_similarity.json"
 
 KST = timezone(timedelta(hours=9))
@@ -28,6 +29,7 @@ SWEET_SPOT_T0_MAX = 15.0
 SWEET_SPOT_MA20_MIN = -2.0
 SWEET_SPOT_MA20_MAX = 8.0
 MIN_FLOW_DEEP_SCORE = 45.0
+SUMMARY_5D_SKIP_INTENSITY = -5.0        # Layer 2 5일 수급강도가 -5% 미만이면 D_SKIP
 
 FCHART_ROW_RE = re.compile(r'data="(\d{8})\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|([^"]+)"')
 CODE_RE = re.compile(r"^[0-9A-Z]{6}$")
@@ -77,7 +79,8 @@ def to_float(v):
     if v is None or v == "" or isinstance(v, bool):
         return None
     try:
-        return float(str(v).replace(",", "").strip())
+        n = float(str(v).replace(",", "").strip())
+        return n if math.isfinite(n) else None
     except (ValueError, TypeError):
         return None
 
@@ -132,6 +135,8 @@ def extract_flow_fields(rec, source_name):
         "deltaDualIntensity": round(delta_dual, 2) if delta_dual is not None else None,
         "deltaIntensity5v5": round(delta_5v5, 2) if delta_5v5 is not None else None,
         "flowFadeWarn": bool(delta_5v5 is not None and delta_5v5 < -10.0),
+        "rebalanceFlag": bool(rec.get("rebalanceFlag")),
+        "rebalanceSpikeDates": rec.get("rebalanceSpikeDates") or [],
         "preDualIntensity": round(pre_dual, 2) if pre_dual is not None else None,
         "postDualIntensity": round(post_dual, 2) if post_dual is not None else None,
         "launchSimPct": round(launch_sim, 1) if launch_sim is not None else None,
@@ -139,7 +144,9 @@ def extract_flow_fields(rec, source_name):
         "rs20d": round(rs20d, 2) if rs20d is not None else None,
         "volSurgeRatio": round(vol_surge, 2) if vol_surge is not None else None,
         "safetyGrade": safety_grade,
+        "flowTier": "DEEP_VERIFIED",
         "flowSource": source_name,
+        "flowUpdatedAt": str(rec.get("flowLatestDate") or ""),
     }
 
 
@@ -176,12 +183,12 @@ def load_flow_map():
             if prev is None or overwrite:
                 if prev:
                     for k, v in prev.items():
-                        if parsed.get(k) in (None, "UNKNOWN") and v not in (None, "UNKNOWN"):
+                        if parsed.get(k) in (None, "UNKNOWN", "") and v not in (None, "UNKNOWN", ""):
                             parsed[k] = v
                 flow_map[code] = parsed
             else:
                 for k, v in parsed.items():
-                    if prev.get(k) in (None, "UNKNOWN") and v not in (None, "UNKNOWN"):
+                    if prev.get(k) in (None, "UNKNOWN", "") and v not in (None, "UNKNOWN", ""):
                         prev[k] = v
 
     ingest(DEEP_FLOW_JSON, "deep_flow_picks", overwrite=True)
@@ -189,9 +196,111 @@ def load_flow_map():
     return flow_map
 
 
+def load_latest_flow_map():
+    """Layer 2: latest_flow.json 전종목(영문 혼합 코드 포함) 고정 5거래일 수급 로드"""
+    for path in LATEST_FLOW_PATHS:
+        data = load_json(path, None)
+        if not data:
+            continue
+        rows = data if isinstance(data, list) else (data.get("stocks") or data.get("items") or data.get("data") or [])
+        if not isinstance(rows, list) or not rows:
+            continue
+        updated_at = str(data.get("updatedAt") or "") if isinstance(data, dict) else ""
+        out = {}
+        for r in rows:
+            if not isinstance(r, dict):
+                continue
+            code = norm_code(r.get("code") or r.get("itemCode") or r.get("ticker"))
+            if not code:
+                continue
+            raw_f5 = r.get("foreign5d")
+            raw_i5 = r.get("inst5d")
+            f5d = to_float(raw_f5 if raw_f5 is not None else r.get("foreignNet"))
+            i5d = to_float(raw_i5 if raw_i5 is not None else r.get("instNet"))
+            f_streak = int(to_float(r.get("foreignStreak")) or 0)
+            i_streak = int(to_float(r.get("instStreak")) or 0)
+            p_streak = int(to_float(r.get("indivStreak")) or 0)
+            mval_eok = to_float(r.get("marketValue"))
+            px = to_float(r.get("price"))
+            mkt_raw = str(r.get("marketCode") or r.get("market") or "").strip().upper()
+            mkt = "KOSDAQ" if ("KOSDAQ" in mkt_raw or "닥" in mkt_raw) else ("KOSPI" if mkt_raw else "")
+            out[code] = {
+                "foreign5d": f5d if f5d is not None else 0.0,
+                "inst5d": i5d if i5d is not None else 0.0,
+                "foreignStreak": f_streak,
+                "instStreak": i_streak,
+                "indivStreak": p_streak,
+                "marketValueEok": round(mval_eok, 1) if mval_eok is not None else None,
+                "price": px if px is not None else 0.0,
+                "market": mkt,
+                "updatedAt": updated_at,
+            }
+        return out, updated_at, path
+    return {}, "", ""
+
+
+def enrich_with_latest_flow(deep_flow, latest_rec, avg_val_20d_krw, curr_close):
+    if deep_flow:
+        merged = dict(deep_flow)
+        if latest_rec:
+            merged["foreignStreak"] = latest_rec["foreignStreak"]
+            merged["instStreak"] = latest_rec["instStreak"]
+            merged["indivStreak"] = latest_rec["indivStreak"]
+            merged["marketValueEok"] = latest_rec["marketValueEok"]
+        return merged
+
+    if not latest_rec:
+        return None
+
+    ref_px = latest_rec["price"] if latest_rec["price"] > 0 else curr_close
+    dual_val_5d = (latest_rec["foreign5d"] + latest_rec["inst5d"]) * ref_px
+    denom = avg_val_20d_krw * 5.0
+    dual5d_est = round(dual_val_5d / denom * 100.0, 2) if denom > 0 else 0.0
+
+    return {
+        "deepScore": None,
+        "recent5dDualIntensity": dual5d_est,
+        "deltaDualIntensity": None,
+        "deltaIntensity5v5": None,
+        "flowFadeWarn": False,
+        "rebalanceFlag": False,
+        "rebalanceSpikeDates": [],
+        "indivDominatedWarn": bool(latest_rec["indivStreak"] >= 3 and dual5d_est < -3.0),
+        "foreign5dQty": int(latest_rec["foreign5d"]),
+        "inst5dQty": int(latest_rec["inst5d"]),
+        "dual5dEokEst": round(dual_val_5d / 1e8, 2),
+        "foreignStreak": latest_rec["foreignStreak"],
+        "instStreak": latest_rec["instStreak"],
+        "indivStreak": latest_rec["indivStreak"],
+        "marketValueEok": latest_rec["marketValueEok"],
+        "safetyGrade": "UNKNOWN",
+        "flowTier": "SUMMARY_5D",
+        "flowSource": "latest_flow_5d",
+        "flowUpdatedAt": latest_rec["updatedAt"],
+    }
+
+
 def calc_flow_score(flow):
     if not flow:
         return None
+
+    if flow.get("flowTier") == "SUMMARY_5D":
+        dual5 = float(flow.get("recent5dDualIntensity") or 0.0)
+        f5d = float(flow.get("foreign5dQty") or 0.0)
+        i5d = float(flow.get("inst5dQty") or 0.0)
+        f_s = int(flow.get("foreignStreak") or 0)
+        i_s = int(flow.get("instStreak") or 0)
+        p_s = int(flow.get("indivStreak") or 0)
+
+        score = 45.0 + max(-25.0, min(20.0, dual5))
+        if (f_s >= 2 and i_s >= 2) or (f5d > 0 and i5d > 0):
+            score += 8.0
+        elif f5d > 0 or i5d > 0:
+            score += 2.0
+        if p_s >= 3 and dual5 < -3.0:
+            score -= 8.0
+        return round(max(0.0, min(75.0, score)), 1)
+
     deep = flow.get("deepScore")
     dual5 = flow.get("recent5dDualIntensity")
     dd = flow.get("deltaDualIntensity")
@@ -217,7 +326,8 @@ def is_risk_blocked(flow):
 
 
 def is_flow_pass(flow):
-    if not flow:
+    """A_DOUBLE_PASS는 Layer 1(DEEP_VERIFIED) + SAFE 검증 완료 종목만 허용"""
+    if not flow or flow.get("flowTier") != "DEEP_VERIFIED":
         return False
     deep = flow.get("deepScore")
     dual5 = flow.get("recent5dDualIntensity")
@@ -456,12 +566,10 @@ def calc_rebound_metrics(rows, t0_idx, pct_from_t0):
     pre_mean = max(1.0, mean_safe(pre_vols))
     post_mean = mean_safe(post_vols)
 
-    # 스파이크 1~2일이 평균을 폭주시키는 왜곡 방지: 중앙값 기반 계산
     vol_rebound_ratio = round(min(20.0, post_med / pre_med), 2)
     vol_recent5_ratio = round(min(20.0, recent5_med / pre_med), 2)
     vol_rebound_mean = round(post_mean / pre_mean, 2)
 
-    # 단발 급등 후 최근 5일 거래량이 크게 식어 버린 패턴(예: 유비벨록스 93x → 축소) 탐지
     vol_spike_fade = bool(
         len(post_vols) >= 5
         and vol_rebound_mean >= 5.0
@@ -530,18 +638,29 @@ def classify_tier(liq_pass, entry_zone, vol_rebound_ratio, vol_spike_fade, flow,
     if not liq_pass or entry_zone == "BELOW_T0":
         return "D_SKIP", False
 
-    flow_ok = is_flow_pass(flow)
-    if flow and (flow.get("deltaDualIntensity") is not None and flow["deltaDualIntensity"] < 0):
-        return "D_SKIP", False
+    if flow:
+        if flow.get("flowTier") == "DEEP_VERIFIED":
+            if flow.get("deltaDualIntensity") is not None and flow["deltaDualIntensity"] < 0:
+                return "D_SKIP", False
+        elif flow.get("flowTier") == "SUMMARY_5D":
+            if flow.get("recent5dDualIntensity") is not None and flow["recent5dDualIntensity"] < SUMMARY_5D_SKIP_INTENSITY:
+                return "D_SKIP", False
 
     if vol_spike_fade:
         return "C_WATCH", False
 
+    flow_ok = is_flow_pass(flow)
     if entry_zone == "SWEET_SPOT" and vol_rebound_ratio >= 1.5 and flow_ok:
         return "A_DOUBLE_PASS", True
     if entry_zone == "OVERHEATED" and flow_ok:
         return "B_WAIT_PULLBACK", False
-    if entry_zone == "SWEET_SPOT" and vol_rebound_ratio >= 1.5:
+
+    summary_neg = bool(
+        flow and flow.get("flowTier") == "SUMMARY_5D"
+        and flow.get("recent5dDualIntensity") is not None
+        and flow["recent5dDualIntensity"] < 0
+    )
+    if entry_zone == "SWEET_SPOT" and vol_rebound_ratio >= 1.5 and not summary_neg:
         return "B_PRICE_READY", False
     return "C_WATCH", False
 
@@ -555,7 +674,8 @@ def main():
         raw = json.load(f)
 
     idx_map = build_index_map(raw.get("indexSeries"))
-    flow_map = load_flow_map()
+    deep_flow_map = load_flow_map()
+    latest_flow_map, latest_flow_updated_at, latest_flow_path = load_latest_flow_map()
 
     success_profiles = []
     for st in (raw.get("stocks") or []):
@@ -586,7 +706,7 @@ def main():
         center[key] = median(vals)
         scale[key] = iqr(vals) * 1.05
 
-    candidates = collect_candidates(flow_map)
+    candidates = collect_candidates(deep_flow_map)
 
     def process_cand(cand):
         rows = fetch_ohlcv(cand["code"], count=FCHART_COUNT)
@@ -606,7 +726,10 @@ def main():
         if t0_idx < 60:
             return "short", None
 
-        feats = calc_window_features(rows, t0_idx, idx_map=idx_map, market=cand["market"])
+        latest_rec = latest_flow_map.get(cand["code"])
+        mkt = latest_rec["market"] if (latest_rec and latest_rec.get("market")) else cand["market"]
+
+        feats = calc_window_features(rows, t0_idx, idx_map=idx_map, market=mkt)
         if not feats:
             return "short", None
 
@@ -628,7 +751,7 @@ def main():
             entry_zone,
         ) = calc_rebound_metrics(rows, t0_idx, pct_from_t0)
 
-        flow = flow_map.get(cand["code"])
+        flow = enrich_with_latest_flow(deep_flow_map.get(cand["code"]), latest_rec, avg_val_20d, curr_close)
         flow_score = calc_flow_score(flow)
         risk_blocked = is_risk_blocked(flow)
         liq_pass_10eok = avg_val_20d >= MIN_INVEST_VAL_20D_KRW
@@ -655,7 +778,7 @@ def main():
         return "ok", {
             "code": cand["code"],
             "name": cand["name"],
-            "market": cand["market"],
+            "market": mkt,
             "source": cand["source"],
             "watchlistStatus": cand["watchlistStatus"],
             "adoptsMatched": cand["adoptsMatched"],
@@ -717,6 +840,9 @@ def main():
     for r in results:
         tier_counts[r["tier"]] = tier_counts.get(r["tier"], 0) + 1
 
+    deep_joined = sum(1 for r in results if (r.get("flow") or {}).get("flowTier") == "DEEP_VERIFIED")
+    summary_joined = sum(1 for r in results if (r.get("flow") or {}).get("flowTier") == "SUMMARY_5D")
+
     payload = {
         "updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"),
         "chartWindowDays": SPARK_LEN,
@@ -726,8 +852,13 @@ def main():
         "scoreWeights": {"similarity": 0.25, "rebound": 0.35, "flow": 0.40},
         "successCount": len(success_profiles),
         "candidateCount": len(results),
-        "flowPoolSize": len(flow_map),
-        "flowJoinedCount": sum(1 for r in results if r.get("flow") is not None),
+        "flowPoolSize": len(deep_flow_map),
+        "latestFlowSource": latest_flow_path,
+        "latestFlowUpdatedAt": latest_flow_updated_at,
+        "latestFlowUniverseCount": len(latest_flow_map),
+        "flowJoinedCount": deep_joined + summary_joined,
+        "deepFlowJoinedCount": deep_joined,
+        "summaryFlowJoinedCount": summary_joined,
         "doublePassCount": sum(1 for r in results if r.get("doublePass")),
         "volSpikeFadeCount": sum(1 for r in results if r.get("volSpikeFade")),
         "lowLiqTaggedCount": sum(1 for r in results if not r.get("liqPass10Eok")),
@@ -748,9 +879,9 @@ def main():
 
     print(
         f"[T0 SIMILARITY] saved {OUT_JSON} | success={len(success_profiles)} | matched={len(results)} | "
-        f"flow_joined={payload['flowJoinedCount']} | double_pass={payload['doublePassCount']} | "
-        f"spike_fade={payload['volSpikeFadeCount']} | tiers={tier_counts} | "
-        f"dropped_liq={dropped_low_liq} | dropped_stale={dropped_stale_t0}"
+        f"flow_joined={payload['flowJoinedCount']}(deep={deep_joined}, 5d={summary_joined}) | "
+        f"double_pass={payload['doublePassCount']} | spike_fade={payload['volSpikeFadeCount']} | "
+        f"tiers={tier_counts} | dropped_liq={dropped_low_liq} | dropped_stale={dropped_stale_t0}"
     )
 
 
