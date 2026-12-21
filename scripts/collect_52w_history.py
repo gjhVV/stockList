@@ -16,6 +16,7 @@ from urllib3.util.retry import Retry
 
 HIGH52_BT_PATH = "data/high52_backtest.json"
 HIGH52_SIG_PATH = "data/high52_signals.json"
+HIGH52_LOG_PATH = "data/high52_history_log.json"
 LATEST_FLOW_PATHS = ("data/latest_flow.json", "data/flow_latest.json", "data/stocks_flow.json")
 OUT_RAW_GZ = "data/raw_52w_daily.json.gz"
 
@@ -180,6 +181,15 @@ def parse_float_or_none(val):
         return None
 
 
+def decode_html(raw_bytes, default_enc="cp949"):
+    head = raw_bytes[:1024].decode("ascii", errors="ignore").lower()
+    if "charset=utf-8" in head or 'charset="utf-8"' in head or "charset='utf-8'" in head:
+        enc = "utf-8"
+    else:
+        enc = default_enc
+    return raw_bytes.decode(enc, errors="replace")
+
+
 def normalize_date_dot(raw):
     m = DATE_ANY_RE.search(str(raw or ""))
     return f"{m.group(1)}.{m.group(2)}.{m.group(3)}" if m else ""
@@ -224,7 +234,14 @@ def load_cached_flows():
         by_date = {}
         for r in rows:
             d = r.get("d")
-            if d and r.get("fq") is not None and r.get("iq") is not None and r.get("tv") is not None:
+            if (
+                d
+                and r.get("fq") is not None
+                and r.get("iq") is not None
+                and r.get("fv") is not None
+                and r.get("iv") is not None
+                and r.get("tv") is not None
+            ):
                 by_date[d] = {
                     "fQty": r["fq"],
                     "iQty": r["iq"],
@@ -237,7 +254,7 @@ def load_cached_flows():
     return cache
 
 
-def fetch_text(url, referer="https://m.stock.naver.com/", encoding="utf-8"):
+def fetch_text(url, referer="https://m.stock.naver.com/", encoding="utf-8", auto_html_charset=False):
     respect_throttle()
     sess = get_session()
     try:
@@ -252,6 +269,8 @@ def fetch_text(url, referer="https://m.stock.naver.com/", encoding="utf-8"):
             if resp.status_code != 200:
                 return "", f"http_{resp.status_code}"
             raw = resp.content
+        if auto_html_charset:
+            return decode_html(raw, default_enc=encoding), ""
         return raw.decode(encoding, errors="replace"), ""
     except (requests.RequestException, OSError) as e:
         return "", str(e)
@@ -322,7 +341,12 @@ def fetch_fchart_ohlcv(symbol, count=FCHART_COUNT):
 def scrape_naver_sise_high():
     """네이버 증권 52주 신고가 페이지 보조 수집 (구조 변경/차단 시 빈 리스트 반환)"""
     url = "https://finance.naver.com/sise/sise_high.naver"
-    html_txt, _ = fetch_text(url, referer="https://finance.naver.com/sise/", encoding="cp949")
+    html_txt, _ = fetch_text(
+        url,
+        referer="https://finance.naver.com/sise/",
+        encoding="cp949",
+        auto_html_charset=True,
+    )
     if not html_txt:
         return []
     found = []
@@ -349,6 +373,7 @@ def load_latest_flow_list():
 
 def load_high52_seeds(flow_mkt_map):
     seeds = {}
+    src_counts = {"high52_bt": 0, "high52_sig": 0, "high52_log": 0, "sise_high": 0}
 
     def add_seed(raw, source_tag):
         code = str(raw.get("code") or raw.get("itemCode") or "").strip().zfill(6)
@@ -363,20 +388,32 @@ def load_high52_seeds(flow_mkt_map):
                 "market": normalize_market(mkt_raw),
                 "source": source_tag,
             }
+            src_counts[source_tag] = src_counts.get(source_tag, 0) + 1
 
     bt = load_json(HIGH52_BT_PATH, {})
     for r in (bt.get("items") or []):
-        add_seed(r, "high52_bt")
+        if isinstance(r, dict):
+            add_seed(r, "high52_bt")
 
     sig = load_json(HIGH52_SIG_PATH, {})
     for key in ("items", "leaders", "breakouts", "candidates"):
         for r in (sig.get(key) or []):
-            add_seed(r, "high52_sig")
+            if isinstance(r, dict):
+                add_seed(r, "high52_sig")
+
+    hlog = load_json(HIGH52_LOG_PATH, {})
+    for code, info in (hlog.get("stocks") or {}).items():
+        if isinstance(info, dict):
+            add_seed({
+                "code": code,
+                "name": info.get("name"),
+                "market": info.get("market"),
+            }, "high52_log")
 
     for r in scrape_naver_sise_high():
         add_seed(r, "sise_high")
 
-    return list(seeds.values())
+    return list(seeds.values()), src_counts
 
 
 def load_control_seeds(flow_rows, exclude_codes):
@@ -509,7 +546,7 @@ def screen_seed_worker(args):
 
 
 def match_controls_to_success(success_list, control_list, max_ctrl):
-    """성공군과 저점 거래대금·T0 시기가 가장 가까운 비교군을 라운드로빈 매칭"""
+    """성공군과 저점 거래대금·T0 경과일(daysAfterT0)이 가장 가까운 비교군을 라운드로빈 매칭"""
     if not control_list:
         return []
     target_n = min(len(control_list), max_ctrl, max(len(success_list), int(len(success_list) * 1.3)))
@@ -524,14 +561,14 @@ def match_controls_to_success(success_list, control_list, max_ctrl):
             if len(picked) >= target_n:
                 break
             s_log = math.log10(max(1.0, s["avgValT0Eok"]))
-            s_t0 = s["t0Idx"]
+            s_age = s["daysAfterT0"]
             best_c = None
             best_dist = 1e9
             for c in control_list:
                 if c["code"] in used:
                     continue
                 c_log = math.log10(max(1.0, c["avgValT0Eok"]))
-                dist = abs(c_log - s_log) * 0.7 + (abs(c["t0Idx"] - s_t0) / 30.0) * 0.3
+                dist = abs(c_log - s_log) * 0.7 + (abs(c["daysAfterT0"] - s_age) / 30.0) * 0.3
                 if dist < best_dist:
                     best_dist = dist
                     best_c = c
@@ -623,7 +660,12 @@ def fetch_flows_html_fallback(code, start_dot, end_dot, max_pages=HTML_FALLBACK_
 
     for page in range(1, max_pages + 1):
         url = f"https://finance.naver.com/item/frgn.naver?code={code}&page={page}"
-        html_txt, err = fetch_text(url, referer=f"https://finance.naver.com/item/frgn.naver?code={code}", encoding="cp949")
+        html_txt, err = fetch_text(
+            url,
+            referer=f"https://finance.naver.com/item/frgn.naver?code={code}",
+            encoding="cp949",
+            auto_html_charset=True,
+        )
         if err:
             last_err = err
         if not html_txt:
@@ -775,15 +817,15 @@ def main():
                 if c:
                     flow_mkt_map[c] = r.get("market") or r.get("marketName") or r.get("marketCode") or ""
 
-        high52_seeds = load_high52_seeds(flow_mkt_map)
+        high52_seeds, high52_src_counts = load_high52_seeds(flow_mkt_map)
         high52_codes = {s["code"] for s in high52_seeds}
         ctrl_seeds, ctrl_prefiltered = load_control_seeds(flow_rows, exclude_codes=high52_codes)
         stats["ctrl_prefiltered"] = ctrl_prefiltered
         random.Random(42).shuffle(ctrl_seeds)
 
         print(
-            f"[2/4] Pre-screening OHLCV (workers={FCHART_WORKERS}, high52_seeds={len(high52_seeds)}, "
-            f"ctrl_pool={len(ctrl_seeds)}, ctrl_prefiltered={ctrl_prefiltered})..."
+            f"[2/4] Pre-screening OHLCV (workers={FCHART_WORKERS}, high52_seeds={len(high52_seeds)} "
+            f"{high52_src_counts}, ctrl_pool={len(ctrl_seeds)}, ctrl_prefiltered={ctrl_prefiltered})..."
         )
 
         success_events = []
@@ -870,6 +912,7 @@ def main():
             },
             "counts": {
                 "high52Seeds": len(high52_seeds),
+                "high52Sources": high52_src_counts,
                 "ctrlScreened": ctrl_screened,
                 "successFinal": s_final,
                 "controlFinal": c_final,
