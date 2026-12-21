@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>신호 성과 원장 · 네이버 증권형</title>
+  <title>통합 신호 성과 원장 · 네이버 증권형</title>
   <style>
     :root {
       --naver: #03c75a;
@@ -33,7 +33,7 @@
     }
     .topbar { background: var(--naver); color: #fff; border-bottom: 1px solid var(--naver-dark); }
     .topbar-inner {
-      max-width: 1360px; margin: 0 auto; padding: 12px 16px;
+      max-width: 1380px; margin: 0 auto; padding: 12px 16px;
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -42,13 +42,28 @@
       padding: 3px 7px; border-radius: 4px;
     }
     .brand h1 { margin: 0; font-size: 1.12rem; font-weight: 700; }
-    .top-actions { display: flex; gap: 8px; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .top-link {
       color: #fff; text-decoration: none; font-size: 0.82rem; font-weight: 600;
       padding: 5px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.45);
       background: rgba(0,0,0,0.08);
     }
-    .wrap { max-width: 1360px; margin: 0 auto; padding: 16px; }
+    .top-link:hover { background: rgba(0,0,0,0.18); }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 16px; }
+    .tabs {
+      display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 2px solid var(--line);
+    }
+    .tab-btn {
+      border: 1px solid var(--line); border-bottom: none; background: var(--surface-alt);
+      color: var(--muted); font-size: 0.86rem; font-weight: 700;
+      padding: 9px 16px; border-radius: 6px 6px 0 0; cursor: pointer; margin-bottom: -2px;
+    }
+    .tab-btn.active {
+      background: var(--surface); color: var(--naver-dark);
+      border-color: var(--line-strong); border-bottom: 2px solid var(--surface);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
     .meta-bar {
       display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.82rem; color: var(--muted);
       margin-bottom: 10px;
@@ -58,15 +73,15 @@
       padding: 10px 14px; border-radius: 6px; font-size: 0.83rem; margin-bottom: 12px;
     }
     .summary-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
       margin-bottom: 12px; overflow: hidden;
     }
     .sum-cell { padding: 12px 14px; border-right: 1px solid var(--line); }
     .sum-cell:last-child { border-right: none; }
     .sum-k { font-size: 0.75rem; color: var(--muted); }
-    .sum-v { font-size: 1.12rem; font-weight: 700; margin-top: 2px; }
-    .sub-v { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .sum-v { font-size: 1.1rem; font-weight: 700; margin-top: 2px; }
+    .sub-v { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
     .box { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
     .toolbar {
       display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px;
@@ -95,9 +110,10 @@
     }
     .badge-open { background: #ecfdf5; border-color: #86efac; color: #15803d; }
     .badge-closed { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+    .badge-safe { background: var(--down-bg); border-color: #bfdbfe; color: var(--down); }
     .stock-link { color: var(--text); text-decoration: none; font-weight: 700; }
     .stock-link:hover { color: var(--naver-dark); text-decoration: underline; }
-    .code-sub { color: var(--muted); font-size: 0.73rem; margin-left: 4px; }
+    .code-sub { color: var(--muted); font-size: 0.72rem; margin-left: 4px; }
   </style>
 </head>
 <body>
@@ -105,7 +121,7 @@
     <div class="topbar-inner">
       <div class="brand">
         <span class="brand-badge">N·LEDGER</span>
-        <h1>신호 성과 원장 &amp; Champion-Challenger</h1>
+        <h1>통합 신호 성과 원장</h1>
       </div>
       <div class="top-actions">
         <a class="top-link" href="./t0_similarity.html">T0 유사 탐색</a>
@@ -116,90 +132,177 @@
   </header>
 
   <main class="wrap">
-    <div class="meta-bar">
-      <span id="meta-updated">갱신 시각 확인 중...</span>
-      <span id="meta-regime">레짐: -</span>
-      <span id="meta-advice"></span>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="t0">T0 유사도 원장 <span id="tab-cnt-t0">(0)</span></button>
+      <button class="tab-btn" data-tab="deep">수급 원장 · Deep Flow <span id="tab-cnt-deep">(0)</span></button>
     </div>
 
-    <div id="notice-area"></div>
+    <!-- TAB 1: T0 유사도 원장 -->
+    <section id="panel-t0" class="tab-panel active">
+      <div class="meta-bar">
+        <span id="t0-updated">갱신 시각 확인 중...</span>
+        <span id="t0-regime">레짐: -</span>
+        <span id="t0-advice"></span>
+      </div>
+      <div id="t0-notice"></div>
 
-    <section class="summary-strip">
-      <div class="sum-cell">
-        <div class="sum-k">오픈 포지션</div>
-        <div id="kpi-open" class="sum-v">-</div>
-        <div id="kpi-delta" class="sub-v">-</div>
-      </div>
-      <div class="sum-cell">
-        <div class="sum-k">CHAMPION_SIM (청산)</div>
-        <div id="kpi-champ" class="sum-v">-</div>
-        <div id="kpi-champ-sub" class="sub-v">-</div>
-      </div>
-      <div class="sum-cell">
-        <div class="sum-k">CHALLENGER_HYBRID (청산)</div>
-        <div id="kpi-chall" class="sum-v">-</div>
-        <div id="kpi-chall-sub" class="sub-v">-</div>
-      </div>
+      <section class="summary-strip">
+        <div class="sum-cell">
+          <div class="sum-k">오픈 포지션</div>
+          <div id="t0-kpi-open" class="sum-v">-</div>
+          <div id="t0-kpi-delta" class="sub-v">-</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">CHAMPION_SIM (청산)</div>
+          <div id="t0-kpi-champ" class="sum-v">-</div>
+          <div id="t0-kpi-champ-sub" class="sub-v">-</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">CHALLENGER_HYBRID (청산)</div>
+          <div id="t0-kpi-chall" class="sum-v">-</div>
+          <div id="t0-kpi-chall-sub" class="sub-v">-</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">실시간 지수 레짐</div>
+          <div id="t0-kpi-reg" class="sum-v">-</div>
+          <div id="t0-kpi-reg-sub" class="sub-v">-</div>
+        </div>
+      </section>
+
+      <section class="box">
+        <div class="toolbar">
+          <select id="t0-status-filter">
+            <option value="ALL">전체 상태</option>
+            <option value="OPEN">OPEN</option>
+            <option value="CLOSED">CLOSED</option>
+          </select>
+          <select id="t0-track-filter">
+            <option value="ALL">전체 트랙</option>
+            <option value="CHAMPION_SIM">CHAMPION_SIM</option>
+            <option value="CHALLENGER_HYBRID">CHALLENGER_HYBRID</option>
+          </select>
+          <input id="t0-search" type="search" placeholder="종목명 또는 코드 검색" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>상태</th>
+                <th>트랙</th>
+                <th>종목명</th>
+                <th>시장</th>
+                <th>진입일</th>
+                <th class="num">진입가</th>
+                <th class="num">T0 손절선</th>
+                <th class="num">현재/청산가</th>
+                <th class="num">수익률</th>
+                <th class="num">MFE / MAE</th>
+                <th class="num">보유일</th>
+                <th>청산사유</th>
+              </tr>
+            </thead>
+            <tbody id="t0-tbody">
+              <tr><td colspan="12" class="flat">원장을 불러오는 중입니다.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="box">
+        <div class="toolbar"><strong>승자 vs 패자 피처 중앙값 (청산 기준)</strong></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>지표</th>
+                <th class="num">승자 중앙값</th>
+                <th class="num">패자 중앙값</th>
+              </tr>
+            </thead>
+            <tbody id="t0-feat-tbody">
+              <tr><td colspan="3" class="flat">집계 대기 중</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </section>
 
-    <section class="box">
-      <div class="toolbar">
-        <select id="status-filter">
-          <option value="ALL">전체 상태</option>
-          <option value="OPEN">OPEN</option>
-          <option value="CLOSED">CLOSED</option>
-        </select>
-        <select id="track-filter">
-          <option value="ALL">전체 트랙</option>
-          <option value="CHAMPION_SIM">CHAMPION_SIM</option>
-          <option value="CHALLENGER_HYBRID">CHALLENGER_HYBRID</option>
-        </select>
-        <input id="search-input" type="search" placeholder="종목명 또는 코드 검색" />
+    <!-- TAB 2: 수급 원장 (signal_ledger.json trades) -->
+    <section id="panel-deep" class="tab-panel">
+      <div class="meta-bar">
+        <span id="deep-updated">갱신 시각 확인 중...</span>
+        <span id="deep-regime">레짐: -</span>
+        <span id="deep-rules"></span>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>상태</th>
-              <th>트랙</th>
-              <th>종목명</th>
-              <th>시장</th>
-              <th>진입일</th>
-              <th class="num">진입가</th>
-              <th class="num">현재/청산가</th>
-              <th class="num">수익률</th>
-              <th class="num">보유일</th>
-              <th>청산사유</th>
-            </tr>
-          </thead>
-          <tbody id="tbody">
-            <tr><td colspan="10" class="flat">원장을 불러오는 중입니다.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+      <div id="deep-notice"></div>
 
-    <section class="box">
-      <div class="toolbar"><strong>승자 vs 패자 피처 중앙값 (청산 기준)</strong></div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>지표</th>
-              <th class="num">승자 중앙값</th>
-              <th class="num">패자 중앙값</th>
-            </tr>
-          </thead>
-          <tbody id="feat-tbody">
-            <tr><td colspan="3" class="flat">집계 대기 중</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <section class="summary-strip">
+        <div class="sum-cell">
+          <div class="sum-k">전체 / 오픈 / 청산</div>
+          <div id="deep-kpi-cnt" class="sum-v">-</div>
+          <div id="deep-kpi-mdate" class="sub-v">-</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">오픈 평균 순수익</div>
+          <div id="deep-kpi-open-ret" class="sum-v">-</div>
+          <div id="deep-kpi-open-alpha" class="sub-v">-</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">청산 승률 / 기대값</div>
+          <div id="deep-kpi-win" class="sum-v">-</div>
+          <div id="deep-kpi-exp" class="sub-v">-</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">청산 평균 알파 / MDD</div>
+          <div id="deep-kpi-alpha" class="sum-v">-</div>
+          <div id="deep-kpi-mdd" class="sub-v">-</div>
+        </div>
+      </section>
+
+      <section class="box">
+        <div class="toolbar">
+          <select id="deep-status-filter">
+            <option value="ALL">전체 상태</option>
+            <option value="OPEN">OPEN</option>
+            <option value="CLOSED">CLOSED</option>
+          </select>
+          <select id="deep-market-filter">
+            <option value="ALL">전체 시장</option>
+            <option value="KOSPI">KOSPI</option>
+            <option value="KOSDAQ">KOSDAQ</option>
+          </select>
+          <input id="deep-search" type="search" placeholder="종목명 또는 코드 검색" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>상태</th>
+                <th>종목명</th>
+                <th>시장</th>
+                <th>진입일</th>
+                <th class="num">진입가</th>
+                <th class="num">현재/청산가</th>
+                <th class="num">순수익(Net)</th>
+                <th class="num">알파(Alpha)</th>
+                <th class="num">최대수익</th>
+                <th class="num">보유일</th>
+                <th>진입지표 (Deep/Sim)</th>
+                <th>청산사유</th>
+              </tr>
+            </thead>
+            <tbody id="deep-tbody">
+              <tr><td colspan="12" class="flat">수급 원장을 불러오는 중입니다.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </section>
   </main>
 
   <script>
-    let allPos = [];
+    let t0Positions = [];
+    let deepTrades = [];
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -207,35 +310,65 @@
       }[c]));
     }
 
-    function fmtNum(v) {
-      const n = Number(v);
-      return Number.isFinite(n) && n > 0 ? n.toLocaleString("ko-KR") : "-";
+    function normMarket(m) {
+      const s = String(m || "").trim().toUpperCase();
+      if (s === "코스피" || s === "KOSPI") return "KOSPI";
+      if (s === "코스닥" || s === "KOSDAQ") return "KOSDAQ";
+      return s || "-";
     }
 
-    function renderRows() {
-      const st = document.getElementById("status-filter").value;
-      const trk = document.getElementById("track-filter").value;
-      const q = document.getElementById("search-input").value.trim().toLowerCase();
+    function fmtInt(v) {
+      const n = Number(v);
+      return Number.isFinite(n) && n > 0 ? Math.round(n).toLocaleString("ko-KR") : "-";
+    }
 
-      const rows = allPos.filter(p => {
+    function fmtPct(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "-";
+      const n = Number(v);
+      return `${n > 0 ? "+" : ""}${n.toFixed(2)}%`;
+    }
+
+    function pctCls(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n) || n === 0) return "flat";
+      return n > 0 ? "up" : "down";
+    }
+
+    // 탭 전환
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    function renderT0() {
+      const st = document.getElementById("t0-status-filter").value;
+      const trk = document.getElementById("t0-track-filter").value;
+      const q = document.getElementById("t0-search").value.trim().toLowerCase();
+
+      const rows = t0Positions.filter(p => {
         if (st !== "ALL" && String(p.status || "").toUpperCase() !== st) return false;
         if (trk !== "ALL" && String(p.track || "") !== trk) return false;
         if (q && !String(p.name || "").toLowerCase().includes(q) && !String(p.code || "").toLowerCase().includes(q)) return false;
         return true;
       });
 
-      const tbody = document.getElementById("tbody");
+      const tbody = document.getElementById("t0-tbody");
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="10" class="flat">표시할 원장 내역이 없습니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" class="flat">표시할 T0 원장 내역이 없습니다.</td></tr>';
         return;
       }
 
       tbody.innerHTML = rows.map(p => {
         const status = String(p.status || "OPEN").toUpperCase();
         const ret = Number(status === "CLOSED" ? (p.finalRetPct ?? p.lastRetPct ?? 0) : (p.lastRetPct ?? 0));
-        const retCls = ret > 0 ? "up" : (ret < 0 ? "down" : "flat");
         const px = status === "CLOSED" ? (p.exitPrice ?? p.lastPrice) : (p.lastPrice ?? p.entryPrice);
         const stCls = status === "OPEN" ? "badge badge-open" : "badge badge-closed";
+        const mfe = p.mfePct !== undefined ? fmtPct(p.mfePct) : "-";
+        const mae = p.maePct !== undefined ? fmtPct(p.maePct) : "-";
         return `
           <tr>
             <td><span class="${stCls}">${esc(status)}</span></td>
@@ -244,11 +377,13 @@
               <a class="stock-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(p.code)}">${esc(p.name)}</a>
               <span class="code-sub">${esc(p.code)}</span>
             </td>
-            <td>${esc(p.market || "-")}</td>
+            <td>${esc(normMarket(p.market))}</td>
             <td>${esc(p.entryDate || "-")}</td>
-            <td class="num">${fmtNum(p.entryPrice)}</td>
-            <td class="num">${fmtNum(px)}</td>
-            <td class="num ${retCls}">${ret > 0 ? "+" : ""}${ret.toFixed(2)}%</td>
+            <td class="num">${fmtInt(p.entryPrice)}</td>
+            <td class="num flat">${fmtInt(p.entryT0Price)}</td>
+            <td class="num">${fmtInt(px)}</td>
+            <td class="num ${pctCls(ret)}">${fmtPct(ret)}</td>
+            <td class="num"><span class="up">${mfe}</span> / <span class="down">${mae}</span></td>
             <td class="num">${esc(p.holdDays ?? 0)}d</td>
             <td>${esc(p.exitReason || "-")}</td>
           </tr>
@@ -256,52 +391,146 @@
       }).join("");
     }
 
-    (async () => {
-      try {
-        const [lRes, eRes] = await Promise.all([
-          fetch(`./data/signal_ledger.json?t=${Date.now()}`, { cache: "no-store" }),
-          fetch(`./data/evolution_report.json?t=${Date.now()}`, { cache: "no-store" }),
-        ]);
-        if (!lRes.ok) throw new Error("ledger missing");
-        const ledger = await lRes.json();
-        allPos = Array.isArray(ledger.positions) ? ledger.positions : (Array.isArray(ledger.items) ? ledger.items : []);
-        document.getElementById("meta-updated").textContent = `원장 갱신: ${ledger.updatedAt || "-"}`;
+    function renderDeep() {
+      const st = document.getElementById("deep-status-filter").value;
+      const mkt = document.getElementById("deep-market-filter").value;
+      const q = document.getElementById("deep-search").value.trim().toLowerCase();
 
-        if (eRes.ok) {
-          const evo = await eRes.json();
-          const reg = evo.regimeGate || {};
-          document.getElementById("meta-regime").textContent = `레짐: KOSPI ${reg.KOSPI || "-"} · KOSDAQ ${reg.KOSDAQ || "-"}`;
-          document.getElementById("meta-advice").textContent = evo.promotionAdvice || "";
+      const rows = deepTrades.filter(t => {
+        if (st !== "ALL" && String(t.status || "").toUpperCase() !== st) return false;
+        const nm = normMarket(t.indexKey || t.market);
+        if (mkt !== "ALL" && nm !== mkt) return false;
+        if (q && !String(t.name || "").toLowerCase().includes(q) && !String(t.code || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
 
-          const delta = evo.todayDelta || {};
-          document.getElementById("kpi-open").textContent = `${evo.openPositions ?? 0}건`;
-          document.getElementById("kpi-delta").textContent = `오늘 편입 ${delta.added ?? 0} · 청산 ${delta.closed ?? 0}`;
-
-          const ch = evo.championStats || {};
-          document.getElementById("kpi-champ").textContent = `승률 ${ch.winRatePct ?? 0}%`;
-          document.getElementById("kpi-champ-sub").textContent = `청산 ${ch.closed ?? 0}건 · 평균 ${ch.avgRetPct ?? 0}%`;
-
-          const cl = evo.challengerStats || {};
-          document.getElementById("kpi-chall").textContent = `승률 ${cl.winRatePct ?? 0}%`;
-          document.getElementById("kpi-chall-sub").textContent = `청산 ${cl.closed ?? 0}건 · 평균 ${cl.avgRetPct ?? 0}%`;
-
-          const fc = evo.featureComparison || {};
-          const keys = Object.keys(fc);
-          if (keys.length) {
-            document.getElementById("feat-tbody").innerHTML = keys.map(k => {
-              const row = fc[k];
-              return `<tr><td>${esc(row.label || k)}</td><td class="num up">${esc(row.winnerMedian)}</td><td class="num down">${esc(row.loserMedian)}</td></tr>`;
-            }).join("");
-          }
-        }
-        renderRows();
-      } catch (_) {
-        document.getElementById("notice-area").innerHTML =
-          '<div class="notice">아직 <code>data/signal_ledger.json</code>이 없습니다. Actions에서 워크플로를 1회 실행해 주세요.</div>';
+      const tbody = document.getElementById("deep-tbody");
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="12" class="flat">표시할 수급 원장 내역이 없습니다.</td></tr>';
+        return;
       }
 
-      ["status-filter", "track-filter"].forEach(id => document.getElementById(id).addEventListener("change", renderRows));
-      document.getElementById("search-input").addEventListener("input", renderRows);
+      tbody.innerHTML = rows.map(t => {
+        const status = String(t.status || "OPEN").toUpperCase();
+        const stCls = status === "OPEN" ? "badge badge-open" : "badge badge-closed";
+        const px = status === "CLOSED" ? (t.exitPrice ?? t.lastPrice) : (t.lastPrice ?? t.entryPrice);
+        const em = t.entryMetrics || {};
+        const grade = em.safetyGrade ? `<span class="badge badge-safe">${esc(em.safetyGrade)}</span>` : "";
+        return `
+          <tr>
+            <td><span class="${stCls}">${esc(status)}</span></td>
+            <td>
+              <a class="stock-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(t.code)}">${esc(t.name)}</a>
+              <span class="code-sub">${esc(t.code)}</span>
+            </td>
+            <td>${esc(normMarket(t.indexKey || t.market))}</td>
+            <td>${esc(t.entryDate || "-")}</td>
+            <td class="num">${fmtInt(t.entryPrice)}</td>
+            <td class="num">${fmtInt(px)}</td>
+            <td class="num ${pctCls(t.netReturnPct)}">${fmtPct(t.netReturnPct)}</td>
+            <td class="num ${pctCls(t.alphaPct)}">${fmtPct(t.alphaPct)}</td>
+            <td class="num ${pctCls(t.maxReturnPct)}">${fmtPct(t.maxReturnPct)}</td>
+            <td class="num">${esc(t.holdTradingDays ?? 0)}td</td>
+            <td>Deep ${esc(em.deepScore ?? "-")} · Sim ${esc(em.launchSimPct ?? "-")}% ${grade}</td>
+            <td>${esc(t.exitReason || "-")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    (async () => {
+      const qs = `?t=${Date.now()}`;
+      const [t0Res, evoRes, deepRes] = await Promise.all([
+        fetch(`./data/t0_sim_ledger.json${qs}`, { cache: "no-store" }).catch(() => null),
+        fetch(`./data/evolution_report.json${qs}`, { cache: "no-store" }).catch(() => null),
+        fetch(`./data/signal_ledger.json${qs}`, { cache: "no-store" }).catch(() => null),
+      ]);
+
+      let deepJson = null;
+      if (deepRes && deepRes.ok) {
+        deepJson = await deepRes.json();
+        deepTrades = Array.isArray(deepJson.trades) ? deepJson.trades : [];
+        document.getElementById("tab-cnt-deep").textContent = `(${deepTrades.length})`;
+
+        const sum = deepJson.summary || {};
+        const rules = deepJson.rules || {};
+        document.getElementById("deep-updated").textContent = `원장 갱신: ${deepJson.updatedAt || "-"}`;
+        document.getElementById("deep-regime").textContent = `레짐: ${deepJson.regime || "-"}`;
+        document.getElementById("deep-rules").textContent =
+          `손절 ${rules.stopLossPct ?? "-"}% · 트레일링 ${rules.trailActivatePct ?? "-"}%/${rules.trailPullbackPct ?? "-"}% · 만기 ${rules.defaultMaxHoldDays ?? "-"}td`;
+
+        document.getElementById("deep-kpi-cnt").textContent = `${sum.totalCount ?? deepTrades.length} / ${sum.openCount ?? 0} / ${sum.closedCount ?? 0}`;
+        document.getElementById("deep-kpi-mdate").textContent = `기준 장일: ${deepJson.latestMarketDate || "-"}`;
+        document.getElementById("deep-kpi-open-ret").textContent = fmtPct(sum.openAvgNetReturnPct);
+        document.getElementById("deep-kpi-open-alpha").textContent = `오픈 평균 알파 ${fmtPct(sum.openAvgAlphaPct)}`;
+        document.getElementById("deep-kpi-win").textContent = sum.winRatePct != null ? `${sum.winRatePct}%` : "청산 대기";
+        document.getElementById("deep-kpi-exp").textContent = `기대값 ${fmtPct(sum.expectancyPct)}`;
+        document.getElementById("deep-kpi-alpha").textContent = fmtPct(sum.avgAlphaPct);
+        document.getElementById("deep-kpi-mdd").textContent = `MDD ${fmtPct(sum.maxDrawdownPct)}`;
+        renderDeep();
+      } else {
+        document.getElementById("deep-notice").innerHTML =
+          '<div class="notice"><code>data/signal_ledger.json</code>을 불러오지 못했습니다.</div>';
+      }
+
+      // T0 원장 로드 (분리 전에는 signal_ledger.json의 positions로 임시 폴백)
+      let t0Json = null;
+      if (t0Res && t0Res.ok) {
+        t0Json = await t0Res.json();
+      } else if (deepJson && Array.isArray(deepJson.positions)) {
+        t0Json = { updatedAt: deepJson.updatedAt, positions: deepJson.positions };
+        document.getElementById("t0-notice").innerHTML =
+          '<div class="notice">아직 <code>data/t0_sim_ledger.json</code> 분리 전이라 기존 파일의 <code>positions</code>를 임시 표시 중입니다. 워크플로 1회 실행 시 자동 이관됩니다.</div>';
+      }
+
+      if (t0Json) {
+        t0Positions = Array.isArray(t0Json.positions) ? t0Json.positions : [];
+        document.getElementById("tab-cnt-t0").textContent = `(${t0Positions.length})`;
+        document.getElementById("t0-updated").textContent = `원장 갱신: ${t0Json.updatedAt || "-"}`;
+        renderT0();
+      } else {
+        document.getElementById("t0-notice").innerHTML =
+          '<div class="notice">아직 <code>data/t0_sim_ledger.json</code>이 없습니다. Actions에서 워크플로를 실행해 주세요.</div>';
+      }
+
+      if (evoRes && evoRes.ok) {
+        const evo = await evoRes.json();
+        const reg = evo.regimeGate || {};
+        const rd = evo.regimeDetail || {};
+        document.getElementById("t0-regime").textContent = `레짐: KOSPI ${reg.KOSPI || "-"} · KOSDAQ ${reg.KOSDAQ || "-"}`;
+        document.getElementById("t0-advice").textContent = evo.promotionAdvice || "";
+
+        const delta = evo.todayDelta || {};
+        document.getElementById("t0-kpi-open").textContent = `${evo.openPositions ?? 0}건`;
+        document.getElementById("t0-kpi-delta").textContent = `오늘 편입 ${delta.added ?? 0} · 청산 ${delta.closed ?? 0}`;
+
+        const ch = evo.championStats || {};
+        document.getElementById("t0-kpi-champ").textContent = `승률 ${ch.winRatePct ?? 0}%`;
+        document.getElementById("t0-kpi-champ-sub").textContent = `청산 ${ch.closed ?? 0}건 · 평균 ${fmtPct(ch.avgRetPct)}`;
+
+        const cl = evo.challengerStats || {};
+        document.getElementById("t0-kpi-chall").textContent = `승률 ${cl.winRatePct ?? 0}%`;
+        document.getElementById("t0-kpi-chall-sub").textContent = `청산 ${cl.closed ?? 0}건 · 평균 ${fmtPct(cl.avgRetPct)}`;
+
+        const ksDist = rd.KOSPI?.distMa20Pct != null ? fmtPct(rd.KOSPI.distMa20Pct) : "-";
+        const kqDist = rd.KOSDAQ?.distMa20Pct != null ? fmtPct(rd.KOSDAQ.distMa20Pct) : "-";
+        document.getElementById("t0-kpi-reg").textContent = `${reg.KOSPI || "-"} / ${reg.KOSDAQ || "-"}`;
+        document.getElementById("t0-kpi-reg-sub").textContent = `20일선 이격 KS ${ksDist} · KQ ${kqDist}`;
+
+        const fc = evo.featureComparison || {};
+        const keys = Object.keys(fc);
+        if (keys.length) {
+          document.getElementById("t0-feat-tbody").innerHTML = keys.map(k => {
+            const row = fc[k];
+            return `<tr><td>${esc(row.label || k)}</td><td class="num up">${esc(row.winnerMedian)}</td><td class="num down">${esc(row.loserMedian)}</td></tr>`;
+          }).join("");
+        }
+      }
+
+      ["t0-status-filter", "t0-track-filter"].forEach(id => document.getElementById(id).addEventListener("change", renderT0));
+      document.getElementById("t0-search").addEventListener("input", renderT0);
+      ["deep-status-filter", "deep-market-filter"].forEach(id => document.getElementById(id).addEventListener("change", renderDeep));
+      document.getElementById("deep-search").addEventListener("input", renderDeep);
     })();
   </script>
 </body>
