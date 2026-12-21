@@ -3,118 +3,307 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>52주 신고가 T0 유사 종목 탐색</title>
+  <title>52주 신고가 T0 유사 종목 탐색 · 네이버 증권형</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --card-2: #1e293b;
-      --line: #273549;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
+      --naver: #03c75a;
+      --naver-dark: #02a84c;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --line: #dde3ea;
+      --line-strong: #c7d0da;
+      --text: #111827;
+      --muted: #5f6b7a;
+      --up: #d6332a;
+      --down: #1d63dc;
+      --up-bg: #fff1f0;
+      --down-bg: #eff6ff;
+      --warn-bg: #fffbeb;
+      --warn-line: #f59e0b;
+      --warn-text: #92400e;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Noto Sans KR", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
     }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 16px 56px; }
-    .top {
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
-      margin-bottom: 18px;
+    .topbar {
+      background: var(--naver);
+      color: #fff;
+      border-bottom: 1px solid var(--naver-dark);
     }
-    h1 { margin: 0; font-size: 1.3rem; }
-    .sub { color: var(--muted); font-size: 0.85rem; }
-    .btn {
-      display: inline-block; padding: 7px 12px; border-radius: 8px;
-      border: 1px solid var(--line); background: var(--card); color: var(--text);
-      text-decoration: none; font-size: 0.85rem; font-weight: 600;
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
     }
-    .btn:hover { border-color: var(--accent); }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-    .kpi .k { color: var(--muted); font-size: 0.78rem; }
-    .kpi .v { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
-    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    .panel h2 { margin: 0 0 10px; font-size: 1rem; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      background: #fff;
+      color: var(--naver-dark);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 3px 7px;
+      border-radius: 4px;
+      letter-spacing: -0.02em;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .top-link {
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(0, 0, 0, 0.08);
+    }
+    .top-link:hover {
+      background: rgba(0, 0, 0, 0.18);
+    }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
     .notice {
-      padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 0.88rem;
-      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-line);
+      color: var(--warn-text);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
     }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    input, select {
-      background: var(--card-2); color: var(--text); border: 1px solid var(--line);
-      border-radius: 8px; padding: 7px 10px; font-size: 0.85rem;
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      margin-bottom: 12px;
+      overflow: hidden;
     }
-    input { min-width: 190px; flex: 1; }
+    .sum-cell {
+      padding: 12px 14px;
+      border-right: 1px solid var(--line);
+    }
+    .sum-cell:last-child { border-right: none; }
+    .sum-k { font-size: 0.75rem; color: var(--muted); }
+    .sum-v { font-size: 1.18rem; font-weight: 700; margin-top: 2px; }
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+    }
+    select, input[type="search"] {
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.83rem;
+    }
+    input[type="search"] { min-width: 200px; flex: 1; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-    th { color: var(--muted); font-weight: 600; }
-    .score-pill {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem;
-      background: rgba(34, 197, 94, 0.18); color: #86efac;
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
     }
-    .score-mid { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
-    .score-low { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
-    a.code-link { color: var(--accent); text-decoration: none; font-weight: 600; }
-    a.code-link:hover { text-decoration: underline; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip { padding: 2px 6px; border-radius: 6px; background: var(--card-2); border: 1px solid var(--line); font-size: 0.75rem; color: #cbd5e1; }
+    thead th {
+      background: #eef2f6;
+      color: #334155;
+      font-weight: 700;
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--line-strong);
+      text-align: left;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    tbody tr:hover { background: #f9fcff; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .up { color: var(--up); font-weight: 700; }
+    .down { color: var(--down); font-weight: 700; }
+    .flat { color: var(--muted); font-weight: 600; }
+    .stock-link {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .stock-link:hover {
+      color: var(--naver-dark);
+      text-decoration: underline;
+    }
+    .code-sub { color: var(--muted); font-size: 0.75rem; margin-left: 4px; }
+    .score-badge {
+      display: inline-block;
+      min-width: 54px;
+      text-align: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      border: 1px solid transparent;
+    }
+    .score-hi { background: var(--up-bg); color: var(--up); border-color: #fecaca; }
+    .score-mid { background: var(--down-bg); color: var(--down); border-color: #bfdbfe; }
+    .score-lo { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .st-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      color: #334155;
+    }
+    .st-signal { background: var(--up-bg); border-color: #fca5a5; color: var(--up); }
+    .st-watch { background: #ecfdf5; border-color: #86efac; color: #15803d; }
+    .chips { display: flex; gap: 4px; flex-wrap: wrap; }
+    .chip {
+      font-size: 0.71rem;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+    }
+    .spark-box {
+      width: 112px;
+      height: 34px;
+      display: block;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">N·T0</span>
         <h1>52주 신고가 T0 유사 종목 탐색</h1>
-        <div id="meta" class="sub">유사도 데이터 로딩 중...</div>
       </div>
-      <a class="btn" href="./index.html">← 대시보드</a>
+      <div class="top-actions">
+        <a class="top-link" href="./blueprint_52w.html">설계도</a>
+        <a class="top-link" href="./index.html">홈</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="meta-bar">
+      <span id="meta-updated">갱신 시각 확인 중...</span>
+      <span id="meta-chart">미니차트: 60거래일 (기준선 점선 · T0 마커)</span>
+      <span id="meta-liq"></span>
     </div>
 
     <div id="notice-area"></div>
 
-    <div class="kpis">
-      <div class="kpi"><div class="k">기준 성공군(과거 신고가)</div><div id="kpi-success" class="v">-</div></div>
-      <div class="kpi"><div class="k">비교된 현재 저점 후보</div><div id="kpi-cands" class="v">-</div></div>
-      <div class="kpi"><div class="k">최고 유사도 점수</div><div id="kpi-top" class="v">-</div></div>
-    </div>
+    <section class="summary-strip">
+      <div class="sum-cell">
+        <div class="sum-k">기준 성공군(과거 신고가)</div>
+        <div id="kpi-success" class="sum-v">-</div>
+      </div>
+      <div class="sum-cell">
+        <div class="sum-k">비교된 현재 저점 후보</div>
+        <div id="kpi-cands" class="sum-v">-</div>
+      </div>
+      <div class="sum-cell">
+        <div class="sum-k">최고 유사도</div>
+        <div id="kpi-top" class="sum-v">-</div>
+      </div>
+      <div class="sum-cell">
+        <div class="sum-k">관찰 풀 교집합(SIGNAL/WATCH)</div>
+        <div id="kpi-wl" class="sum-v">-</div>
+      </div>
+    </section>
 
-    <div class="panel">
-      <h2>유사도 상위 현재 52주 저점 종목</h2>
-      <div class="controls">
+    <section class="box">
+      <div class="toolbar">
         <select id="market-filter">
           <option value="ALL">전체 시장</option>
           <option value="KOSPI">KOSPI</option>
           <option value="KOSDAQ">KOSDAQ</option>
         </select>
-        <input id="search-input" type="search" placeholder="종목명 또는 코드 검색" />
+        <select id="status-filter">
+          <option value="ALL">전체 상태</option>
+          <option value="SIGNAL">SIGNAL</option>
+          <option value="WATCHING">WATCHING</option>
+          <option value="CANDIDATE">CANDIDATE</option>
+        </select>
+        <input id="search-input" type="search" placeholder="종목명 또는 6자리 코드 검색" />
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>유사도</th>
-              <th>종목</th>
+              <th>종목명</th>
               <th>시장</th>
-              <th>T0 경과</th>
-              <th>T0 대비</th>
+              <th>상태</th>
+              <th>60일 미니차트</th>
+              <th class="num">T0 경과</th>
+              <th class="num">T0 대비</th>
+              <th class="num">20일 평균대금</th>
               <th>가장 닮은 과거 신고가</th>
-              <th>핵심 일치 지표 (Top 3)</th>
+              <th>핵심 일치 지표</th>
             </tr>
           </thead>
-          <tbody id="tbody"><tr><td colspan="7" class="sub">데이터 없음</td></tr></tbody>
+          <tbody id="tbody">
+            <tr><td colspan="10" class="flat">데이터를 불러오는 중입니다.</td></tr>
+          </tbody>
         </table>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script>
     let allItems = [];
@@ -125,37 +314,98 @@
       }[c]));
     }
 
-    function scoreClass(s) {
-      if (s >= 70) return "score-pill";
-      if (s >= 55) return "score-pill score-mid";
-      return "score-pill score-low";
+    function scoreClass(score) {
+      if (score >= 70) return "score-badge score-hi";
+      if (score >= 55) return "score-badge score-mid";
+      return "score-badge score-lo";
+    }
+
+    function statusBadge(st, adopts) {
+      const s = String(st || "CANDIDATE").toUpperCase();
+      let cls = "st-badge";
+      if (s === "SIGNAL") cls += " st-signal";
+      else if (s.startsWith("WATCH")) cls += " st-watch";
+      const extra = adopts ? ` · ${esc(adopts)}` : "";
+      return `<span class="${cls}">${esc(s)}${extra}</span>`;
+    }
+
+    function renderSpark60(closes, t0Pos, pctFromT0) {
+      if (!Array.isArray(closes) || closes.length < 2) {
+        return '<span class="flat">-</span>';
+      }
+      const w = 112;
+      const h = 34;
+      const padX = 3;
+      const padY = 4;
+      const minV = Math.min(...closes);
+      const maxV = Math.max(...closes);
+      const span = Math.max(1e-6, maxV - minV);
+
+      const xAt = i => padX + (i / (closes.length - 1)) * (w - padX * 2);
+      const yAt = v => padY + (1 - (v - minV) / span) * (h - padY * 2);
+
+      const pts = closes.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(" ");
+      const stroke = pctFromT0 > 0 ? "#d6332a" : (pctFromT0 < 0 ? "#1d63dc" : "#475569");
+      const baseY = yAt(closes[0]).toFixed(1);
+
+      let t0Dot = "";
+      if (typeof t0Pos === "number" && t0Pos >= 0 && t0Pos < closes.length) {
+        const tx = xAt(t0Pos).toFixed(1);
+        const ty = yAt(closes[t0Pos]).toFixed(1);
+        t0Dot = `<circle cx="${tx}" cy="${ty}" r="2.6" fill="#03c75a" stroke="#ffffff" stroke-width="1" />`;
+      }
+
+      return `
+        <svg class="spark-box" viewBox="0 0 ${w} ${h}" aria-label="60일 미니차트">
+          <line x1="${padX}" y1="${baseY}" x2="${w - padX}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2,2" />
+          <polyline fill="none" stroke="${stroke}" stroke-width="1.6" points="${pts}" />
+          ${t0Dot}
+        </svg>
+      `;
     }
 
     function render() {
       const mkt = document.getElementById("market-filter").value;
+      const st = document.getElementById("status-filter").value;
       const q = document.getElementById("search-input").value.trim().toLowerCase();
-      let rows = allItems;
-      if (mkt !== "ALL") rows = rows.filter(r => r.market === mkt);
-      if (q) rows = rows.filter(r => r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q));
+
+      const rows = allItems.filter(r => {
+        if (mkt !== "ALL" && r.market !== mkt) return false;
+        if (st !== "ALL" && String(r.watchlistStatus || "CANDIDATE").toUpperCase() !== st) return false;
+        if (q && !String(r.name || "").toLowerCase().includes(q) && !String(r.code || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
 
       const tbody = document.getElementById("tbody");
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="sub">조건에 맞는 종목이 없습니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" class="flat">조건에 맞는 종목이 없습니다.</td></tr>';
         return;
       }
 
       tbody.innerHTML = rows.map(r => {
+        const pct = Number(r.pctFromT0 ?? 0);
+        const pctCls = pct > 0 ? "up" : (pct < 0 ? "down" : "flat");
+        const pctTxt = `${pct > 0 ? "+" : ""}${pct.toFixed(2)}%`;
         const peer = r.nearestPeer
-          ? `${esc(r.nearestPeer.name)} <span class="sub">(${esc(r.nearestPeer.peerSim)}%, +${esc(r.nearestPeer.maxRallyPct)}%)</span>`
+          ? `${esc(r.nearestPeer.name)} <span class="code-sub">${esc(r.nearestPeer.peerSim)}% · +${esc(r.nearestPeer.maxRallyPct)}%</span>`
           : "-";
-        const chips = (r.topMatches || []).map(m => `<span class="chip">${esc(m.label)} ${esc(m.sim)}%</span>`).join("");
+        const chips = (r.topMatches || []).slice(0, 2)
+          .map(m => `<span class="chip">${esc(m.label)} ${esc(m.sim)}%</span>`).join("");
+        const valEok = r.avgVal20dEok != null ? `${Number(r.avgVal20dEok).toFixed(1)}억` : "-";
+
         return `
           <tr>
-            <td><span class="${scoreClass(r.similarityScore)}">${esc(r.similarityScore)}%</span></td>
-            <td><a class="code-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.code)}">${esc(r.name)}</a> <span class="sub">${esc(r.code)}</span></td>
+            <td><span class="${scoreClass(Number(r.similarityScore || 0))}">${esc(r.similarityScore)}%</span></td>
+            <td>
+              <a class="stock-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.code)}">${esc(r.name)}</a>
+              <span class="code-sub">${esc(r.code)}</span>
+            </td>
             <td>${esc(r.market)}</td>
-            <td>${esc(r.daysFromT0)}d <span class="sub">(${esc(r.t0Date)})</span></td>
-            <td>${r.pctFromT0 >= 0 ? "+" : ""}${esc(r.pctFromT0)}%</td>
+            <td>${statusBadge(r.watchlistStatus, r.adoptsMatched)}</td>
+            <td>${renderSpark60(r.spark60, r.t0PosInSpark, pct)}</td>
+            <td class="num">${esc(r.daysFromT0)}d <span class="code-sub">${esc(r.t0Date)}</span></td>
+            <td class="num ${pctCls}">${pctTxt}</td>
+            <td class="num">${esc(valEok)}</td>
             <td>${peer}</td>
             <td><div class="chips">${chips}</div></td>
           </tr>
@@ -168,18 +418,33 @@
         const res = await fetch(`./data/low52_t0_similarity.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("not found");
         const data = await res.json();
-        allItems = data.items || [];
-        document.getElementById("meta").textContent = `갱신: ${data.updatedAt || "-"}`;
+        allItems = Array.isArray(data.items) ? data.items : [];
+
+        const wlCount = allItems.filter(r => {
+          const s = String(r.watchlistStatus || "").toUpperCase();
+          return s === "SIGNAL" || s.startsWith("WATCH");
+        }).length;
+
+        document.getElementById("meta-updated").textContent = `갱신: ${data.updatedAt || "-"}`;
+        if (data.chartWindowDays) {
+          document.getElementById("meta-chart").textContent = `미니차트: ${data.chartWindowDays}거래일 (기준선 점선 · T0 마커)`;
+        }
+        if (typeof data.droppedLowLiq === "number") {
+          document.getElementById("meta-liq").textContent = `유동성 제외: ${data.droppedLowLiq}종목`;
+        }
         document.getElementById("kpi-success").textContent = `${data.successCount ?? 0}종목`;
         document.getElementById("kpi-cands").textContent = `${data.candidateCount ?? 0}종목`;
         document.getElementById("kpi-top").textContent = allItems.length ? `${allItems[0].similarityScore}%` : "-";
+        document.getElementById("kpi-wl").textContent = `${wlCount}종목`;
         render();
       } catch (_) {
-        document.getElementById("meta").textContent = "리포트 대기 중";
+        document.getElementById("meta-updated").textContent = "리포트 대기 중";
         document.getElementById("notice-area").innerHTML =
           '<div class="notice">아직 <code>data/low52_t0_similarity.json</code>이 없습니다. Actions에서 <code>python scripts/match_t0_similarity.py</code>를 실행해 주세요.</div>';
       }
+
       document.getElementById("market-filter").addEventListener("change", render);
+      document.getElementById("status-filter").addEventListener("change", render);
       document.getElementById("search-input").addEventListener("input", render);
     })();
   </script>
