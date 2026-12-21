@@ -38,20 +38,23 @@ POST_BUF = 35               # T0 이후 최대 35거래일 저장
 MIN_PRE_REQUIRED = 65
 MIN_POST_REQUIRED = 35
 
-MIN_RECENT_VAL_20D_KRW = 500_000_000   # 최근 20일 평균 거래대금 최소 5억 원
-PRE_MIN_VAL_KRW = 300_000_000          # latest_flow.json 사전 컷오프 (정보 있을 때만)
-MIN_T0_VAL_20D_KRW = 200_000_000       # 저점(T0) 전후 20일 평균 거래대금 최소 2억 원
-MIN_SUCCESS_RALLY_PCT = 40.0           # 성공군: T0 종가 대비 이후 최고 +40% 이상
-MAX_SUCCESS_FROM_HIGH_PCT = -18.0      # 성공군: 현재가 52주 최고 종가 대비 -18% 이내
-MAX_CTRL_RALLY_PCT = 25.0              # 비교군: T0 종가 대비 이후 최고 +25% 미만
-MAX_CTRL_CURR_PCT = 18.0               # 비교군: 현재가 T0 종가 대비 +18% 미만
+MIN_RECENT_VAL_20D_KRW = 500_000_000        # 성공군 최근 20일 평균 거래대금 최소 5억 원
+CTRL_MIN_RECENT_VAL_20D_KRW = 200_000_000   # 비교군 최근 20일 평균 거래대금 최소 2억 원
+PRE_MIN_VAL_KRW = 150_000_000               # latest_flow.json 사전 컷오프 (정보 있을 때만)
+MIN_T0_VAL_20D_KRW = 200_000_000            # 성공군 저점(T0) 전후 20일 평균 거래대금 최소 2억 원
+CTRL_MIN_T0_VAL_20D_KRW = 100_000_000       # 비교군 저점(T0) 전후 20일 평균 거래대금 최소 1억 원
+
+MIN_SUCCESS_RALLY_PCT = 40.0                # 성공군: T0 종가 대비 이후 최고 +40% 이상
+MAX_SUCCESS_FROM_HIGH_PCT = -18.0           # 성공군: 현재가 52주 최고 종가 대비 -18% 이내
+MAX_CTRL_RALLY_PCT = 35.0                   # 비교군: T0 종가 대비 이후 최고 +35% 미만
+MAX_CTRL_CURR_PCT = 25.0                    # 비교군: 현재가 T0 종가 대비 +25% 미만
 
 MAX_SUCCESS_STOCKS = 120
 MAX_CONTROL_STOCKS = 150
-MAX_CONTROL_SCREEN = 650
-MAX_CONTROL_RAW_POOL = 260
+MAX_CONTROL_SCREEN = 2200
+MAX_CONTROL_RAW_POOL = 320
 CTRL_POOL_MULT = 2.0
-CTRL_BATCH_SIZE = 30
+CTRL_BATCH_SIZE = 60
 MAX_TREND_PAGES = 14
 HTML_FALLBACK_MAX_PAGES = 12
 MIN_FLOW_COVERAGE_RATIO = 0.70
@@ -339,7 +342,6 @@ def fetch_fchart_ohlcv(symbol, count=FCHART_COUNT):
 
 
 def scrape_naver_sise_high():
-    """네이버 증권 52주 신고가 페이지 보조 수집 (구조 변경/차단 시 빈 리스트 반환)"""
     url = "https://finance.naver.com/sise/sise_high.naver"
     html_txt, _ = fetch_text(
         url,
@@ -417,7 +419,6 @@ def load_high52_seeds(flow_mkt_map):
 
 
 def load_control_seeds(flow_rows, exclude_codes):
-    """latest_flow.json 기반 비교군 후보 추출 (명시적 저유동·정지·평탄 종목 사전 제거)"""
     out = []
     seen = set(exclude_codes)
     prefiltered = 0
@@ -467,7 +468,6 @@ def load_control_seeds(flow_rows, exclude_codes):
 
 
 def evaluate_ohlcv_event(seed, chron, mode):
-    """수정주가 380일 시계열에서 52주 최저가(T0) 및 성공/비교군 라벨 검증"""
     n = len(chron)
     if n < LOOKBACK_52W + 10:
         return None, "short_history"
@@ -478,7 +478,8 @@ def evaluate_ohlcv_event(seed, chron, mode):
 
     recent20 = chron[-20:]
     avg_val_20d = sum(r["close"] * r["volume"] for r in recent20) / len(recent20)
-    if avg_val_20d < MIN_RECENT_VAL_20D_KRW:
+    min_recent_val = MIN_RECENT_VAL_20D_KRW if mode == "high52" else CTRL_MIN_RECENT_VAL_20D_KRW
+    if avg_val_20d < min_recent_val:
         return None, "low_liq_recent"
 
     w_start = n - LOOKBACK_52W
@@ -490,7 +491,8 @@ def evaluate_ohlcv_event(seed, chron, mode):
 
     t0_slice_20 = chron[max(0, t0_idx - 10):min(n, t0_idx + 10)]
     avg_val_t0 = sum(r["close"] * r["volume"] for r in t0_slice_20) / max(1, len(t0_slice_20))
-    if avg_val_t0 < MIN_T0_VAL_20D_KRW:
+    min_t0_val = MIN_T0_VAL_20D_KRW if mode == "high52" else CTRL_MIN_T0_VAL_20D_KRW
+    if avg_val_t0 < min_t0_val:
         return None, "low_liq_t0"
 
     t0_close = chron[t0_idx]["close"]
@@ -546,7 +548,6 @@ def screen_seed_worker(args):
 
 
 def match_controls_to_success(success_list, control_list, max_ctrl):
-    """성공군과 저점 거래대금·T0 경과일(daysAfterT0)이 가장 가까운 비교군을 라운드로빈 매칭"""
     if not control_list:
         return []
     target_n = min(len(control_list), max_ctrl, max(len(success_list), int(len(success_list) * 1.3)))
@@ -758,7 +759,6 @@ def attach_flow_worker(args):
     start_dot = slice_rows[0]["date"]
     end_dot = slice_rows[-1]["date"]
 
-    # 캐시 히트: 같은 T0 날짜 및 유사 수정주가(0.5% 이내)일 때만 재사용
     cached = cached_flows.get(ev["code"])
     if cached is not None:
         c_t0_date, c_t0_close, c_flow_map = cached
@@ -906,7 +906,9 @@ def main():
                 "preBuf": PRE_BUF,
                 "postBuf": POST_BUF,
                 "minRecentVal20dEok": MIN_RECENT_VAL_20D_KRW / 1e8,
+                "ctrlMinRecentVal20dEok": CTRL_MIN_RECENT_VAL_20D_KRW / 1e8,
                 "minT0Val20dEok": MIN_T0_VAL_20D_KRW / 1e8,
+                "ctrlMinT0Val20dEok": CTRL_MIN_T0_VAL_20D_KRW / 1e8,
                 "minSuccessRallyPct": MIN_SUCCESS_RALLY_PCT,
                 "maxCtrlRallyPct": MAX_CTRL_RALLY_PCT,
             },
