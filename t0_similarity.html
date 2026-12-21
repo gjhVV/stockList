@@ -36,7 +36,7 @@
     }
     .topbar { background: var(--naver); color: #fff; border-bottom: 1px solid var(--naver-dark); }
     .topbar-inner {
-      max-width: 1420px; margin: 0 auto; padding: 12px 16px;
+      max-width: 1440px; margin: 0 auto; padding: 12px 16px;
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -52,7 +52,7 @@
       background: rgba(0,0,0,0.08);
     }
     .top-link:hover { background: rgba(0,0,0,0.18); }
-    .wrap { max-width: 1420px; margin: 0 auto; padding: 16px; }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 16px; }
     .tabs { display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 2px solid var(--line); }
     .tab-btn {
       border: 1px solid var(--line); border-bottom: none; background: var(--surface-alt);
@@ -66,7 +66,7 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
     .meta-bar {
-      display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.82rem; color: var(--muted);
+      display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.81rem; color: var(--muted);
       margin-bottom: 10px;
     }
     .notice {
@@ -74,14 +74,14 @@
       padding: 10px 14px; border-radius: 6px; font-size: 0.83rem; margin-bottom: 12px;
     }
     .summary-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
       margin-bottom: 12px; overflow: hidden;
     }
     .sum-cell { padding: 12px 14px; border-right: 1px solid var(--line); }
     .sum-cell:last-child { border-right: none; }
     .sum-k { font-size: 0.75rem; color: var(--muted); }
-    .sum-v { font-size: 1.12rem; font-weight: 700; margin-top: 2px; }
+    .sum-v { font-size: 1.1rem; font-weight: 700; margin-top: 2px; }
     .sub-v { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
     .box { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
     .toolbar {
@@ -90,7 +90,7 @@
     }
     select, input[type="search"] {
       height: 32px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 4px;
-      background: #fff; color: var(--text); font-size: 0.82rem;
+      background: #fff; color: var(--text); font-size: 0.81rem;
     }
     input[type="search"] { min-width: 170px; flex: 1; }
     .check-label {
@@ -99,7 +99,7 @@
       background: #fff; cursor: pointer;
     }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; min-width: 1260px; border-collapse: collapse; font-size: 0.8rem; table-layout: fixed; }
+    table { width: 100%; min-width: 1260px; border-collapse: collapse; font-size: 0.79rem; table-layout: fixed; }
     thead th {
       background: #eef2f6; color: #334155; font-weight: 700; padding: 8px 7px;
       border-bottom: 1px solid var(--line-strong); text-align: left;
@@ -107,22 +107,23 @@
     tbody td { padding: 7px 7px; border-bottom: 1px solid var(--line); vertical-align: middle; }
     tbody tr:hover { background: #f9fcff; }
     tbody tr.row-a { background: #f7fff9; }
+    tbody tr.row-risk { background: #fffafa; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .up { color: var(--up); font-weight: 700; }
     .down { color: var(--down); font-weight: 700; }
     .flat { color: var(--muted); font-weight: 600; }
     .stock-link { color: var(--text); text-decoration: none; font-weight: 700; }
     .stock-link:hover { color: var(--naver-dark); text-decoration: underline; }
-    .code-sub { color: var(--muted); font-size: 0.71rem; }
+    .code-sub { color: var(--muted); font-size: 0.7rem; }
     .score-badge {
       display: inline-block; min-width: 48px; text-align: center; padding: 2px 6px;
-      border-radius: 4px; font-weight: 700; font-size: 0.76rem; border: 1px solid transparent;
+      border-radius: 4px; font-weight: 700; font-size: 0.75rem; border: 1px solid transparent;
     }
     .score-hi { background: var(--up-bg); color: var(--up); border-color: #fecaca; }
     .score-mid { background: var(--down-bg); color: var(--down); border-color: #bfdbfe; }
     .score-lo { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
     .pill {
-      display: inline-block; padding: 2px 5px; border-radius: 3px; font-size: 0.69rem;
+      display: inline-block; padding: 1px 5px; border-radius: 3px; font-size: 0.68rem;
       font-weight: 700; border: 1px solid var(--line); background: var(--surface-alt); color: #334155;
       white-space: nowrap;
     }
@@ -130,9 +131,10 @@
     .pill-b { background: var(--down-bg); border-color: #bfdbfe; color: var(--down); }
     .pill-warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-text); }
     .pill-bad { background: var(--up-bg); border-color: #fca5a5; color: var(--up); }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
     .chk-btn {
       padding: 4px 7px; border-radius: 4px; border: 1px solid var(--line-strong);
-      background: #fff; font-size: 0.73rem; font-weight: 700; cursor: pointer; color: #334155;
+      background: #fff; font-size: 0.72rem; font-weight: 700; cursor: pointer; color: #334155;
     }
     .chk-btn.done { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok-text); }
     .spark-box { width: 100px; height: 30px; display: block; }
@@ -145,14 +147,18 @@
     }
     .modal-bg.open { display: flex; }
     .modal {
-      width: 100%; max-width: 460px; background: #fff; border-radius: 8px;
+      width: 100%; max-width: 480px; background: #fff; border-radius: 8px;
       border: 1px solid var(--line-strong); box-shadow: 0 20px 50px rgba(0,0,0,0.2); overflow: hidden;
     }
     .modal-hd {
       padding: 12px 16px; background: var(--surface-alt); border-bottom: 1px solid var(--line);
       display: flex; align-items: center; justify-content: space-between;
     }
-    .modal-bd { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem; }
+    .modal-bd { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 0.84rem; }
+    .flag-box {
+      background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text);
+      padding: 8px 10px; border-radius: 6px; font-size: 0.78rem; line-height: 1.4;
+    }
     .chk-item {
       display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px;
       border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
@@ -192,15 +198,32 @@
       <div class="meta-bar">
         <span id="a-updated">갱신 시각 확인 중...</span>
         <span id="a-weights">가중치: 수급 40% · 반전/초입 35% · T0유사도 25%</span>
+        <span id="a-latest-flow"></span>
         <span id="a-filter"></span>
       </div>
       <div id="a-notice"></div>
 
       <section class="summary-strip">
-        <div class="sum-cell"><div class="sum-k">A_DOUBLE_PASS</div><div id="a-kpi-dp" class="sum-v up">-</div><div class="sub-v">초입·거래량·수급전환·SAFE</div></div>
-        <div class="sum-cell"><div class="sum-k">표시 후보 / 수급 조인</div><div id="a-kpi-cands" class="sum-v">-</div><div id="a-kpi-flow" class="sub-v">-</div></div>
-        <div class="sum-cell"><div class="sum-k">10억 미만 / 기준 성공군</div><div id="a-kpi-liq" class="sum-v">-</div><div id="a-kpi-success" class="sub-v">-</div></div>
-        <div class="sum-cell"><div class="sum-k">최고 합산점수</div><div id="a-kpi-top" class="sum-v">-</div><div class="sub-v">과열 감점 반영</div></div>
+        <div class="sum-cell">
+          <div class="sum-k">A_DOUBLE_PASS</div>
+          <div id="a-kpi-dp" class="sum-v up">-</div>
+          <div class="sub-v">Deep검증·초입·거래량·SAFE</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">표시 후보 / 수급 조인</div>
+          <div id="a-kpi-cands" class="sum-v">-</div>
+          <div id="a-kpi-flow" class="sub-v">-</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">10억 미만 / 급등식음</div>
+          <div id="a-kpi-liq" class="sum-v">-</div>
+          <div id="a-kpi-success" class="sub-v">-</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">최고 합산점수</div>
+          <div id="a-kpi-top" class="sum-v">-</div>
+          <div id="a-kpi-top-sub" class="sub-v">과열·식음 감점 반영</div>
+        </div>
       </section>
 
       <section class="box">
@@ -226,6 +249,12 @@
             <option value="EARLY_BASE">EARLY_BASE</option>
             <option value="BELOW_T0">BELOW_T0</option>
           </select>
+          <select id="a-flow-tier">
+            <option value="ALL">수급 레이어 전체</option>
+            <option value="DEEP_VERIFIED">DEEP_VERIFIED (정밀)</option>
+            <option value="SUMMARY_5D">SUMMARY_5D (5일추정)</option>
+            <option value="NONE">수급 미조인</option>
+          </select>
           <select id="a-sort">
             <option value="tier_action">정렬: 등급 + 합산점수</option>
             <option value="action">정렬: 합산점수</option>
@@ -239,17 +268,17 @@
         <div class="table-wrap">
           <table>
             <colgroup>
-              <col style="width: 72px" />
-              <col style="width: 112px" />
-              <col style="width: 158px" />
-              <col style="width: 108px" />
+              <col style="width: 74px" />
+              <col style="width: 118px" />
+              <col style="width: 164px" />
+              <col style="width: 110px" />
               <col style="width: 82px" />
               <col style="width: 76px" />
-              <col style="width: 90px" />
-              <col style="width: 162px" />
-              <col style="width: 86px" />
-              <col style="width: 136px" />
-              <col style="width: 78px" />
+              <col style="width: 100px" />
+              <col style="width: 210px" />
+              <col style="width: 88px" />
+              <col style="width: 146px" />
+              <col style="width: 92px" />
             </colgroup>
             <thead>
               <tr>
@@ -260,7 +289,7 @@
                 <th class="num">T0 경과</th>
                 <th class="num">T0 대비</th>
                 <th class="num">20일선/거래</th>
-                <th>수급 조인 (Deep·양매수·Δ)</th>
+                <th>수급 조인 (Deep · 5D추정)</th>
                 <th>안전등급</th>
                 <th>가장 닮은 과거</th>
                 <th>3분 확인</th>
@@ -276,16 +305,33 @@
     <section id="panel-b" class="tab-panel">
       <div class="meta-bar">
         <span id="b-updated">갱신 시각 확인 중...</span>
-        <span>조건: 종가≥60일선 &amp; 20일선≥60일선 · 52주 고점 대비 -2~-15% 눌림 · 거래량 감소</span>
+        <span>조건: 종가≥60일선 &amp; 20일선≥60일선 · 52주 고점 대비 -2~-15% 눌림 · 거래량 0.4~0.9x</span>
+        <span id="b-latest-flow"></span>
         <span id="b-filter"></span>
       </div>
       <div id="b-notice"></div>
 
       <section class="summary-strip">
-        <div class="sum-cell"><div class="sum-k">A_DOUBLE_PASS</div><div id="b-kpi-dp" class="sum-v up">-</div><div class="sub-v">눌림·거래축소·수급지속·SAFE</div></div>
-        <div class="sum-cell"><div class="sum-k">정배열 후보 / 수급 조인</div><div id="b-kpi-cands" class="sum-v">-</div><div id="b-kpi-flow" class="sub-v">-</div></div>
-        <div class="sum-cell"><div class="sum-k">스캔 풀 크기</div><div id="b-kpi-pool" class="sum-v">-</div><div class="sub-v">high52 + deep_flow 교차</div></div>
-        <div class="sum-cell"><div class="sum-k">최고 합산점수</div><div id="b-kpi-top" class="sum-v">-</div><div class="sub-v">추세 55% + 수급 45%</div></div>
+        <div class="sum-cell">
+          <div class="sum-k">A_DOUBLE_PASS</div>
+          <div id="b-kpi-dp" class="sum-v up">-</div>
+          <div class="sub-v">Deep검증·눌림·거래축소·SAFE</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">정배열 후보 / 수급 조인</div>
+          <div id="b-kpi-cands" class="sum-v">-</div>
+          <div id="b-kpi-flow" class="sub-v">-</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">스캔 풀 / 가격고정 차단</div>
+          <div id="b-kpi-pool" class="sum-v">-</div>
+          <div id="b-kpi-pool-sub" class="sub-v">high52 + deep_flow 교차</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">최고 합산점수</div>
+          <div id="b-kpi-top" class="sum-v">-</div>
+          <div class="sub-v">추세 55% + 수급 45%</div>
+        </div>
       </section>
 
       <section class="box">
@@ -311,6 +357,12 @@
             <option value="DEEP_PULLBACK">DEEP_PULLBACK</option>
             <option value="EXTENDED">EXTENDED</option>
           </select>
+          <select id="b-flow-tier">
+            <option value="ALL">수급 레이어 전체</option>
+            <option value="DEEP_VERIFIED">DEEP_VERIFIED (정밀)</option>
+            <option value="SUMMARY_5D">SUMMARY_5D (5일추정)</option>
+            <option value="NONE">수급 미조인</option>
+          </select>
           <select id="b-sort">
             <option value="tier_action">정렬: 등급 + 합산점수</option>
             <option value="action">정렬: 합산점수</option>
@@ -323,17 +375,17 @@
         <div class="table-wrap">
           <table>
             <colgroup>
-              <col style="width: 72px" />
-              <col style="width: 122px" />
-              <col style="width: 162px" />
-              <col style="width: 108px" />
+              <col style="width: 74px" />
+              <col style="width: 126px" />
+              <col style="width: 170px" />
+              <col style="width: 110px" />
               <col style="width: 86px" />
               <col style="width: 86px" />
               <col style="width: 82px" />
-              <col style="width: 82px" />
-              <col style="width: 168px" />
-              <col style="width: 88px" />
-              <col style="width: 78px" />
+              <col style="width: 84px" />
+              <col style="width: 258px" />
+              <col style="width: 92px" />
+              <col style="width: 92px" />
             </colgroup>
             <thead>
               <tr>
@@ -345,7 +397,7 @@
                 <th class="num">20일선 이격</th>
                 <th class="num">거래 5/20</th>
                 <th class="num">60일 RS</th>
-                <th>수급 조인 (Deep·양매수·Δ)</th>
+                <th>수급 조인 (Deep · 5D추정)</th>
                 <th>안전등급</th>
                 <th>3분 확인</th>
               </tr>
@@ -365,6 +417,7 @@
         <button id="chk-close" class="btn-sm">닫기</button>
       </div>
       <div class="modal-bd">
+        <div id="chk-flags"></div>
         <div class="modal-links">
           <a id="chk-naver" class="btn-sm btn-naver" target="_blank" rel="noopener">네이버 종목/뉴스·공시</a>
           <a class="btn-sm" href="https://dart.fss.or.kr/" target="_blank" rel="noopener">DART 열기</a>
@@ -372,7 +425,7 @@
         </div>
         <div class="code-sub">DART는 종목코드 직접 URL 검색을 지원하지 않아 코드·종목명을 복사해 검색하면 빠릅니다.</div>
         <label class="chk-item"><input type="checkbox" data-k="cb" /> 최근 6개월 CB·BW·유상증자·감자 공시 없음</label>
-        <label class="chk-item"><input type="checkbox" data-k="risk" /> 적자 쇼크·관리종목·감사의견 이슈 없음</label>
+        <label class="chk-item"><input type="checkbox" data-k="risk" /> 적자 쇼크·관리종목·감사의견·공개매수 이슈 없음</label>
         <label class="chk-item"><input type="checkbox" data-k="story" /> 단발 테마가 아닌 실적·업황·수급 근거 확인</label>
       </div>
     </div>
@@ -414,8 +467,9 @@
     }
 
     function scoreClass(score) {
-      if (score >= 70) return "score-badge score-hi";
-      if (score >= 55) return "score-badge score-mid";
+      const n = Number(score || 0);
+      if (n >= 70) return "score-badge score-hi";
+      if (n >= 55) return "score-badge score-mid";
       return "score-badge score-lo";
     }
 
@@ -437,19 +491,56 @@
       return `<span class="${cls}">${esc(ZONE_KO[z] || z || "-")}</span>`;
     }
 
+    function matchFlowTier(r, sel) {
+      if (sel === "ALL") return true;
+      const ft = r.flow && r.flow.flowTier ? String(r.flow.flowTier) : "NONE";
+      return ft === sel;
+    }
+
     function flowCell(flow) {
       if (!flow) return '<span class="code-sub">수급 미조인</span>';
+      if (flow.flowTier === "SUMMARY_5D") {
+        const du = flow.recent5dDualIntensity != null ? Number(flow.recent5dDualIntensity) : 0;
+        const duHtml = `<span class="${du > 0 ? "up" : (du < 0 ? "down" : "flat")}">${du > 0 ? "+" : ""}${du.toFixed(1)}%</span>`;
+        const eokTxt = flow.dual5dEokEst != null
+          ? ` (${Number(flow.dual5dEokEst) > 0 ? "+" : ""}${Number(flow.dual5dEokEst).toFixed(1)}억)`
+          : "";
+        const warn = flow.indivDominatedWarn ? ' <span class="pill pill-bad">개인쏠림</span>' : "";
+        return `5일추정 ${duHtml}${esc(eokTxt)}${warn}<div class="code-sub">연속 외${esc(flow.foreignStreak ?? 0)}·기${esc(flow.instStreak ?? 0)} (5D)</div>`;
+      }
       const d = flow.deepScore != null ? flow.deepScore : "-";
-      const du = flow.recent5dDualIntensity != null ? flow.recent5dDualIntensity : "-";
+      const du = flow.recent5dDualIntensity != null ? Number(flow.recent5dDualIntensity) : null;
+      const duHtml = du === null ? "-" : `<span class="${du > 0 ? "up" : (du < 0 ? "down" : "flat")}">${du > 0 ? "+" : ""}${du}</span>`;
       const dd = flow.deltaDualIntensity != null ? Number(flow.deltaDualIntensity) : null;
       const ddHtml = dd === null ? "-" : `<span class="${dd > 0 ? "up" : (dd < 0 ? "down" : "flat")}">${dd > 0 ? "+" : ""}${dd}</span>`;
-      return `Deep <b>${esc(d)}</b> · 양매수 ${esc(du)}<div class="code-sub">Δ ${ddHtml} (${esc(flow.flowSource || "")})</div>`;
+      const flags = [];
+      if (flow.rebalanceFlag) {
+        const tip = Array.isArray(flow.rebalanceSpikeDates) && flow.rebalanceSpikeDates.length
+          ? ` title="만기/교차 스파이크: ${esc(flow.rebalanceSpikeDates.join(", "))}"`
+          : "";
+        flags.push(`<span class="pill pill-warn"${tip}>만기/교차</span>`);
+      }
+      if (flow.flowFadeWarn) {
+        flags.push('<span class="pill pill-warn">수급둔화</span>');
+      }
+      const streak = (flow.foreignStreak != null || flow.instStreak != null)
+        ? ` · 외${esc(flow.foreignStreak ?? 0)}·기${esc(flow.instStreak ?? 0)}`
+        : "";
+      const flagHtml = flags.length ? ` ${flags.join(" ")}` : "";
+      return `Deep <b>${esc(d)}</b> · 양매수 ${duHtml}${flagHtml}<div class="code-sub">Δ ${ddHtml}${streak} (${esc(flow.flowSource || "")})</div>`;
     }
 
     function gradeBadge(flow) {
-      if (!flow || !flow.safetyGrade || flow.safetyGrade === "UNKNOWN") return '<span class="pill">미확인</span>';
+      if (!flow || !flow.safetyGrade || flow.safetyGrade === "UNKNOWN") {
+        if (flow && flow.flowTier === "SUMMARY_5D") {
+          return '<span class="pill" title="latest_flow 요약만 조인됨: 재무·공시 미검증">5D미검증</span>';
+        }
+        return '<span class="pill">미확인</span>';
+      }
       const g = String(flow.safetyGrade).toUpperCase();
-      return `<span class="pill ${g === "SAFE" ? "pill-b" : "pill-bad"}">${esc(g)}</span>`;
+      if (g === "SAFE") return '<span class="pill pill-b">SAFE</span>';
+      if (g === "CAUTION") return '<span class="pill pill-warn">CAUTION</span>';
+      return `<span class="pill pill-bad">${esc(g)}</span>`;
     }
 
     function renderSpark(closes, t0Pos, isUp) {
@@ -468,15 +559,50 @@
       return `<svg class="spark-box" viewBox="0 0 ${w} ${h}"><line x1="${padX}" y1="${baseY}" x2="${w - padX}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2,2" /><polyline fill="none" stroke="${stroke}" stroke-width="1.5" points="${pts}" />${dot}</svg>`;
     }
 
-    function chkButton(code, name) {
+    function chkButton(code, name, track) {
       const done = isCheckDone(code);
-      return `<button class="chk-btn ${done ? "done" : ""}" data-chk-code="${esc(code)}" data-chk-name="${esc(name)}">${done ? "확인완료" : "3분체크"}</button>`;
+      return `<button class="chk-btn ${done ? "done" : ""}" data-chk-code="${esc(code)}" data-chk-name="${esc(name)}" data-chk-track="${esc(track)}">${done ? "확인완료" : "3분체크"}</button>`;
+    }
+
+    function buildModalFlags(rec) {
+      if (!rec) return "";
+      const notes = [];
+      if (rec.volSpikeFade) {
+        notes.push(`단발 거래량 급등 후 식음 주의 (평균 ${rec.volReboundMean ?? "-"}x → 최근5일 중앙 ${rec.volRecent5Ratio ?? "-"}x)`);
+      }
+      if (rec.eventPinned) {
+        notes.push("가격 고정·거래정지·공개매수 의심 패턴 감지");
+      }
+      const fl = rec.flow;
+      if (fl) {
+        if (fl.flowTier === "SUMMARY_5D") {
+          notes.push(`5일 요약 수급(${fl.flowUpdatedAt || "시점 확인"})만 반영됨 → 재무·CB/유상증자 공시를 DART에서 직접 확인하세요.`);
+        }
+        if (fl.rebalanceFlag) {
+          const ds = Array.isArray(fl.rebalanceSpikeDates) ? fl.rebalanceSpikeDates.join(", ") : "";
+          notes.push(`외인/기관 대규모 반대매매 스파이크 일자 포함${ds ? `: ${ds}` : ""}`);
+        }
+        if (fl.flowFadeWarn) {
+          notes.push(`최근 5v5 수급 강도 둔화 경고 (${fl.deltaIntensity5v5})`);
+        }
+        if (fl.indivDominatedWarn) {
+          notes.push(`개인 연속매수(${fl.indivStreak}일) + 외인/기관 이탈 주의`);
+        }
+        if (fl.safetyGrade === "CAUTION") {
+          notes.push("안전등급 CAUTION (최근 분기 적자 또는 31~180일 오버행 공시 여부 확인)");
+        }
+      } else {
+        notes.push("수급 미조인 종목 → 네이버 투자자별 매매동향 직접 확인 권장");
+      }
+      if (!notes.length) return "";
+      return `<div class="flag-box">${notes.map(n => `• ${esc(n)}`).join("<br />")}</div>`;
     }
 
     function renderA() {
       const mkt = document.getElementById("a-mkt").value;
       const tier = document.getElementById("a-tier").value;
       const zone = document.getElementById("a-zone").value;
+      const flowTier = document.getElementById("a-flow-tier").value;
       const sortMode = document.getElementById("a-sort").value;
       const liq10 = document.getElementById("a-liq10").checked;
       const q = document.getElementById("a-q").value.trim().toLowerCase();
@@ -485,6 +611,7 @@
         if (mkt !== "ALL" && r.market !== mkt) return false;
         if (tier !== "ALL" && r.tier !== tier) return false;
         if (zone !== "ALL" && r.entryZone !== zone) return false;
+        if (!matchFlowTier(r, flowTier)) return false;
         if (liq10 && !r.liqPass10Eok) return false;
         if (q && !String(r.name || "").toLowerCase().includes(q) && !String(r.code || "").toLowerCase().includes(q)) return false;
         return true;
@@ -509,12 +636,19 @@
         const pct = Number(r.pctFromT0 ?? 0);
         const ma20 = Number(r.ma20ReclaimPct ?? 0);
         const volR = Number(r.volReboundRatio ?? 0);
-        const peer = r.nearestPeer ? `${esc(r.nearestPeer.name)}<div class="code-sub">${esc(r.nearestPeer.peerSim)}% · ${esc(r.nearestPeer.maxRallyPct ?? "")}%</div>` : "-";
-        const pen = Number(r.overheatPenalty || 0) > 0 ? `<div class="code-sub down">과열 -${r.overheatPenalty}</div>` : "";
+        const volTip = r.volSpikeFade
+          ? ` title="단발 급등 후 식음: 평균 ${esc(r.volReboundMean ?? "-")}x → 최근5일 중앙 ${esc(r.volRecent5Ratio ?? "-")}x"`
+          : "";
+        const peer = r.nearestPeer
+          ? `${esc(r.nearestPeer.name)}<div class="code-sub">${esc(r.nearestPeer.peerSim)}% · ${esc(r.nearestPeer.maxRallyPct ?? "")}%</div>`
+          : "-";
+        const pen = Number(r.overheatPenalty || 0) > 0 ? `<span class="code-sub down">과열 -${esc(r.overheatPenalty)}</span>` : "";
+        const fade = r.volSpikeFade ? `<span class="pill pill-warn"${volTip}>급등식음</span>` : "";
+        const trCls = r.tier === "A_DOUBLE_PASS" ? "row-a" : (r.tier === "RISK_BLOCK" ? "row-risk" : "");
         return `
-          <tr class="${r.tier === "A_DOUBLE_PASS" ? "row-a" : ""}">
+          <tr class="${trCls}">
             <td><span class="${scoreClass(r.actionScore)}">${Number(r.actionScore || 0).toFixed(1)}</span><div class="code-sub">유사 ${Number(r.similarityScore || 0).toFixed(1)}</div></td>
-            <td>${tierPill(r.tier)}<div style="margin-top:2px">${zonePill(r.entryZone)}${pen}</div></td>
+            <td>${tierPill(r.tier)}<div class="tag-row">${zonePill(r.entryZone)}${fade}${pen}</div></td>
             <td class="ellipsis">
               <a class="stock-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.code)}">${esc(r.name)}</a>
               <div class="code-sub">${esc(r.code)} · ${esc(r.market)} · ${esc(r.avgVal20dEok)}억${r.liqPass10Eok ? "" : " (저유동)"}</div>
@@ -522,11 +656,11 @@
             <td>${renderSpark(r.spark60, r.t0PosInSpark, pct >= 0)}</td>
             <td class="num">${esc(r.daysFromT0)}d<div class="code-sub">${esc(r.t0Date)}</div></td>
             <td class="num ${pct > 0 ? "up" : (pct < 0 ? "down" : "flat")}">${pct > 0 ? "+" : ""}${pct.toFixed(2)}%</td>
-            <td class="num ${ma20 >= 0 ? "up" : "down"}">${ma20 >= 0 ? "+" : ""}${ma20.toFixed(1)}%<div class="code-sub">거래 ${volR.toFixed(2)}x</div></td>
+            <td class="num ${ma20 >= 0 ? "up" : "down"}">${ma20 >= 0 ? "+" : ""}${ma20.toFixed(1)}%<div class="code-sub"${volTip}>중앙 ${volR.toFixed(2)}x</div></td>
             <td>${flowCell(r.flow)}</td>
             <td>${gradeBadge(r.flow)}</td>
             <td class="ellipsis">${peer}</td>
-            <td>${chkButton(r.code, r.name)}</td>
+            <td>${chkButton(r.code, r.name, "A")}</td>
           </tr>
         `;
       }).join("");
@@ -536,6 +670,7 @@
       const mkt = document.getElementById("b-mkt").value;
       const tier = document.getElementById("b-tier").value;
       const zone = document.getElementById("b-zone").value;
+      const flowTier = document.getElementById("b-flow-tier").value;
       const sortMode = document.getElementById("b-sort").value;
       const liq10 = document.getElementById("b-liq10").checked;
       const q = document.getElementById("b-q").value.trim().toLowerCase();
@@ -544,6 +679,7 @@
         if (mkt !== "ALL" && r.market !== mkt) return false;
         if (tier !== "ALL" && r.tier !== tier) return false;
         if (zone !== "ALL" && r.pullbackZone !== zone) return false;
+        if (!matchFlowTier(r, flowTier)) return false;
         if (liq10 && !r.liqPass10Eok) return false;
         if (q && !String(r.name || "").toLowerCase().includes(q) && !String(r.code || "").toLowerCase().includes(q)) return false;
         return true;
@@ -567,13 +703,16 @@
         const dd = Number(r.drawdownFromHigh240Pct ?? 0);
         const ma20 = Number(r.ma20ReclaimPct ?? 0);
         const rs = Number(r.rs60Pct ?? 0);
+        const pin = r.eventPinned ? '<span class="pill pill-bad" title="공개매수 가격 고정·거래정지 의심">가격고정</span>' : "";
+        const mktTxt = r.marketUnknown ? `${esc(r.market)}?` : esc(r.market);
+        const trCls = r.tier === "A_DOUBLE_PASS" ? "row-a" : (r.tier === "RISK_BLOCK" ? "row-risk" : "");
         return `
-          <tr class="${r.tier === "A_DOUBLE_PASS" ? "row-a" : ""}">
+          <tr class="${trCls}">
             <td><span class="${scoreClass(r.actionScore)}">${Number(r.actionScore || 0).toFixed(1)}</span><div class="code-sub">추세 ${Number(r.trendScore || 0).toFixed(1)}</div></td>
-            <td>${tierPill(r.tier)}<div style="margin-top:2px">${zonePill(r.pullbackZone)}</div></td>
+            <td>${tierPill(r.tier)}<div class="tag-row">${zonePill(r.pullbackZone)}${pin}</div></td>
             <td class="ellipsis">
               <a class="stock-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.code)}">${esc(r.name)}</a>
-              <div class="code-sub">${esc(r.code)} · ${esc(r.market)} · ${esc(r.avgVal20dEok)}억</div>
+              <div class="code-sub">${esc(r.code)} · ${mktTxt} · ${esc(r.avgVal20dEok)}억</div>
             </td>
             <td>${renderSpark(r.spark60, null, rs >= 0)}</td>
             <td class="num down">${dd.toFixed(2)}%</td>
@@ -582,7 +721,7 @@
             <td class="num ${rs >= 0 ? "up" : "down"}">${rs > 0 ? "+" : ""}${rs.toFixed(1)}%</td>
             <td>${flowCell(r.flow)}</td>
             <td>${gradeBadge(r.flow)}</td>
-            <td>${chkButton(r.code, r.name)}</td>
+            <td>${chkButton(r.code, r.name, "B")}</td>
           </tr>
         `;
       }).join("");
@@ -605,7 +744,11 @@
       if (!btn) return;
       activeCheckCode = btn.dataset.chkCode;
       const name = btn.dataset.chkName || activeCheckCode;
+      const track = btn.dataset.chkTrack || "A";
+      const pool = track === "B" ? itemsB : itemsA;
+      const rec = pool.find(x => String(x.code) === String(activeCheckCode));
       document.getElementById("chk-title").textContent = `${name} (${activeCheckCode}) · 3분 필터`;
+      document.getElementById("chk-flags").innerHTML = buildModalFlags(rec);
       document.getElementById("chk-naver").href = `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(activeCheckCode)}`;
       const state = loadChecks()[activeCheckCode] || {};
       modal.querySelectorAll("input[data-k]").forEach(inp => { inp.checked = Boolean(state[inp.dataset.k]); });
@@ -622,9 +765,16 @@
         renderB();
       });
     });
-    document.getElementById("chk-copy").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(activeCheckCode); }
-      catch (_) { window.prompt("종목코드를 복사하세요:", activeCheckCode); }
+    document.getElementById("chk-copy").addEventListener("click", async function () {
+      const btn = this;
+      try {
+        await navigator.clipboard.writeText(activeCheckCode);
+        const old = btn.textContent;
+        btn.textContent = "복사됨";
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      } catch (_) {
+        window.prompt("종목코드를 복사하세요:", activeCheckCode);
+      }
     });
     document.getElementById("chk-close").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
@@ -639,43 +789,73 @@
       if (aRes && aRes.ok) {
         const d = await aRes.json();
         itemsA = Array.isArray(d.items) ? d.items : [];
+        const deepCnt = d.deepFlowJoinedCount ?? itemsA.filter(x => x.flow?.flowTier === "DEEP_VERIFIED").length;
+        const sumCnt = d.summaryFlowJoinedCount ?? itemsA.filter(x => x.flow?.flowTier === "SUMMARY_5D").length;
+        const fadeCnt = d.volSpikeFadeCount ?? itemsA.filter(x => x.volSpikeFade).length;
+        const w = d.scoreWeights || { flow: 0.4, rebound: 0.35, similarity: 0.25 };
+
         document.getElementById("tab-cnt-a").textContent = `(${itemsA.length})`;
         document.getElementById("a-updated").textContent = `갱신: ${d.updatedAt || "-"}`;
-        document.getElementById("a-filter").textContent = `3억 미만 제외: ${d.droppedLowLiq ?? 0} · T0 초과: ${d.droppedStaleT0 ?? 0}`;
+        document.getElementById("a-weights").textContent =
+          `가중치: 수급 ${Math.round(w.flow * 100)}% · 반전/초입 ${Math.round(w.rebound * 100)}% · T0유사도 ${Math.round(w.similarity * 100)}%`;
+        document.getElementById("a-latest-flow").textContent = d.latestFlowUpdatedAt
+          ? `latest_flow 기준: ${d.latestFlowUpdatedAt} (${d.latestFlowUniverseCount ?? "-"}종목)`
+          : "";
+        document.getElementById("a-filter").textContent =
+          `3억 미만 제외: ${d.droppedLowLiq ?? 0} · T0 초과: ${d.droppedStaleT0 ?? 0}`;
         document.getElementById("a-kpi-dp").textContent = `${d.doublePassCount ?? 0}종목`;
         document.getElementById("a-kpi-cands").textContent = `${itemsA.length}종목`;
-        document.getElementById("a-kpi-flow").textContent = `수급 조인 ${d.flowJoinedCount ?? 0} / 풀 ${d.flowPoolSize ?? 0}`;
-        document.getElementById("a-kpi-liq").textContent = `${d.lowLiqTaggedCount ?? 0}종목`;
+        document.getElementById("a-kpi-flow").textContent = `Deep ${deepCnt} · 5D추정 ${sumCnt} (총 ${d.flowJoinedCount ?? (deepCnt + sumCnt)})`;
+        document.getElementById("a-kpi-liq").textContent = `${d.lowLiqTaggedCount ?? 0} / ${fadeCnt}`;
         document.getElementById("a-kpi-success").textContent = `성공군 표본 ${d.successCount ?? 0}종목`;
-        document.getElementById("a-kpi-top").textContent = itemsA.length ? Number(Math.max(...itemsA.map(x => x.actionScore || 0))).toFixed(1) : "-";
+        document.getElementById("a-kpi-top").textContent = itemsA.length
+          ? Number(Math.max(...itemsA.map(x => Number(x.actionScore || 0)))).toFixed(1)
+          : "-";
+
         if (Number(d.successCount || 0) < 50) {
           document.getElementById("a-notice").innerHTML =
-            `<div class="notice">성공군 표본이 <strong>${d.successCount}종목</strong>이므로 유사도 비중을 25%로 낮추고, <strong>수급(40%) + 초입반전(35%) 교집합(A_DOUBLE_PASS)</strong> 우선으로 정렬했습니다.</div>`;
+            `<div class="notice">성공군 표본이 <strong>${esc(d.successCount)}종목</strong>이므로 유사도 비중을 ${Math.round(w.similarity * 100)}%로 낮추고, <strong>Deep 검증 수급 + 초입반전 교집합(A_DOUBLE_PASS)</strong> 우선으로 정렬했습니다. (5D추정 수급은 매도 폭탄 차단·정렬용)</div>`;
         }
         renderA();
       } else {
-        document.getElementById("a-notice").innerHTML = '<div class="notice"><code>data/low52_t0_similarity.json</code> 대기 중입니다. 워크플로를 실행해 주세요.</div>';
+        document.getElementById("a-notice").innerHTML =
+          '<div class="notice"><code>data/low52_t0_similarity.json</code> 대기 중입니다. 워크플로를 실행해 주세요.</div>';
       }
 
       if (bRes && bRes.ok) {
         const d = await bRes.json();
         itemsB = Array.isArray(d.items) ? d.items : [];
+        const deepCnt = d.deepFlowJoinedCount ?? itemsB.filter(x => x.flow?.flowTier === "DEEP_VERIFIED").length;
+        const sumCnt = d.summaryFlowJoinedCount ?? itemsB.filter(x => x.flow?.flowTier === "SUMMARY_5D").length;
+
         document.getElementById("tab-cnt-b").textContent = `(${itemsB.length})`;
         document.getElementById("b-updated").textContent = `갱신: ${d.updatedAt || "-"}`;
-        document.getElementById("b-filter").textContent = `역배열 제외: ${d.droppedDownTrend ?? 0} · 3억 미만: ${d.droppedLowLiq ?? 0}`;
+        document.getElementById("b-latest-flow").textContent = d.latestFlowUpdatedAt
+          ? `latest_flow 기준: ${d.latestFlowUpdatedAt} (${d.latestFlowUniverseCount ?? "-"}종목)`
+          : "";
+        document.getElementById("b-filter").textContent =
+          `역배열 제외: ${d.droppedDownTrend ?? 0} · -20%초과: ${d.droppedDeepDD ?? 0} · 3억 미만: ${d.droppedLowLiq ?? 0}`;
         document.getElementById("b-kpi-dp").textContent = `${d.doublePassCount ?? 0}종목`;
         document.getElementById("b-kpi-cands").textContent = `${itemsB.length}종목`;
-        document.getElementById("b-kpi-flow").textContent = `수급 조인 ${d.flowJoinedCount ?? 0}종목`;
-        document.getElementById("b-kpi-pool").textContent = `${d.candidatePoolCount ?? 0}종목`;
-        document.getElementById("b-kpi-top").textContent = itemsB.length ? Number(Math.max(...itemsB.map(x => x.actionScore || 0))).toFixed(1) : "-";
+        document.getElementById("b-kpi-flow").textContent = `Deep ${deepCnt} · 5D추정 ${sumCnt} (총 ${d.flowJoinedCount ?? (deepCnt + sumCnt)})`;
+        document.getElementById("b-kpi-pool").textContent = `${d.candidatePoolCount ?? 0} / ${d.eventPinnedCount ?? 0}`;
+        document.getElementById("b-kpi-top").textContent = itemsB.length
+          ? Number(Math.max(...itemsB.map(x => Number(x.actionScore || 0)))).toFixed(1)
+          : "-";
         renderB();
       } else {
-        document.getElementById("b-notice").innerHTML = '<div class="notice">아직 <code>data/high52_pullback.json</code>이 없습니다. Actions 실행 후 Track B 눌림목 후보가 표시됩니다.</div>';
+        document.getElementById("b-notice").innerHTML =
+          '<div class="notice">아직 <code>data/high52_pullback.json</code>이 없습니다. Actions 실행 후 Track B 눌림목 후보가 표시됩니다.</div>';
       }
 
-      ["a-mkt", "a-tier", "a-zone", "a-sort", "a-liq10"].forEach(id => document.getElementById(id).addEventListener("change", renderA));
+      ["a-mkt", "a-tier", "a-zone", "a-flow-tier", "a-sort", "a-liq10"].forEach(id =>
+        document.getElementById(id).addEventListener("change", renderA)
+      );
       document.getElementById("a-q").addEventListener("input", renderA);
-      ["b-mkt", "b-tier", "b-zone", "b-sort", "b-liq10"].forEach(id => document.getElementById(id).addEventListener("change", renderB));
+
+      ["b-mkt", "b-tier", "b-zone", "b-flow-tier", "b-sort", "b-liq10"].forEach(id =>
+        document.getElementById(id).addEventListener("change", renderB)
+      );
       document.getElementById("b-q").addEventListener("input", renderB);
     })();
   </script>
