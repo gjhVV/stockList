@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>52주 신고가 T0 유사 종목 탐색 · 네이버 증권형</title>
+  <title>통합 종목 발굴 (Track A/B) · 네이버 증권형</title>
   <style>
     :root {
       --naver: #03c75a;
@@ -19,6 +19,9 @@
       --down: #1d63dc;
       --up-bg: #fff1f0;
       --down-bg: #eff6ff;
+      --ok-bg: #ecfdf5;
+      --ok-line: #86efac;
+      --ok-text: #15803d;
       --warn-bg: #fffbeb;
       --warn-line: #f59e0b;
       --warn-text: #92400e;
@@ -33,7 +36,7 @@
     }
     .topbar { background: var(--naver); color: #fff; border-bottom: 1px solid var(--naver-dark); }
     .topbar-inner {
-      max-width: 1360px; margin: 0 auto; padding: 12px 16px;
+      max-width: 1420px; margin: 0 auto; padding: 12px 16px;
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -49,7 +52,19 @@
       background: rgba(0,0,0,0.08);
     }
     .top-link:hover { background: rgba(0,0,0,0.18); }
-    .wrap { max-width: 1360px; margin: 0 auto; padding: 16px; }
+    .wrap { max-width: 1420px; margin: 0 auto; padding: 16px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 2px solid var(--line); }
+    .tab-btn {
+      border: 1px solid var(--line); border-bottom: none; background: var(--surface-alt);
+      color: var(--muted); font-size: 0.86rem; font-weight: 700;
+      padding: 9px 16px; border-radius: 6px 6px 0 0; cursor: pointer; margin-bottom: -2px;
+    }
+    .tab-btn.active {
+      background: var(--surface); color: var(--naver-dark);
+      border-color: var(--line-strong); border-bottom: 2px solid var(--surface);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
     .meta-bar {
       display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.82rem; color: var(--muted);
       margin-bottom: 10px;
@@ -66,66 +81,97 @@
     .sum-cell { padding: 12px 14px; border-right: 1px solid var(--line); }
     .sum-cell:last-child { border-right: none; }
     .sum-k { font-size: 0.75rem; color: var(--muted); }
-    .sum-v { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+    .sum-v { font-size: 1.12rem; font-weight: 700; margin-top: 2px; }
+    .sub-v { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
     .box { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
     .toolbar {
       display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px;
       background: var(--surface-alt); border-bottom: 1px solid var(--line); align-items: center;
     }
     select, input[type="search"] {
-      height: 32px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 4px;
-      background: #fff; color: var(--text); font-size: 0.83rem;
+      height: 32px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 4px;
+      background: #fff; color: var(--text); font-size: 0.82rem;
     }
-    input[type="search"] { min-width: 180px; flex: 1; }
+    input[type="search"] { min-width: 170px; flex: 1; }
     .check-label {
-      display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; font-weight: 600;
-      padding: 0 8px; height: 32px; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff;
-      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; font-size: 0.81rem; font-weight: 600;
+      padding: 0 8px; height: 32px; border: 1px solid var(--line-strong); border-radius: 4px;
+      background: #fff; cursor: pointer;
     }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; min-width: 1180px; border-collapse: collapse; font-size: 0.81rem; table-layout: fixed; }
+    table { width: 100%; min-width: 1260px; border-collapse: collapse; font-size: 0.8rem; table-layout: fixed; }
     thead th {
-      background: #eef2f6; color: #334155; font-weight: 700; padding: 8px 8px;
+      background: #eef2f6; color: #334155; font-weight: 700; padding: 8px 7px;
       border-bottom: 1px solid var(--line-strong); text-align: left;
     }
-    tbody td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    tbody td { padding: 7px 7px; border-bottom: 1px solid var(--line); vertical-align: middle; }
     tbody tr:hover { background: #f9fcff; }
-    tbody tr.pinned-row { background: #fffaf9; }
+    tbody tr.row-a { background: #f7fff9; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .up { color: var(--up); font-weight: 700; }
     .down { color: var(--down); font-weight: 700; }
     .flat { color: var(--muted); font-weight: 600; }
     .stock-link { color: var(--text); text-decoration: none; font-weight: 700; }
     .stock-link:hover { color: var(--naver-dark); text-decoration: underline; }
-    .code-sub { color: var(--muted); font-size: 0.72rem; }
+    .code-sub { color: var(--muted); font-size: 0.71rem; }
     .score-badge {
-      display: inline-block; min-width: 52px; text-align: center; padding: 2px 6px;
-      border-radius: 4px; font-weight: 700; font-size: 0.77rem; border: 1px solid transparent;
+      display: inline-block; min-width: 48px; text-align: center; padding: 2px 6px;
+      border-radius: 4px; font-weight: 700; font-size: 0.76rem; border: 1px solid transparent;
     }
     .score-hi { background: var(--up-bg); color: var(--up); border-color: #fecaca; }
     .score-mid { background: var(--down-bg); color: var(--down); border-color: #bfdbfe; }
     .score-lo { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
-    .st-badge {
-      display: inline-block; padding: 1px 5px; border-radius: 3px; font-size: 0.7rem;
+    .pill {
+      display: inline-block; padding: 2px 5px; border-radius: 3px; font-size: 0.69rem;
       font-weight: 700; border: 1px solid var(--line); background: var(--surface-alt); color: #334155;
+      white-space: nowrap;
     }
-    .st-signal { background: var(--up-bg); border-color: #fca5a5; color: var(--up); }
-    .st-watch { background: #ecfdf5; border-color: #86efac; color: #15803d; }
-    .chips { display: flex; gap: 3px; flex-wrap: wrap; }
-    .chip {
-      font-size: 0.69rem; padding: 1px 5px; border-radius: 3px;
-      background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0;
+    .pill-a { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok-text); }
+    .pill-b { background: var(--down-bg); border-color: #bfdbfe; color: var(--down); }
+    .pill-warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-text); }
+    .pill-bad { background: var(--up-bg); border-color: #fca5a5; color: var(--up); }
+    .chk-btn {
+      padding: 4px 7px; border-radius: 4px; border: 1px solid var(--line-strong);
+      background: #fff; font-size: 0.73rem; font-weight: 700; cursor: pointer; color: #334155;
     }
-    .spark-box { width: 106px; height: 32px; display: block; }
+    .chk-btn.done { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok-text); }
+    .spark-box { width: 100px; height: 30px; display: block; }
     .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* 3분 필터 모달 */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+      align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 460px; background: #fff; border-radius: 8px;
+      border: 1px solid var(--line-strong); box-shadow: 0 20px 50px rgba(0,0,0,0.2); overflow: hidden;
+    }
+    .modal-hd {
+      padding: 12px 16px; background: var(--surface-alt); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-bd { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem; }
+    .chk-item {
+      display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px;
+      border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
+    }
+    .modal-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-sm {
+      display: inline-block; padding: 6px 10px; border-radius: 4px; border: 1px solid var(--line-strong);
+      background: #fff; color: var(--text); font-size: 0.8rem; font-weight: 600; text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-naver { background: var(--naver); border-color: var(--naver-dark); color: #fff; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-badge">N·T0</span>
-        <h1>52주 신고가 T0 유사 종목 탐색</h1>
+        <span class="brand-badge">N·QUANT</span>
+        <h1>4단계 통합 종목 발굴 (Track A 저점 × Track B 신고가 눌림목)</h1>
       </div>
       <div class="top-actions">
         <a class="top-link" href="./signal_ledger.html">성과 원장</a>
@@ -136,83 +182,216 @@
   </header>
 
   <main class="wrap">
-    <div class="meta-bar">
-      <span id="meta-updated">갱신 시각 확인 중...</span>
-      <span id="meta-chart">미니차트: 60거래일 (기준선 점선 · T0 마커)</span>
-      <span id="meta-filter"></span>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="a">Track A · 52주 저점 T0 × 수급 <span id="tab-cnt-a">(0)</span></button>
+      <button class="tab-btn" data-tab="b">Track B · 52주 신고가 눌림목 × 수급 <span id="tab-cnt-b">(0)</span></button>
     </div>
 
-    <div id="notice-area"></div>
+    <!-- TRACK A -->
+    <section id="panel-a" class="tab-panel active">
+      <div class="meta-bar">
+        <span id="a-updated">갱신 시각 확인 중...</span>
+        <span id="a-weights">가중치: 수급 40% · 반전/초입 35% · T0유사도 25%</span>
+        <span id="a-filter"></span>
+      </div>
+      <div id="a-notice"></div>
 
-    <section class="summary-strip">
-      <div class="sum-cell"><div class="sum-k">기준 성공군</div><div id="kpi-success" class="sum-v">-</div></div>
-      <div class="sum-cell"><div class="sum-k">표시 후보(T0≤45d)</div><div id="kpi-cands" class="sum-v">-</div></div>
-      <div class="sum-cell"><div class="sum-k">최고 합산점수</div><div id="kpi-top" class="sum-v">-</div></div>
-      <div class="sum-cell"><div class="sum-k">SIGNAL / WATCHING</div><div id="kpi-wl" class="sum-v">-</div></div>
+      <section class="summary-strip">
+        <div class="sum-cell"><div class="sum-k">A_DOUBLE_PASS</div><div id="a-kpi-dp" class="sum-v up">-</div><div class="sub-v">초입·거래량·수급전환·SAFE</div></div>
+        <div class="sum-cell"><div class="sum-k">표시 후보 / 수급 조인</div><div id="a-kpi-cands" class="sum-v">-</div><div id="a-kpi-flow" class="sub-v">-</div></div>
+        <div class="sum-cell"><div class="sum-k">10억 미만 / 기준 성공군</div><div id="a-kpi-liq" class="sum-v">-</div><div id="a-kpi-success" class="sub-v">-</div></div>
+        <div class="sum-cell"><div class="sum-k">최고 합산점수</div><div id="a-kpi-top" class="sum-v">-</div><div class="sub-v">과열 감점 반영</div></div>
+      </section>
+
+      <section class="box">
+        <div class="toolbar">
+          <select id="a-mkt">
+            <option value="ALL">전체 시장</option>
+            <option value="KOSPI">KOSPI</option>
+            <option value="KOSDAQ">KOSDAQ</option>
+          </select>
+          <select id="a-tier">
+            <option value="ALL">전체 등급</option>
+            <option value="A_DOUBLE_PASS">A_DOUBLE_PASS</option>
+            <option value="B_PRICE_READY">B_PRICE_READY</option>
+            <option value="B_WAIT_PULLBACK">B_WAIT_PULLBACK</option>
+            <option value="C_WATCH">C_WATCH</option>
+            <option value="D_SKIP">D_SKIP</option>
+            <option value="RISK_BLOCK">RISK_BLOCK</option>
+          </select>
+          <select id="a-zone">
+            <option value="ALL">전체 구간</option>
+            <option value="SWEET_SPOT">SWEET_SPOT (초입)</option>
+            <option value="OVERHEATED">OVERHEATED (과열)</option>
+            <option value="EARLY_BASE">EARLY_BASE</option>
+            <option value="BELOW_T0">BELOW_T0</option>
+          </select>
+          <select id="a-sort">
+            <option value="tier_action">정렬: 등급 + 합산점수</option>
+            <option value="action">정렬: 합산점수</option>
+            <option value="flow">정렬: 수급점수</option>
+            <option value="rebound">정렬: 반전점수</option>
+            <option value="sim">정렬: T0 유사도</option>
+          </select>
+          <label class="check-label"><input type="checkbox" id="a-liq10" />10억↑만</label>
+          <input id="a-q" type="search" placeholder="종목명 또는 코드 검색" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <colgroup>
+              <col style="width: 72px" />
+              <col style="width: 112px" />
+              <col style="width: 158px" />
+              <col style="width: 108px" />
+              <col style="width: 82px" />
+              <col style="width: 76px" />
+              <col style="width: 90px" />
+              <col style="width: 162px" />
+              <col style="width: 86px" />
+              <col style="width: 136px" />
+              <col style="width: 78px" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>합산/유사</th>
+                <th>등급 / 구간</th>
+                <th>종목명 / 대금</th>
+                <th>60일 미니차트</th>
+                <th class="num">T0 경과</th>
+                <th class="num">T0 대비</th>
+                <th class="num">20일선/거래</th>
+                <th>수급 조인 (Deep·양매수·Δ)</th>
+                <th>안전등급</th>
+                <th>가장 닮은 과거</th>
+                <th>3분 확인</th>
+              </tr>
+            </thead>
+            <tbody id="a-tbody"><tr><td colspan="11" class="flat">데이터를 불러오는 중입니다.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
     </section>
 
-    <section class="box">
-      <div class="toolbar">
-        <select id="market-filter">
-          <option value="ALL">전체 시장</option>
-          <option value="KOSPI">KOSPI</option>
-          <option value="KOSDAQ">KOSDAQ</option>
-        </select>
-        <select id="status-filter">
-          <option value="ALL">전체 상태</option>
-          <option value="SIGNAL">SIGNAL</option>
-          <option value="WATCHING">WATCHING</option>
-          <option value="CANDIDATE">CANDIDATE</option>
-        </select>
-        <select id="sort-select">
-          <option value="action">정렬: 합산점수(유사+반전)</option>
-          <option value="sim">정렬: T0 유사도</option>
-          <option value="rebound">정렬: 반전·20일선</option>
-        </select>
-        <label class="check-label">
-          <input type="checkbox" id="pin-signal" checked />
-          SIGNAL/WATCH 상단 고정
-        </label>
-        <input id="search-input" type="search" placeholder="종목명 또는 6자리 코드 검색" />
+    <!-- TRACK B -->
+    <section id="panel-b" class="tab-panel">
+      <div class="meta-bar">
+        <span id="b-updated">갱신 시각 확인 중...</span>
+        <span>조건: 종가≥60일선 &amp; 20일선≥60일선 · 52주 고점 대비 -2~-15% 눌림 · 거래량 감소</span>
+        <span id="b-filter"></span>
       </div>
-      <div class="table-wrap">
-        <table>
-          <colgroup>
-            <col style="width: 78px" />
-            <col style="width: 175px" />
-            <col style="width: 72px" />
-            <col style="width: 84px" />
-            <col style="width: 118px" />
-            <col style="width: 96px" />
-            <col style="width: 78px" />
-            <col style="width: 86px" />
-            <col style="width: 158px" />
-            <col style="width: 174px" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th>합산/유사</th>
-              <th>종목명</th>
-              <th>시장</th>
-              <th>상태</th>
-              <th>60일 미니차트</th>
-              <th class="num">T0 경과</th>
-              <th class="num">T0 대비</th>
-              <th class="num">20일선/거래</th>
-              <th>가장 닮은 과거</th>
-              <th>핵심 일치 지표</th>
-            </tr>
-          </thead>
-          <tbody id="tbody">
-            <tr><td colspan="10" class="flat">데이터를 불러오는 중입니다.</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <div id="b-notice"></div>
+
+      <section class="summary-strip">
+        <div class="sum-cell"><div class="sum-k">A_DOUBLE_PASS</div><div id="b-kpi-dp" class="sum-v up">-</div><div class="sub-v">눌림·거래축소·수급지속·SAFE</div></div>
+        <div class="sum-cell"><div class="sum-k">정배열 후보 / 수급 조인</div><div id="b-kpi-cands" class="sum-v">-</div><div id="b-kpi-flow" class="sub-v">-</div></div>
+        <div class="sum-cell"><div class="sum-k">스캔 풀 크기</div><div id="b-kpi-pool" class="sum-v">-</div><div class="sub-v">high52 + deep_flow 교차</div></div>
+        <div class="sum-cell"><div class="sum-k">최고 합산점수</div><div id="b-kpi-top" class="sum-v">-</div><div class="sub-v">추세 55% + 수급 45%</div></div>
+      </section>
+
+      <section class="box">
+        <div class="toolbar">
+          <select id="b-mkt">
+            <option value="ALL">전체 시장</option>
+            <option value="KOSPI">KOSPI</option>
+            <option value="KOSDAQ">KOSDAQ</option>
+          </select>
+          <select id="b-tier">
+            <option value="ALL">전체 등급</option>
+            <option value="A_DOUBLE_PASS">A_DOUBLE_PASS</option>
+            <option value="B_TREND_READY">B_TREND_READY</option>
+            <option value="B_BREAKOUT_WAIT">B_BREAKOUT_WAIT</option>
+            <option value="C_WATCH">C_WATCH</option>
+            <option value="D_SKIP">D_SKIP</option>
+            <option value="RISK_BLOCK">RISK_BLOCK</option>
+          </select>
+          <select id="b-zone">
+            <option value="ALL">전체 구간</option>
+            <option value="PULLBACK_SWEET">PULLBACK_SWEET</option>
+            <option value="BREAKOUT_ZONE">BREAKOUT_ZONE</option>
+            <option value="DEEP_PULLBACK">DEEP_PULLBACK</option>
+            <option value="EXTENDED">EXTENDED</option>
+          </select>
+          <select id="b-sort">
+            <option value="tier_action">정렬: 등급 + 합산점수</option>
+            <option value="action">정렬: 합산점수</option>
+            <option value="rs60">정렬: 60일 상대강도</option>
+            <option value="flow">정렬: 수급점수</option>
+          </select>
+          <label class="check-label"><input type="checkbox" id="b-liq10" checked />10억↑만</label>
+          <input id="b-q" type="search" placeholder="종목명 또는 코드 검색" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <colgroup>
+              <col style="width: 72px" />
+              <col style="width: 122px" />
+              <col style="width: 162px" />
+              <col style="width: 108px" />
+              <col style="width: 86px" />
+              <col style="width: 86px" />
+              <col style="width: 82px" />
+              <col style="width: 82px" />
+              <col style="width: 168px" />
+              <col style="width: 88px" />
+              <col style="width: 78px" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>합산/추세</th>
+                <th>등급 / 구간</th>
+                <th>종목명 / 대금</th>
+                <th>60일 미니차트</th>
+                <th class="num">고점 대비</th>
+                <th class="num">20일선 이격</th>
+                <th class="num">거래 5/20</th>
+                <th class="num">60일 RS</th>
+                <th>수급 조인 (Deep·양매수·Δ)</th>
+                <th>안전등급</th>
+                <th>3분 확인</th>
+              </tr>
+            </thead>
+            <tbody id="b-tbody"><tr><td colspan="11" class="flat">Track B 데이터를 불러오는 중입니다.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
     </section>
   </main>
 
+  <!-- 인간 3분 필터 모달 -->
+  <div id="chk-modal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-hd">
+        <strong id="chk-title">3분 필터 체크</strong>
+        <button id="chk-close" class="btn-sm">닫기</button>
+      </div>
+      <div class="modal-bd">
+        <div class="modal-links">
+          <a id="chk-naver" class="btn-sm btn-naver" target="_blank" rel="noopener">네이버 종목/뉴스·공시</a>
+          <a class="btn-sm" href="https://dart.fss.or.kr/" target="_blank" rel="noopener">DART 열기</a>
+          <button id="chk-copy" class="btn-sm">종목코드 복사</button>
+        </div>
+        <div class="code-sub">DART는 종목코드 직접 URL 검색을 지원하지 않아 코드·종목명을 복사해 검색하면 빠릅니다.</div>
+        <label class="chk-item"><input type="checkbox" data-k="cb" /> 최근 6개월 CB·BW·유상증자·감자 공시 없음</label>
+        <label class="chk-item"><input type="checkbox" data-k="risk" /> 적자 쇼크·관리종목·감사의견 이슈 없음</label>
+        <label class="chk-item"><input type="checkbox" data-k="story" /> 단발 테마가 아닌 실적·업황·수급 근거 확인</label>
+      </div>
+    </div>
+  </div>
+
   <script>
-    let allItems = [];
+    const CHK_STORE_KEY = "quant_3min_checks_v1";
+    const TIER_ORDER = {
+      A_DOUBLE_PASS: 0, B_PRICE_READY: 1, B_TREND_READY: 1,
+      B_WAIT_PULLBACK: 2, B_BREAKOUT_WAIT: 2, C_WATCH: 3, D_SKIP: 4, RISK_BLOCK: 5
+    };
+    const ZONE_KO = {
+      SWEET_SPOT: "초입", OVERHEATED: "과열·대기", EARLY_BASE: "바닥탐색", BELOW_T0: "T0이탈",
+      PULLBACK_SWEET: "눌림목", BREAKOUT_ZONE: "돌파권", DEEP_PULLBACK: "깊은눌림", EXTENDED: "단기과열"
+    };
+
+    let itemsA = [];
+    let itemsB = [];
+    let activeCheckCode = "";
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -220,11 +399,18 @@
       }[c]));
     }
 
-    function normMarket(m) {
-      const s = String(m || "").trim().toUpperCase();
-      if (s === "코스피" || s === "KOSPI") return "KOSPI";
-      if (s === "코스닥" || s === "KOSDAQ") return "KOSDAQ";
-      return s;
+    function loadChecks() {
+      try { return JSON.parse(localStorage.getItem(CHK_STORE_KEY) || "{}"); }
+      catch (_) { return {}; }
+    }
+
+    function saveChecks(obj) {
+      try { localStorage.setItem(CHK_STORE_KEY, JSON.stringify(obj)); } catch (_) {}
+    }
+
+    function isCheckDone(code) {
+      const c = loadChecks()[code];
+      return Boolean(c && c.cb && c.risk && c.story);
     }
 
     function scoreClass(score) {
@@ -233,133 +419,264 @@
       return "score-badge score-lo";
     }
 
-    function statusRank(st) {
-      const s = String(st || "").toUpperCase();
-      if (s === "SIGNAL") return 0;
-      if (s.startsWith("WATCH")) return 1;
-      return 2;
+    function tierPill(tier) {
+      const t = String(tier || "C_WATCH");
+      let cls = "pill";
+      if (t === "A_DOUBLE_PASS") cls += " pill-a";
+      else if (t.startsWith("B_")) cls += " pill-b";
+      else if (t === "RISK_BLOCK" || t === "D_SKIP") cls += " pill-bad";
+      return `<span class="${cls}">${esc(t)}</span>`;
     }
 
-    function statusBadge(st) {
-      const s = String(st || "CANDIDATE").toUpperCase();
-      let cls = "st-badge";
-      if (s === "SIGNAL") cls += " st-signal";
-      else if (s.startsWith("WATCH")) cls += " st-watch";
-      return `<span class="${cls}">${esc(s)}</span>`;
+    function zonePill(zone) {
+      const z = String(zone || "");
+      let cls = "pill";
+      if (z === "OVERHEATED" || z === "EXTENDED") cls += " pill-warn";
+      else if (z === "BELOW_T0") cls += " pill-bad";
+      else if (z === "SWEET_SPOT" || z === "PULLBACK_SWEET") cls += " pill-a";
+      return `<span class="${cls}">${esc(ZONE_KO[z] || z || "-")}</span>`;
     }
 
-    function renderSpark60(closes, t0Pos, pctFromT0) {
+    function flowCell(flow) {
+      if (!flow) return '<span class="code-sub">수급 미조인</span>';
+      const d = flow.deepScore != null ? flow.deepScore : "-";
+      const du = flow.recent5dDualIntensity != null ? flow.recent5dDualIntensity : "-";
+      const dd = flow.deltaDualIntensity != null ? Number(flow.deltaDualIntensity) : null;
+      const ddHtml = dd === null ? "-" : `<span class="${dd > 0 ? "up" : (dd < 0 ? "down" : "flat")}">${dd > 0 ? "+" : ""}${dd}</span>`;
+      return `Deep <b>${esc(d)}</b> · 양매수 ${esc(du)}<div class="code-sub">Δ ${ddHtml} (${esc(flow.flowSource || "")})</div>`;
+    }
+
+    function gradeBadge(flow) {
+      if (!flow || !flow.safetyGrade || flow.safetyGrade === "UNKNOWN") return '<span class="pill">미확인</span>';
+      const g = String(flow.safetyGrade).toUpperCase();
+      return `<span class="pill ${g === "SAFE" ? "pill-b" : "pill-bad"}">${esc(g)}</span>`;
+    }
+
+    function renderSpark(closes, t0Pos, isUp) {
       if (!Array.isArray(closes) || closes.length < 2) return '<span class="flat">-</span>';
-      const w = 106, h = 32, padX = 3, padY = 4;
+      const w = 100, h = 30, padX = 3, padY = 4;
       const minV = Math.min(...closes), maxV = Math.max(...closes);
       const span = Math.max(1e-6, maxV - minV);
       const xAt = i => padX + (i / (closes.length - 1)) * (w - padX * 2);
       const yAt = v => padY + (1 - (v - minV) / span) * (h - padY * 2);
       const pts = closes.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(" ");
-      const stroke = pctFromT0 > 0 ? "#d6332a" : (pctFromT0 < 0 ? "#1d63dc" : "#475569");
+      const stroke = isUp ? "#d6332a" : "#1d63dc";
       const baseY = yAt(closes[0]).toFixed(1);
-      let t0Dot = "";
-      if (typeof t0Pos === "number" && t0Pos >= 0 && t0Pos < closes.length) {
-        t0Dot = `<circle cx="${xAt(t0Pos).toFixed(1)}" cy="${yAt(closes[t0Pos]).toFixed(1)}" r="2.6" fill="#03c75a" stroke="#fff" stroke-width="1" />`;
-      }
-      return `<svg class="spark-box" viewBox="0 0 ${w} ${h}"><line x1="${padX}" y1="${baseY}" x2="${w - padX}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2,2" /><polyline fill="none" stroke="${stroke}" stroke-width="1.6" points="${pts}" />${t0Dot}</svg>`;
+      const dot = (typeof t0Pos === "number" && t0Pos >= 0 && t0Pos < closes.length)
+        ? `<circle cx="${xAt(t0Pos).toFixed(1)}" cy="${yAt(closes[t0Pos]).toFixed(1)}" r="2.5" fill="#03c75a" stroke="#fff" stroke-width="1" />`
+        : "";
+      return `<svg class="spark-box" viewBox="0 0 ${w} ${h}"><line x1="${padX}" y1="${baseY}" x2="${w - padX}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2,2" /><polyline fill="none" stroke="${stroke}" stroke-width="1.5" points="${pts}" />${dot}</svg>`;
     }
 
-    function render() {
-      const mkt = document.getElementById("market-filter").value;
-      const st = document.getElementById("status-filter").value;
-      const sortMode = document.getElementById("sort-select").value;
-      const pinSignal = document.getElementById("pin-signal").checked;
-      const q = document.getElementById("search-input").value.trim().toLowerCase();
+    function chkButton(code, name) {
+      const done = isCheckDone(code);
+      return `<button class="chk-btn ${done ? "done" : ""}" data-chk-code="${esc(code)}" data-chk-name="${esc(name)}">${done ? "확인완료" : "3분체크"}</button>`;
+    }
 
-      const rows = allItems.filter(r => {
-        if (mkt !== "ALL" && normMarket(r.market) !== mkt) return false;
-        if (st !== "ALL" && String(r.watchlistStatus || "CANDIDATE").toUpperCase() !== st) return false;
+    function renderA() {
+      const mkt = document.getElementById("a-mkt").value;
+      const tier = document.getElementById("a-tier").value;
+      const zone = document.getElementById("a-zone").value;
+      const sortMode = document.getElementById("a-sort").value;
+      const liq10 = document.getElementById("a-liq10").checked;
+      const q = document.getElementById("a-q").value.trim().toLowerCase();
+
+      const rows = itemsA.filter(r => {
+        if (mkt !== "ALL" && r.market !== mkt) return false;
+        if (tier !== "ALL" && r.tier !== tier) return false;
+        if (zone !== "ALL" && r.entryZone !== zone) return false;
+        if (liq10 && !r.liqPass10Eok) return false;
         if (q && !String(r.name || "").toLowerCase().includes(q) && !String(r.code || "").toLowerCase().includes(q)) return false;
         return true;
       });
 
       rows.sort((a, b) => {
-        if (pinSignal) {
-          const ra = statusRank(a.watchlistStatus), rb = statusRank(b.watchlistStatus);
-          if (ra !== rb) return ra - rb;
-        }
-        if (sortMode === "sim") return Number(b.similarityScore || 0) - Number(a.similarityScore || 0);
-        if (sortMode === "rebound") return Number(b.reboundScore || 0) - Number(a.reboundScore || 0);
-        return Number(b.actionScore ?? b.similarityScore ?? 0) - Number(a.actionScore ?? a.similarityScore ?? 0);
+        if (sortMode === "action") return (b.actionScore || 0) - (a.actionScore || 0);
+        if (sortMode === "flow") return (b.flowScore ?? -1) - (a.flowScore ?? -1);
+        if (sortMode === "rebound") return (b.reboundScore || 0) - (a.reboundScore || 0);
+        if (sortMode === "sim") return (b.similarityScore || 0) - (a.similarityScore || 0);
+        const ta = TIER_ORDER[a.tier] ?? 9, tb = TIER_ORDER[b.tier] ?? 9;
+        return ta !== tb ? ta - tb : (b.actionScore || 0) - (a.actionScore || 0);
       });
 
-      const tbody = document.getElementById("tbody");
+      const tbody = document.getElementById("a-tbody");
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="10" class="flat">조건에 맞는 종목이 없습니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" class="flat">조건에 맞는 Track A 종목이 없습니다.</td></tr>';
         return;
       }
 
       tbody.innerHTML = rows.map(r => {
         const pct = Number(r.pctFromT0 ?? 0);
-        const pctCls = pct > 0 ? "up" : (pct < 0 ? "down" : "flat");
-        const action = Number(r.actionScore ?? r.similarityScore ?? 0);
-        const sim = Number(r.similarityScore ?? 0);
         const ma20 = Number(r.ma20ReclaimPct ?? 0);
         const volR = Number(r.volReboundRatio ?? 0);
-        const pinned = pinSignal && statusRank(r.watchlistStatus) < 2 ? "pinned-row" : "";
-        const peer = r.nearestPeer ? `${esc(r.nearestPeer.name)} <span class="code-sub">${esc(r.nearestPeer.peerSim)}%</span>` : "-";
-        const chips = (r.topMatches || []).map(m => `<span class="chip">${esc(m.label)} ${esc(m.sim)}%</span>`).join("");
-
+        const peer = r.nearestPeer ? `${esc(r.nearestPeer.name)}<div class="code-sub">${esc(r.nearestPeer.peerSim)}% · ${esc(r.nearestPeer.maxRallyPct ?? "")}%</div>` : "-";
+        const pen = Number(r.overheatPenalty || 0) > 0 ? `<div class="code-sub down">과열 -${r.overheatPenalty}</div>` : "";
         return `
-          <tr class="${pinned}">
-            <td>
-              <span class="${scoreClass(action)}">${action.toFixed(1)}</span>
-              <div class="code-sub">유사 ${sim.toFixed(1)}%</div>
-            </td>
+          <tr class="${r.tier === "A_DOUBLE_PASS" ? "row-a" : ""}">
+            <td><span class="${scoreClass(r.actionScore)}">${Number(r.actionScore || 0).toFixed(1)}</span><div class="code-sub">유사 ${Number(r.similarityScore || 0).toFixed(1)}</div></td>
+            <td>${tierPill(r.tier)}<div style="margin-top:2px">${zonePill(r.entryZone)}${pen}</div></td>
             <td class="ellipsis">
               <a class="stock-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.code)}">${esc(r.name)}</a>
-              <div class="code-sub">${esc(r.code)}</div>
+              <div class="code-sub">${esc(r.code)} · ${esc(r.market)} · ${esc(r.avgVal20dEok)}억${r.liqPass10Eok ? "" : " (저유동)"}</div>
             </td>
-            <td>${esc(normMarket(r.market))}</td>
-            <td>${statusBadge(r.watchlistStatus)}</td>
-            <td>${renderSpark60(r.spark60, r.t0PosInSpark, pct)}</td>
+            <td>${renderSpark(r.spark60, r.t0PosInSpark, pct >= 0)}</td>
             <td class="num">${esc(r.daysFromT0)}d<div class="code-sub">${esc(r.t0Date)}</div></td>
-            <td class="num ${pctCls}">${pct > 0 ? "+" : ""}${pct.toFixed(2)}%</td>
+            <td class="num ${pct > 0 ? "up" : (pct < 0 ? "down" : "flat")}">${pct > 0 ? "+" : ""}${pct.toFixed(2)}%</td>
             <td class="num ${ma20 >= 0 ? "up" : "down"}">${ma20 >= 0 ? "+" : ""}${ma20.toFixed(1)}%<div class="code-sub">거래 ${volR.toFixed(2)}x</div></td>
+            <td>${flowCell(r.flow)}</td>
+            <td>${gradeBadge(r.flow)}</td>
             <td class="ellipsis">${peer}</td>
-            <td><div class="chips">${chips}</div></td>
+            <td>${chkButton(r.code, r.name)}</td>
           </tr>
         `;
       }).join("");
     }
 
-    (async () => {
-      try {
-        const res = await fetch(`./data/low52_t0_similarity.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("not found");
-        const data = await res.json();
-        allItems = Array.isArray(data.items) ? data.items : [];
-        const successCnt = Number(data.successCount ?? 0);
-        const wlCount = allItems.filter(r => statusRank(r.watchlistStatus) < 2).length;
+    function renderB() {
+      const mkt = document.getElementById("b-mkt").value;
+      const tier = document.getElementById("b-tier").value;
+      const zone = document.getElementById("b-zone").value;
+      const sortMode = document.getElementById("b-sort").value;
+      const liq10 = document.getElementById("b-liq10").checked;
+      const q = document.getElementById("b-q").value.trim().toLowerCase();
 
-        document.getElementById("meta-updated").textContent = `갱신: ${data.updatedAt || "-"}`;
-        document.getElementById("meta-filter").textContent = `유동성 제외: ${data.droppedLowLiq ?? 0} · T0 초과 제외: ${data.droppedStaleT0 ?? 0}`;
-        document.getElementById("kpi-success").textContent = `${successCnt}종목`;
-        document.getElementById("kpi-cands").textContent = `${data.candidateCount ?? 0}종목`;
-        document.getElementById("kpi-top").textContent = allItems.length ? `${Number(allItems[0].actionScore ?? allItems[0].similarityScore).toFixed(1)}` : "-";
-        document.getElementById("kpi-wl").textContent = `${wlCount}종목`;
+      const rows = itemsB.filter(r => {
+        if (mkt !== "ALL" && r.market !== mkt) return false;
+        if (tier !== "ALL" && r.tier !== tier) return false;
+        if (zone !== "ALL" && r.pullbackZone !== zone) return false;
+        if (liq10 && !r.liqPass10Eok) return false;
+        if (q && !String(r.name || "").toLowerCase().includes(q) && !String(r.code || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
 
-        if (successCnt < 50) {
-          document.getElementById("notice-area").innerHTML =
-            `<div class="notice">기준 성공군이 <strong>${successCnt}종목</strong>으로 소표본 상태입니다. 유사도 단독보다 <strong>SIGNAL/WATCHING 교집합</strong>과 20일선/거래량 반전을 우선 참고하세요.</div>`;
-        }
-        render();
-      } catch (_) {
-        document.getElementById("meta-updated").textContent = "리포트 대기 중";
-        document.getElementById("notice-area").innerHTML =
-          '<div class="notice">아직 <code>data/low52_t0_similarity.json</code>이 없습니다. Actions에서 워크플로를 실행해 주세요.</div>';
+      rows.sort((a, b) => {
+        if (sortMode === "action") return (b.actionScore || 0) - (a.actionScore || 0);
+        if (sortMode === "rs60") return (b.rs60Pct ?? -999) - (a.rs60Pct ?? -999);
+        if (sortMode === "flow") return (b.flowScore ?? -1) - (a.flowScore ?? -1);
+        const ta = TIER_ORDER[a.tier] ?? 9, tb = TIER_ORDER[b.tier] ?? 9;
+        return ta !== tb ? ta - tb : (b.actionScore || 0) - (a.actionScore || 0);
+      });
+
+      const tbody = document.getElementById("b-tbody");
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="11" class="flat">조건에 맞는 Track B 종목이 없습니다.</td></tr>';
+        return;
       }
 
-      ["market-filter", "status-filter", "sort-select", "pin-signal"].forEach(id =>
-        document.getElementById(id).addEventListener("change", render)
-      );
-      document.getElementById("search-input").addEventListener("input", render);
+      tbody.innerHTML = rows.map(r => {
+        const dd = Number(r.drawdownFromHigh240Pct ?? 0);
+        const ma20 = Number(r.ma20ReclaimPct ?? 0);
+        const rs = Number(r.rs60Pct ?? 0);
+        return `
+          <tr class="${r.tier === "A_DOUBLE_PASS" ? "row-a" : ""}">
+            <td><span class="${scoreClass(r.actionScore)}">${Number(r.actionScore || 0).toFixed(1)}</span><div class="code-sub">추세 ${Number(r.trendScore || 0).toFixed(1)}</div></td>
+            <td>${tierPill(r.tier)}<div style="margin-top:2px">${zonePill(r.pullbackZone)}</div></td>
+            <td class="ellipsis">
+              <a class="stock-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.code)}">${esc(r.name)}</a>
+              <div class="code-sub">${esc(r.code)} · ${esc(r.market)} · ${esc(r.avgVal20dEok)}억</div>
+            </td>
+            <td>${renderSpark(r.spark60, null, rs >= 0)}</td>
+            <td class="num down">${dd.toFixed(2)}%</td>
+            <td class="num ${ma20 >= 0 ? "up" : "down"}">${ma20 >= 0 ? "+" : ""}${ma20.toFixed(1)}%</td>
+            <td class="num">${Number(r.volDryRatio || 0).toFixed(2)}x</td>
+            <td class="num ${rs >= 0 ? "up" : "down"}">${rs > 0 ? "+" : ""}${rs.toFixed(1)}%</td>
+            <td>${flowCell(r.flow)}</td>
+            <td>${gradeBadge(r.flow)}</td>
+            <td>${chkButton(r.code, r.name)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // 탭 전환
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    // 3분 필터 모달
+    const modal = document.getElementById("chk-modal");
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("[data-chk-code]");
+      if (!btn) return;
+      activeCheckCode = btn.dataset.chkCode;
+      const name = btn.dataset.chkName || activeCheckCode;
+      document.getElementById("chk-title").textContent = `${name} (${activeCheckCode}) · 3분 필터`;
+      document.getElementById("chk-naver").href = `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(activeCheckCode)}`;
+      const state = loadChecks()[activeCheckCode] || {};
+      modal.querySelectorAll("input[data-k]").forEach(inp => { inp.checked = Boolean(state[inp.dataset.k]); });
+      modal.classList.add("open");
+    });
+    modal.querySelectorAll("input[data-k]").forEach(inp => {
+      inp.addEventListener("change", () => {
+        if (!activeCheckCode) return;
+        const all = loadChecks();
+        all[activeCheckCode] = all[activeCheckCode] || {};
+        all[activeCheckCode][inp.dataset.k] = inp.checked;
+        saveChecks(all);
+        renderA();
+        renderB();
+      });
+    });
+    document.getElementById("chk-copy").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(activeCheckCode); }
+      catch (_) { window.prompt("종목코드를 복사하세요:", activeCheckCode); }
+    });
+    document.getElementById("chk-close").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+
+    (async () => {
+      const qs = `?t=${Date.now()}`;
+      const [aRes, bRes] = await Promise.all([
+        fetch(`./data/low52_t0_similarity.json${qs}`, { cache: "no-store" }).catch(() => null),
+        fetch(`./data/high52_pullback.json${qs}`, { cache: "no-store" }).catch(() => null),
+      ]);
+
+      if (aRes && aRes.ok) {
+        const d = await aRes.json();
+        itemsA = Array.isArray(d.items) ? d.items : [];
+        document.getElementById("tab-cnt-a").textContent = `(${itemsA.length})`;
+        document.getElementById("a-updated").textContent = `갱신: ${d.updatedAt || "-"}`;
+        document.getElementById("a-filter").textContent = `3억 미만 제외: ${d.droppedLowLiq ?? 0} · T0 초과: ${d.droppedStaleT0 ?? 0}`;
+        document.getElementById("a-kpi-dp").textContent = `${d.doublePassCount ?? 0}종목`;
+        document.getElementById("a-kpi-cands").textContent = `${itemsA.length}종목`;
+        document.getElementById("a-kpi-flow").textContent = `수급 조인 ${d.flowJoinedCount ?? 0} / 풀 ${d.flowPoolSize ?? 0}`;
+        document.getElementById("a-kpi-liq").textContent = `${d.lowLiqTaggedCount ?? 0}종목`;
+        document.getElementById("a-kpi-success").textContent = `성공군 표본 ${d.successCount ?? 0}종목`;
+        document.getElementById("a-kpi-top").textContent = itemsA.length ? Number(Math.max(...itemsA.map(x => x.actionScore || 0))).toFixed(1) : "-";
+        if (Number(d.successCount || 0) < 50) {
+          document.getElementById("a-notice").innerHTML =
+            `<div class="notice">성공군 표본이 <strong>${d.successCount}종목</strong>이므로 유사도 비중을 25%로 낮추고, <strong>수급(40%) + 초입반전(35%) 교집합(A_DOUBLE_PASS)</strong> 우선으로 정렬했습니다.</div>`;
+        }
+        renderA();
+      } else {
+        document.getElementById("a-notice").innerHTML = '<div class="notice"><code>data/low52_t0_similarity.json</code> 대기 중입니다. 워크플로를 실행해 주세요.</div>';
+      }
+
+      if (bRes && bRes.ok) {
+        const d = await bRes.json();
+        itemsB = Array.isArray(d.items) ? d.items : [];
+        document.getElementById("tab-cnt-b").textContent = `(${itemsB.length})`;
+        document.getElementById("b-updated").textContent = `갱신: ${d.updatedAt || "-"}`;
+        document.getElementById("b-filter").textContent = `역배열 제외: ${d.droppedDownTrend ?? 0} · 3억 미만: ${d.droppedLowLiq ?? 0}`;
+        document.getElementById("b-kpi-dp").textContent = `${d.doublePassCount ?? 0}종목`;
+        document.getElementById("b-kpi-cands").textContent = `${itemsB.length}종목`;
+        document.getElementById("b-kpi-flow").textContent = `수급 조인 ${d.flowJoinedCount ?? 0}종목`;
+        document.getElementById("b-kpi-pool").textContent = `${d.candidatePoolCount ?? 0}종목`;
+        document.getElementById("b-kpi-top").textContent = itemsB.length ? Number(Math.max(...itemsB.map(x => x.actionScore || 0))).toFixed(1) : "-";
+        renderB();
+      } else {
+        document.getElementById("b-notice").innerHTML = '<div class="notice">아직 <code>data/high52_pullback.json</code>이 없습니다. Actions 실행 후 Track B 눌림목 후보가 표시됩니다.</div>';
+      }
+
+      ["a-mkt", "a-tier", "a-zone", "a-sort", "a-liq10"].forEach(id => document.getElementById(id).addEventListener("change", renderA));
+      document.getElementById("a-q").addEventListener("input", renderA);
+      ["b-mkt", "b-tier", "b-zone", "b-sort", "b-liq10"].forEach(id => document.getElementById(id).addEventListener("change", renderB));
+      document.getElementById("b-q").addEventListener("input", renderB);
     })();
   </script>
 </body>
