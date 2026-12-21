@@ -2,7 +2,7 @@ name: Update low52high52 JSON
 
 on:
   schedule:
-    - cron: "15 11 * * 1-5"
+    - cron: "30 12 * * 1-5"
   workflow_dispatch:
     inputs:
       run_blueprint:
@@ -20,7 +20,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -56,6 +56,14 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_blueprint }}
         continue-on-error: true
         run: python scripts/low52_watchlist_tracker.py
+
+      # 같은 저장소 scripts/ 폴더로 통합할 경우에만 아래 주석을 해제하세요 (외부 중복 실행은 중지).
+      # - name: Update deep flow picks & signal ledger
+      #   if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+      #   continue-on-error: true
+      #   run: |
+      #     python scripts/naver_deep_flow_crawler.py
+      #     python scripts/signal_ledger_tracker.py
 
       - name: Match current low52 stocks to historical high52 T0 patterns (Track A)
         continue-on-error: true
