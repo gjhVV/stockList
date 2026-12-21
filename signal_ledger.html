@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>신호 성과 원장 · 네이버 증권형</title>
+  <style>
+    :root {
+      --naver: #03c75a;
+      --naver-dark: #02a84c;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --line: #dde3ea;
+      --line-strong: #c7d0da;
+      --text: #111827;
+      --muted: #5f6b7a;
+      --up: #d6332a;
+      --down: #1d63dc;
+      --up-bg: #fff1f0;
+      --down-bg: #eff6ff;
+      --warn-bg: #fffbeb;
+      --warn-line: #f59e0b;
+      --warn-text: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .topbar { background: var(--naver); color: #fff; border-bottom: 1px solid var(--naver-dark); }
+    .topbar-inner {
+      max-width: 1360px; margin: 0 auto; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: #fff; color: var(--naver-dark); font-weight: 800; font-size: 0.78rem;
+      padding: 3px 7px; border-radius: 4px;
+    }
+    .brand h1 { margin: 0; font-size: 1.12rem; font-weight: 700; }
+    .top-actions { display: flex; gap: 8px; }
+    .top-link {
+      color: #fff; text-decoration: none; font-size: 0.82rem; font-weight: 600;
+      padding: 5px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.45);
+      background: rgba(0,0,0,0.08);
+    }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 16px; }
+    .meta-bar {
+      display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.82rem; color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .notice {
+      background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text);
+      padding: 10px 14px; border-radius: 6px; font-size: 0.83rem; margin-bottom: 12px;
+    }
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+      margin-bottom: 12px; overflow: hidden;
+    }
+    .sum-cell { padding: 12px 14px; border-right: 1px solid var(--line); }
+    .sum-cell:last-child { border-right: none; }
+    .sum-k { font-size: 0.75rem; color: var(--muted); }
+    .sum-v { font-size: 1.12rem; font-weight: 700; margin-top: 2px; }
+    .sub-v { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .box { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px;
+      background: var(--surface-alt); border-bottom: 1px solid var(--line); align-items: center;
+    }
+    select, input[type="search"] {
+      height: 32px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 4px;
+      background: #fff; color: var(--text); font-size: 0.83rem;
+    }
+    input[type="search"] { min-width: 180px; flex: 1; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    thead th {
+      background: #eef2f6; color: #334155; font-weight: 700; padding: 8px 9px;
+      border-bottom: 1px solid var(--line-strong); text-align: left; white-space: nowrap;
+    }
+    tbody td { padding: 8px 9px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    tbody tr:hover { background: #f9fcff; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .up { color: var(--up); font-weight: 700; }
+    .down { color: var(--down); font-weight: 700; }
+    .flat { color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 0.72rem; font-weight: 700;
+      border: 1px solid var(--line); background: var(--surface-alt); color: #334155;
+    }
+    .badge-open { background: #ecfdf5; border-color: #86efac; color: #15803d; }
+    .badge-closed { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+    .stock-link { color: var(--text); text-decoration: none; font-weight: 700; }
+    .stock-link:hover { color: var(--naver-dark); text-decoration: underline; }
+    .code-sub { color: var(--muted); font-size: 0.73rem; margin-left: 4px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">N·LEDGER</span>
+        <h1>신호 성과 원장 &amp; Champion-Challenger</h1>
+      </div>
+      <div class="top-actions">
+        <a class="top-link" href="./t0_similarity.html">T0 유사 탐색</a>
+        <a class="top-link" href="./blueprint_52w.html">설계도</a>
+        <a class="top-link" href="./index.html">홈</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="meta-bar">
+      <span id="meta-updated">갱신 시각 확인 중...</span>
+      <span id="meta-regime">레짐: -</span>
+      <span id="meta-advice"></span>
+    </div>
+
+    <div id="notice-area"></div>
+
+    <section class="summary-strip">
+      <div class="sum-cell">
+        <div class="sum-k">오픈 포지션</div>
+        <div id="kpi-open" class="sum-v">-</div>
+        <div id="kpi-delta" class="sub-v">-</div>
+      </div>
+      <div class="sum-cell">
+        <div class="sum-k">CHAMPION_SIM (청산)</div>
+        <div id="kpi-champ" class="sum-v">-</div>
+        <div id="kpi-champ-sub" class="sub-v">-</div>
+      </div>
+      <div class="sum-cell">
+        <div class="sum-k">CHALLENGER_HYBRID (청산)</div>
+        <div id="kpi-chall" class="sum-v">-</div>
+        <div id="kpi-chall-sub" class="sub-v">-</div>
+      </div>
+    </section>
+
+    <section class="box">
+      <div class="toolbar">
+        <select id="status-filter">
+          <option value="ALL">전체 상태</option>
+          <option value="OPEN">OPEN</option>
+          <option value="CLOSED">CLOSED</option>
+        </select>
+        <select id="track-filter">
+          <option value="ALL">전체 트랙</option>
+          <option value="CHAMPION_SIM">CHAMPION_SIM</option>
+          <option value="CHALLENGER_HYBRID">CHALLENGER_HYBRID</option>
+        </select>
+        <input id="search-input" type="search" placeholder="종목명 또는 코드 검색" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>상태</th>
+              <th>트랙</th>
+              <th>종목명</th>
+              <th>시장</th>
+              <th>진입일</th>
+              <th class="num">진입가</th>
+              <th class="num">현재/청산가</th>
+              <th class="num">수익률</th>
+              <th class="num">보유일</th>
+              <th>청산사유</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="10" class="flat">원장을 불러오는 중입니다.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="box">
+      <div class="toolbar"><strong>승자 vs 패자 피처 중앙값 (청산 기준)</strong></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>지표</th>
+              <th class="num">승자 중앙값</th>
+              <th class="num">패자 중앙값</th>
+            </tr>
+          </thead>
+          <tbody id="feat-tbody">
+            <tr><td colspan="3" class="flat">집계 대기 중</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let allPos = [];
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function fmtNum(v) {
+      const n = Number(v);
+      return Number.isFinite(n) && n > 0 ? n.toLocaleString("ko-KR") : "-";
+    }
+
+    function renderRows() {
+      const st = document.getElementById("status-filter").value;
+      const trk = document.getElementById("track-filter").value;
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+
+      const rows = allPos.filter(p => {
+        if (st !== "ALL" && String(p.status || "").toUpperCase() !== st) return false;
+        if (trk !== "ALL" && String(p.track || "") !== trk) return false;
+        if (q && !String(p.name || "").toLowerCase().includes(q) && !String(p.code || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("tbody");
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="10" class="flat">표시할 원장 내역이 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(p => {
+        const status = String(p.status || "OPEN").toUpperCase();
+        const ret = Number(status === "CLOSED" ? (p.finalRetPct ?? p.lastRetPct ?? 0) : (p.lastRetPct ?? 0));
+        const retCls = ret > 0 ? "up" : (ret < 0 ? "down" : "flat");
+        const px = status === "CLOSED" ? (p.exitPrice ?? p.lastPrice) : (p.lastPrice ?? p.entryPrice);
+        const stCls = status === "OPEN" ? "badge badge-open" : "badge badge-closed";
+        return `
+          <tr>
+            <td><span class="${stCls}">${esc(status)}</span></td>
+            <td><span class="badge">${esc(p.track || "-")}</span></td>
+            <td>
+              <a class="stock-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(p.code)}">${esc(p.name)}</a>
+              <span class="code-sub">${esc(p.code)}</span>
+            </td>
+            <td>${esc(p.market || "-")}</td>
+            <td>${esc(p.entryDate || "-")}</td>
+            <td class="num">${fmtNum(p.entryPrice)}</td>
+            <td class="num">${fmtNum(px)}</td>
+            <td class="num ${retCls}">${ret > 0 ? "+" : ""}${ret.toFixed(2)}%</td>
+            <td class="num">${esc(p.holdDays ?? 0)}d</td>
+            <td>${esc(p.exitReason || "-")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    (async () => {
+      try {
+        const [lRes, eRes] = await Promise.all([
+          fetch(`./data/signal_ledger.json?t=${Date.now()}`, { cache: "no-store" }),
+          fetch(`./data/evolution_report.json?t=${Date.now()}`, { cache: "no-store" }),
+        ]);
+        if (!lRes.ok) throw new Error("ledger missing");
+        const ledger = await lRes.json();
+        allPos = Array.isArray(ledger.positions) ? ledger.positions : (Array.isArray(ledger.items) ? ledger.items : []);
+        document.getElementById("meta-updated").textContent = `원장 갱신: ${ledger.updatedAt || "-"}`;
+
+        if (eRes.ok) {
+          const evo = await eRes.json();
+          const reg = evo.regimeGate || {};
+          document.getElementById("meta-regime").textContent = `레짐: KOSPI ${reg.KOSPI || "-"} · KOSDAQ ${reg.KOSDAQ || "-"}`;
+          document.getElementById("meta-advice").textContent = evo.promotionAdvice || "";
+
+          const delta = evo.todayDelta || {};
+          document.getElementById("kpi-open").textContent = `${evo.openPositions ?? 0}건`;
+          document.getElementById("kpi-delta").textContent = `오늘 편입 ${delta.added ?? 0} · 청산 ${delta.closed ?? 0}`;
+
+          const ch = evo.championStats || {};
+          document.getElementById("kpi-champ").textContent = `승률 ${ch.winRatePct ?? 0}%`;
+          document.getElementById("kpi-champ-sub").textContent = `청산 ${ch.closed ?? 0}건 · 평균 ${ch.avgRetPct ?? 0}%`;
+
+          const cl = evo.challengerStats || {};
+          document.getElementById("kpi-chall").textContent = `승률 ${cl.winRatePct ?? 0}%`;
+          document.getElementById("kpi-chall-sub").textContent = `청산 ${cl.closed ?? 0}건 · 평균 ${cl.avgRetPct ?? 0}%`;
+
+          const fc = evo.featureComparison || {};
+          const keys = Object.keys(fc);
+          if (keys.length) {
+            document.getElementById("feat-tbody").innerHTML = keys.map(k => {
+              const row = fc[k];
+              return `<tr><td>${esc(row.label || k)}</td><td class="num up">${esc(row.winnerMedian)}</td><td class="num down">${esc(row.loserMedian)}</td></tr>`;
+            }).join("");
+          }
+        }
+        renderRows();
+      } catch (_) {
+        document.getElementById("notice-area").innerHTML =
+          '<div class="notice">아직 <code>data/signal_ledger.json</code>이 없습니다. Actions에서 워크플로를 1회 실행해 주세요.</div>';
+      }
+
+      ["status-filter", "track-filter"].forEach(id => document.getElementById(id).addEventListener("change", renderRows));
+      document.getElementById("search-input").addEventListener("input", renderRows);
+    })();
+  </script>
+</body>
+</html>
