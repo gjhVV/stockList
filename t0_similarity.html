@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>52주 신고가 T0 유사 종목 탐색</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --line: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 16px 56px; }
+    .top {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 1.3rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; }
+    .btn {
+      display: inline-block; padding: 7px 12px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--card); color: var(--text);
+      text-decoration: none; font-size: 0.85rem; font-weight: 600;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .kpi .k { color: var(--muted); font-size: 0.78rem; }
+    .kpi .v { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .panel h2 { margin: 0 0 10px; font-size: 1rem; }
+    .notice {
+      padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 0.88rem;
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    input, select {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 8px; padding: 7px 10px; font-size: 0.85rem;
+    }
+    input { min-width: 190px; flex: 1; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; }
+    .score-pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem;
+      background: rgba(34, 197, 94, 0.18); color: #86efac;
+    }
+    .score-mid { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .score-low { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    a.code-link { color: var(--accent); text-decoration: none; font-weight: 600; }
+    a.code-link:hover { text-decoration: underline; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { padding: 2px 6px; border-radius: 6px; background: var(--card-2); border: 1px solid var(--line); font-size: 0.75rem; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>52주 신고가 T0 유사 종목 탐색</h1>
+        <div id="meta" class="sub">유사도 데이터 로딩 중...</div>
+      </div>
+      <a class="btn" href="./index.html">← 대시보드</a>
+    </div>
+
+    <div id="notice-area"></div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="k">기준 성공군(과거 신고가)</div><div id="kpi-success" class="v">-</div></div>
+      <div class="kpi"><div class="k">비교된 현재 저점 후보</div><div id="kpi-cands" class="v">-</div></div>
+      <div class="kpi"><div class="k">최고 유사도 점수</div><div id="kpi-top" class="v">-</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>유사도 상위 현재 52주 저점 종목</h2>
+      <div class="controls">
+        <select id="market-filter">
+          <option value="ALL">전체 시장</option>
+          <option value="KOSPI">KOSPI</option>
+          <option value="KOSDAQ">KOSDAQ</option>
+        </select>
+        <input id="search-input" type="search" placeholder="종목명 또는 코드 검색" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>유사도</th>
+              <th>종목</th>
+              <th>시장</th>
+              <th>T0 경과</th>
+              <th>T0 대비</th>
+              <th>가장 닮은 과거 신고가</th>
+              <th>핵심 일치 지표 (Top 3)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"><tr><td colspan="7" class="sub">데이터 없음</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allItems = [];
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function scoreClass(s) {
+      if (s >= 70) return "score-pill";
+      if (s >= 55) return "score-pill score-mid";
+      return "score-pill score-low";
+    }
+
+    function render() {
+      const mkt = document.getElementById("market-filter").value;
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      let rows = allItems;
+      if (mkt !== "ALL") rows = rows.filter(r => r.market === mkt);
+      if (q) rows = rows.filter(r => r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q));
+
+      const tbody = document.getElementById("tbody");
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="sub">조건에 맞는 종목이 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const peer = r.nearestPeer
+          ? `${esc(r.nearestPeer.name)} <span class="sub">(${esc(r.nearestPeer.peerSim)}%, +${esc(r.nearestPeer.maxRallyPct)}%)</span>`
+          : "-";
+        const chips = (r.topMatches || []).map(m => `<span class="chip">${esc(m.label)} ${esc(m.sim)}%</span>`).join("");
+        return `
+          <tr>
+            <td><span class="${scoreClass(r.similarityScore)}">${esc(r.similarityScore)}%</span></td>
+            <td><a class="code-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.code)}">${esc(r.name)}</a> <span class="sub">${esc(r.code)}</span></td>
+            <td>${esc(r.market)}</td>
+            <td>${esc(r.daysFromT0)}d <span class="sub">(${esc(r.t0Date)})</span></td>
+            <td>${r.pctFromT0 >= 0 ? "+" : ""}${esc(r.pctFromT0)}%</td>
+            <td>${peer}</td>
+            <td><div class="chips">${chips}</div></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    (async () => {
+      try {
+        const res = await fetch(`./data/low52_t0_similarity.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("not found");
+        const data = await res.json();
+        allItems = data.items || [];
+        document.getElementById("meta").textContent = `갱신: ${data.updatedAt || "-"}`;
+        document.getElementById("kpi-success").textContent = `${data.successCount ?? 0}종목`;
+        document.getElementById("kpi-cands").textContent = `${data.candidateCount ?? 0}종목`;
+        document.getElementById("kpi-top").textContent = allItems.length ? `${allItems[0].similarityScore}%` : "-";
+        render();
+      } catch (_) {
+        document.getElementById("meta").textContent = "리포트 대기 중";
+        document.getElementById("notice-area").innerHTML =
+          '<div class="notice">아직 <code>data/low52_t0_similarity.json</code>이 없습니다. Actions에서 <code>python scripts/match_t0_similarity.py</code>를 실행해 주세요.</div>';
+      }
+      document.getElementById("market-filter").addEventListener("change", render);
+      document.getElementById("search-input").addEventListener("input", render);
+    })();
+  </script>
+</body>
+</html>
