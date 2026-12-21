@@ -61,6 +61,10 @@ jobs:
         continue-on-error: true
         run: python scripts/match_t0_similarity.py
 
+      - name: Run self-evolving ledger & champion-challenger loop
+        continue-on-error: true
+        run: python scripts/evolve_quant_loop.py
+
       - name: Check pipeline health & sample bias
         continue-on-error: true
         run: python scripts/check_pipeline_health.py
