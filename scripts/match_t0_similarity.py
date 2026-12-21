@@ -14,8 +14,8 @@ LOW52_SIG_JSON = "data/low52_signals.json"
 OUT_JSON = "data/low52_t0_similarity.json"
 
 KST = timezone(timedelta(hours=9))
-FCHART_COUNT = 200
-LOOKBACK_52W = 120
+FCHART_COUNT = 320
+LOOKBACK_52W = 240
 SPARK_LEN = 60
 MAX_DAYS_FROM_T0 = 45
 MIN_CAND_AVG_VAL_20D_KRW = 200_000_000
@@ -74,16 +74,50 @@ def mean_safe(vals):
     return sum(vals) / len(vals) if vals else 0.0
 
 
+def fetch_ohlcv(symbol, count=FCHART_COUNT):
+    url = f"https://fchart.stock.naver.com/sise.nhn?symbol={symbol}&timeframe=day&count={count}&requestType=0"
+    try:
+        res = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
+        if res.status_code != 200:
+            return []
+        rows = []
+        for m in FCHART_ROW_RE.finditer(res.text):
+            d8, o_s, h_s, l_s, c_s, v_s = m.groups()
+            c = float(c_s)
+            if c <= 0:
+                continue
+            rows.append({
+                "d": f"{d8[:4]}.{d8[4:6]}.{d8[6:8]}",
+                "o": float(o_s),
+                "h": float(h_s),
+                "l": float(l_s),
+                "c": c,
+                "v": max(0, int(float(v_s))),
+            })
+        rows.sort(key=lambda x: x["d"])
+        return rows
+    except Exception:
+        return []
+
+
 def build_index_map(index_series):
-    out = {}
+    out = {"KOSPI": {}, "KOSDAQ": {}}
     for mkt, rows in (index_series or {}).items():
-        m = {}
+        nm = normalize_market(mkt)
+        m = out.setdefault(nm, {})
         for r in (rows or []):
             d = r.get("d")
             c = r.get("c")
             if d and c:
                 m[d] = float(c)
-        out[normalize_market(mkt)] = m
+
+    # 평일에도 최신 지수 상대강도(RS)가 밀리지 않도록 fchart 지수를 병합
+    for mkt in ("KOSPI", "KOSDAQ"):
+        live_rows = fetch_ohlcv(mkt, count=360)
+        if live_rows:
+            m = out.setdefault(mkt, {})
+            for r in live_rows:
+                m[r["d"]] = float(r["c"])
     return out
 
 
@@ -99,16 +133,16 @@ def calc_rs_pct(rows, end_idx, idx_map, market):
         return 0.0
     stock_ret = (c_now - c_prev) / c_prev * 100.0
 
-    dates = sorted(m.keys())
     idx_now = m.get(d_now)
     idx_prev = m.get(d_prev)
     if not idx_now or not idx_prev:
+        dates = sorted(m.keys())
         prev_dates = [d for d in dates if d <= d_now]
         if len(prev_dates) > 60:
             idx_now = m[prev_dates[-1]]
             idx_prev = m[prev_dates[-61]]
     if not idx_now or not idx_prev or idx_prev <= 0:
-        return stock_ret
+        return round(stock_ret, 2)
     mkt_ret = (idx_now - idx_prev) / idx_prev * 100.0
     return round(stock_ret - mkt_ret, 2)
 
@@ -149,32 +183,6 @@ def calc_window_features(rows, end_idx, idx_map=None, market="KOSPI"):
     }
 
 
-def fetch_ohlcv(code):
-    url = f"https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count={FCHART_COUNT}&requestType=0"
-    try:
-        res = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
-        if res.status_code != 200:
-            return []
-        rows = []
-        for m in FCHART_ROW_RE.finditer(res.text):
-            d8, o_s, h_s, l_s, c_s, v_s = m.groups()
-            c = float(c_s)
-            if c <= 0:
-                continue
-            rows.append({
-                "d": f"{d8[:4]}.{d8[4:6]}.{d8[6:8]}",
-                "o": float(o_s),
-                "h": float(h_s),
-                "l": float(l_s),
-                "c": c,
-                "v": max(0, int(float(v_s))),
-            })
-        rows.sort(key=lambda x: x["d"])
-        return rows
-    except Exception:
-        return []
-
-
 def collect_candidates():
     cands = {}
     wl = load_json(WATCHLIST_JSON, {})
@@ -189,8 +197,6 @@ def collect_candidates():
                     "name": r.get("name") or code,
                     "market": normalize_market(r.get("market")),
                     "source": "watchlist",
-                    "t0Date": r.get("t0Date") or "",
-                    "pctFromT0": r.get("pctFromT0"),
                     "watchlistStatus": str(r.get("status") or ("SIGNAL" if key == "signals" else "WATCHING")).upper(),
                     "adoptsMatched": r.get("adoptsMatched") or "",
                 }
@@ -207,8 +213,6 @@ def collect_candidates():
                     "name": r.get("name") or r.get("stockName") or code,
                     "market": normalize_market(r.get("market")),
                     "source": "low52_sig",
-                    "t0Date": r.get("t0Date") or "",
-                    "pctFromT0": r.get("pctFromT0"),
                     "watchlistStatus": "CANDIDATE",
                     "adoptsMatched": "",
                 }
@@ -241,7 +245,7 @@ def calc_rebound_metrics(rows, t0_idx):
     ma20_reclaim_pct = round((curr_close - ma20) / ma20 * 100.0, 2) if ma20 > 0 else 0.0
 
     pre_seg = rows[max(0, t0_idx - 19):t0_idx + 1]
-    post_seg = rows[t0_idx + 1:] if t0_idx + 1 < len(rows) else rows[-3:]
+    post_seg = rows[t0_idx + 1:] if t0_idx + 1 < len(rows) else rows[-1:]
     pre_vol = max(1.0, mean_safe([r["v"] for r in pre_seg]))
     post_vol = mean_safe([r["v"] for r in post_seg])
     vol_rebound_ratio = round(post_vol / pre_vol, 2)
@@ -310,11 +314,13 @@ def main():
     results = []
     dropped_low_liq = 0
     dropped_stale_t0 = 0
+    dropped_short_hist = 0
 
     def process_cand(cand):
-        nonlocal dropped_low_liq, dropped_stale_t0
-        rows = fetch_ohlcv(cand["code"])
+        nonlocal dropped_low_liq, dropped_stale_t0, dropped_short_hist
+        rows = fetch_ohlcv(cand["code"], count=FCHART_COUNT)
         if len(rows) < 70:
+            dropped_short_hist += 1
             return None
 
         recent20 = rows[-20:]
@@ -323,20 +329,26 @@ def main():
             dropped_low_liq += 1
             return None
 
+        # 진짜 52주(240거래일) 내 종가 최저점을 T0로 탐색
         w_start = max(0, len(rows) - LOOKBACK_52W)
         t0_idx = min(range(w_start, len(rows)), key=lambda i: rows[i]["c"])
         days_from_t0 = len(rows) - 1 - t0_idx
         if days_from_t0 > MAX_DAYS_FROM_T0:
             dropped_stale_t0 += 1
             return None
+        if t0_idx < 60:
+            dropped_short_hist += 1
+            return None
 
-        feats = calc_window_features(rows, len(rows) - 1, idx_map=idx_map, market=cand["market"])
+        # 성공군(t0_pos)과 동일하게 후보도 T0 시점 피처로 비교
+        feats = calc_window_features(rows, t0_idx, idx_map=idx_map, market=cand["market"])
         if not feats:
             return None
 
         raw_score, details = similarity_score(feats, center, scale)
         sim_score = round(min(99.9, raw_score * days_age_factor(days_from_t0)), 1)
 
+        # T0 이후 구간은 별도 2차 반전 점수로 평가
         rebound_score, vol_rebound_ratio, ma20_reclaim_pct = calc_rebound_metrics(rows, t0_idx)
         status_bonus = 6.0 if cand["watchlistStatus"] == "SIGNAL" else (2.5 if cand["watchlistStatus"].startswith("WATCH") else 0.0)
         action_score = round(sim_score * 0.55 + rebound_score * 0.45 + status_bonus, 1)
@@ -365,7 +377,8 @@ def main():
             "watchlistStatus": cand["watchlistStatus"],
             "adoptsMatched": cand["adoptsMatched"],
             "avgVal20dEok": round(avg_val_20d / 1e8, 2),
-            "t0Date": cand["t0Date"] or rows[t0_idx]["d"],
+            "t0Date": rows[t0_idx]["d"],
+            "t0Close": int(t0_close),
             "daysFromT0": days_from_t0,
             "currClose": int(curr_close),
             "pctFromT0": pct_from_t0,
@@ -398,11 +411,14 @@ def main():
     payload = {
         "updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"),
         "chartWindowDays": SPARK_LEN,
+        "lookback52wDays": LOOKBACK_52W,
         "maxDaysFromT0": MAX_DAYS_FROM_T0,
+        "featureEvalPoint": "T0_AT_BOTTOM",
         "successCount": len(success_profiles),
         "candidateCount": len(results),
         "droppedLowLiq": dropped_low_liq,
         "droppedStaleT0": dropped_stale_t0,
+        "droppedShortHist": dropped_short_hist,
         "targetProfile": {
             key: {"label": label, "median": round(center[key], 3), "iqr": round(scale[key], 3)}
             for key, label, _ in FEATURES
@@ -416,7 +432,8 @@ def main():
 
     print(
         f"[T0 SIMILARITY] saved {OUT_JSON} | success={len(success_profiles)} | "
-        f"matched={len(results)} | dropped_liq={dropped_low_liq} | dropped_stale={dropped_stale_t0}"
+        f"matched={len(results)} | dropped_liq={dropped_low_liq} | "
+        f"dropped_stale={dropped_stale_t0} | dropped_short={dropped_short_hist}"
     )
 
 
