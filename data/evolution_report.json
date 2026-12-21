@@ -1,26 +1,50 @@
 {
-  "updatedAt": "2026-12-21 22:20:28 KST",
+  "updatedAt": "2026-12-21 22:37:47 KST",
+  "costAssumedPct": 0.35,
+  "maxHoldTradingDays": 20,
   "regimeGate": {
     "KOSPI": "RISK_ON",
     "KOSDAQ": "RISK_ON"
   },
+  "regimeDetail": {
+    "KOSPI": {
+      "state": "RISK_ON",
+      "lastDate": "2026-12-21",
+      "close": 5290.34,
+      "ma20": 5147.45,
+      "distMa20Pct": 2.78,
+      "source": "fchart_live"
+    },
+    "KOSDAQ": {
+      "state": "RISK_ON",
+      "lastDate": "2026-12-21",
+      "close": 759.19,
+      "ma20": 720.45,
+      "distMa20Pct": 5.38,
+      "source": "fchart_live"
+    }
+  },
   "todayDelta": {
-    "added": 5,
+    "added": 4,
     "closed": 0
   },
   "championStats": {
     "closed": 0,
     "winRatePct": 0.0,
     "avgRetPct": 0.0,
-    "avgHoldDays": 0.0
+    "avgHoldDays": 0.0,
+    "avgMfePct": 0.0,
+    "avgMaePct": 0.0
   },
   "challengerStats": {
     "closed": 0,
     "winRatePct": 0.0,
     "avgRetPct": 0.0,
-    "avgHoldDays": 0.0
+    "avgHoldDays": 0.0,
+    "avgMfePct": 0.0,
+    "avgMaePct": 0.0
   },
-  "openPositions": 5,
+  "openPositions": 9,
   "featureComparison": {
     "entrySimScore": {
       "label": "유사도 점수",
