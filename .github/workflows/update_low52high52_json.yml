@@ -110,6 +110,17 @@ jobs:
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true }}
         run: python scripts/signal_ledger_tracker.py
 
+      - name: Log daily 52w high history
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true }}
+        continue-on-error: true
+        run: python scripts/log_high52_daily.py
+
+      - name: Update low52 watchlist & blueprint signals
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true }}
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python scripts/low52_watchlist_tracker.py
+
       - name: Commit daily data updates
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true }}
         run: |
