@@ -1,0 +1,161 @@
+{
+  "updatedAt": "2026-12-21 20:16:51 KST",
+  "tradingDate": "2026-12-21",
+  "blueprintLoaded": false,
+  "blueprintUpdatedAt": null,
+  "config": {
+    "preWindowK": 20,
+    "postWatchH": 20,
+    "ttlDays": 20,
+    "minSignalDay": 1,
+    "adoptedRuleCount": 0,
+    "subRuleCount": 0,
+    "priceRuleCount": 0
+  },
+  "activeRules": {
+    "adopt": [],
+    "sub": [],
+    "price": []
+  },
+  "counts": {
+    "activeTotal": 1,
+    "signals": 0,
+    "watching": 1,
+    "archiveTotal": 0,
+    "fetchStats": {
+      "inc_api": 0,
+      "full_api": 1,
+      "pc_html": 0,
+      "new_added": 1,
+      "reset_today": 0,
+      "expired": 0,
+      "dropped": 0,
+      "skip_new": 49,
+      "skip_temp": 0,
+      "throttled": 0
+    }
+  },
+  "signals": [],
+  "watchlist": [
+    {
+      "code": "115450",
+      "name": "HLB테라퓨틱스",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-21",
+      "t0Date": "2026.12.17",
+      "t0Close": 907.0,
+      "lastDate": "2026.12.21",
+      "lastPrice": 1000.0,
+      "pctFromT0": 10.25,
+      "elapsedTradingDays": 2,
+      "ttlDays": 20,
+      "avgVal20dEok": 7.49,
+      "flowCoverage": 0.971,
+      "resetCount": 0,
+      "status": "WATCHING_NO_BP",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 0,
+      "readySub": 0,
+      "totalSub": 0,
+      "matchedPrice": 0,
+      "readyPrice": 0,
+      "preSnapshot": {
+        "windowDays": 20,
+        "dualInt": -2.878,
+        "fRate": 50.0,
+        "iRate": 40.0
+      },
+      "ruleDetails": [],
+      "sparkline": [
+        1120.0,
+        1073.0,
+        1089.0,
+        1184.0,
+        1146.0,
+        1138.0,
+        1100.0,
+        1122.0,
+        1065.0,
+        1070.0,
+        1083.0,
+        1054.0,
+        1057.0,
+        1016.0,
+        1030.0,
+        1030.0,
+        926.0,
+        907.0,
+        929.0,
+        1000.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.08",
+          "close": 1083.0,
+          "foreignEok": 0.09,
+          "instEok": 0.18
+        },
+        {
+          "date": "2026.12.09",
+          "close": 1054.0,
+          "foreignEok": 0.06,
+          "instEok": -0.23
+        },
+        {
+          "date": "2026.12.10",
+          "close": 1057.0,
+          "foreignEok": -0.82,
+          "instEok": 0.03
+        },
+        {
+          "date": "2026.12.11",
+          "close": 1016.0,
+          "foreignEok": -0.38,
+          "instEok": 0.06
+        },
+        {
+          "date": "2026.12.14",
+          "close": 1030.0,
+          "foreignEok": 0.59,
+          "instEok": 0.14
+        },
+        {
+          "date": "2026.12.15",
+          "close": 1030.0,
+          "foreignEok": -0.09,
+          "instEok": 0.07
+        },
+        {
+          "date": "2026.12.16",
+          "close": 926.0,
+          "foreignEok": 0.08,
+          "instEok": -0.32
+        },
+        {
+          "date": "2026.12.17",
+          "close": 907.0,
+          "foreignEok": 0.56,
+          "instEok": 0.43
+        },
+        {
+          "date": "2026.12.18",
+          "close": 929.0,
+          "foreignEok": 0.96,
+          "instEok": -0.25
+        },
+        {
+          "date": "2026.12.21",
+          "close": 1000.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    }
+  ],
+  "recentArchive": []
+}
