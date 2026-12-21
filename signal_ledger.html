@@ -33,7 +33,7 @@
     }
     .topbar { background: var(--naver); color: #fff; border-bottom: 1px solid var(--naver-dark); }
     .topbar-inner {
-      max-width: 1380px; margin: 0 auto; padding: 12px 16px;
+      max-width: 1420px; margin: 0 auto; padding: 12px 16px;
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -48,11 +48,8 @@
       padding: 5px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.45);
       background: rgba(0,0,0,0.08);
     }
-    .top-link:hover { background: rgba(0,0,0,0.18); }
-    .wrap { max-width: 1380px; margin: 0 auto; padding: 16px; }
-    .tabs {
-      display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 2px solid var(--line);
-    }
+    .wrap { max-width: 1420px; margin: 0 auto; padding: 16px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 2px solid var(--line); }
     .tab-btn {
       border: 1px solid var(--line); border-bottom: none; background: var(--surface-alt);
       color: var(--muted); font-size: 0.86rem; font-weight: 700;
@@ -73,15 +70,15 @@
       padding: 10px 14px; border-radius: 6px; font-size: 0.83rem; margin-bottom: 12px;
     }
     .summary-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
       margin-bottom: 12px; overflow: hidden;
     }
     .sum-cell { padding: 12px 14px; border-right: 1px solid var(--line); }
     .sum-cell:last-child { border-right: none; }
     .sum-k { font-size: 0.75rem; color: var(--muted); }
-    .sum-v { font-size: 1.1rem; font-weight: 700; margin-top: 2px; }
-    .sub-v { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .sum-v { font-size: 1.08rem; font-weight: 700; margin-top: 2px; }
+    .sub-v { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
     .box { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
     .toolbar {
       display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px;
@@ -93,19 +90,19 @@
     }
     input[type="search"] { min-width: 180px; flex: 1; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
     thead th {
-      background: #eef2f6; color: #334155; font-weight: 700; padding: 8px 9px;
+      background: #eef2f6; color: #334155; font-weight: 700; padding: 8px 8px;
       border-bottom: 1px solid var(--line-strong); text-align: left; white-space: nowrap;
     }
-    tbody td { padding: 8px 9px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    tbody td { padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
     tbody tr:hover { background: #f9fcff; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .up { color: var(--up); font-weight: 700; }
     .down { color: var(--down); font-weight: 700; }
     .flat { color: var(--muted); font-weight: 600; }
     .badge {
-      display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 0.72rem; font-weight: 700;
+      display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 0.71rem; font-weight: 700;
       border: 1px solid var(--line); background: var(--surface-alt); color: #334155;
     }
     .badge-open { background: #ecfdf5; border-color: #86efac; color: #15803d; }
@@ -113,7 +110,7 @@
     .badge-safe { background: var(--down-bg); border-color: #bfdbfe; color: var(--down); }
     .stock-link { color: var(--text); text-decoration: none; font-weight: 700; }
     .stock-link:hover { color: var(--naver-dark); text-decoration: underline; }
-    .code-sub { color: var(--muted); font-size: 0.72rem; margin-left: 4px; }
+    .code-sub { color: var(--muted); font-size: 0.71rem; margin-left: 4px; }
   </style>
 </head>
 <body>
@@ -121,10 +118,10 @@
     <div class="topbar-inner">
       <div class="brand">
         <span class="brand-badge">N·LEDGER</span>
-        <h1>통합 신호 성과 원장</h1>
+        <h1>통합 신호 성과 원장 (Track A · Track B · Deep Flow)</h1>
       </div>
       <div class="top-actions">
-        <a class="top-link" href="./t0_similarity.html">T0 유사 탐색</a>
+        <a class="top-link" href="./t0_similarity.html">통합 종목 발굴</a>
         <a class="top-link" href="./blueprint_52w.html">설계도</a>
         <a class="top-link" href="./index.html">홈</a>
       </div>
@@ -133,15 +130,15 @@
 
   <main class="wrap">
     <div class="tabs">
-      <button class="tab-btn active" data-tab="t0">T0 유사도 원장 <span id="tab-cnt-t0">(0)</span></button>
+      <button class="tab-btn active" data-tab="t0">패턴 원장 · Track A/B <span id="tab-cnt-t0">(0)</span></button>
       <button class="tab-btn" data-tab="deep">수급 원장 · Deep Flow <span id="tab-cnt-deep">(0)</span></button>
     </div>
 
-    <!-- TAB 1: T0 유사도 원장 -->
     <section id="panel-t0" class="tab-panel active">
       <div class="meta-bar">
         <span id="t0-updated">갱신 시각 확인 중...</span>
         <span id="t0-regime">레짐: -</span>
+        <span id="t0-rules"></span>
         <span id="t0-advice"></span>
       </div>
       <div id="t0-notice"></div>
@@ -153,19 +150,19 @@
           <div id="t0-kpi-delta" class="sub-v">-</div>
         </div>
         <div class="sum-cell">
-          <div class="sum-k">CHAMPION_SIM (청산)</div>
+          <div class="sum-k">CHAMPION_SIM (기준군)</div>
           <div id="t0-kpi-champ" class="sum-v">-</div>
           <div id="t0-kpi-champ-sub" class="sub-v">-</div>
         </div>
         <div class="sum-cell">
-          <div class="sum-k">CHALLENGER_HYBRID (청산)</div>
+          <div class="sum-k">CHALLENGER_HYBRID (Track A)</div>
           <div id="t0-kpi-chall" class="sum-v">-</div>
           <div id="t0-kpi-chall-sub" class="sub-v">-</div>
         </div>
         <div class="sum-cell">
-          <div class="sum-k">실시간 지수 레짐</div>
-          <div id="t0-kpi-reg" class="sum-v">-</div>
-          <div id="t0-kpi-reg-sub" class="sub-v">-</div>
+          <div class="sum-k">TRACK_B_PULLBACK (눌림목)</div>
+          <div id="t0-kpi-tb" class="sum-v">-</div>
+          <div id="t0-kpi-tb-sub" class="sub-v">-</div>
         </div>
       </section>
 
@@ -180,6 +177,7 @@
             <option value="ALL">전체 트랙</option>
             <option value="CHAMPION_SIM">CHAMPION_SIM</option>
             <option value="CHALLENGER_HYBRID">CHALLENGER_HYBRID</option>
+            <option value="TRACK_B_PULLBACK">TRACK_B_PULLBACK</option>
           </select>
           <input id="t0-search" type="search" placeholder="종목명 또는 코드 검색" />
         </div>
@@ -189,20 +187,21 @@
               <tr>
                 <th>상태</th>
                 <th>트랙</th>
+                <th>등급/구간</th>
                 <th>종목명</th>
-                <th>시장</th>
                 <th>진입일</th>
                 <th class="num">진입가</th>
-                <th class="num">T0 손절선</th>
+                <th class="num">T0/MA60선</th>
                 <th class="num">현재/청산가</th>
-                <th class="num">수익률</th>
+                <th class="num">순수익(Net)</th>
+                <th class="num">알파(Alpha)</th>
                 <th class="num">MFE / MAE</th>
                 <th class="num">보유일</th>
                 <th>청산사유</th>
               </tr>
             </thead>
             <tbody id="t0-tbody">
-              <tr><td colspan="12" class="flat">원장을 불러오는 중입니다.</td></tr>
+              <tr><td colspan="13" class="flat">원장을 불러오는 중입니다.</td></tr>
             </tbody>
           </table>
         </div>
@@ -212,22 +211,13 @@
         <div class="toolbar"><strong>승자 vs 패자 피처 중앙값 (청산 기준)</strong></div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>지표</th>
-                <th class="num">승자 중앙값</th>
-                <th class="num">패자 중앙값</th>
-              </tr>
-            </thead>
-            <tbody id="t0-feat-tbody">
-              <tr><td colspan="3" class="flat">집계 대기 중</td></tr>
-            </tbody>
+            <thead><tr><th>지표</th><th class="num">승자 중앙값</th><th class="num">패자 중앙값</th></tr></thead>
+            <tbody id="t0-feat-tbody"><tr><td colspan="3" class="flat">집계 대기 중</td></tr></tbody>
           </table>
         </div>
       </section>
     </section>
 
-    <!-- TAB 2: 수급 원장 (signal_ledger.json trades) -->
     <section id="panel-deep" class="tab-panel">
       <div class="meta-bar">
         <span id="deep-updated">갱신 시각 확인 중...</span>
@@ -237,63 +227,30 @@
       <div id="deep-notice"></div>
 
       <section class="summary-strip">
-        <div class="sum-cell">
-          <div class="sum-k">전체 / 오픈 / 청산</div>
-          <div id="deep-kpi-cnt" class="sum-v">-</div>
-          <div id="deep-kpi-mdate" class="sub-v">-</div>
-        </div>
-        <div class="sum-cell">
-          <div class="sum-k">오픈 평균 순수익</div>
-          <div id="deep-kpi-open-ret" class="sum-v">-</div>
-          <div id="deep-kpi-open-alpha" class="sub-v">-</div>
-        </div>
-        <div class="sum-cell">
-          <div class="sum-k">청산 승률 / 기대값</div>
-          <div id="deep-kpi-win" class="sum-v">-</div>
-          <div id="deep-kpi-exp" class="sub-v">-</div>
-        </div>
-        <div class="sum-cell">
-          <div class="sum-k">청산 평균 알파 / MDD</div>
-          <div id="deep-kpi-alpha" class="sum-v">-</div>
-          <div id="deep-kpi-mdd" class="sub-v">-</div>
-        </div>
+        <div class="sum-cell"><div class="sum-k">전체 / 오픈 / 청산</div><div id="deep-kpi-cnt" class="sum-v">-</div><div id="deep-kpi-mdate" class="sub-v">-</div></div>
+        <div class="sum-cell"><div class="sum-k">오픈 평균 순수익</div><div id="deep-kpi-open-ret" class="sum-v">-</div><div id="deep-kpi-open-alpha" class="sub-v">-</div></div>
+        <div class="sum-cell"><div class="sum-k">청산 승률 / 기대값</div><div id="deep-kpi-win" class="sum-v">-</div><div id="deep-kpi-exp" class="sub-v">-</div></div>
+        <div class="sum-cell"><div class="sum-k">청산 평균 알파 / MDD</div><div id="deep-kpi-alpha" class="sum-v">-</div><div id="deep-kpi-mdd" class="sub-v">-</div></div>
       </section>
 
       <section class="box">
         <div class="toolbar">
-          <select id="deep-status-filter">
-            <option value="ALL">전체 상태</option>
-            <option value="OPEN">OPEN</option>
-            <option value="CLOSED">CLOSED</option>
-          </select>
-          <select id="deep-market-filter">
-            <option value="ALL">전체 시장</option>
-            <option value="KOSPI">KOSPI</option>
-            <option value="KOSDAQ">KOSDAQ</option>
-          </select>
+          <select id="deep-status-filter"><option value="ALL">전체 상태</option><option value="OPEN">OPEN</option><option value="CLOSED">CLOSED</option></select>
+          <select id="deep-market-filter"><option value="ALL">전체 시장</option><option value="KOSPI">KOSPI</option><option value="KOSDAQ">KOSDAQ</option></select>
           <input id="deep-search" type="search" placeholder="종목명 또는 코드 검색" />
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>상태</th>
-                <th>종목명</th>
-                <th>시장</th>
-                <th>진입일</th>
-                <th class="num">진입가</th>
-                <th class="num">현재/청산가</th>
-                <th class="num">순수익(Net)</th>
-                <th class="num">알파(Alpha)</th>
-                <th class="num">최대수익</th>
-                <th class="num">보유일</th>
-                <th>진입지표 (Deep/Sim)</th>
-                <th>청산사유</th>
+                <th>상태</th><th>종목명</th><th>시장</th><th>진입일</th>
+                <th class="num">진입가</th><th class="num">현재/청산가</th>
+                <th class="num">순수익(Net)</th><th class="num">알파(Alpha)</th>
+                <th class="num">최대수익</th><th class="num">보유일</th>
+                <th>진입지표 (Deep/Sim)</th><th>청산사유</th>
               </tr>
             </thead>
-            <tbody id="deep-tbody">
-              <tr><td colspan="12" class="flat">수급 원장을 불러오는 중입니다.</td></tr>
-            </tbody>
+            <tbody id="deep-tbody"><tr><td colspan="12" class="flat">수급 원장을 불러오는 중입니다.</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -309,32 +266,35 @@
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
     }
-
     function normMarket(m) {
       const s = String(m || "").trim().toUpperCase();
       if (s === "코스피" || s === "KOSPI") return "KOSPI";
       if (s === "코스닥" || s === "KOSDAQ") return "KOSDAQ";
       return s || "-";
     }
-
     function fmtInt(v) {
       const n = Number(v);
       return Number.isFinite(n) && n > 0 ? Math.round(n).toLocaleString("ko-KR") : "-";
     }
-
     function fmtPct(v) {
       if (v === null || v === undefined || Number.isNaN(Number(v))) return "-";
       const n = Number(v);
       return `${n > 0 ? "+" : ""}${n.toFixed(2)}%`;
     }
-
     function pctCls(v) {
       const n = Number(v);
       if (!Number.isFinite(n) || n === 0) return "flat";
       return n > 0 ? "up" : "down";
     }
+    function fmtTrackStats(st) {
+      const s = st || {};
+      const pf = s.payoffRatio != null ? s.payoffRatio : "-";
+      return {
+        main: `승률 ${s.winRatePct ?? 0}% · 알파 ${fmtPct(s.avgAlphaPct ?? 0)}`,
+        sub: `청산 ${s.closed ?? 0}건 · 평균 ${fmtPct(s.avgRetPct ?? 0)} · 손익비 ${pf} · 기대 ${fmtPct(s.expectancyPct ?? 0)}`
+      };
+    }
 
-    // 탭 전환
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -358,33 +318,34 @@
 
       const tbody = document.getElementById("t0-tbody");
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="12" class="flat">표시할 T0 원장 내역이 없습니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="13" class="flat">표시할 원장 내역이 없습니다.</td></tr>';
         return;
       }
 
       tbody.innerHTML = rows.map(p => {
         const status = String(p.status || "OPEN").toUpperCase();
-        const ret = Number(status === "CLOSED" ? (p.finalRetPct ?? p.lastRetPct ?? 0) : (p.lastRetPct ?? 0));
+        const netRet = status === "CLOSED" ? (p.finalRetPct ?? p.netRetPct ?? p.lastRetPct) : (p.netRetPct ?? p.lastRetPct);
         const px = status === "CLOSED" ? (p.exitPrice ?? p.lastPrice) : (p.lastPrice ?? p.entryPrice);
+        const stopLine = p.track === "TRACK_B_PULLBACK" ? p.entryMa60Price : p.entryT0Price;
         const stCls = status === "OPEN" ? "badge badge-open" : "badge badge-closed";
-        const mfe = p.mfePct !== undefined ? fmtPct(p.mfePct) : "-";
-        const mae = p.maePct !== undefined ? fmtPct(p.maePct) : "-";
+        const tierTxt = p.entryTier ? `${esc(p.entryTier)}${p.entryZone ? " / " + esc(p.entryZone) : ""}` : "-";
         return `
           <tr>
             <td><span class="${stCls}">${esc(status)}</span></td>
             <td><span class="badge">${esc(p.track || "-")}</span></td>
+            <td><span class="code-sub">${tierTxt}</span></td>
             <td>
               <a class="stock-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(p.code)}">${esc(p.name)}</a>
               <span class="code-sub">${esc(p.code)}</span>
             </td>
-            <td>${esc(normMarket(p.market))}</td>
             <td>${esc(p.entryDate || "-")}</td>
             <td class="num">${fmtInt(p.entryPrice)}</td>
-            <td class="num flat">${fmtInt(p.entryT0Price)}</td>
+            <td class="num flat">${fmtInt(stopLine)}</td>
             <td class="num">${fmtInt(px)}</td>
-            <td class="num ${pctCls(ret)}">${fmtPct(ret)}</td>
-            <td class="num"><span class="up">${mfe}</span> / <span class="down">${mae}</span></td>
-            <td class="num">${esc(p.holdDays ?? 0)}d</td>
+            <td class="num ${pctCls(netRet)}">${fmtPct(netRet)}</td>
+            <td class="num ${pctCls(p.alphaPct)}">${fmtPct(p.alphaPct)}</td>
+            <td class="num"><span class="up">${p.mfePct !== undefined ? fmtPct(p.mfePct) : "-"}</span> / <span class="down">${p.maePct !== undefined ? fmtPct(p.maePct) : "-"}</span></td>
+            <td class="num">${esc(p.holdDays ?? 0)}td</td>
             <td>${esc(p.exitReason || "-")}</td>
           </tr>
         `;
@@ -469,53 +430,47 @@
         document.getElementById("deep-kpi-mdd").textContent = `MDD ${fmtPct(sum.maxDrawdownPct)}`;
         renderDeep();
       } else {
-        document.getElementById("deep-notice").innerHTML =
-          '<div class="notice"><code>data/signal_ledger.json</code>을 불러오지 못했습니다.</div>';
+        document.getElementById("deep-notice").innerHTML = '<div class="notice"><code>data/signal_ledger.json</code>을 불러오지 못했습니다.</div>';
       }
 
-      // T0 원장 로드 (분리 전에는 signal_ledger.json의 positions로 임시 폴백)
-      let t0Json = null;
       if (t0Res && t0Res.ok) {
-        t0Json = await t0Res.json();
-      } else if (deepJson && Array.isArray(deepJson.positions)) {
-        t0Json = { updatedAt: deepJson.updatedAt, positions: deepJson.positions };
-        document.getElementById("t0-notice").innerHTML =
-          '<div class="notice">아직 <code>data/t0_sim_ledger.json</code> 분리 전이라 기존 파일의 <code>positions</code>를 임시 표시 중입니다. 워크플로 1회 실행 시 자동 이관됩니다.</div>';
-      }
-
-      if (t0Json) {
+        const t0Json = await t0Res.json();
         t0Positions = Array.isArray(t0Json.positions) ? t0Json.positions : [];
         document.getElementById("tab-cnt-t0").textContent = `(${t0Positions.length})`;
         document.getElementById("t0-updated").textContent = `원장 갱신: ${t0Json.updatedAt || "-"}`;
         renderT0();
+      } else if (deepJson && Array.isArray(deepJson.positions)) {
+        t0Positions = deepJson.positions;
+        document.getElementById("tab-cnt-t0").textContent = `(${t0Positions.length})`;
+        document.getElementById("t0-notice").innerHTML = '<div class="notice"><code>t0_sim_ledger.json</code> 분리 전 임시 표시 중입니다. 워크플로 실행 시 자동 이관됩니다.</div>';
+        renderT0();
       } else {
-        document.getElementById("t0-notice").innerHTML =
-          '<div class="notice">아직 <code>data/t0_sim_ledger.json</code>이 없습니다. Actions에서 워크플로를 실행해 주세요.</div>';
+        document.getElementById("t0-notice").innerHTML = '<div class="notice"><code>data/t0_sim_ledger.json</code> 대기 중입니다.</div>';
       }
 
       if (evoRes && evoRes.ok) {
         const evo = await evoRes.json();
         const reg = evo.regimeGate || {};
-        const rd = evo.regimeDetail || {};
+        const rl = evo.rules || {};
         document.getElementById("t0-regime").textContent = `레짐: KOSPI ${reg.KOSPI || "-"} · KOSDAQ ${reg.KOSDAQ || "-"}`;
+        document.getElementById("t0-rules").textContent = `손절 ${rl.stopLossPct ?? "-"}% · 트레일링 ${rl.trailActivatePct ?? "-"}%/${rl.trailPullbackPct ?? "-"}% · 만기 ${rl.maxHoldTradingDays ?? "-"}td`;
         document.getElementById("t0-advice").textContent = evo.promotionAdvice || "";
 
         const delta = evo.todayDelta || {};
         document.getElementById("t0-kpi-open").textContent = `${evo.openPositions ?? 0}건`;
         document.getElementById("t0-kpi-delta").textContent = `오늘 편입 ${delta.added ?? 0} · 청산 ${delta.closed ?? 0}`;
 
-        const ch = evo.championStats || {};
-        document.getElementById("t0-kpi-champ").textContent = `승률 ${ch.winRatePct ?? 0}%`;
-        document.getElementById("t0-kpi-champ-sub").textContent = `청산 ${ch.closed ?? 0}건 · 평균 ${fmtPct(ch.avgRetPct)}`;
+        const ch = fmtTrackStats(evo.championStats);
+        document.getElementById("t0-kpi-champ").textContent = ch.main;
+        document.getElementById("t0-kpi-champ-sub").textContent = ch.sub;
 
-        const cl = evo.challengerStats || {};
-        document.getElementById("t0-kpi-chall").textContent = `승률 ${cl.winRatePct ?? 0}%`;
-        document.getElementById("t0-kpi-chall-sub").textContent = `청산 ${cl.closed ?? 0}건 · 평균 ${fmtPct(cl.avgRetPct)}`;
+        const cl = fmtTrackStats(evo.challengerStats);
+        document.getElementById("t0-kpi-chall").textContent = cl.main;
+        document.getElementById("t0-kpi-chall-sub").textContent = cl.sub;
 
-        const ksDist = rd.KOSPI?.distMa20Pct != null ? fmtPct(rd.KOSPI.distMa20Pct) : "-";
-        const kqDist = rd.KOSDAQ?.distMa20Pct != null ? fmtPct(rd.KOSDAQ.distMa20Pct) : "-";
-        document.getElementById("t0-kpi-reg").textContent = `${reg.KOSPI || "-"} / ${reg.KOSDAQ || "-"}`;
-        document.getElementById("t0-kpi-reg-sub").textContent = `20일선 이격 KS ${ksDist} · KQ ${kqDist}`;
+        const tb = fmtTrackStats(evo.trackBStats);
+        document.getElementById("t0-kpi-tb").textContent = tb.main;
+        document.getElementById("t0-kpi-tb-sub").textContent = tb.sub;
 
         const fc = evo.featureComparison || {};
         const keys = Object.keys(fc);
