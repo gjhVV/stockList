@@ -10,6 +10,11 @@ on:
         required: false
         type: boolean
         default: false
+      skip_daily:
+        description: "일일 갱신 스텝 건너뛰기 (블루프린트 단독 실행용)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -25,25 +30,35 @@ jobs:
 
     steps:
       - name: Checkout repository
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true || inputs.run_blueprint == true }}
         uses: actions/checkout@v7
 
       - name: Set up Python 3.11
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true || inputs.run_blueprint == true }}
         uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
       - name: Install dependencies
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true || inputs.run_blueprint == true }}
+        env:
+          SKIP_DAILY: ${{ inputs.skip_daily }}
         run: |
           python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then
+          if [ "${SKIP_DAILY}" = "true" ]; then
+            pip install requests
+          elif [ -f requirements.txt ]; then
             pip install -r requirements.txt
           else
             pip install scikit-learn requests beautifulsoup4 pandas
           fi
 
-      # 기존 워크플로우에 data/latest_flow.json 생성 스크립트가 따로 있다면 이 위치에 유지하세요.
+      # 기존 워크플로우에 data/latest_flow.json 생성 스크립트가 따로 있다면
+      # 아래 if 조건을 붙여 이 위치에 유지하세요.
+      # if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true }}
 
       - name: Build 52w low signals JSON
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true }}
         run: |
           if [ -f scripts/build_low52_json.py ]; then
             python scripts/build_low52_json.py
@@ -52,6 +67,7 @@ jobs:
           fi
 
       - name: Build 52w high signals JSON
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true }}
         run: |
           if [ -f scripts/build_high52_json.py ]; then
             python scripts/build_high52_json.py
@@ -60,6 +76,7 @@ jobs:
           fi
 
       - name: Update quant snapshots
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true }}
         run: |
           if [ -f scripts/update_quant_snapshots.py ]; then
             python scripts/update_quant_snapshots.py
@@ -68,6 +85,7 @@ jobs:
           fi
 
       - name: Run AI momentum finder
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true }}
         run: |
           if [ -f scripts/ai_momentum_finder.py ]; then
             python scripts/ai_momentum_finder.py
@@ -76,6 +94,7 @@ jobs:
           fi
 
       - name: Run low52 hypothesis lab
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true }}
         run: |
           if [ -f scripts/low52_hypothesis_lab.py ]; then
             python scripts/low52_hypothesis_lab.py
@@ -84,12 +103,15 @@ jobs:
           fi
 
       - name: Run Naver Deep Flow Crawler
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true }}
         run: python scripts/naver_deep_flow_crawler.py
 
       - name: Run Signal Ledger Tracker
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true }}
         run: python scripts/signal_ledger_tracker.py
 
       - name: Commit daily data updates
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_daily != true }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
