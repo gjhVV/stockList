@@ -653,7 +653,7 @@
             <td><span class="${scoreClass(r.actionScore)}">${Number(r.actionScore || 0).toFixed(1)}</span><div class="code-sub">유사 ${Number(r.similarityScore || 0).toFixed(1)}${flowSimTxt}</div></td>
             <td>${tierPill(r.tier)}<div class="tag-row">${zonePill(r.entryZone)}${fade}${pen}</div></td>
             <td class="ellipsis">
-              <a class="stock-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.code)}">${esc(r.name)}</a>
+              <a class="stock-link" target="_blank" rel="noopener noreferrer" href="https://m.stock.naver.com/domestic/stock/${encodeURIComponent(r.code)}/total">${esc(r.name)}</a>
               <div class="code-sub">${esc(r.code)} · ${esc(r.market)} · ${esc(r.avgVal20dEok)}억${r.liqPass10Eok ? "" : " (저유동)"}</div>
             </td>
             <td>${renderSpark(r.spark60, r.t0PosInSpark, pct >= 0)}</td>
@@ -714,7 +714,7 @@
             <td><span class="${scoreClass(r.actionScore)}">${Number(r.actionScore || 0).toFixed(1)}</span><div class="code-sub">추세 ${Number(r.trendScore || 0).toFixed(1)}</div></td>
             <td>${tierPill(r.tier)}<div class="tag-row">${zonePill(r.pullbackZone)}${pin}</div></td>
             <td class="ellipsis">
-              <a class="stock-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.code)}">${esc(r.name)}</a>
+              <a class="stock-link" target="_blank" rel="noopener noreferrer" href="https://m.stock.naver.com/domestic/stock/${encodeURIComponent(r.code)}/total">${esc(r.name)}</a>
               <div class="code-sub">${esc(r.code)} · ${mktTxt} · ${esc(r.avgVal20dEok)}억</div>
             </td>
             <td>${renderSpark(r.spark60, null, rs >= 0)}</td>
@@ -752,7 +752,7 @@
       const rec = pool.find(x => String(x.code) === String(activeCheckCode));
       document.getElementById("chk-title").textContent = `${name} (${activeCheckCode}) · 3분 필터`;
       document.getElementById("chk-flags").innerHTML = buildModalFlags(rec);
-      document.getElementById("chk-naver").href = `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(activeCheckCode)}`;
+      document.getElementById("chk-naver").href = `https://m.stock.naver.com/domestic/stock/${encodeURIComponent(activeCheckCode)}/total`;
       const state = loadChecks()[activeCheckCode] || {};
       modal.querySelectorAll("input[data-k]").forEach(inp => { inp.checked = Boolean(state[inp.dataset.k]); });
       modal.classList.add("open");

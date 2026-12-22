@@ -288,7 +288,7 @@
       }
       tbody.innerHTML = rows.slice(0, 250).map(r => `
         <tr>
-          <td><a class="code-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.code)}">${escapeHtml(r.code)}</a></td>
+          <td><a class="code-link" target="_blank" rel="noopener noreferrer" href="https://m.stock.naver.com/domestic/stock/${encodeURIComponent(r.code)}/total">${escapeHtml(r.code)}</a></td>
           <td>${escapeHtml(r.name)}</td>
           <td>${escapeHtml(r.market)}</td>
           <td><span class="pill">${escapeHtml(r.src)}</span></td>

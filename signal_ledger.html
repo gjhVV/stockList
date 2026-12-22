@@ -335,7 +335,7 @@
             <td><span class="badge">${esc(p.track || "-")}</span></td>
             <td><span class="code-sub">${tierTxt}</span></td>
             <td>
-              <a class="stock-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(p.code)}">${esc(p.name)}</a>
+              <a class="stock-link" target="_blank" rel="noopener noreferrer" href="https://m.stock.naver.com/domestic/stock/${encodeURIComponent(p.code)}/total">${esc(p.name)}</a>
               <span class="code-sub">${esc(p.code)}</span>
             </td>
             <td>${esc(p.entryDate || "-")}</td>
@@ -381,7 +381,7 @@
           <tr>
             <td><span class="${stCls}">${esc(status)}</span></td>
             <td>
-              <a class="stock-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(t.code)}">${esc(t.name)}</a>
+              <a class="stock-link" target="_blank" rel="noopener noreferrer" href="https://m.stock.naver.com/domestic/stock/${encodeURIComponent(t.code)}/total">${esc(t.name)}</a>
               <span class="code-sub">${esc(t.code)}</span>
             </td>
             <td>${esc(normMarket(t.indexKey || t.market))}</td>
