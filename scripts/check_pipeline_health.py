@@ -8,8 +8,12 @@ FILES = {
     "high52_log": "data/high52_history_log.json",
     "watchlist": "data/low52_watchlist.json",
     "similarity": "data/low52_t0_similarity.json",
+    "pullback": "data/high52_pullback.json",
+    "deep_flow": "data/deep_flow_picks.json",
     "blueprint": "data/blueprint_52w_report.json",
     "ledger": "data/signal_ledger.json",
+    "t0_ledger": "data/t0_sim_ledger.json",
+    "evolution": "data/evolution_report.json",
 }
 OUT_HEALTH = "data/pipeline_health.json"
 
@@ -37,7 +41,7 @@ def main():
         if not exists:
             report["alerts"].append(f"MISSING: {path}")
 
-    # 1) 유사도 + 관찰 풀 교집합 점검
+    # 1) 유사도 + 관찰 풀 교집합 점검 (Track A)
     sim = load_json(FILES["similarity"]) or {}
     items = sim.get("items") or []
     success_cnt = int(sim.get("successCount") or 0)
@@ -51,32 +55,88 @@ def main():
         "droppedLowLiq": sim.get("droppedLowLiq", 0),
         "watchlistOverlap": len(wl_overlap),
         "topScore": items[0]["similarityScore"] if items else None,
+        "doublePassCount": int(sim.get("doublePassCount") or 0),
     }
     if success_cnt < 50:
         report["alerts"].append(
             f"LOW_SAMPLE: successCount={success_cnt} (<50, 유사도 점수는 참고 지표로만 사용 권장)"
         )
 
-    # 2) 일일 신고가 로그 누적일 점검
-    hlog = load_json(FILES["high52_log"]) or {}
-    days = hlog.get("days") or hlog.get("history") or {}
-    day_cnt = len(days) if isinstance(days, (dict, list)) else 0
-    report["high52Log"] = {"accumulatedDays": day_cnt}
+    # 2) Track B (신고가 눌림목) 점검
+    pb = load_json(FILES["pullback"]) or {}
+    pb_items = pb.get("items") or []
+    report["pullback"] = {
+        "matchedCount": int(pb.get("matchedCount") or len(pb_items)),
+        "doublePassCount": int(pb.get("doublePassCount") or 0),
+        "deepFlowJoinedCount": int(pb.get("deepFlowJoinedCount") or 0),
+        "summaryFlowJoinedCount": int(pb.get("summaryFlowJoinedCount") or 0),
+    }
 
-    # 3) 원장 오픈 포지션 점검
+    # 3) 일일 신고가 로그 누적일 점검 (byDate / datesCount 스키마 지원)
+    hlog = load_json(FILES["high52_log"]) or {}
+    by_date = hlog.get("byDate") or hlog.get("days") or hlog.get("history") or {}
+    day_cnt = int(hlog.get("datesCount") or (len(by_date) if isinstance(by_date, (dict, list)) else 0))
+    unique_codes = int(hlog.get("uniqueCodesCount") or (len(hlog.get("stocks") or {}) if isinstance(hlog.get("stocks"), dict) else 0))
+    report["high52Log"] = {
+        "accumulatedDays": day_cnt,
+        "uniqueCodesCount": unique_codes,
+        "latestTradingDate": hlog.get("latestTradingDate", "-"),
+    }
+
+    # 4) Deep Flow 원장 점검 (signal_ledger.json: trades 키 우선)
     ledger = load_json(FILES["ledger"]) or {}
-    positions = ledger.get("positions") or ledger.get("items") or []
+    trades = ledger.get("trades") or ledger.get("positions") or ledger.get("items") or []
     open_cnt = sum(
-        1 for p in positions
-        if isinstance(p, dict) and str(p.get("status") or "").upper() in ("OPEN", "ACTIVE", "HOLDING")
+        1 for t in trades
+        if isinstance(t, dict) and str(t.get("status") or "").upper() in ("OPEN", "ACTIVE", "HOLDING")
     )
-    report["ledger"] = {"totalRecords": len(positions), "openPositions": open_cnt}
+    closed_cnt = sum(
+        1 for t in trades
+        if isinstance(t, dict) and str(t.get("status") or "").upper() == "CLOSED"
+    )
+    report["ledger"] = {
+        "totalRecords": len(trades),
+        "openPositions": open_cnt,
+        "closedPositions": closed_cnt,
+    }
+
+    # 5) T0 진화 원장 점검 (t0_sim_ledger.json: positions 키)
+    t0_ledger = load_json(FILES["t0_ledger"]) or {}
+    t0_positions = t0_ledger.get("positions") or []
+    t0_open = [
+        p for p in t0_positions
+        if isinstance(p, dict) and str(p.get("status") or "").upper() in ("OPEN", "ACTIVE", "HOLDING")
+    ]
+    t0_closed = [
+        p for p in t0_positions
+        if isinstance(p, dict) and str(p.get("status") or "").upper() == "CLOSED"
+    ]
+    by_track_open = {}
+    risk_review_open = []
+    for p in t0_open:
+        tr = str(p.get("track") or "UNKNOWN")
+        by_track_open[tr] = by_track_open.get(tr, 0) + 1
+        if p.get("riskReviewFlag"):
+            risk_review_open.append(f"{p.get('code', '')}({tr})")
+    report["t0Ledger"] = {
+        "totalRecords": len(t0_positions),
+        "openPositions": len(t0_open),
+        "closedPositions": len(t0_closed),
+        "byTrackOpen": by_track_open,
+        "riskReviewOpenPositions": risk_review_open,
+    }
+    if risk_review_open:
+        report["alerts"].append(f"RISK_REVIEW_OPEN: {', '.join(risk_review_open)}")
 
     os.makedirs(os.path.dirname(OUT_HEALTH), exist_ok=True)
     with open(OUT_HEALTH, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
 
-    print(f"[HEALTH] checkedAt={now_str} | success={success_cnt} | cands={len(items)} | overlap={len(wl_overlap)} | logDays={day_cnt} | openLedger={open_cnt}")
+    print(
+        f"[HEALTH] checkedAt={now_str} | success={success_cnt} | cands={len(items)} | overlap={len(wl_overlap)} | "
+        f"pullback={report['pullback']['matchedCount']} | logDays={day_cnt}({unique_codes} codes) | "
+        f"deepLedgerOpen={open_cnt}/{len(trades)} | t0LedgerOpen={len(t0_open)}/{len(t0_positions)}"
+    )
     for a in report["alerts"]:
         print(f"  [ALERT] {a}")
 

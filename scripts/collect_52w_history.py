@@ -17,6 +17,7 @@ from urllib3.util.retry import Retry
 HIGH52_BT_PATH = "data/high52_backtest.json"
 HIGH52_SIG_PATH = "data/high52_signals.json"
 HIGH52_LOG_PATH = "data/high52_history_log.json"
+HIGH52_PB_PATH = "data/high52_pullback.json"
 LATEST_FLOW_PATHS = ("data/latest_flow.json", "data/flow_latest.json", "data/stocks_flow.json")
 OUT_RAW_GZ = "data/raw_52w_daily.json.gz"
 
@@ -375,7 +376,7 @@ def load_latest_flow_list():
 
 def load_high52_seeds(flow_mkt_map):
     seeds = {}
-    src_counts = {"high52_bt": 0, "high52_sig": 0, "high52_log": 0, "sise_high": 0}
+    src_counts = {"high52_bt": 0, "high52_sig": 0, "high52_log": 0, "high52_pb": 0, "sise_high": 0, "universe_high52": 0}
 
     def add_seed(raw, source_tag):
         code = str(raw.get("code") or raw.get("itemCode") or "").strip().zfill(6)
@@ -411,6 +412,14 @@ def load_high52_seeds(flow_mkt_map):
                 "name": info.get("name"),
                 "market": info.get("market"),
             }, "high52_log")
+
+    pb = load_json(HIGH52_PB_PATH, {})
+    for r in (pb.get("items") or []):
+        if not isinstance(r, dict):
+            continue
+        dd = to_num(r.get("drawdownFromHigh240Pct"), -999.0)
+        if dd >= MAX_SUCCESS_FROM_HIGH_PCT:
+            add_seed(r, "high52_pb")
 
     for r in scrape_naver_sise_high():
         add_seed(r, "sise_high")
@@ -509,20 +518,43 @@ def evaluate_ohlcv_event(seed, chron, mode):
     if zero_vol_around_t0 >= 2:
         return None, "halted_t0"
 
+    source_out = seed["source"]
     if mode == "high52":
         if max_rally_pct < MIN_SUCCESS_RALLY_PCT or pct_from_high52 < MAX_SUCCESS_FROM_HIGH_PCT:
             return None, "not_strong_winner"
         label = 1
+        tag = "ok"
+    elif mode == "both":
+        is_success = (
+            avg_val_20d >= MIN_RECENT_VAL_20D_KRW
+            and avg_val_t0 >= MIN_T0_VAL_20D_KRW
+            and max_rally_pct >= MIN_SUCCESS_RALLY_PCT
+            and pct_from_high52 >= MAX_SUCCESS_FROM_HIGH_PCT
+        )
+        is_control = (
+            max_rally_pct < MAX_CTRL_RALLY_PCT
+            and curr_from_t0_pct < MAX_CTRL_CURR_PCT
+        )
+        if is_success:
+            label = 1
+            tag = "ok_success"
+            source_out = "universe_high52"
+        elif is_control:
+            label = 0
+            tag = "ok_control"
+        else:
+            return None, "rallied_too_much"
     else:
         if max_rally_pct >= MAX_CTRL_RALLY_PCT or curr_from_t0_pct >= MAX_CTRL_CURR_PCT:
             return None, "rallied_too_much"
         label = 0
+        tag = "ok"
 
     return {
         "code": seed["code"],
         "name": seed["name"],
         "market": seed["market"],
-        "source": seed["source"],
+        "source": source_out,
         "label": label,
         "t0Date": chron[t0_idx]["date"],
         "t0Idx": t0_idx,
@@ -535,7 +567,7 @@ def evaluate_ohlcv_event(seed, chron, mode):
         "avgVal20dEok": round(avg_val_20d / 1e8, 2),
         "avgValT0Eok": round(avg_val_t0 / 1e8, 2),
         "chron": chron,
-    }, "ok"
+    }, tag
 
 
 def screen_seed_worker(args):
@@ -829,47 +861,56 @@ def main():
         )
 
         success_events = []
+        success_codes = set()
         s_drops = {}
         with ThreadPoolExecutor(max_workers=FCHART_WORKERS) as ex:
             for ev, reason in ex.map(screen_seed_worker, [(s, "high52") for s in high52_seeds]):
                 if ev is None:
                     key = reason.split(":")[0]
                     s_drops[key] = s_drops.get(key, 0) + 1
-                else:
+                elif ev["code"] not in success_codes:
+                    success_codes.add(ev["code"])
                     success_events.append(ev)
 
-        success_events.sort(key=lambda x: (-x["avgValT0Eok"], x["code"]))
         success_events = success_events[:MAX_SUCCESS_STOCKS]
-
-        if not success_events:
-            print(f"[ERROR] No valid success events after OHLCV screening (drops={s_drops}).")
-            return
-
-        target_match = min(MAX_CONTROL_STOCKS, max(len(success_events), int(len(success_events) * 1.3)))
-        target_ctrl_pool = min(MAX_CONTROL_RAW_POOL, max(80, int(target_match * CTRL_POOL_MULT)))
 
         ctrl_candidates = ctrl_seeds[:MAX_CONTROL_SCREEN]
         control_events = []
         c_drops = {}
         ctrl_screened = 0
+        target_ctrl_pool = MAX_CONTROL_RAW_POOL
 
         with ThreadPoolExecutor(max_workers=FCHART_WORKERS) as ex:
             for start_i in range(0, len(ctrl_candidates), CTRL_BATCH_SIZE):
                 batch = ctrl_candidates[start_i:start_i + CTRL_BATCH_SIZE]
                 ctrl_screened += len(batch)
-                for ev, reason in ex.map(screen_seed_worker, [(s, "control") for s in batch]):
+                need_more_success = len(success_events) < MAX_SUCCESS_STOCKS
+                batch_mode = "both" if need_more_success else "control"
+                for ev, reason in ex.map(screen_seed_worker, [(s, batch_mode) for s in batch]):
                     if ev is None:
                         key = reason.split(":")[0]
                         c_drops[key] = c_drops.get(key, 0) + 1
+                    elif reason == "ok_success":
+                        if len(success_events) < MAX_SUCCESS_STOCKS and ev["code"] not in success_codes:
+                            success_codes.add(ev["code"])
+                            success_events.append(ev)
+                            high52_src_counts["universe_high52"] = high52_src_counts.get("universe_high52", 0) + 1
                     else:
                         control_events.append(ev)
-                if len(control_events) >= target_ctrl_pool:
+
+                target_match = min(MAX_CONTROL_STOCKS, max(len(success_events), int(len(success_events) * 1.3)))
+                target_ctrl_pool = min(MAX_CONTROL_RAW_POOL, max(80, int(target_match * CTRL_POOL_MULT)))
+                if len(success_events) >= MAX_SUCCESS_STOCKS and len(control_events) >= target_ctrl_pool:
                     break
+
+        if not success_events:
+            print(f"[ERROR] No valid success events after OHLCV screening (drops={s_drops}).")
+            return
 
         control_events.sort(key=lambda x: x["code"])
         matched_controls = match_controls_to_success(success_events, control_events, MAX_CONTROL_STOCKS)
         print(
-            f"      OHLCV screened | success={len(success_events)} (drops={s_drops}) | "
+            f"      OHLCV screened | success={len(success_events)} (sources={high52_src_counts}, drops={s_drops}) | "
             f"control_valid={len(control_events)}/{ctrl_screened} (target_pool={target_ctrl_pool}) "
             f"-> matched={len(matched_controls)} (drops={c_drops})"
         )

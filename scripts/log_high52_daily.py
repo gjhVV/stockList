@@ -10,6 +10,7 @@ from urllib3.util.retry import Retry
 
 HIGH52_BT_PATH = "data/high52_backtest.json"
 HIGH52_SIG_PATH = "data/high52_signals.json"
+HIGH52_PB_PATH = "data/high52_pullback.json"
 LATEST_FLOW_PATHS = ("data/latest_flow.json", "data/flow_latest.json", "data/stocks_flow.json")
 OUT_LOG_PATH = "data/high52_history_log.json"
 
@@ -191,6 +192,18 @@ def main():
     for r in (bt.get("items") or []):
         if isinstance(r, dict):
             add_item(r, "high52_bt")
+
+    pb = load_json(HIGH52_PB_PATH, {})
+    for r in (pb.get("items") or []):
+        if not isinstance(r, dict):
+            continue
+        dd = r.get("drawdownFromHigh240Pct")
+        try:
+            dd_val = float(dd) if dd is not None else -999.0
+        except (TypeError, ValueError):
+            dd_val = -999.0
+        if dd_val >= -2.0:
+            add_item(r, "high52_pb")
 
     log = load_json(OUT_LOG_PATH, {"byDate": {}, "stocks": {}})
     by_date = log.get("byDate") if isinstance(log.get("byDate"), dict) else {}

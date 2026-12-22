@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-12-22 07:24:49 KST",
+  "checkedAt": "2026-12-22 15:12:23 KST",
   "files": {
     "high52_log": {
       "path": "data/high52_history_log.json",
       "ok": true,
-      "updatedAt": "2026-12-22 05:51:58 KST"
+      "updatedAt": "2026-12-22 15:10:22 KST"
     },
     "watchlist": {
       "path": "data/low52_watchlist.json",
@@ -14,34 +14,77 @@
     "similarity": {
       "path": "data/low52_t0_similarity.json",
       "ok": true,
-      "updatedAt": "2026-12-22 07:24:28 KST"
+      "updatedAt": "2026-12-22 15:12:22 KST"
+    },
+    "pullback": {
+      "path": "data/high52_pullback.json",
+      "ok": true,
+      "updatedAt": "2026-12-22 07:24:46 KST"
+    },
+    "deep_flow": {
+      "path": "data/deep_flow_picks.json",
+      "ok": true,
+      "updatedAt": "2026-12-22 05:49:25 KST"
     },
     "blueprint": {
       "path": "data/blueprint_52w_report.json",
       "ok": true,
-      "updatedAt": "2026-12-22 07:23:44 KST"
+      "updatedAt": "2026-12-22 15:11:59 KST"
     },
     "ledger": {
       "path": "data/signal_ledger.json",
       "ok": true,
       "updatedAt": "2026-12-22 05:51:55 KST"
+    },
+    "t0_ledger": {
+      "path": "data/t0_sim_ledger.json",
+      "ok": true,
+      "updatedAt": "2026-12-22 07:24:47 KST"
+    },
+    "evolution": {
+      "path": "data/evolution_report.json",
+      "ok": true,
+      "updatedAt": "2026-12-22 07:24:47 KST"
     }
   },
   "alerts": [
-    "LOW_SAMPLE: successCount=19 (<50, 유사도 점수는 참고 지표로만 사용 권장)"
+    "RISK_REVIEW_OPEN: 213420(CHAMPION_SIM)"
   ],
   "similarity": {
-    "successCount": 19,
+    "successCount": 88,
     "candidateCount": 70,
-    "droppedLowLiq": 164,
+    "droppedLowLiq": 165,
     "watchlistOverlap": 1,
-    "topScore": 67.1
+    "topScore": 69.7,
+    "doublePassCount": 0
+  },
+  "pullback": {
+    "matchedCount": 32,
+    "doublePassCount": 0,
+    "deepFlowJoinedCount": 5,
+    "summaryFlowJoinedCount": 27
   },
   "high52Log": {
-    "accumulatedDays": 0
+    "accumulatedDays": 2,
+    "uniqueCodesCount": 35,
+    "latestTradingDate": "2026-12-22"
   },
   "ledger": {
-    "totalRecords": 0,
-    "openPositions": 0
+    "totalRecords": 8,
+    "openPositions": 8,
+    "closedPositions": 0
+  },
+  "t0Ledger": {
+    "totalRecords": 10,
+    "openPositions": 10,
+    "closedPositions": 0,
+    "byTrackOpen": {
+      "CHAMPION_SIM": 4,
+      "CHALLENGER_HYBRID": 5,
+      "TRACK_B_PULLBACK": 1
+    },
+    "riskReviewOpenPositions": [
+      "213420(CHAMPION_SIM)"
+    ]
   }
 }
