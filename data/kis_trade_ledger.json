@@ -1,0 +1,61 @@
+{
+  "updatedAt": "2026-12-22 16:45:33 KST",
+  "env": "VTS",
+  "dryRun": true,
+  "runMode": "full",
+  "marketOpenNow": false,
+  "connectionStatus": "DRY_RUN_NO_CREDS",
+  "guardrails": {
+    "perStockBudgetKrw": 1500000,
+    "maxOpenHoldings": 6,
+    "maxNewBuysPerDay": 2,
+    "maxCashAllocRatio": 0.25,
+    "cooldownDays": 10
+  },
+  "accountSummary": {
+    "cashAvailable": 10000000,
+    "depositTotal": 10000000,
+    "totalEvalAmt": 10000000,
+    "holdingsCount": 0,
+    "source": "dry_run_estimate"
+  },
+  "liveHoldings": [],
+  "holdingsRadar": [],
+  "positions": {},
+  "lastPlannedOrders": [
+    {
+      "time": "2026-12-22 16:45:33 KST",
+      "date": "2026-12-22",
+      "env": "VTS",
+      "action": "BUY",
+      "side": "buy",
+      "code": "058470",
+      "name": "리노공업",
+      "qty": 28,
+      "refPrice": 53000,
+      "estAmount": 1484000,
+      "reason": "A_DOUBLE_PASS(AI승률 75.8%, 종합 77.7)",
+      "aiWinProbPct": 75.8,
+      "actionScore": 79.0,
+      "status": "DRY_RUN"
+    },
+    {
+      "time": "2026-12-22 16:45:33 KST",
+      "date": "2026-12-22",
+      "env": "VTS",
+      "action": "BUY",
+      "side": "buy",
+      "code": "138930",
+      "name": "BNK금융지주",
+      "qty": 111,
+      "refPrice": 13410,
+      "estAmount": 1488510,
+      "reason": "A_DOUBLE_PASS(AI승률 58.4%, 종합 67.2)",
+      "aiWinProbPct": 58.4,
+      "actionScore": 73.0,
+      "status": "DRY_RUN"
+    }
+  ],
+  "orders": [],
+  "closedTrades": []
+}

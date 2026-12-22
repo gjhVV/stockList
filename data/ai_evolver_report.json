@@ -1,0 +1,344 @@
+{
+  "updatedAt": "2026-12-22 16:45:28 KST",
+  "generation": 1,
+  "status": "ACTIVE_BOOTSTRAP",
+  "promotionNote": "초기 부트스트랩 모델 활성화",
+  "samples": {
+    "bootstrapTotal": 167,
+    "bootstrapSuccess": 88,
+    "bootstrapControl": 79,
+    "realClosedTotal": 3,
+    "realBlendedUsed": 0,
+    "realBlendThreshold": 15
+  },
+  "cvMetrics": {
+    "ensembleAuc": 0.6713,
+    "lrAuc": 0.6702,
+    "rfAuc": 0.6441,
+    "gbAuc": 0.642
+  },
+  "featureImportances": [
+    {
+      "feature": "pre10_dual_pos_rate",
+      "label": "저점전10일 쌍매수비율(%)",
+      "importancePct": 18.7,
+      "direction": "lower"
+    },
+    {
+      "feature": "pre20_avg_range_pct",
+      "label": "20일 변동폭(%)",
+      "importancePct": 17.0,
+      "direction": "higher"
+    },
+    {
+      "feature": "pre10_vol_ratio_vs60",
+      "label": "거래량 10/60비",
+      "importancePct": 11.7,
+      "direction": "lower"
+    },
+    {
+      "feature": "pre20_ret_pct",
+      "label": "20일 등락(%)",
+      "importancePct": 8.8,
+      "direction": "higher"
+    },
+    {
+      "feature": "pre60_rs_pct",
+      "label": "60일 상대강도(%)",
+      "importancePct": 8.8,
+      "direction": "lower"
+    },
+    {
+      "feature": "pre60_avg_range_pct",
+      "label": "60일 변동폭(%)",
+      "importancePct": 8.0,
+      "direction": "higher"
+    },
+    {
+      "feature": "pre20_vol_ratio_vs60",
+      "label": "거래량 20/60비",
+      "importancePct": 7.4,
+      "direction": "higher"
+    },
+    {
+      "feature": "pre10_ret_pct",
+      "label": "10일 등락(%)",
+      "importancePct": 7.4,
+      "direction": "lower"
+    },
+    {
+      "feature": "pre20_dual_int",
+      "label": "저점전20일 수급강도(%)",
+      "importancePct": 7.0,
+      "direction": "higher"
+    },
+    {
+      "feature": "delta_dual_int",
+      "label": "저점전후 수급전환(Δ%p)",
+      "importancePct": 5.2,
+      "direction": "lower"
+    }
+  ],
+  "evolvedParams": {
+    "stopLossPct": -7.0,
+    "partial1ActivatePct": 12.0,
+    "atrTrailMult": 2.5,
+    "minAiWinProbPct": 52.0,
+    "tuningMode": "ACCUMULATING(3/15_closed)"
+  },
+  "paramEvolutionNotes": [
+    "청산 표본 15건 이상 축적 시 MFE/MAE 기반 손절·익절 파라미터 자동 진화 활성화"
+  ],
+  "aiTopPicks": [
+    {
+      "code": "058470",
+      "name": "리노공업",
+      "market": "KOSDAQ",
+      "tier": "A_DOUBLE_PASS",
+      "entryZone": "SWEET_SPOT",
+      "currClose": 53000,
+      "avgVal20dEok": 300.28,
+      "actionScore": 79.0,
+      "similarityScore": 70.6,
+      "flowTrendSimScore": 77.0,
+      "aiWinProbPct": 75.8,
+      "aiRankScore": 77.7,
+      "aiPass": true,
+      "safetyGrade": "SAFE",
+      "recent5dDualIntensity": 8.11,
+      "deltaDualIntensity": 9.92,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 5.832,
+        "pre20_avg_range_pct": 7.025,
+        "pre20_vol_ratio_vs60": 0.796,
+        "pre10_vol_ratio_vs60": 0.794,
+        "pre10_ret_pct": -15.19,
+        "pre20_ret_pct": -30.09,
+        "pre60_rs_pct": -10.28,
+        "pre20_dual_int": -4.56,
+        "pre10_dual_pos_rate": 40.0,
+        "delta_dual_int": 9.92
+      }
+    },
+    {
+      "code": "138930",
+      "name": "BNK금융지주",
+      "market": "KOSPI",
+      "tier": "A_DOUBLE_PASS",
+      "entryZone": "SWEET_SPOT",
+      "currClose": 13410,
+      "avgVal20dEok": 127.09,
+      "actionScore": 73.0,
+      "similarityScore": 62.9,
+      "flowTrendSimScore": 56.2,
+      "aiWinProbPct": 58.4,
+      "aiRankScore": 67.2,
+      "aiPass": true,
+      "safetyGrade": "SAFE",
+      "recent5dDualIntensity": 4.33,
+      "deltaDualIntensity": 4.71,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 3.819,
+        "pre20_avg_range_pct": 4.288,
+        "pre20_vol_ratio_vs60": 0.857,
+        "pre10_vol_ratio_vs60": 0.915,
+        "pre10_ret_pct": -22.76,
+        "pre20_ret_pct": -24.94,
+        "pre60_rs_pct": -16.34,
+        "pre20_dual_int": -4.69,
+        "pre10_dual_pos_rate": 20.0,
+        "delta_dual_int": 4.71
+      }
+    },
+    {
+      "code": "011210",
+      "name": "현대위아",
+      "market": "KOSPI",
+      "tier": "A_DOUBLE_PASS",
+      "entryZone": "SWEET_SPOT",
+      "currClose": 54000,
+      "avgVal20dEok": 43.13,
+      "actionScore": 68.2,
+      "similarityScore": 69.1,
+      "flowTrendSimScore": 66.4,
+      "aiWinProbPct": 43.6,
+      "aiRankScore": 58.4,
+      "aiPass": false,
+      "safetyGrade": "SAFE",
+      "recent5dDualIntensity": 1.76,
+      "deltaDualIntensity": 21.34,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 4.026,
+        "pre20_avg_range_pct": 3.281,
+        "pre20_vol_ratio_vs60": 0.838,
+        "pre10_vol_ratio_vs60": 0.889,
+        "pre10_ret_pct": -11.77,
+        "pre20_ret_pct": -18.38,
+        "pre60_rs_pct": 3.56,
+        "pre20_dual_int": -6.76,
+        "pre10_dual_pos_rate": 40.0,
+        "delta_dual_int": 18.27
+      }
+    },
+    {
+      "code": "178920",
+      "name": "PI첨단소재",
+      "market": "KOSPI",
+      "tier": "B_PRICE_READY",
+      "entryZone": "SWEET_SPOT",
+      "currClose": 14460,
+      "avgVal20dEok": 11.9,
+      "actionScore": 73.7,
+      "similarityScore": 48.7,
+      "flowTrendSimScore": 41.7,
+      "aiWinProbPct": 60.6,
+      "aiRankScore": 68.5,
+      "aiPass": true,
+      "safetyGrade": "SAFE",
+      "recent5dDualIntensity": 4.24,
+      "deltaDualIntensity": 18.56,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 4.482,
+        "pre20_avg_range_pct": 5.148,
+        "pre20_vol_ratio_vs60": 1.218,
+        "pre10_vol_ratio_vs60": 1.287,
+        "pre10_ret_pct": -17.28,
+        "pre20_ret_pct": -19.58,
+        "pre60_rs_pct": -1.2,
+        "pre20_dual_int": -18.3,
+        "pre10_dual_pos_rate": 20.0,
+        "delta_dual_int": 18.56
+      }
+    },
+    {
+      "code": "017800",
+      "name": "현대엘리베이터",
+      "market": "KOSPI",
+      "tier": "B_PRICE_READY",
+      "entryZone": "SWEET_SPOT",
+      "currClose": 68000,
+      "avgVal20dEok": 117.54,
+      "actionScore": 75.2,
+      "similarityScore": 51.6,
+      "flowTrendSimScore": 57.1,
+      "aiWinProbPct": 35.6,
+      "aiRankScore": 59.4,
+      "aiPass": false,
+      "safetyGrade": "SAFE",
+      "recent5dDualIntensity": 9.79,
+      "deltaDualIntensity": 17.99,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 2.738,
+        "pre20_avg_range_pct": 3.514,
+        "pre20_vol_ratio_vs60": 1.369,
+        "pre10_vol_ratio_vs60": 1.682,
+        "pre10_ret_pct": -9.52,
+        "pre20_ret_pct": -10.19,
+        "pre60_rs_pct": 10.57,
+        "pre20_dual_int": -7.43,
+        "pre10_dual_pos_rate": 40.0,
+        "delta_dual_int": 17.99
+      }
+    },
+    {
+      "code": "249420",
+      "name": "일동제약",
+      "market": "KOSPI",
+      "tier": "B_PRICE_READY",
+      "entryZone": "SWEET_SPOT",
+      "currClose": 13300,
+      "avgVal20dEok": 11.63,
+      "actionScore": 73.4,
+      "similarityScore": 44.6,
+      "flowTrendSimScore": 33.7,
+      "aiWinProbPct": 27.6,
+      "aiRankScore": 55.1,
+      "aiPass": false,
+      "safetyGrade": "SAFE",
+      "recent5dDualIntensity": 2.74,
+      "deltaDualIntensity": 13.8,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 4.429,
+        "pre20_avg_range_pct": 5.431,
+        "pre20_vol_ratio_vs60": 0.568,
+        "pre10_vol_ratio_vs60": 0.29,
+        "pre10_ret_pct": -6.02,
+        "pre20_ret_pct": -5.86,
+        "pre60_rs_pct": 11.41,
+        "pre20_dual_int": 6.42,
+        "pre10_dual_pos_rate": 70.0,
+        "delta_dual_int": 13.8
+      }
+    },
+    {
+      "code": "024060",
+      "name": "흥구석유",
+      "market": "KOSDAQ",
+      "tier": "B_PRICE_READY",
+      "entryZone": "SWEET_SPOT",
+      "currClose": 9550,
+      "avgVal20dEok": 19.51,
+      "actionScore": 63.2,
+      "similarityScore": 48.0,
+      "flowTrendSimScore": 54.5,
+      "aiWinProbPct": 31.5,
+      "aiRankScore": 50.5,
+      "aiPass": false,
+      "safetyGrade": "SAFE",
+      "recent5dDualIntensity": 5.81,
+      "deltaDualIntensity": -12.98,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 6.438,
+        "pre20_avg_range_pct": 6.129,
+        "pre20_vol_ratio_vs60": 0.381,
+        "pre10_vol_ratio_vs60": 0.109,
+        "pre10_ret_pct": -9.81,
+        "pre20_ret_pct": -25.53,
+        "pre60_rs_pct": -41.88,
+        "pre20_dual_int": 1.49,
+        "pre10_dual_pos_rate": 88.9,
+        "delta_dual_int": -1.87
+      }
+    },
+    {
+      "code": "185750",
+      "name": "종근당",
+      "market": "KOSPI",
+      "tier": "B_PRICE_READY",
+      "entryZone": "SWEET_SPOT",
+      "currClose": 64400,
+      "avgVal20dEok": 14.93,
+      "actionScore": 55.9,
+      "similarityScore": 48.3,
+      "flowTrendSimScore": 29.3,
+      "aiWinProbPct": 31.2,
+      "aiRankScore": 46.0,
+      "aiPass": false,
+      "safetyGrade": "SAFE",
+      "recent5dDualIntensity": 1.42,
+      "deltaDualIntensity": -5.47,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 2.981,
+        "pre20_avg_range_pct": 3.877,
+        "pre20_vol_ratio_vs60": 0.967,
+        "pre10_vol_ratio_vs60": 0.914,
+        "pre10_ret_pct": -9.68,
+        "pre20_ret_pct": -9.11,
+        "pre60_rs_pct": 13.67,
+        "pre20_dual_int": 15.18,
+        "pre10_dual_pos_rate": 70.0,
+        "delta_dual_int": -5.47
+      }
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-22",
+      "generation": 1,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 3,
+      "ensembleAuc": 0.6713,
+      "promoted": true
+    }
+  ]
+}

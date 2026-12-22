@@ -129,6 +129,10 @@ jobs:
         continue-on-error: true
         run: python scripts/evolve_quant_loop.py
 
+      - name: Run AI self-evolving ML model & parameter tuner
+        continue-on-error: true
+        run: python scripts/ai_self_evolver.py
+
       - name: Check pipeline health & sample bias
         continue-on-error: true
         run: python scripts/check_pipeline_health.py

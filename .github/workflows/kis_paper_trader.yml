@@ -1,0 +1,81 @@
+name: KIS Paper Auto-Trader (VTS)
+
+on:
+  schedule:
+    # KST 09:15 (UTC 00:15) 장초반 매수·리스크점검, KST 14:50 (UTC 05:50) 장마감전 분할익절·매도점검
+    - cron: "15 0 * * 1-5"
+    - cron: "50 5 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry-run simulation only (true=모의시뮬, false=한투 모의계좌 실제주문)"
+        type: boolean
+        default: true
+      mode:
+        description: "Execution mode"
+        type: choice
+        default: full
+        options:
+          - full
+          - sell_only
+          - buy_only
+          - sync_only
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kis-paper-trader
+  cancel-in-progress: false
+
+jobs:
+  trade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests numpy scikit-learn
+
+      - name: Run KIS Paper Auto-Trader (VTS)
+        env:
+          KIS_ENV: ${{ vars.KIS_ENV || 'VTS' }}
+          KIS_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || vars.KIS_DRY_RUN || 'true' }}
+          KIS_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'full' }}
+          KIS_PER_STOCK_BUDGET: ${{ vars.KIS_PER_STOCK_BUDGET || '1500000' }}
+          KIS_MAX_OPEN_HOLDINGS: ${{ vars.KIS_MAX_OPEN_HOLDINGS || '6' }}
+          KIS_MAX_NEW_BUYS_PER_DAY: ${{ vars.KIS_MAX_NEW_BUYS_PER_DAY || '2' }}
+          KIS_CONFIRM_REAL: ${{ vars.KIS_CONFIRM_REAL || '' }}
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+          KIS_ACCOUNT_NO: ${{ secrets.KIS_ACCOUNT_NO }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/kis_auto_trader.py
+
+      - name: Re-train AI Self-Evolver with latest KIS feedback
+        continue-on-error: true
+        run: python scripts/ai_self_evolver.py
+
+      - name: Commit updated KIS ledger and AI report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/kis_trade_ledger.json data/ai_evolver_report.json data/low52_t0_similarity.json
+          if git diff --staged --quiet; then
+            echo "No KIS/AI changes to commit."
+          else
+            git commit -m "Update KIS paper trade ledger and AI self-evolution report"
+            git pull --rebase --autostash origin HEAD
+            git push
+          fi

@@ -179,6 +179,7 @@
   <main class="wrap">
     <div class="tabs">
       <button class="tab-btn active" data-tab="radar">🎯 매도 레이더 · Exit Radar <span id="tab-cnt-radar">(0)</span></button>
+      <button class="tab-btn" data-tab="kis">🤖 한투 자동매매 · AI 진화 <span id="tab-cnt-kis">(0)</span></button>
       <button class="tab-btn" data-tab="t0">패턴 원장 · Track A/B <span id="tab-cnt-t0">(0)</span></button>
       <button class="tab-btn" data-tab="deep">수급 원장 · Deep Flow <span id="tab-cnt-deep">(0)</span></button>
     </div>
@@ -297,7 +298,101 @@
       </section>
     </section>
 
-    <!-- ── 탭 2: 패턴 원장 (Track A/B) ── -->
+    <!-- ── 탭 2: 한투 모의투자 자동매매 & AI 자가진화 ── -->
+    <section id="panel-kis" class="tab-panel">
+      <div class="meta-bar">
+        <span id="kis-updated">KIS 갱신 확인 중...</span>
+        <span id="kis-conn">연결 상태: -</span>
+        <span id="ai-promo">AI 진화: -</span>
+      </div>
+      <div id="kis-notice"></div>
+
+      <section class="summary-strip">
+        <div class="sum-cell">
+          <div class="sum-k">한투 계좌 모드 / 평가자산</div>
+          <div id="kis-kpi-eval" class="sum-v">-</div>
+          <div id="kis-kpi-cash" class="sub-v">-</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">AI 자가학습 모델 세대 / AUC</div>
+          <div id="ai-kpi-gen" class="sum-v">-</div>
+          <div id="ai-kpi-samples" class="sub-v">-</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">진화된 리스크 파라미터</div>
+          <div id="ai-kpi-params" class="sum-v">-</div>
+          <div id="ai-kpi-param-mode" class="sub-v">-</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-k">한투 보유 / 청산 누적</div>
+          <div id="kis-kpi-pos" class="sum-v">-</div>
+          <div id="kis-kpi-guard" class="sub-v">-</div>
+        </div>
+      </section>
+
+      <section class="box">
+        <div class="toolbar"><strong>🤖 AI 예측 승률 기반 매수 후보 Top (A_DOUBLE_PASS 우선)</strong></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>등급</th>
+                <th>종목명</th>
+                <th class="num">현재가</th>
+                <th class="num">AI 예측승률</th>
+                <th class="num">AI 종합점수</th>
+                <th class="num">Action점수</th>
+                <th class="num">T0 수급유사</th>
+                <th class="num">5일 양매수</th>
+                <th>안전등급</th>
+                <th>AI 통과</th>
+              </tr>
+            </thead>
+            <tbody id="ai-picks-tbody">
+              <tr><td colspan="10" class="flat">AI 예측 데이터를 불러오는 중입니다.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="box">
+        <div class="toolbar"><strong>⚡ 한투 모의투자 예정/체결 주문 로그</strong></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>시각</th>
+                <th>상태</th>
+                <th>구분</th>
+                <th>종목명</th>
+                <th class="num">수량</th>
+                <th class="num">기준가</th>
+                <th>사유</th>
+              </tr>
+            </thead>
+            <tbody id="kis-orders-tbody">
+              <tr><td colspan="7" class="flat">주문 이력이 아직 없습니다.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="box">
+        <div class="toolbar"><strong>🧠 AI 앙상블 피처 중요도 (LR + RF + GBT 학습 결과)</strong></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>학습 지표</th><th class="num">기여도(%)</th><th>영향 방향</th><th>시각화</th></tr>
+            </thead>
+            <tbody id="ai-imp-tbody">
+              <tr><td colspan="4" class="flat">집계 대기 중</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ── 탭 3: 패턴 원장 (Track A/B) ── -->
     <section id="panel-t0" class="tab-panel">
       <div class="meta-bar">
         <span id="t0-updated">갱신 시각 확인 중...</span>
@@ -875,13 +970,15 @@
     (async () => {
       document.getElementById("my-date-input").value = new Date().toISOString().slice(0, 10);
       const qs = `?t=${Date.now()}`;
-      const [t0Res, evoRes, deepRes, simRes, pbRes, lfRes] = await Promise.all([
+      const [t0Res, evoRes, deepRes, simRes, pbRes, lfRes, kisRes, aiRes] = await Promise.all([
         fetch(`./data/t0_sim_ledger.json${qs}`, { cache: "no-store" }).catch(() => null),
         fetch(`./data/evolution_report.json${qs}`, { cache: "no-store" }).catch(() => null),
         fetch(`./data/signal_ledger.json${qs}`, { cache: "no-store" }).catch(() => null),
         fetch(`./data/low52_t0_similarity.json${qs}`, { cache: "no-store" }).catch(() => null),
         fetch(`./data/high52_pullback.json${qs}`, { cache: "no-store" }).catch(() => null),
         fetch(`./data/latest_flow.json${qs}`, { cache: "no-store" }).catch(() => null),
+        fetch(`./data/kis_trade_ledger.json${qs}`, { cache: "no-store" }).catch(() => null),
+        fetch(`./data/ai_evolver_report.json${qs}`, { cache: "no-store" }).catch(() => null),
       ]);
 
       // 종목 카탈로그 구성 (내 보유 종목 자동완성 및 실시간 Exit Radar 계산용)
@@ -950,6 +1047,96 @@
         .map(s => `<option value="${esc(s.name)} (${esc(s.code)})"></option>`)
         .join("");
       dl.innerHTML = opts;
+
+      // ── 한투 모의투자 & AI 진화 탭 렌더링 ──
+      if (kisRes && kisRes.ok) {
+        const kis = await kisRes.json();
+        const acc = kis.accountSummary || {};
+        const gr = kis.guardrails || {};
+        const modeTxt = `${kis.env || "VTS"} · ${kis.dryRun ? "DRY-RUN" : "실주문 활성"}`;
+        document.getElementById("kis-updated").textContent = `KIS 갱신: ${kis.updatedAt || "-"}`;
+        document.getElementById("kis-conn").textContent = `상태: ${kis.connectionStatus || "-"}`;
+        document.getElementById("kis-kpi-eval").textContent = `${modeTxt} · ${fmtInt(acc.totalEvalAmt)}원`;
+        document.getElementById("kis-kpi-cash").textContent = `가용현금 ${fmtInt(acc.cashAvailable)}원 (${acc.source || "-"})`;
+        const hCnt = (kis.liveHoldings || []).length;
+        const cCnt = (kis.closedTrades || []).length;
+        document.getElementById("kis-kpi-pos").textContent = `보유 ${hCnt}종목 / 청산 ${cCnt}건`;
+        document.getElementById("kis-kpi-guard").textContent = `종목당 ${Math.round((gr.perStockBudgetKrw || 1500000) / 10000)}만 · 일 최대 ${gr.maxNewBuysPerDay || 2}종목 · 총 ${gr.maxOpenHoldings || 6}종목`;
+
+        const mergedOrders = [...(kis.lastPlannedOrders || []), ...(kis.orders || [])].slice(0, 40);
+        document.getElementById("tab-cnt-kis").textContent = `(${hCnt})`;
+        if (String(kis.connectionStatus || "").includes("NO_CREDS")) {
+          document.getElementById("kis-notice").innerHTML =
+            '<div class="notice">아직 GitHub Secrets에 <code>KIS_APP_KEY</code> / <code>KIS_APP_SECRET</code> / <code>KIS_ACCOUNT_NO</code>가 등록되지 않아 <strong>DRY-RUN 시뮬레이션 모드</strong>로 표시 중입니다. Secrets 등록 후 <code>KIS_DRY_RUN=false</code>로 전환하면 모의투자 자동주문이 실행됩니다.</div>';
+        }
+        const ordTbody = document.getElementById("kis-orders-tbody");
+        if (mergedOrders.length) {
+          ordTbody.innerHTML = mergedOrders.map(o => `
+            <tr>
+              <td>${esc(o.time || o.date || "-")}</td>
+              <td><span class="badge ${o.status === "SENT" || o.status === "FILLED" ? "badge-open" : ""}">${esc(o.status || "-")}</span></td>
+              <td><strong>${esc(o.action || "-")}</strong></td>
+              <td>
+                <a class="stock-link" target="_blank" rel="noopener noreferrer" href="https://m.stock.naver.com/domestic/stock/${encodeURIComponent(o.code)}/total">${esc(o.name || o.code)}</a>
+                <span class="code-sub">${esc(o.code)}</span>
+              </td>
+              <td class="num">${fmtInt(o.qty)}주</td>
+              <td class="num">${fmtInt(o.refPrice)}원</td>
+              <td class="wrap-cell">${esc(o.reason || "-")} ${o.msg ? `<span class="code-sub">${esc(o.msg)}</span>` : ""}</td>
+            </tr>
+          `).join("");
+        } else {
+          ordTbody.innerHTML = '<tr><td colspan="7" class="flat">예정되거나 체결된 주문이 아직 없습니다.</td></tr>';
+        }
+      }
+
+      if (aiRes && aiRes.ok) {
+        const ai = await aiRes.json();
+        const smp = ai.samples || {};
+        const cv = ai.cvMetrics || {};
+        const ep = ai.evolvedParams || {};
+        document.getElementById("ai-promo").textContent = `AI: ${ai.promotionNote || ai.status || "-"}`;
+        document.getElementById("ai-kpi-gen").textContent = `Gen ${ai.generation ?? 0} · OOS AUC ${cv.ensembleAuc ?? "-"}`;
+        document.getElementById("ai-kpi-samples").textContent = `부트스트랩 ${smp.bootstrapTotal ?? 0}건 + 실전/모의 청산 ${smp.realClosedTotal ?? 0}건 (${ai.status || "-"})`;
+        document.getElementById("ai-kpi-params").textContent = `손절 ${ep.stopLossPct ?? -7}% · 1차 +${ep.partial1ActivatePct ?? 12}% · AI문턱 ${ep.minAiWinProbPct ?? 52}%`;
+        document.getElementById("ai-kpi-param-mode").textContent = ep.tuningMode || "-";
+
+        const picks = ai.aiTopPicks || [];
+        const pTbody = document.getElementById("ai-picks-tbody");
+        if (picks.length) {
+          pTbody.innerHTML = picks.map(p => `
+            <tr class="${p.tier === "A_DOUBLE_PASS" && p.aiPass ? "row-take" : ""}">
+              <td><span class="badge ${p.tier === "A_DOUBLE_PASS" ? "badge-open" : ""}">${esc(p.tier)}</span></td>
+              <td>
+                <a class="stock-link" target="_blank" rel="noopener noreferrer" href="https://m.stock.naver.com/domestic/stock/${encodeURIComponent(p.code)}/total">${esc(p.name)}</a>
+                <span class="code-sub">${esc(p.code)} · ${esc(p.market)} · ${esc(p.avgVal20dEok)}억</span>
+              </td>
+              <td class="num">${fmtInt(p.currClose)}원</td>
+              <td class="num ${Number(p.aiWinProbPct || 0) >= 55 ? "up" : ""}"><strong>${Number(p.aiWinProbPct || 0).toFixed(1)}%</strong></td>
+              <td class="num"><strong>${Number(p.aiRankScore || 0).toFixed(1)}</strong></td>
+              <td class="num">${Number(p.actionScore || 0).toFixed(1)}</td>
+              <td class="num">${p.flowTrendSimScore != null ? Number(p.flowTrendSimScore).toFixed(1) : "-"}</td>
+              <td class="num ${pctCls(p.recent5dDualIntensity)}">${p.recent5dDualIntensity != null ? (p.recent5dDualIntensity > 0 ? "+" : "") + Number(p.recent5dDualIntensity).toFixed(1) + "%" : "-"}</td>
+              <td><span class="badge ${p.safetyGrade === "SAFE" ? "badge-safe" : ""}">${esc(p.safetyGrade || "-")}</span></td>
+              <td>${p.aiPass ? '<span class="tag tag-good">PASS</span>' : '<span class="tag">대기</span>'}</td>
+            </tr>
+          `).join("");
+        } else {
+          pTbody.innerHTML = '<tr><td colspan="10" class="flat">현재 AI 매수 후보가 없습니다.</td></tr>';
+        }
+
+        const imps = ai.featureImportances || [];
+        if (imps.length) {
+          document.getElementById("ai-imp-tbody").innerHTML = imps.map(im => `
+            <tr>
+              <td><strong>${esc(im.label)}</strong> <span class="code-sub" style="display:inline;">(${esc(im.feature)})</span></td>
+              <td class="num"><strong>${Number(im.importancePct || 0).toFixed(1)}%</strong></td>
+              <td>${im.direction === "higher" ? '<span class="up">높을수록 유리</span>' : '<span class="down">낮을수록 유리</span>'}</td>
+              <td><div class="score-bar-wrap" style="width:140px;"><div class="score-bar" style="width:${Math.min(100, Number(im.importancePct || 0) * 3)}%;background:#03c75a"></div></div></td>
+            </tr>
+          `).join("");
+        }
+      }
 
       let deepJson = null;
       if (deepRes && deepRes.ok) {

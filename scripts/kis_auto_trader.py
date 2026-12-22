@@ -1,0 +1,646 @@
+import json
+import math
+import os
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+
+import requests
+
+# scripts/ 내부 모듈 import 지원
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from evolve_quant_loop import (  # noqa: E402
+    PARTIAL_1_ACTIVATE_PCT,
+    PARTIAL_1_RATIO,
+    PARTIAL_2_ACTIVATE_PCT,
+    PARTIAL_2_RATIO,
+    ROUND_TRIP_COST_PCT,
+    calc_atr_and_tech,
+    evaluate_exit_radar,
+    fetch_live_flow_and_disclosure,
+    fetch_ohlcv,
+    infer_t0_price,
+)
+
+KST = timezone(timedelta(hours=9))
+
+SIM_JSON = "data/low52_t0_similarity.json"
+AI_REPORT_JSON = "data/ai_evolver_report.json"
+EVO_REPORT_JSON = "data/evolution_report.json"
+DEEP_FLOW_JSON = "data/deep_flow_picks.json"
+KIS_LEDGER_JSON = "data/kis_trade_ledger.json"
+
+VTS_BASE_URL = "https://openapivts.koreainvestment.com:29443"
+REAL_BASE_URL = "https://openapi.koreainvestment.com:9443"
+
+COOLDOWN_DAYS = 10
+MAX_CASH_ALLOC_RATIO = 0.25  # 1종목당 가용 현금의 25% 초과 금지
+
+
+def load_json(path, default):
+    if not os.path.exists(path):
+        return default
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            txt = f.read().strip()
+        return json.loads(txt) if txt else default
+    except (OSError, json.JSONDecodeError):
+        return default
+
+
+def parse_bool(val, default=True):
+    if val is None or str(val).strip() == "":
+        return default
+    return str(val).strip().lower() in ("1", "true", "yes", "y", "on")
+
+
+def to_float(v, default=0.0):
+    try:
+        n = float(str(v).replace(",", "").strip())
+        return n if math.isfinite(n) else default
+    except (TypeError, ValueError):
+        return default
+
+
+def parse_account_no(raw):
+    digits = "".join(ch for ch in str(raw or "") if ch.isdigit())
+    if len(digits) >= 10:
+        return digits[:8], digits[8:10]
+    if len(digits) == 8:
+        return digits, "01"
+    return "", ""
+
+
+def is_krx_market_hours(now_kst):
+    """KRX 정규장 주문 허용 시간: 평일 09:05 ~ 15:18 KST"""
+    if now_kst.weekday() >= 5:
+        return False
+    hm = now_kst.hour * 100 + now_kst.minute
+    return 905 <= hm <= 1518
+
+
+def send_telegram(text):
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        return
+    try:
+        requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={"chat_id": chat_id, "text": text[:3900], "disable_web_page_preview": True},
+            timeout=8,
+        )
+    except Exception:
+        pass
+
+
+class KISClient:
+    """한국투자증권 Open API 클라이언트 (VTS 모의투자 기본, REAL 실전 지원)"""
+
+    def __init__(self, app_key, app_secret, cano, acnt_prdt_cd, env="VTS"):
+        self.app_key = app_key
+        self.app_secret = app_secret
+        self.cano = cano
+        self.acnt_prdt_cd = acnt_prdt_cd
+        self.env = "REAL" if str(env).upper() == "REAL" else "VTS"
+        self.base_url = REAL_BASE_URL if self.env == "REAL" else VTS_BASE_URL
+        self.token = ""
+        self.sess = requests.Session()
+
+    def _tr_id(self, action):
+        table = {
+            "balance": ("VTTC8434R", "TTTC8434R"),
+            "psbl_order": ("VTTC8908R", "TTTC8908R"),
+            "buy": ("VTTC0802U", "TTTC0802U"),
+            "sell": ("VTTC0801U", "TTTC0801U"),
+            "price": ("FHKST01010100", "FHKST01010100"),
+        }
+        vts_id, real_id = table[action]
+        return real_id if self.env == "REAL" else vts_id
+
+    def authenticate(self):
+        url = f"{self.base_url}/oauth2/tokenP"
+        payload = {
+            "grant_type": "client_credentials",
+            "appkey": self.app_key,
+            "appsecret": self.app_secret,
+        }
+        res = self.sess.post(url, json=payload, timeout=12)
+        res.raise_for_status()
+        data = res.json()
+        tok = data.get("access_token")
+        if not tok:
+            raise RuntimeError(f"KIS OAuth token missing: {data.get('msg1') or data}")
+        self.token = tok
+        return tok
+
+    def _headers(self, tr_id, hashkey=""):
+        h = {
+            "content-type": "application/json; charset=utf-8",
+            "authorization": f"Bearer {self.token}",
+            "appkey": self.app_key,
+            "appsecret": self.app_secret,
+            "tr_id": tr_id,
+            "custtype": "P",
+        }
+        if hashkey:
+            h["hashkey"] = hashkey
+        return h
+
+    def get_hashkey(self, body):
+        url = f"{self.base_url}/uapi/hashkey"
+        h = {
+            "content-type": "application/json; charset=utf-8",
+            "appkey": self.app_key,
+            "appsecret": self.app_secret,
+        }
+        res = self.sess.post(url, headers=h, json=body, timeout=10)
+        res.raise_for_status()
+        return res.json().get("HASH", "")
+
+    def get_current_price(self, code):
+        url = f"{self.base_url}/uapi/domestic-stock/v1/quotations/inquire-price"
+        params = {"FID_COND_MRKT_DIV_CODE": "J", "FID_INPUT_ISCD": code}
+        res = self.sess.get(url, headers=self._headers(self._tr_id("price")), params=params, timeout=10)
+        res.raise_for_status()
+        data = res.json()
+        out = data.get("output") or {}
+        return {
+            "price": int(to_float(out.get("stck_prpr"), 0.0)),
+            "changePct": to_float(out.get("prdy_ctrt"), 0.0),
+            "volume": int(to_float(out.get("acml_vol"), 0.0)),
+        }
+
+    def get_balance(self):
+        url = f"{self.base_url}/uapi/domestic-stock/v1/trading/inquire-balance"
+        params = {
+            "CANO": self.cano,
+            "ACNT_PRDT_CD": self.acnt_prdt_cd,
+            "AFHR_FLPR_YN": "N",
+            "OFL_YN": "",
+            "INQR_DVSN": "02",
+            "UNPR_DVSN": "01",
+            "FUND_STTL_ICLD_YN": "N",
+            "FNCG_AMT_AUTO_RDPT_YN": "N",
+            "PRCS_DVSN": "00",
+            "CTX_AREA_FK100": "",
+            "CTX_AREA_NK100": "",
+        }
+        res = self.sess.get(url, headers=self._headers(self._tr_id("balance")), params=params, timeout=12)
+        res.raise_for_status()
+        data = res.json()
+        if data.get("rt_cd") != "0":
+            raise RuntimeError(f"KIS balance error: {data.get('msg_cd')} {data.get('msg1')}")
+
+        holdings = []
+        for r in (data.get("output1") or []):
+            qty = int(to_float(r.get("hldg_qty"), 0.0))
+            if qty <= 0:
+                continue
+            holdings.append({
+                "code": str(r.get("pdno") or "").strip().zfill(6),
+                "name": str(r.get("prdt_name") or "").strip(),
+                "qty": qty,
+                "sellableQty": int(to_float(r.get("ord_psbl_qty"), qty)),
+                "avgPrice": to_float(r.get("pchs_avg_pric"), 0.0),
+                "currPrice": int(to_float(r.get("prpr"), 0.0)),
+                "evalAmt": int(to_float(r.get("evlu_amt"), 0.0)),
+                "pnlPct": to_float(r.get("evlu_pfls_rt"), 0.0),
+            })
+
+        out2 = (data.get("output2") or [{}])[0]
+        cash_avail = int(to_float(out2.get("prvs_rcdl_excc_amt") or out2.get("dnca_tot_amt"), 0.0))
+        tot_eval = int(to_float(out2.get("tot_evlu_amt"), cash_avail))
+        return {
+            "cashAvailable": max(0, cash_avail),
+            "depositTotal": int(to_float(out2.get("dnca_tot_amt"), 0.0)),
+            "totalEvalAmt": max(0, tot_eval),
+            "holdings": holdings,
+        }
+
+    def place_cash_order(self, side, code, qty, order_type="01", price=0):
+        """side: 'buy' or 'sell', order_type: '01'=시장가, '00'=지정가"""
+        url = f"{self.base_url}/uapi/domestic-stock/v1/trading/order-cash"
+        body = {
+            "CANO": self.cano,
+            "ACNT_PRDT_CD": self.acnt_prdt_cd,
+            "PDNO": code,
+            "ORD_DVSN": order_type,
+            "ORD_QTY": str(int(qty)),
+            "ORD_UNPR": "0" if order_type == "01" else str(int(price)),
+        }
+        hk = self.get_hashkey(body)
+        res = self.sess.post(url, headers=self._headers(self._tr_id(side), hashkey=hk), json=body, timeout=12)
+        res.raise_for_status()
+        data = res.json()
+        ok = data.get("rt_cd") == "0"
+        out = data.get("output") or {}
+        return {
+            "ok": ok,
+            "orderNo": out.get("ODNO") or "",
+            "orderTime": out.get("ORD_TMD") or "",
+            "msgCode": data.get("msg_cd") or "",
+            "msg": data.get("msg1") or "",
+        }
+
+
+def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, cooldown_codes, max_picks):
+    """A_DOUBLE_PASS 최우선 + AI OOS 예측승률 필터 + 시장 레짐 게이트 통과 종목 선별"""
+    regime_gate = (evo_report.get("regimeGate") or {})
+    evolved_params = (ai_report.get("evolvedParams") or {})
+    min_ai_prob = float(evolved_params.get("minAiWinProbPct") or 52.0)
+
+    ai_top_map = {str(x.get("code")): x for x in (ai_report.get("aiTopPicks") or []) if x.get("code")}
+    items = sim_data.get("items") or []
+
+    eligible = []
+    for it in items:
+        code = str(it.get("code") or "")
+        if not code or code in existing_codes or code in cooldown_codes:
+            continue
+        if it.get("riskBlocked") or not it.get("liqPass10Eok"):
+            continue
+        if it.get("tier") != "A_DOUBLE_PASS":
+            continue
+        if it.get("entryZone") == "OVERHEATED":
+            continue
+
+        mkt = str(it.get("market") or "KOSPI").upper()
+        if regime_gate.get(mkt, "NEUTRAL") == "RISK_OFF":
+            continue
+
+        ai_prob = to_float(it.get("aiWinProbPct"), to_float((ai_top_map.get(code) or {}).get("aiWinProbPct"), 55.0))
+        if ai_prob < min_ai_prob:
+            continue
+
+        ai_rank = to_float(it.get("aiRankScore"), to_float(it.get("actionScore"), 0.0))
+        eligible.append((ai_rank, ai_prob, it, ai_top_map.get(code) or {}))
+
+    eligible.sort(key=lambda x: (-x[0], -x[1]))
+    return eligible[:max_picks]
+
+
+def main():
+    now_kst = datetime.now(KST)
+    today_str = now_kst.strftime("%Y-%m-%d")
+    now_str = now_kst.strftime("%Y-%m-%d %H:%M:%S KST")
+
+    kis_env = str(os.environ.get("KIS_ENV", "VTS")).strip().upper()
+    dry_run = parse_bool(os.environ.get("KIS_DRY_RUN"), default=True)
+    run_mode = str(os.environ.get("KIS_MODE", "full")).strip().lower()
+    per_stock_budget = int(to_float(os.environ.get("KIS_PER_STOCK_BUDGET"), 1_500_000))
+    max_open_holdings = int(to_float(os.environ.get("KIS_MAX_OPEN_HOLDINGS"), 6))
+    max_new_buys = int(to_float(os.environ.get("KIS_MAX_NEW_BUYS_PER_DAY"), 2))
+
+    # 실전 계좌 이중 안전 확인
+    if kis_env == "REAL" and not dry_run:
+        if os.environ.get("KIS_CONFIRM_REAL", "").strip() != "YES_I_UNDERSTAND":
+            print("[SAFETY BLOCK] KIS_ENV=REAL requires KIS_CONFIRM_REAL=YES_I_UNDERSTAND. Forcing dry_run=True.")
+            dry_run = True
+
+    app_key = os.environ.get("KIS_APP_KEY", "").strip()
+    app_secret = os.environ.get("KIS_APP_SECRET", "").strip()
+    cano, acnt_prdt = parse_account_no(os.environ.get("KIS_ACCOUNT_NO", ""))
+    has_creds = bool(app_key and app_secret and cano)
+
+    sim_data = load_json(SIM_JSON, {})
+    sim_map = {str(r.get("code")): r for r in (sim_data.get("items") or []) if r.get("code")}
+    ai_report = load_json(AI_REPORT_JSON, {})
+    evo_report = load_json(EVO_REPORT_JSON, {})
+    deep_data = load_json(DEEP_FLOW_JSON, {})
+    deep_map = {str(p.get("code")): p for p in (deep_data.get("picks") or []) if p.get("code")}
+
+    ledger = load_json(KIS_LEDGER_JSON, {
+        "env": kis_env,
+        "accountSummary": {},
+        "positions": {},
+        "orders": [],
+        "closedTrades": [],
+    })
+    pos_meta_map = ledger.get("positions") if isinstance(ledger.get("positions"), dict) else {}
+    order_log = list(ledger.get("orders") or [])
+    closed_trades = list(ledger.get("closedTrades") or [])
+
+    market_open_now = is_krx_market_hours(now_kst)
+    can_send_live = has_creds and (not dry_run) and market_open_now
+
+    client = None
+    account_summary = ledger.get("accountSummary") or {
+        "cashAvailable": 10_000_000,
+        "depositTotal": 10_000_000,
+        "totalEvalAmt": 10_000_000,
+        "holdingsCount": 0,
+        "source": "dry_run_estimate",
+    }
+    live_holdings = []
+    connection_status = "DRY_RUN_NO_CREDS"
+
+    if has_creds:
+        try:
+            client = KISClient(app_key, app_secret, cano, acnt_prdt, env=kis_env)
+            client.authenticate()
+            bal = client.get_balance()
+            live_holdings = bal["holdings"]
+            account_summary = {
+                "cashAvailable": bal["cashAvailable"],
+                "depositTotal": bal["depositTotal"],
+                "totalEvalAmt": bal["totalEvalAmt"],
+                "holdingsCount": len(live_holdings),
+                "source": f"KIS_{kis_env}_LIVE",
+            }
+            connection_status = f"CONNECTED_{kis_env}" + ("_LIVE_ORDER" if can_send_live else "_DRY_OR_CLOSED")
+        except Exception as exc:
+            connection_status = f"API_ERROR: {str(exc)[:120]}"
+            print(f"[WARN] KIS API connection failed: {exc}")
+            send_telegram(f"⚠️ [KIS {kis_env}] API 연결 실패: {str(exc)[:200]}")
+
+    # 당일 이미 실행한 (code, action) 중복 방지 세트
+    done_today = {
+        (str(o.get("code")), str(o.get("action")))
+        for o in order_log
+        if str(o.get("date")) == today_str and o.get("status") in ("FILLED", "SENT")
+    }
+    buys_today = sum(
+        1 for o in order_log
+        if str(o.get("date")) == today_str and o.get("action") == "BUY" and o.get("status") in ("FILLED", "SENT")
+    )
+
+    planned_orders = []
+    executed_orders = []
+    radar_snapshot = []
+
+    # ── 1) 보유 종목 매도 레이더 점검 및 자동 매도 ──
+    live_codes = {h["code"] for h in live_holdings}
+    for h in live_holdings:
+        code = h["code"]
+        meta = pos_meta_map.setdefault(code, {
+            "code": code,
+            "name": h["name"],
+            "market": (sim_map.get(code) or {}).get("market", "KOSPI"),
+            "track": "KIS_PAPER",
+            "entryDate": today_str,
+            "entryPrice": round(h["avgPrice"], 1),
+            "entryT0Price": int(infer_t0_price(sim_map.get(code))),
+            "maxClose": max(h["avgPrice"], h["currPrice"]),
+            "mfePct": max(0.0, h["pnlPct"]),
+            "maePct": min(0.0, h["pnlPct"]),
+            "remainingWeight": 1.0,
+            "partial1Taken": False,
+            "partial2Taken": False,
+            "breakevenLocked": False,
+            "partialExits": [],
+            "entryFeatures": {},
+        })
+        meta["name"] = h["name"] or meta.get("name", code)
+        meta["entryPrice"] = round(h["avgPrice"], 1) if h["avgPrice"] > 0 else meta["entryPrice"]
+        curr_px = h["currPrice"]
+        if curr_px <= 0:
+            continue
+
+        entry_px = float(meta["entryPrice"])
+        gross_ret = round(((curr_px - entry_px) / entry_px) * 100.0, 2) if entry_px > 0 else 0.0
+        meta["maxClose"] = max(float(meta.get("maxClose") or entry_px), float(curr_px))
+        meta["mfePct"] = round(max(float(meta.get("mfePct") or 0.0), gross_ret), 2)
+        meta["maePct"] = round(min(float(meta.get("maePct") or 0.0), gross_ret), 2)
+
+        rows = fetch_ohlcv(code, count=60)
+        tech = calc_atr_and_tech(rows, len(rows) - 1) if rows else {}
+        live_flow = fetch_live_flow_and_disclosure(code, now_kst)
+        try:
+            d0 = datetime.strptime(str(meta.get("entryDate") or today_str)[:10], "%Y-%m-%d").date()
+            hold_td = max(0, int((now_kst.date() - d0).days * 5 / 7))
+        except ValueError:
+            hold_td = 0
+
+        radar = evaluate_exit_radar(meta, curr_px, gross_ret, meta["maxClose"], hold_td, tech, live_flow, deep_map.get(code))
+        meta["lastPrice"] = curr_px
+        meta["grossRetPct"] = gross_ret
+        meta["exitScore"] = radar["exitScore"]
+        meta["exitSignal"] = radar["exitSignal"]
+        meta["exitActionGuide"] = radar["exitActionGuide"]
+        meta["effectiveStopPrice"] = radar["effectiveStopPrice"]
+        meta["effectiveStopLabel"] = radar["effectiveStopLabel"]
+
+        radar_snapshot.append({
+            "code": code,
+            "name": meta["name"],
+            "qty": h["qty"],
+            "avgPrice": entry_px,
+            "currPrice": curr_px,
+            "pnlPct": gross_ret,
+            "exitSignal": radar["exitSignal"],
+            "exitScore": radar["exitScore"],
+            "effectiveStopPrice": radar["effectiveStopPrice"],
+            "guide": radar["exitActionGuide"],
+        })
+
+        if run_mode not in ("full", "sell_only"):
+            continue
+        sellable = int(h["sellableQty"])
+        if sellable <= 0:
+            continue
+
+        sell_action = None
+        sell_qty = 0
+        sell_reason = ""
+        if radar["exitSignal"] == "EXIT_NOW":
+            sell_action = "SELL_ALL"
+            sell_qty = sellable
+            sell_reason = radar["hardExitReason"] or f"EXIT_SCORE({radar['exitScore']})"
+        elif radar["exitSignal"] == "TAKE_1ST" and not meta.get("partial1Taken"):
+            sell_action = "SELL_PARTIAL_1"
+            sell_qty = max(1, int(math.floor(sellable * PARTIAL_1_RATIO)))
+            sell_reason = f"PARTIAL_1(+{PARTIAL_1_ACTIVATE_PCT:.0f}%)"
+        elif (
+            radar["exitSignal"] == "HEAT_WARN"
+            and meta.get("partial1Taken")
+            and not meta.get("partial2Taken")
+            and (gross_ret >= PARTIAL_2_ACTIVATE_PCT or (gross_ret >= 15.0 and (radar["exitScore"] >= 60.0 or radar["flowDivergence"])))
+        ):
+            sell_action = "SELL_PARTIAL_2"
+            sell_qty = max(1, int(math.floor(sellable * PARTIAL_2_RATIO)))
+            sell_reason = f"PARTIAL_2(HEAT/{radar['exitScore']})"
+
+        if not sell_action or sell_qty <= 0 or (code, sell_action) in done_today:
+            continue
+
+        order_rec = {
+            "time": now_str,
+            "date": today_str,
+            "env": kis_env,
+            "action": sell_action,
+            "side": "sell",
+            "code": code,
+            "name": meta["name"],
+            "qty": sell_qty,
+            "refPrice": curr_px,
+            "reason": sell_reason,
+            "exitScore": radar["exitScore"],
+            "status": "DRY_RUN",
+        }
+        planned_orders.append(order_rec)
+
+        if can_send_live and client:
+            res = client.place_cash_order("sell", code, sell_qty, order_type="01")
+            order_rec["status"] = "SENT" if res["ok"] else "FAILED"
+            order_rec["orderNo"] = res["orderNo"]
+            order_rec["msg"] = res["msg"]
+            executed_orders.append(order_rec)
+            order_log.append(order_rec)
+            done_today.add((code, sell_action))
+            if res["ok"]:
+                net_r = round(gross_ret - ROUND_TRIP_COST_PCT, 2)
+                if sell_action == "SELL_PARTIAL_1":
+                    meta["partial1Taken"] = True
+                    meta["breakevenLocked"] = True
+                    meta["remainingWeight"] = round(max(0.0, float(meta.get("remainingWeight", 1.0)) - PARTIAL_1_RATIO), 2)
+                elif sell_action == "SELL_PARTIAL_2":
+                    meta["partial2Taken"] = True
+                    meta["remainingWeight"] = round(max(0.0, float(meta.get("remainingWeight", 0.65)) - PARTIAL_2_RATIO), 2)
+                elif sell_action == "SELL_ALL":
+                    closed_trades.append({
+                        "code": code,
+                        "name": meta["name"],
+                        "market": meta.get("market", "KOSPI"),
+                        "entryDate": meta.get("entryDate"),
+                        "exitDate": today_str,
+                        "entryPrice": entry_px,
+                        "exitPrice": curr_px,
+                        "finalRetPct": net_r,
+                        "mfePct": meta.get("mfePct"),
+                        "maePct": meta.get("maePct"),
+                        "exitReason": sell_reason,
+                        "entryFeatures": meta.get("entryFeatures") or {},
+                    })
+                    pos_meta_map.pop(code, None)
+            time.sleep(0.25)
+
+    # ── 2) A_DOUBLE_PASS + AI 승률 필터 통과 종목 자동 매수 ──
+    cooldown_cutoff = (now_kst.date() - timedelta(days=COOLDOWN_DAYS)).strftime("%Y-%m-%d")
+    cooldown_codes = {
+        str(t.get("code")) for t in closed_trades
+        if str(t.get("exitDate") or "") >= cooldown_cutoff
+    }
+    remaining_slots = max(0, max_open_holdings - len(live_codes))
+    remaining_buys = max(0, max_new_buys - buys_today)
+    pick_limit = min(remaining_slots, remaining_buys)
+
+    if run_mode in ("full", "buy_only") and pick_limit > 0:
+        buy_cands = select_buy_candidates(sim_data, ai_report, evo_report, live_codes, cooldown_codes, pick_limit)
+        avail_cash = int(account_summary.get("cashAvailable") or 0)
+
+        for ai_rank, ai_prob, it, ai_rec in buy_cands:
+            code = it["code"]
+            if (code, "BUY") in done_today:
+                continue
+
+            ref_px = int(it.get("currClose") or 0)
+            if client and has_creds:
+                try:
+                    q = client.get_current_price(code)
+                    if q["price"] > 0:
+                        ref_px = q["price"]
+                except Exception:
+                    pass
+            if ref_px <= 0:
+                continue
+
+            alloc_cap = min(per_stock_budget, int(avail_cash * MAX_CASH_ALLOC_RATIO))
+            qty = alloc_cap // ref_px
+            if qty <= 0:
+                continue
+
+            order_rec = {
+                "time": now_str,
+                "date": today_str,
+                "env": kis_env,
+                "action": "BUY",
+                "side": "buy",
+                "code": code,
+                "name": it.get("name") or code,
+                "qty": int(qty),
+                "refPrice": ref_px,
+                "estAmount": int(qty * ref_px),
+                "reason": f"A_DOUBLE_PASS(AI승률 {ai_prob:.1f}%, 종합 {ai_rank:.1f})",
+                "aiWinProbPct": ai_prob,
+                "actionScore": it.get("actionScore"),
+                "status": "DRY_RUN",
+            }
+            planned_orders.append(order_rec)
+
+            if can_send_live and client:
+                res = client.place_cash_order("buy", code, qty, order_type="01")
+                order_rec["status"] = "SENT" if res["ok"] else "FAILED"
+                order_rec["orderNo"] = res["orderNo"]
+                order_rec["msg"] = res["msg"]
+                executed_orders.append(order_rec)
+                order_log.append(order_rec)
+                done_today.add((code, "BUY"))
+                if res["ok"]:
+                    avail_cash = max(0, avail_cash - int(qty * ref_px))
+                    pos_meta_map[code] = {
+                        "code": code,
+                        "name": it.get("name") or code,
+                        "market": it.get("market", "KOSPI"),
+                        "track": "KIS_PAPER",
+                        "entryDate": today_str,
+                        "entryPrice": ref_px,
+                        "entryT0Price": int(infer_t0_price(it)),
+                        "maxClose": ref_px,
+                        "mfePct": 0.0,
+                        "maePct": 0.0,
+                        "remainingWeight": 1.0,
+                        "partial1Taken": False,
+                        "partial2Taken": False,
+                        "breakevenLocked": False,
+                        "partialExits": [],
+                        "aiWinProbPct": ai_prob,
+                        "entryActionScore": it.get("actionScore"),
+                        "entryFeatures": ai_rec.get("entryFeatures") or {},
+                    }
+                time.sleep(0.25)
+
+    out_ledger = {
+        "updatedAt": now_str,
+        "env": kis_env,
+        "dryRun": dry_run,
+        "runMode": run_mode,
+        "marketOpenNow": market_open_now,
+        "connectionStatus": connection_status,
+        "guardrails": {
+            "perStockBudgetKrw": per_stock_budget,
+            "maxOpenHoldings": max_open_holdings,
+            "maxNewBuysPerDay": max_new_buys,
+            "maxCashAllocRatio": MAX_CASH_ALLOC_RATIO,
+            "cooldownDays": COOLDOWN_DAYS,
+        },
+        "accountSummary": account_summary,
+        "liveHoldings": live_holdings,
+        "holdingsRadar": radar_snapshot,
+        "positions": pos_meta_map,
+        "lastPlannedOrders": planned_orders,
+        "orders": order_log[-200:],
+        "closedTrades": closed_trades[-300:],
+    }
+
+    os.makedirs(os.path.dirname(KIS_LEDGER_JSON), exist_ok=True)
+    with open(KIS_LEDGER_JSON, "w", encoding="utf-8") as f:
+        json.dump(out_ledger, f, ensure_ascii=False, indent=2)
+
+    if executed_orders:
+        lines = [f"🤖 [KIS {kis_env}] 자동주문 실행 ({now_str})"]
+        for o in executed_orders:
+            lines.append(f"- [{o['status']}] {o['action']} {o['name']}({o['code']}) {o['qty']}주 @~{o['refPrice']:,}원 ({o['reason']})")
+        send_telegram("\n".join(lines))
+
+    print(
+        f"[KIS TRADER] env={kis_env} dryRun={dry_run} mode={run_mode} marketOpen={market_open_now} | "
+        f"conn={connection_status} | holdings={len(live_holdings)} | "
+        f"planned={len(planned_orders)} executed={len(executed_orders)} | closedTotal={len(closed_trades)}"
+    )
+    for o in planned_orders:
+        print(f"  -> [{o['status']}] {o['action']} {o['name']}({o['code']}) {o['qty']}주 @~{o['refPrice']:,}원 | {o['reason']}")
+
+
+if __name__ == "__main__":
+    main()

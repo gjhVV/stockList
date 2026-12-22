@@ -1,0 +1,532 @@
+import gzip
+import json
+import math
+import os
+from datetime import datetime, timedelta, timezone
+
+import numpy as np
+from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+KST = timezone(timedelta(hours=9))
+
+RAW_52W_GZ = "data/raw_52w_daily.json.gz"
+SIM_JSON = "data/low52_t0_similarity.json"
+T0_LEDGER_JSON = "data/t0_sim_ledger.json"
+KIS_LEDGER_JSON = "data/kis_trade_ledger.json"
+DEEP_LEDGER_JSON = "data/signal_ledger.json"
+OUT_REPORT_JSON = "data/ai_evolver_report.json"
+
+# 부트스트랩(52주 성공군 vs 비교군) + 실전/모의 청산이 공통으로 공유하는 핵심 10개 피처
+MODEL_FEATURES = [
+    ("pre60_avg_range_pct", "60일 변동폭(%)"),
+    ("pre20_avg_range_pct", "20일 변동폭(%)"),
+    ("pre20_vol_ratio_vs60", "거래량 20/60비"),
+    ("pre10_vol_ratio_vs60", "거래량 10/60비"),
+    ("pre10_ret_pct", "10일 등락(%)"),
+    ("pre20_ret_pct", "20일 등락(%)"),
+    ("pre60_rs_pct", "60일 상대강도(%)"),
+    ("pre20_dual_int", "저점전20일 수급강도(%)"),
+    ("pre10_dual_pos_rate", "저점전10일 쌍매수비율(%)"),
+    ("delta_dual_int", "저점전후 수급전환(Δ%p)"),
+]
+
+REAL_MIN_CLOSED_FOR_BLEND = 15
+PROMOTION_MIN_AUC_DELTA = 0.005
+
+
+def load_json(path, default):
+    if not os.path.exists(path):
+        return default
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            txt = f.read().strip()
+        return json.loads(txt) if txt else default
+    except (OSError, json.JSONDecodeError):
+        return default
+
+
+def to_float(v):
+    if v is None or v == "" or isinstance(v, bool):
+        return None
+    try:
+        n = float(v)
+        return n if math.isfinite(n) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def mean_safe(vals):
+    return sum(vals) / len(vals) if vals else 0.0
+
+
+def clamp(v, lo, hi):
+    return max(lo, min(hi, v))
+
+
+def summarize_flow(rows):
+    valid = [r for r in rows if r.get("fv") is not None and r.get("iv") is not None and (r.get("tv") or 0) > 0]
+    if not valid:
+        return None
+    n = len(valid)
+    sum_f = sum(r["fv"] for r in valid)
+    sum_i = sum(r["iv"] for r in valid)
+    sum_tv = sum(r["tv"] for r in valid)
+    dual_pos = sum(1 for r in valid if (r["fv"] + r["iv"]) > 0)
+    return {
+        "cov": n / max(1, len(rows)),
+        "dual_int": ((sum_f + sum_i) / sum_tv) * 100.0 if sum_tv > 0 else 0.0,
+        "dual_pos_rate": (dual_pos / n) * 100.0,
+    }
+
+
+def extract_bootstrap_dataset():
+    """raw_52w_daily.json.gz(52주 성공군 vs 비교군)에서 부트스트랩 학습 표본 추출"""
+    if not os.path.exists(RAW_52W_GZ):
+        return [], [], []
+    with gzip.open(RAW_52W_GZ, "rt", encoding="utf-8") as f:
+        raw = json.load(f)
+
+    idx_maps = {}
+    for mkt in ("KOSPI", "KOSDAQ"):
+        ser = (raw.get("indexSeries") or {}).get(mkt) or []
+        idx_maps[mkt] = {r["d"]: float(r["c"]) for r in ser if r.get("d") and r.get("c")}
+
+    X_rows, y_rows, w_rows = [], [], []
+    for st in (raw.get("stocks") or []):
+        rows = st.get("rows") or []
+        t0 = int(st.get("t0Pos", 65))
+        if t0 < 60 or len(rows) <= t0 + 5:
+            continue
+        mkt = "KOSDAQ" if "KOSDAQ" in str(st.get("market") or "").upper() else "KOSPI"
+        m_idx = idx_maps.get(mkt) or {}
+
+        s60 = rows[t0 - 59:t0 + 1]
+        s20 = rows[t0 - 19:t0 + 1]
+        s10 = rows[t0 - 9:t0 + 1]
+        v60 = max(1.0, mean_safe([r.get("v", 0) for r in s60]))
+        v20 = mean_safe([r.get("v", 0) for r in s20])
+        v10 = mean_safe([r.get("v", 0) for r in s10])
+
+        c_end = rows[t0]["c"]
+        c_10 = rows[t0 - 10]["c"]
+        c_20 = rows[t0 - 20]["c"]
+        c_60 = rows[t0 - 60]["c"]
+        if min(c_end, c_10, c_20, c_60) <= 0:
+            continue
+
+        stock_ret60 = (c_end - c_60) / c_60 * 100.0
+        i_now = m_idx.get(rows[t0]["d"])
+        i_prev = m_idx.get(rows[t0 - 60]["d"])
+        rs60 = stock_ret60 - ((i_now - i_prev) / i_prev * 100.0) if (i_now and i_prev and i_prev > 0) else stock_ret60
+
+        def avg_rng(seg):
+            return mean_safe([(r["h"] - r["l"]) / max(r["c"], 1e-6) * 100.0 for r in seg if r.get("c", 0) > 0])
+
+        fl_pre20 = summarize_flow(rows[max(0, t0 - 20):t0])
+        fl_pre10 = summarize_flow(rows[max(0, t0 - 10):t0])
+        fl_post = summarize_flow(rows[t0 + 1:min(len(rows), t0 + 16)])
+
+        pre20_dual = fl_pre20["dual_int"] if (fl_pre20 and fl_pre20["cov"] >= 0.5) else np.nan
+        pre10_pos = fl_pre10["dual_pos_rate"] if (fl_pre10 and fl_pre10["cov"] >= 0.5) else np.nan
+        delta_dual = (fl_post["dual_int"] - pre20_dual) if (fl_post and fl_post["cov"] >= 0.5 and not math.isnan(pre20_dual)) else np.nan
+
+        vec = [
+            avg_rng(s60),
+            avg_rng(s20),
+            v20 / v60,
+            v10 / v60,
+            (c_end - c_10) / c_10 * 100.0,
+            (c_end - c_20) / c_20 * 100.0,
+            rs60,
+            pre20_dual,
+            pre10_pos,
+            delta_dual,
+        ]
+        X_rows.append(vec)
+        y_rows.append(1 if int(st.get("label", 0)) == 1 else 0)
+        w_rows.append(1.0)
+
+    return X_rows, y_rows, w_rows
+
+
+def collect_closed_trade_feedback():
+    """한투 모의/실전 원장 + T0 패턴 원장 + Deep Flow 원장의 청산 결과를 학습/파라미터 진화용으로 수집"""
+    closed_records = []
+
+    kis = load_json(KIS_LEDGER_JSON, {})
+    for t in (kis.get("closedTrades") or []):
+        if not isinstance(t, dict):
+            continue
+        ret = to_float(t.get("finalRetPct"))
+        if ret is None:
+            continue
+        closed_records.append({
+            "source": "KIS_PAPER",
+            "weight": 2.5,  # 실제 한투 체결 청산 결과에 가장 높은 학습 가중치
+            "code": str(t.get("code") or ""),
+            "market": str(t.get("market") or "KOSPI"),
+            "finalRetPct": ret,
+            "alphaPct": to_float(t.get("alphaPct")),
+            "mfePct": to_float(t.get("mfePct")),
+            "maePct": to_float(t.get("maePct")),
+            "exitReason": str(t.get("exitReason") or ""),
+            "entryFeatures": t.get("entryFeatures") or {},
+        })
+
+    t0 = load_json(T0_LEDGER_JSON, {})
+    for p in (t0.get("positions") or []):
+        if not isinstance(p, dict) or str(p.get("status") or "").upper() != "CLOSED":
+            continue
+        ret = to_float(p.get("finalRetPct") if p.get("finalRetPct") is not None else p.get("netRetPct"))
+        if ret is None:
+            continue
+        ef = p.get("entryFeatures") if isinstance(p.get("entryFeatures"), dict) else {}
+        if not ef:
+            ef = {
+                "pre60_rs_pct": to_float(p.get("entryPre60RsPct")),
+                "delta_dual_int": to_float(p.get("entryDeltaDual")),
+                "pre20_dual_int": to_float(p.get("entryDual5d")),
+            }
+        closed_records.append({
+            "source": "T0_LEDGER",
+            "weight": 1.5,
+            "code": str(p.get("code") or ""),
+            "market": str(p.get("market") or "KOSPI"),
+            "finalRetPct": ret,
+            "alphaPct": to_float(p.get("alphaPct")),
+            "mfePct": to_float(p.get("mfePct")),
+            "maePct": to_float(p.get("maePct")),
+            "exitReason": str(p.get("exitReason") or ""),
+            "entryFeatures": ef,
+        })
+
+    return closed_records
+
+
+def build_candidate_vector(item):
+    feats = item.get("features") or {}
+    t0fl = item.get("t0FlowFeatures") or {}
+    fl = item.get("flow") or {}
+    delta_d = to_float(t0fl.get("delta_dual_int"))
+    if delta_d is None:
+        delta_d = to_float(fl.get("deltaDualIntensity"))
+    pre20_d = to_float(t0fl.get("pre20_dual_int"))
+    if pre20_d is None:
+        pre20_d = to_float(fl.get("preDualIntensity"))
+
+    def val_or_nan(v):
+        n = to_float(v)
+        return n if n is not None else np.nan
+
+    return [
+        val_or_nan(feats.get("pre60_avg_range_pct")),
+        val_or_nan(feats.get("pre20_avg_range_pct")),
+        val_or_nan(feats.get("pre20_vol_ratio_vs60")),
+        val_or_nan(feats.get("pre10_vol_ratio_vs60")),
+        val_or_nan(feats.get("pre10_ret_pct")),
+        val_or_nan(feats.get("pre20_ret_pct")),
+        val_or_nan(feats.get("pre60_rs_pct")),
+        val_or_nan(pre20_d),
+        val_or_nan(t0fl.get("pre10_dual_pos_rate")),
+        val_or_nan(delta_d),
+    ]
+
+
+def evaluate_ensemble_cv(X, y, sample_w):
+    """5-Fold Stratified OOS CV로 LR + RF + GBT 앙상블의 과적합 없는 일반화 AUC 측정"""
+    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    oof_lr = np.zeros(len(y), dtype=float)
+    oof_rf = np.zeros(len(y), dtype=float)
+    oof_gb = np.zeros(len(y), dtype=float)
+
+    for tr_idx, va_idx in skf.split(X, y):
+        X_tr, y_tr, w_tr = X[tr_idx], y[tr_idx], sample_w[tr_idx]
+        X_va = X[va_idx]
+
+        imp = SimpleImputer(strategy="median")
+        X_tr_i = imp.fit_transform(X_tr)
+        X_va_i = imp.transform(X_va)
+
+        lr = Pipeline([
+            ("sc", StandardScaler()),
+            ("clf", LogisticRegression(C=0.4, max_iter=500, random_state=42)),
+        ])
+        lr.fit(X_tr_i, y_tr, clf__sample_weight=w_tr)
+        oof_lr[va_idx] = lr.predict_proba(X_va_i)[:, 1]
+
+        rf = RandomForestClassifier(
+            n_estimators=160, max_depth=4, min_samples_leaf=5, random_state=42
+        )
+        rf.fit(X_tr_i, y_tr, sample_weight=w_tr)
+        oof_rf[va_idx] = rf.predict_proba(X_va_i)[:, 1]
+
+        gb = GradientBoostingClassifier(
+            n_estimators=70, max_depth=2, learning_rate=0.05, subsample=0.8, random_state=42
+        )
+        gb.fit(X_tr_i, y_tr, sample_weight=w_tr)
+        oof_gb[va_idx] = gb.predict_proba(X_va_i)[:, 1]
+
+    oof_ens = 0.40 * oof_lr + 0.35 * oof_rf + 0.25 * oof_gb
+    return {
+        "ensembleAuc": round(float(roc_auc_score(y, oof_ens)), 4),
+        "lrAuc": round(float(roc_auc_score(y, oof_lr)), 4),
+        "rfAuc": round(float(roc_auc_score(y, oof_rf)), 4),
+        "gbAuc": round(float(roc_auc_score(y, oof_gb)), 4),
+    }
+
+
+def fit_final_ensemble(X, y, sample_w):
+    imp = SimpleImputer(strategy="median")
+    X_i = imp.fit_transform(X)
+
+    lr = Pipeline([
+        ("sc", StandardScaler()),
+        ("clf", LogisticRegression(C=0.4, max_iter=500, random_state=42)),
+    ])
+    lr.fit(X_i, y, clf__sample_weight=sample_w)
+
+    rf = RandomForestClassifier(
+        n_estimators=200, max_depth=4, min_samples_leaf=5, random_state=42
+    )
+    rf.fit(X_i, y, sample_weight=sample_w)
+
+    gb = GradientBoostingClassifier(
+        n_estimators=80, max_depth=2, learning_rate=0.05, subsample=0.8, random_state=42
+    )
+    gb.fit(X_i, y, sample_weight=sample_w)
+
+    # 피처 중요도(RF + GBT + LR 표준화 계수 절대값 결합)
+    lr_coef = np.abs(lr.named_steps["clf"].coef_[0])
+    lr_norm = lr_coef / max(1e-9, lr_coef.sum())
+    rf_norm = rf.feature_importances_ / max(1e-9, rf.feature_importances_.sum())
+    gb_norm = gb.feature_importances_ / max(1e-9, gb.feature_importances_.sum())
+    blended_imp = 0.35 * lr_norm + 0.35 * rf_norm + 0.30 * gb_norm
+    lr_signs = np.sign(lr.named_steps["clf"].coef_[0])
+
+    importances = []
+    for idx, (key, label) in enumerate(MODEL_FEATURES):
+        importances.append({
+            "feature": key,
+            "label": label,
+            "importancePct": round(float(blended_imp[idx]) * 100.0, 1),
+            "direction": "higher" if lr_signs[idx] >= 0 else "lower",
+        })
+    importances.sort(key=lambda x: -x["importancePct"])
+    return imp, lr, rf, gb, importances
+
+
+def evolve_risk_params(closed_records, prev_params):
+    """청산된 모의/실전 거래의 MFE/MAE/청산사유를 분석해 안전한 범위 내에서 자동 튜닝"""
+    base = {
+        "stopLossPct": -7.0,
+        "partial1ActivatePct": 12.0,
+        "atrTrailMult": 2.5,
+        "minAiWinProbPct": 52.0,
+        "tuningMode": "BOOTSTRAP_DEFAULT",
+    }
+    if isinstance(prev_params, dict):
+        base.update({k: prev_params[k] for k in base if k in prev_params})
+
+    if len(closed_records) < REAL_MIN_CLOSED_FOR_BLEND:
+        base["tuningMode"] = f"ACCUMULATING({len(closed_records)}/{REAL_MIN_CLOSED_FOR_BLEND}_closed)"
+        return base, ["청산 표본 15건 이상 축적 시 MFE/MAE 기반 손절·익절 파라미터 자동 진화 활성화"]
+
+    notes = []
+    wins = [r for r in closed_records if r["finalRetPct"] > 0]
+    losses = [r for r in closed_records if r["finalRetPct"] <= 0]
+    win_rate = len(wins) / len(closed_records)
+
+    # 1) 승자들의 MAE(최대 일시적 손실)를 보고 손절선이 너무 타이트해서 털렸는지 점검
+    win_maes = [r["maePct"] for r in wins if r.get("maePct") is not None]
+    if len(win_maes) >= 6:
+        p80_mae = float(np.percentile(win_maes, 20))  # 음수 기준 하위 20%
+        suggested_sl = clamp(round(p80_mae - 1.5, 1), -8.5, -5.5)
+        base["stopLossPct"] = round(base["stopLossPct"] * 0.7 + suggested_sl * 0.3, 1)
+        notes.append(f"승자 MAE 하위20%({p80_mae:.1f}%) 반영 → 손절선 {base['stopLossPct']}%")
+
+    # 2) 승자들의 MFE(최대 상승폭) 중위수로 1차 분할 익절점 조정
+    win_mfes = [r["mfePct"] for r in wins if r.get("mfePct") is not None]
+    if len(win_mfes) >= 6:
+        med_mfe = float(np.median(win_mfes))
+        suggested_p1 = clamp(round(med_mfe * 0.65, 1), 10.0, 16.0)
+        base["partial1ActivatePct"] = round(base["partial1ActivatePct"] * 0.7 + suggested_p1 * 0.3, 1)
+        notes.append(f"승자 MFE 중앙값({med_mfe:.1f}%) 반영 → 1차 익절 +{base['partial1ActivatePct']}%")
+
+    # 3) 승률에 따라 AI 진입 문턱 자동 조절
+    if win_rate < 0.45:
+        base["minAiWinProbPct"] = round(clamp(base["minAiWinProbPct"] + 2.0, 48.0, 65.0), 1)
+        notes.append(f"최근 승률({win_rate*100:.1f}%) 저조 → AI 매수 문턱 상향({base['minAiWinProbPct']}%)")
+    elif win_rate >= 0.58:
+        base["minAiWinProbPct"] = round(clamp(base["minAiWinProbPct"] - 1.0, 48.0, 62.0), 1)
+        notes.append(f"최근 승률({win_rate*100:.1f}%) 양호 → AI 매수 문턱 완화({base['minAiWinProbPct']}%)")
+
+    base["tuningMode"] = f"ACTIVE_EVOLUTION({len(closed_records)}_closed)"
+    return base, notes
+
+
+def main():
+    now_kst = datetime.now(KST)
+    now_str = now_kst.strftime("%Y-%m-%d %H:%M:%S KST")
+
+    prev_report = load_json(OUT_REPORT_JSON, {})
+    prev_gen = int(prev_report.get("generation") or 0)
+    prev_auc = to_float((prev_report.get("cvMetrics") or {}).get("ensembleAuc"))
+
+    X_boot, y_boot, w_boot = extract_bootstrap_dataset()
+    closed_records = collect_closed_trade_feedback()
+
+    if len(X_boot) < 20 or len(set(y_boot)) < 2:
+        print(f"[AI EVOLVER] Insufficient bootstrap data ({len(X_boot)} rows).")
+        return
+
+    # 실전/모의 청산 데이터가 15건 이상이면 학습 세트에 가중 블렌딩
+    X_all = list(X_boot)
+    y_all = list(y_boot)
+    w_all = list(w_boot)
+    real_used = 0
+    if len(closed_records) >= REAL_MIN_CLOSED_FOR_BLEND:
+        real_scale = min(3.0, 1.0 + len(closed_records) / 25.0)
+        for rec in closed_records:
+            ef = rec.get("entryFeatures") or {}
+            vec = [to_float(ef.get(k)) if to_float(ef.get(k)) is not None else np.nan for k, _ in MODEL_FEATURES]
+            if sum(1 for v in vec if not (isinstance(v, float) and math.isnan(v))) < 3:
+                continue
+            label = 1 if (rec["finalRetPct"] > 0 and (rec.get("alphaPct") is None or rec["alphaPct"] >= 0)) else 0
+            X_all.append(vec)
+            y_all.append(label)
+            w_all.append(float(rec["weight"]) * real_scale)
+            real_used += 1
+
+    X_np = np.array(X_all, dtype=float)
+    y_np = np.array(y_all, dtype=int)
+    w_np = np.array(w_all, dtype=float)
+
+    cv_metrics = evaluate_ensemble_cv(X_np, y_np, w_np)
+    imp, lr, rf, gb, importances = fit_final_ensemble(X_np, y_np, w_np)
+
+    # 승격 판단 (첫 세대이거나 OOS CV AUC가 개선·유지되면 승격)
+    promoted = True
+    promo_note = "초기 부트스트랩 모델 활성화"
+    if prev_gen > 0 and prev_auc is not None:
+        diff = round(cv_metrics["ensembleAuc"] - prev_auc, 4)
+        if diff >= -0.015:
+            promoted = True
+            promo_note = f"세대 승격 (OOS AUC {prev_auc:.4f} → {cv_metrics['ensembleAuc']:.4f}, Δ{diff:+.4f})"
+        else:
+            promoted = False
+            promo_note = f"성능 하락 감지(Δ{diff:+.4f}) — 보수적 임계치 유지"
+
+    generation = prev_gen + 1 if promoted else prev_gen
+    evolved_params, param_notes = evolve_risk_params(closed_records, prev_report.get("evolvedParams"))
+
+    # 현재 Track A 후보 종목들에 AI 상승 확률 예측 점수 부여
+    sim_data = load_json(SIM_JSON, {})
+    sim_items = sim_data.get("items") or []
+    scored_picks = []
+    min_prob = float(evolved_params.get("minAiWinProbPct", 52.0))
+
+    if sim_items:
+        X_cand = np.array([build_candidate_vector(it) for it in sim_items], dtype=float)
+        X_cand_i = imp.transform(X_cand)
+        p_lr = lr.predict_proba(X_cand_i)[:, 1]
+        p_rf = rf.predict_proba(X_cand_i)[:, 1]
+        p_gb = gb.predict_proba(X_cand_i)[:, 1]
+        p_ens = (0.40 * p_lr + 0.35 * p_rf + 0.25 * p_gb) * 100.0
+
+        for idx, it in enumerate(sim_items):
+            ai_prob = round(float(p_ens[idx]), 1)
+            act = float(it.get("actionScore") or 0.0)
+            # 종합 AI 매수 점수 = 기존 ActionScore 60% + AI OOS 예측승률 40%
+            ai_rank_score = round(act * 0.60 + ai_prob * 0.40, 1)
+            it["aiWinProbPct"] = ai_prob
+            it["aiRankScore"] = ai_rank_score
+            it["aiPass"] = bool(ai_prob >= min_prob)
+
+            if it.get("tier") in ("A_DOUBLE_PASS", "B_PRICE_READY") and it.get("liqPass10Eok") and not it.get("riskBlocked"):
+                fl = it.get("flow") or {}
+                scored_picks.append({
+                    "code": it["code"],
+                    "name": it["name"],
+                    "market": it.get("market", "KOSPI"),
+                    "tier": it.get("tier"),
+                    "entryZone": it.get("entryZone"),
+                    "currClose": it.get("currClose"),
+                    "avgVal20dEok": it.get("avgVal20dEok"),
+                    "actionScore": act,
+                    "similarityScore": it.get("similarityScore"),
+                    "flowTrendSimScore": it.get("flowTrendSimScore"),
+                    "aiWinProbPct": ai_prob,
+                    "aiRankScore": ai_rank_score,
+                    "aiPass": bool(ai_prob >= min_prob),
+                    "safetyGrade": fl.get("safetyGrade"),
+                    "recent5dDualIntensity": fl.get("recent5dDualIntensity"),
+                    "deltaDualIntensity": fl.get("deltaDualIntensity"),
+                    "entryFeatures": {
+                        k: (it.get("features") or {}).get(k)
+                        if k in (it.get("features") or {})
+                        else (it.get("t0FlowFeatures") or {}).get(k)
+                        for k, _ in MODEL_FEATURES
+                    },
+                })
+
+        # sim_data에 aiWinProbPct/aiRankScore를 함께 저장 (하위 호환 유지)
+        sim_data["aiModelGeneration"] = generation
+        sim_data["aiModelOosAuc"] = cv_metrics["ensembleAuc"]
+        with open(SIM_JSON, "w", encoding="utf-8") as f:
+            json.dump(sim_data, f, ensure_ascii=False, indent=2)
+
+    tier_prio = {"A_DOUBLE_PASS": 0, "B_PRICE_READY": 1}
+    scored_picks.sort(key=lambda x: (tier_prio.get(x["tier"], 9), -x["aiRankScore"], -x["aiWinProbPct"]))
+
+    history = list(prev_report.get("history") or [])
+    history.append({
+        "date": now_kst.strftime("%Y-%m-%d"),
+        "generation": generation,
+        "bootstrapSamples": len(X_boot),
+        "realClosedSamples": len(closed_records),
+        "ensembleAuc": cv_metrics["ensembleAuc"],
+        "promoted": promoted,
+    })
+    history = history[-30:]
+
+    report = {
+        "updatedAt": now_str,
+        "generation": generation,
+        "status": "ACTIVE_BLENDED" if real_used > 0 else "ACTIVE_BOOTSTRAP",
+        "promotionNote": promo_note,
+        "samples": {
+            "bootstrapTotal": len(X_boot),
+            "bootstrapSuccess": int(sum(y_boot)),
+            "bootstrapControl": int(len(y_boot) - sum(y_boot)),
+            "realClosedTotal": len(closed_records),
+            "realBlendedUsed": real_used,
+            "realBlendThreshold": REAL_MIN_CLOSED_FOR_BLEND,
+        },
+        "cvMetrics": cv_metrics,
+        "featureImportances": importances,
+        "evolvedParams": evolved_params,
+        "paramEvolutionNotes": param_notes,
+        "aiTopPicks": scored_picks[:15],
+        "history": history,
+    }
+
+    os.makedirs(os.path.dirname(OUT_REPORT_JSON), exist_ok=True)
+    with open(OUT_REPORT_JSON, "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+
+    print(
+        f"[AI EVOLVER] gen={generation} | status={report['status']} | "
+        f"boot={len(X_boot)} realClosed={len(closed_records)}(used={real_used}) | "
+        f"OOS-AUC={cv_metrics['ensembleAuc']} (LR={cv_metrics['lrAuc']}, RF={cv_metrics['rfAuc']}, GB={cv_metrics['gbAuc']}) | "
+        f"topPicks={len(scored_picks)}"
+    )
+
+
+if __name__ == "__main__":
+    main()
