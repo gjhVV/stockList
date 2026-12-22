@@ -83,15 +83,106 @@ def send_telegram(text):
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id:
-        return
+        return False
     try:
-        requests.post(
+        res = requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
             json={"chat_id": chat_id, "text": text[:3900], "disable_web_page_preview": True},
-            timeout=8,
+            timeout=10,
         )
-    except Exception:
-        pass
+        if res.ok:
+            print("[TELEGRAM] Notification sent successfully.")
+            return True
+        print(f"[TELEGRAM] Delivery failed: HTTP {res.status_code} {res.text[:200]}")
+        return False
+    except Exception as exc:
+        print(f"[TELEGRAM] Delivery error: {exc}")
+        return False
+
+
+def format_krw_short(amount):
+    n = int(round(to_float(amount, 0.0)))
+    if abs(n) >= 100_000_000:
+        return f"{n / 100_000_000:.2f}억"
+    if abs(n) >= 10_000:
+        return f"{n / 10_000:,.0f}만원"
+    return f"{n:,}원"
+
+
+def build_telegram_report(
+    kis_env,
+    dry_run,
+    market_open_now,
+    connection_status,
+    now_str,
+    account_summary,
+    live_holdings,
+    radar_snapshot,
+    planned_orders,
+    executed_orders,
+    ai_report,
+):
+    """매매 체결·예정 주문·매도 레이더 경보·계좌 요약을 읽기 쉬운 텔레그램 메시지로 구성"""
+    if executed_orders:
+        header = f"🤖 [KIS {kis_env}] 자동매매 주문 실행"
+    elif dry_run:
+        header = f"🧪 [KIS {kis_env}] 모의 시뮬레이션 점검 (DRY-RUN)"
+    else:
+        header = f"📊 [KIS {kis_env}] 장중 자동매매 점검"
+
+    lines = [
+        header,
+        f"🕒 {now_str} | 상태: {connection_status}",
+    ]
+    if not market_open_now and not dry_run:
+        lines.append("⏸️ 현재 정규장 시간(09:05~15:18) 외 → 주문 보류")
+
+    total_eval = account_summary.get("totalEvalAmt", 0)
+    avail_cash = account_summary.get("cashAvailable", 0)
+    gen = (ai_report or {}).get("generation") or 1
+    auc = ((ai_report or {}).get("cvMetrics") or {}).get("ensembleAuc")
+    ai_tag = f"Gen {gen}" + (f" (AUC {auc:.3f})" if isinstance(auc, (int, float)) else "")
+    lines.append(
+        f"💰 총평가 {format_krw_short(total_eval)} | 가용현금 {format_krw_short(avail_cash)} | 보유 {len(live_holdings)}종목 | AI {ai_tag}"
+    )
+
+    if executed_orders:
+        lines.append("\n✅ 체결(전송) 주문:")
+        for o in executed_orders:
+            icon = "🔵" if o.get("side") == "buy" else "🔴"
+            st = o.get("status", "")
+            est = f" (~{format_krw_short(o['estAmount'])})" if o.get("estAmount") else ""
+            lines.append(
+                f"{icon} [{st}] {o['action']} {o['name']}({o['code']}) {o['qty']}주 @~{o['refPrice']:,}원{est}\n   사유: {o['reason']}"
+            )
+    elif planned_orders:
+        tag = "시뮬 예정 주문 (DRY-RUN)" if dry_run else "예정 주문 (장외/보류)"
+        lines.append(f"\n📝 {tag}:")
+        for o in planned_orders:
+            icon = "🔵" if o.get("side") == "buy" else "🔴"
+            est = f" (~{format_krw_short(o['estAmount'])})" if o.get("estAmount") else ""
+            lines.append(
+                f"{icon} {o['action']} {o['name']}({o['code']}) {o['qty']}주 @~{o['refPrice']:,}원{est}\n   사유: {o['reason']}"
+            )
+    else:
+        lines.append("\n📭 이번 회차 신규 매수·매도 주문 없음")
+
+    alerts = [r for r in radar_snapshot if r.get("exitSignal") in ("EXIT_NOW", "TAKE_1ST", "HEAT_WARN")]
+    if alerts:
+        lines.append("\n🎯 보유종목 매도 레이더 경보:")
+        for r in alerts[:8]:
+            sig = r.get("exitSignal")
+            emoji = "🚨" if sig == "EXIT_NOW" else ("💰" if sig == "TAKE_1ST" else "⚠️")
+            ret = r.get("grossRetPct", 0.0)
+            lines.append(
+                f"{emoji} {r['name']}({r['code']}) {ret:+.2f}% | {sig} ({r.get('exitScore', 0)}점)\n   {r.get('exitActionGuide', '')}"
+            )
+    elif live_holdings:
+        lines.append("\n📦 보유종목 현황:")
+        for h in live_holdings[:6]:
+            lines.append(f"- {h['name']}({h['code']}) {h['qty']}주 | 수익률 {h['profitPct']:+.2f}%")
+
+    return "\n".join(lines)
 
 
 class KISClient:
@@ -627,11 +718,28 @@ def main():
     with open(KIS_LEDGER_JSON, "w", encoding="utf-8") as f:
         json.dump(out_ledger, f, ensure_ascii=False, indent=2)
 
-    if executed_orders:
-        lines = [f"🤖 [KIS {kis_env}] 자동주문 실행 ({now_str})"]
-        for o in executed_orders:
-            lines.append(f"- [{o['status']}] {o['action']} {o['name']}({o['code']}) {o['qty']}주 @~{o['refPrice']:,}원 ({o['reason']})")
-        send_telegram("\n".join(lines))
+    has_radar_alert = any(
+        r.get("exitSignal") in ("EXIT_NOW", "TAKE_1ST", "HEAT_WARN")
+        for r in radar_snapshot
+    )
+    notify_always = parse_bool(os.environ.get("TELEGRAM_NOTIFY_ALWAYS"), default=False)
+    is_manual_run = os.environ.get("GITHUB_EVENT_NAME", "").strip() == "workflow_dispatch"
+    should_notify = bool(executed_orders or planned_orders or has_radar_alert or notify_always or is_manual_run)
+    if should_notify:
+        msg = build_telegram_report(
+            kis_env=kis_env,
+            dry_run=dry_run,
+            market_open_now=market_open_now,
+            connection_status=connection_status,
+            now_str=now_str,
+            account_summary=account_summary,
+            live_holdings=live_holdings,
+            radar_snapshot=radar_snapshot,
+            planned_orders=planned_orders,
+            executed_orders=executed_orders,
+            ai_report=ai_report,
+        )
+        send_telegram(msg)
 
     print(
         f"[KIS TRADER] env={kis_env} dryRun={dry_run} mode={run_mode} marketOpen={market_open_now} | "

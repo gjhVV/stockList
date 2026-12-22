@@ -61,6 +61,8 @@ jobs:
           KIS_ACCOUNT_NO: ${{ secrets.KIS_ACCOUNT_NO }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_NOTIFY_ALWAYS: ${{ vars.TELEGRAM_NOTIFY_ALWAYS || 'true' }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: python scripts/kis_auto_trader.py
 
       - name: Re-train AI Self-Evolver with latest KIS feedback
