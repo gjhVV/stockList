@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22 16:18:03 KST",
+  "updatedAt": "2026-12-23 04:44:35 KST",
   "latestMarketDate": "2026-12-22",
   "ledgerFile": "data/t0_sim_ledger.json",
   "migratedFromLegacy": false,
@@ -7,9 +7,7 @@
     "CHALLENGER_HYBRID",
     "CHAMPION_SIM"
   ],
-  "riskReviewOpenPositions": [
-    "213420(CHAMPION_SIM)"
-  ],
+  "riskReviewOpenPositions": [],
   "rules": {
     "minEntryValEok": 10.0,
     "maxKosdaqPerTrackPerDay": 2,
@@ -78,7 +76,7 @@
       "CHALLENGER_HYBRID": 0,
       "TRACK_B_PULLBACK": 0
     },
-    "closed": 0,
+    "closed": 1,
     "partialExits": 0
   },
   "exitRadarSummary": {
@@ -86,7 +84,7 @@
       "EXIT_NOW": 0,
       "HEAT_WARN": 0,
       "TAKE_1ST": 0,
-      "HOLD": 13
+      "HOLD": 12
     },
     "winnerRidingCount": 0,
     "partialTakenCount": 0,
@@ -109,18 +107,18 @@
     "maxDrawdownPct": -1.98
   },
   "challengerStats": {
-    "closed": 2,
+    "closed": 3,
     "winRatePct": 0.0,
-    "avgRetPct": -1.52,
-    "avgAlphaPct": 0.45,
+    "avgRetPct": -3.57,
+    "avgAlphaPct": -1.6,
     "avgWinPct": 0.0,
-    "avgLossPct": -1.52,
+    "avgLossPct": -3.57,
     "payoffRatio": null,
-    "expectancyPct": -1.52,
+    "expectancyPct": -3.57,
     "avgHoldDays": 1.0,
-    "avgMfePct": 0.81,
-    "avgMaePct": -2.99,
-    "maxDrawdownPct": -3.03
+    "avgMfePct": 0.64,
+    "avgMaePct": -4.67,
+    "maxDrawdownPct": -10.46
   },
   "trackBStats": {
     "closed": 0,
@@ -136,12 +134,12 @@
     "avgMaePct": 0.0,
     "maxDrawdownPct": 0.0
   },
-  "openPositions": 13,
+  "openPositions": 12,
   "featureComparison": {
     "entrySimScore": {
       "label": "유사도 점수",
       "winnerMedian": 0.0,
-      "loserMedian": 84.8
+      "loserMedian": 81.2
     },
     "entryFlowTrendSimScore": {
       "label": "T0 수급유사도",
@@ -171,7 +169,7 @@
     "entryPre60RsPct": {
       "label": "60일 상대강도(%)",
       "winnerMedian": 0.0,
-      "loserMedian": -4.11
+      "loserMedian": -12.11
     }
   },
   "promotionAdvice": "표본 축적 중 (최소 2개 트랙이 청산 20건 이상 쌓인 뒤 승격·비중 조정 권장)"

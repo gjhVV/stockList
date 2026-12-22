@@ -1,30 +1,30 @@
 {
-  "checkedAt": "2026-12-22 16:45:33 KST",
+  "checkedAt": "2026-12-23 04:44:45 KST",
   "files": {
     "high52_log": {
       "path": "data/high52_history_log.json",
       "ok": true,
-      "updatedAt": "2026-12-22 15:10:22 KST"
+      "updatedAt": "2026-12-23 04:42:32 KST"
     },
     "watchlist": {
       "path": "data/low52_watchlist.json",
       "ok": true,
-      "updatedAt": "2026-12-22 15:37:10 KST"
+      "updatedAt": "2026-12-23 04:42:33 KST"
     },
     "similarity": {
       "path": "data/low52_t0_similarity.json",
       "ok": true,
-      "updatedAt": "2026-12-22 15:40:20 KST"
+      "updatedAt": "2026-12-23 04:43:03 KST"
     },
     "pullback": {
       "path": "data/high52_pullback.json",
       "ok": true,
-      "updatedAt": "2026-12-22 07:24:46 KST"
+      "updatedAt": "2026-12-23 04:44:35 KST"
     },
     "deep_flow": {
       "path": "data/deep_flow_picks.json",
       "ok": true,
-      "updatedAt": "2026-12-22 05:49:25 KST"
+      "updatedAt": "2026-12-23 04:39:12 KST"
     },
     "blueprint": {
       "path": "data/blueprint_52w_report.json",
@@ -34,17 +34,17 @@
     "ledger": {
       "path": "data/signal_ledger.json",
       "ok": true,
-      "updatedAt": "2026-12-22 05:51:55 KST"
+      "updatedAt": "2026-12-23 04:42:26 KST"
     },
     "t0_ledger": {
       "path": "data/t0_sim_ledger.json",
       "ok": true,
-      "updatedAt": "2026-12-22 16:18:03 KST"
+      "updatedAt": "2026-12-23 04:44:35 KST"
     },
     "evolution": {
       "path": "data/evolution_report.json",
       "ok": true,
-      "updatedAt": "2026-12-22 16:18:03 KST"
+      "updatedAt": "2026-12-23 04:44:35 KST"
     }
   },
   "alerts": [
@@ -52,42 +52,42 @@
   ],
   "similarity": {
     "successCount": 88,
-    "candidateCount": 291,
-    "droppedLowLiq": 22,
-    "watchlistOverlap": 41,
-    "topScore": 70.6,
+    "candidateCount": 298,
+    "droppedLowLiq": 23,
+    "watchlistOverlap": 81,
+    "topScore": 69.1,
     "doublePassCount": 3
   },
   "pullback": {
-    "matchedCount": 32,
+    "matchedCount": 35,
     "doublePassCount": 0,
     "deepFlowJoinedCount": 5,
-    "summaryFlowJoinedCount": 27
+    "summaryFlowJoinedCount": 30
   },
   "high52Log": {
     "accumulatedDays": 2,
-    "uniqueCodesCount": 35,
+    "uniqueCodesCount": 39,
     "latestTradingDate": "2026-12-22"
   },
   "ledger": {
-    "totalRecords": 8,
-    "openPositions": 8,
+    "totalRecords": 13,
+    "openPositions": 13,
     "closedPositions": 0
   },
   "t0Ledger": {
     "totalRecords": 16,
-    "openPositions": 13,
-    "closedPositions": 3,
+    "openPositions": 12,
+    "closedPositions": 4,
     "byTrackOpen": {
       "CHAMPION_SIM": 6,
-      "CHALLENGER_HYBRID": 6,
+      "CHALLENGER_HYBRID": 5,
       "TRACK_B_PULLBACK": 1
     },
     "exitSignalCounts": {
       "EXIT_NOW": 0,
       "HEAT_WARN": 0,
       "TAKE_1ST": 0,
-      "HOLD": 13
+      "HOLD": 12
     },
     "riskReviewOpenPositions": [
       "213420(CHAMPION_SIM)"

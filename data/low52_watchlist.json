@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22 15:37:10 KST",
+  "updatedAt": "2026-12-23 04:42:33 KST",
   "tradingDate": "2026-12-22",
   "blueprintLoaded": true,
   "blueprintUpdatedAt": "2026-12-22 15:11:59 KST",
@@ -220,12 +220,12 @@
     ]
   },
   "counts": {
-    "activeTotal": 41,
-    "signals": 19,
-    "watching": 22,
+    "activeTotal": 81,
+    "signals": 28,
+    "watching": 53,
     "archiveTotal": 0,
     "fetchStats": {
-      "inc_api": 1,
+      "inc_api": 41,
       "full_api": 40,
       "pc_html": 0,
       "new_added": 40,
@@ -247,11 +247,11 @@
       "t0Date": "2026.11.25",
       "t0Close": 2010.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 2420.0,
-      "pctFromT0": 20.4,
+      "lastPrice": 2360.0,
+      "pctFromT0": 17.41,
       "elapsedTradingDays": 19,
       "ttlDays": 25,
-      "avgVal20dEok": 34.9,
+      "avgVal20dEok": 34.99,
       "flowCoverage": 0.976,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -328,7 +328,7 @@
         2330.0,
         2340.0,
         2780.0,
-        2420.0
+        2360.0
       ],
       "recentDailyFlows": [
         {
@@ -387,7 +387,472 @@
         },
         {
           "date": "2026.12.22",
-          "close": 2420.0,
+          "close": 2360.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "071090",
+      "name": "하이스틸",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 2375.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 2920.0,
+      "pctFromT0": 22.95,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 24.85,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "SIGNAL",
+      "signalGrade": "SUB_ONLY",
+      "firstSignalDate": "2026-12-22",
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 4,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -2.738,
+        "fRate": 20.0,
+        "iRate": 0.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "pass",
+          "val": 20.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 20.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        2375.0,
+        2415.0,
+        2570.0,
+        2620.0,
+        2660.0,
+        2630.0,
+        2740.0,
+        2695.0,
+        2695.0,
+        2795.0,
+        2760.0,
+        2750.0,
+        2735.0,
+        2975.0,
+        2945.0,
+        3220.0,
+        3060.0,
+        3110.0,
+        2920.0,
+        2920.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 2760.0,
+          "foreignEok": 0.07,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.10",
+          "close": 2750.0,
+          "foreignEok": -0.42,
+          "instEok": 0.01
+        },
+        {
+          "date": "2026.12.11",
+          "close": 2735.0,
+          "foreignEok": -0.53,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.14",
+          "close": 2975.0,
+          "foreignEok": -1.38,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.15",
+          "close": 2945.0,
+          "foreignEok": 1.44,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.16",
+          "close": 3220.0,
+          "foreignEok": -8.07,
+          "instEok": 0.09
+        },
+        {
+          "date": "2026.12.17",
+          "close": 3060.0,
+          "foreignEok": 0.31,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.18",
+          "close": 3110.0,
+          "foreignEok": 0.16,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.21",
+          "close": 2920.0,
+          "foreignEok": 1.6,
+          "instEok": -0.08
+        },
+        {
+          "date": "2026.12.22",
+          "close": 2920.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "383310",
+      "name": "에코프로에이치엔",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.23",
+      "t0Close": 19340.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 20200.0,
+      "pctFromT0": 4.45,
+      "elapsedTradingDays": 21,
+      "ttlDays": 25,
+      "avgVal20dEok": 19.85,
+      "flowCoverage": 0.977,
+      "resetCount": 0,
+      "status": "SIGNAL",
+      "signalGrade": "SUB_ONLY",
+      "firstSignalDate": "2026-12-22",
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 4,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -15.343,
+        "fRate": 20.0,
+        "iRate": 10.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "pass",
+          "val": 20.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 0.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "fail",
+          "val": 8.583,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        19980.0,
+        19660.0,
+        21000.0,
+        21750.0,
+        21650.0,
+        21300.0,
+        21950.0,
+        20800.0,
+        20450.0,
+        21500.0,
+        21100.0,
+        21200.0,
+        20700.0,
+        20900.0,
+        20950.0,
+        20950.0,
+        21000.0,
+        20900.0,
+        21000.0,
+        20200.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 21100.0,
+          "foreignEok": 0.92,
+          "instEok": -3.24
+        },
+        {
+          "date": "2026.12.10",
+          "close": 21200.0,
+          "foreignEok": 0.11,
+          "instEok": -2.36
+        },
+        {
+          "date": "2026.12.11",
+          "close": 20700.0,
+          "foreignEok": 2.16,
+          "instEok": -2.14
+        },
+        {
+          "date": "2026.12.14",
+          "close": 20900.0,
+          "foreignEok": 6.18,
+          "instEok": -2.98
+        },
+        {
+          "date": "2026.12.15",
+          "close": 20950.0,
+          "foreignEok": -0.04,
+          "instEok": -1.34
+        },
+        {
+          "date": "2026.12.16",
+          "close": 20950.0,
+          "foreignEok": 3.21,
+          "instEok": -2.25
+        },
+        {
+          "date": "2026.12.17",
+          "close": 21000.0,
+          "foreignEok": -0.55,
+          "instEok": -4.04
+        },
+        {
+          "date": "2026.12.18",
+          "close": 20900.0,
+          "foreignEok": 3.68,
+          "instEok": -2.68
+        },
+        {
+          "date": "2026.12.21",
+          "close": 21000.0,
+          "foreignEok": -0.11,
+          "instEok": -5.17
+        },
+        {
+          "date": "2026.12.22",
+          "close": 20200.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "330860",
+      "name": "네패스아크",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 14390.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 16460.0,
+      "pctFromT0": 14.38,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 15.41,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "SIGNAL",
+      "signalGrade": "SUB_ONLY",
+      "firstSignalDate": "2026-12-22",
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 4,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -7.941,
+        "fRate": 40.0,
+        "iRate": 10.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "pass",
+          "val": 30.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        14390.0,
+        14660.0,
+        16000.0,
+        17390.0,
+        17360.0,
+        17530.0,
+        18790.0,
+        17520.0,
+        16840.0,
+        17020.0,
+        16610.0,
+        16940.0,
+        15870.0,
+        16180.0,
+        16280.0,
+        16950.0,
+        17550.0,
+        17230.0,
+        17490.0,
+        16460.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 16610.0,
+          "foreignEok": -2.2,
+          "instEok": -0.02
+        },
+        {
+          "date": "2026.12.10",
+          "close": 16940.0,
+          "foreignEok": -1.53,
+          "instEok": -0.58
+        },
+        {
+          "date": "2026.12.11",
+          "close": 15870.0,
+          "foreignEok": -1.09,
+          "instEok": -0.07
+        },
+        {
+          "date": "2026.12.14",
+          "close": 16180.0,
+          "foreignEok": 1.25,
+          "instEok": -0.68
+        },
+        {
+          "date": "2026.12.15",
+          "close": 16280.0,
+          "foreignEok": -0.3,
+          "instEok": -0.05
+        },
+        {
+          "date": "2026.12.16",
+          "close": 16950.0,
+          "foreignEok": 1.33,
+          "instEok": 0.1
+        },
+        {
+          "date": "2026.12.17",
+          "close": 17550.0,
+          "foreignEok": -1.52,
+          "instEok": 0.1
+        },
+        {
+          "date": "2026.12.18",
+          "close": 17230.0,
+          "foreignEok": 1.22,
+          "instEok": -1.36
+        },
+        {
+          "date": "2026.12.21",
+          "close": 17490.0,
+          "foreignEok": -2.97,
+          "instEok": -0.29
+        },
+        {
+          "date": "2026.12.22",
+          "close": 16460.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -402,11 +867,11 @@
       "t0Date": "2026.12.16",
       "t0Close": 2460.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 2645.0,
-      "pctFromT0": 7.52,
+      "lastPrice": 2620.0,
+      "pctFromT0": 6.5,
       "elapsedTradingDays": 4,
       "ttlDays": 25,
-      "avgVal20dEok": 11.73,
+      "avgVal20dEok": 11.76,
       "flowCoverage": 0.971,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -483,7 +948,7 @@
         2490.0,
         2590.0,
         2830.0,
-        2645.0
+        2620.0
       ],
       "recentDailyFlows": [
         {
@@ -542,7 +1007,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 2645.0,
+          "close": 2620.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -557,8 +1022,8 @@
       "t0Date": "2026.12.17",
       "t0Close": 907.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 966.0,
-      "pctFromT0": 6.5,
+      "lastPrice": 980.0,
+      "pctFromT0": 8.05,
       "elapsedTradingDays": 3,
       "ttlDays": 25,
       "avgVal20dEok": 7.36,
@@ -638,7 +1103,7 @@
         907.0,
         929.0,
         1000.0,
-        966.0
+        980.0
       ],
       "recentDailyFlows": [
         {
@@ -697,7 +1162,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 966.0,
+          "close": 980.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -712,11 +1177,11 @@
       "t0Date": "2026.12.14",
       "t0Close": 1182.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 1360.0,
-      "pctFromT0": 15.06,
+      "lastPrice": 1342.0,
+      "pctFromT0": 13.54,
       "elapsedTradingDays": 6,
       "ttlDays": 25,
-      "avgVal20dEok": 6.96,
+      "avgVal20dEok": 6.97,
       "flowCoverage": 0.972,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -793,7 +1258,7 @@
         1238.0,
         1253.0,
         1289.0,
-        1360.0
+        1342.0
       ],
       "recentDailyFlows": [
         {
@@ -852,7 +1317,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 1360.0,
+          "close": 1342.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -867,11 +1332,11 @@
       "t0Date": "2026.11.25",
       "t0Close": 19950.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 23300.0,
-      "pctFromT0": 16.79,
+      "lastPrice": 22900.0,
+      "pctFromT0": 14.79,
       "elapsedTradingDays": 19,
       "ttlDays": 25,
-      "avgVal20dEok": 257.25,
+      "avgVal20dEok": 258.29,
       "flowCoverage": 0.976,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -948,7 +1413,7 @@
         25100.0,
         24350.0,
         25000.0,
-        23300.0
+        22900.0
       ],
       "recentDailyFlows": [
         {
@@ -1007,7 +1472,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 23300.0,
+          "close": 22900.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -1022,11 +1487,11 @@
       "t0Date": "2026.12.10",
       "t0Close": 68800.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 102500.0,
-      "pctFromT0": 48.98,
+      "lastPrice": 102100.0,
+      "pctFromT0": 48.4,
       "elapsedTradingDays": 8,
       "ttlDays": 25,
-      "avgVal20dEok": 237.8,
+      "avgVal20dEok": 238.22,
       "flowCoverage": 0.973,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -1103,7 +1568,7 @@
         80300.0,
         88200.0,
         92300.0,
-        102500.0
+        102100.0
       ],
       "recentDailyFlows": [
         {
@@ -1162,7 +1627,162 @@
         },
         {
           "date": "2026.12.22",
-          "close": 102500.0,
+          "close": 102100.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "011790",
+      "name": "SKC",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 61900.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 66200.0,
+      "pctFromT0": 6.95,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 106.33,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "SIGNAL",
+      "signalGrade": "SUB_ONLY",
+      "firstSignalDate": "2026-12-22",
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 3,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": 3.626,
+        "fRate": 50.0,
+        "iRate": 50.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 50.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 20.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        61900.0,
+        63500.0,
+        68000.0,
+        72300.0,
+        73300.0,
+        70800.0,
+        76000.0,
+        71700.0,
+        70900.0,
+        73800.0,
+        73000.0,
+        73700.0,
+        68000.0,
+        68300.0,
+        68400.0,
+        69200.0,
+        69100.0,
+        68300.0,
+        69200.0,
+        66200.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 73000.0,
+          "foreignEok": 1.41,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.10",
+          "close": 73700.0,
+          "foreignEok": 33.01,
+          "instEok": -10.49
+        },
+        {
+          "date": "2026.12.11",
+          "close": 68000.0,
+          "foreignEok": 154.5,
+          "instEok": -326.83
+        },
+        {
+          "date": "2026.12.14",
+          "close": 68300.0,
+          "foreignEok": -1.81,
+          "instEok": 21.65
+        },
+        {
+          "date": "2026.12.15",
+          "close": 68400.0,
+          "foreignEok": -22.72,
+          "instEok": 10.32
+        },
+        {
+          "date": "2026.12.16",
+          "close": 69200.0,
+          "foreignEok": 4.31,
+          "instEok": 9.39
+        },
+        {
+          "date": "2026.12.17",
+          "close": 69100.0,
+          "foreignEok": -4.48,
+          "instEok": 1.19
+        },
+        {
+          "date": "2026.12.18",
+          "close": 68300.0,
+          "foreignEok": 16.26,
+          "instEok": -19.09
+        },
+        {
+          "date": "2026.12.21",
+          "close": 69200.0,
+          "foreignEok": -0.67,
+          "instEok": 3.01
+        },
+        {
+          "date": "2026.12.22",
+          "close": 66200.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -1177,11 +1797,11 @@
       "t0Date": "2026.11.26",
       "t0Close": 14220.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 16310.0,
-      "pctFromT0": 14.7,
+      "lastPrice": 16040.0,
+      "pctFromT0": 12.8,
       "elapsedTradingDays": 18,
       "ttlDays": 25,
-      "avgVal20dEok": 88.53,
+      "avgVal20dEok": 88.81,
       "flowCoverage": 0.976,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -1258,7 +1878,7 @@
         17050.0,
         17560.0,
         17810.0,
-        16310.0
+        16040.0
       ],
       "recentDailyFlows": [
         {
@@ -1317,7 +1937,162 @@
         },
         {
           "date": "2026.12.22",
-          "close": 16310.0,
+          "close": 16040.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "001120",
+      "name": "LX인터내셔널",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 31350.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 32250.0,
+      "pctFromT0": 2.87,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 41.39,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "SIGNAL",
+      "signalGrade": "SUB_ONLY",
+      "firstSignalDate": "2026-12-22",
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 3,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -8.617,
+        "fRate": 60.0,
+        "iRate": 30.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "pass",
+          "val": 10.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 0.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        31350.0,
+        31800.0,
+        32800.0,
+        33300.0,
+        33550.0,
+        33400.0,
+        34600.0,
+        33700.0,
+        35100.0,
+        36150.0,
+        35900.0,
+        35650.0,
+        35200.0,
+        35200.0,
+        33900.0,
+        32750.0,
+        32750.0,
+        32600.0,
+        33350.0,
+        32250.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 35900.0,
+          "foreignEok": -9.4,
+          "instEok": 7.51
+        },
+        {
+          "date": "2026.12.10",
+          "close": 35650.0,
+          "foreignEok": -1.21,
+          "instEok": -1.01
+        },
+        {
+          "date": "2026.12.11",
+          "close": 35200.0,
+          "foreignEok": -8.61,
+          "instEok": 9.7
+        },
+        {
+          "date": "2026.12.14",
+          "close": 35200.0,
+          "foreignEok": -38.88,
+          "instEok": 41.38
+        },
+        {
+          "date": "2026.12.15",
+          "close": 33900.0,
+          "foreignEok": -8.25,
+          "instEok": -0.63
+        },
+        {
+          "date": "2026.12.16",
+          "close": 32750.0,
+          "foreignEok": -1.29,
+          "instEok": -13.75
+        },
+        {
+          "date": "2026.12.17",
+          "close": 32750.0,
+          "foreignEok": -7.5,
+          "instEok": -2.84
+        },
+        {
+          "date": "2026.12.18",
+          "close": 32600.0,
+          "foreignEok": 15.92,
+          "instEok": -22.26
+        },
+        {
+          "date": "2026.12.21",
+          "close": 33350.0,
+          "foreignEok": 5.41,
+          "instEok": -4.66
+        },
+        {
+          "date": "2026.12.22",
+          "close": 32250.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -1332,11 +2107,11 @@
       "t0Date": "2026.11.23",
       "t0Close": 10610.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 10930.0,
-      "pctFromT0": 3.02,
+      "lastPrice": 10740.0,
+      "pctFromT0": 1.23,
       "elapsedTradingDays": 21,
       "ttlDays": 25,
-      "avgVal20dEok": 31.77,
+      "avgVal20dEok": 31.82,
       "flowCoverage": 0.977,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -1413,7 +2188,7 @@
         10750.0,
         10830.0,
         10910.0,
-        10930.0
+        10740.0
       ],
       "recentDailyFlows": [
         {
@@ -1472,7 +2247,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 10930.0,
+          "close": 10740.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -1487,11 +2262,11 @@
       "t0Date": "2026.11.25",
       "t0Close": 20600.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 22600.0,
-      "pctFromT0": 9.71,
+      "lastPrice": 22550.0,
+      "pctFromT0": 9.47,
       "elapsedTradingDays": 19,
       "ttlDays": 25,
-      "avgVal20dEok": 27.34,
+      "avgVal20dEok": 27.35,
       "flowCoverage": 0.976,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -1568,7 +2343,7 @@
         23000.0,
         22550.0,
         23500.0,
-        22600.0
+        22550.0
       ],
       "recentDailyFlows": [
         {
@@ -1627,7 +2402,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 22600.0,
+          "close": 22550.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -1642,11 +2417,11 @@
       "t0Date": "2026.11.26",
       "t0Close": 13110.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 16670.0,
-      "pctFromT0": 27.15,
+      "lastPrice": 16590.0,
+      "pctFromT0": 26.54,
       "elapsedTradingDays": 18,
       "ttlDays": 25,
-      "avgVal20dEok": 25.4,
+      "avgVal20dEok": 25.41,
       "flowCoverage": 0.976,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -1723,7 +2498,7 @@
         15930.0,
         15900.0,
         16340.0,
-        16670.0
+        16590.0
       ],
       "recentDailyFlows": [
         {
@@ -1782,7 +2557,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 16670.0,
+          "close": 16590.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -1797,11 +2572,11 @@
       "t0Date": "2026.11.25",
       "t0Close": 4810.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 5120.0,
-      "pctFromT0": 6.44,
+      "lastPrice": 5100.0,
+      "pctFromT0": 6.03,
       "elapsedTradingDays": 19,
       "ttlDays": 25,
-      "avgVal20dEok": 23.2,
+      "avgVal20dEok": 23.22,
       "flowCoverage": 0.976,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -1878,7 +2653,7 @@
         5210.0,
         5160.0,
         5210.0,
-        5120.0
+        5100.0
       ],
       "recentDailyFlows": [
         {
@@ -1937,7 +2712,472 @@
         },
         {
           "date": "2026.12.22",
-          "close": 5120.0,
+          "close": 5100.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "001680",
+      "name": "대상",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.23",
+      "t0Close": 15880.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 16340.0,
+      "pctFromT0": 2.9,
+      "elapsedTradingDays": 21,
+      "ttlDays": 25,
+      "avgVal20dEok": 19.85,
+      "flowCoverage": 0.977,
+      "resetCount": 0,
+      "status": "SIGNAL",
+      "signalGrade": "SUB_ONLY",
+      "firstSignalDate": "2026-12-22",
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 3,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -16.009,
+        "fRate": 30.0,
+        "iRate": 10.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "pass",
+          "val": 20.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 20.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "fail",
+          "val": 1.134,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        16470.0,
+        16280.0,
+        16410.0,
+        16430.0,
+        16140.0,
+        16030.0,
+        16090.0,
+        15940.0,
+        16200.0,
+        16330.0,
+        16560.0,
+        16750.0,
+        16590.0,
+        16890.0,
+        16290.0,
+        16080.0,
+        16050.0,
+        16030.0,
+        16060.0,
+        16340.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 16560.0,
+          "foreignEok": 3.1,
+          "instEok": -0.71
+        },
+        {
+          "date": "2026.12.10",
+          "close": 16750.0,
+          "foreignEok": 71.17,
+          "instEok": -74.41
+        },
+        {
+          "date": "2026.12.11",
+          "close": 16590.0,
+          "foreignEok": 2.31,
+          "instEok": -3.07
+        },
+        {
+          "date": "2026.12.14",
+          "close": 16890.0,
+          "foreignEok": 13.65,
+          "instEok": -2.26
+        },
+        {
+          "date": "2026.12.15",
+          "close": 16290.0,
+          "foreignEok": -6.45,
+          "instEok": -3.78
+        },
+        {
+          "date": "2026.12.16",
+          "close": 16080.0,
+          "foreignEok": -3.37,
+          "instEok": -0.75
+        },
+        {
+          "date": "2026.12.17",
+          "close": 16050.0,
+          "foreignEok": -5.09,
+          "instEok": 0.66
+        },
+        {
+          "date": "2026.12.18",
+          "close": 16030.0,
+          "foreignEok": -0.53,
+          "instEok": 0.32
+        },
+        {
+          "date": "2026.12.21",
+          "close": 16060.0,
+          "foreignEok": -2.41,
+          "instEok": -0.1
+        },
+        {
+          "date": "2026.12.22",
+          "close": 16340.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "060370",
+      "name": "LS마린솔루션",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 22250.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 23100.0,
+      "pctFromT0": 3.82,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 18.54,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "SIGNAL",
+      "signalGrade": "SUB_ONLY",
+      "firstSignalDate": "2026-12-22",
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 3,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -3.726,
+        "fRate": 40.0,
+        "iRate": 40.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "pass",
+          "val": 30.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 20.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        22250.0,
+        22950.0,
+        24650.0,
+        25650.0,
+        26100.0,
+        25250.0,
+        26600.0,
+        24800.0,
+        24800.0,
+        24900.0,
+        24800.0,
+        24600.0,
+        23050.0,
+        22650.0,
+        22650.0,
+        22600.0,
+        23600.0,
+        23500.0,
+        24150.0,
+        23100.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 24800.0,
+          "foreignEok": -0.41,
+          "instEok": 0.5
+        },
+        {
+          "date": "2026.12.10",
+          "close": 24600.0,
+          "foreignEok": 14.55,
+          "instEok": -19.0
+        },
+        {
+          "date": "2026.12.11",
+          "close": 23050.0,
+          "foreignEok": 17.14,
+          "instEok": -35.4
+        },
+        {
+          "date": "2026.12.14",
+          "close": 22650.0,
+          "foreignEok": -0.53,
+          "instEok": -9.22
+        },
+        {
+          "date": "2026.12.15",
+          "close": 22650.0,
+          "foreignEok": -0.37,
+          "instEok": -1.03
+        },
+        {
+          "date": "2026.12.16",
+          "close": 22600.0,
+          "foreignEok": 1.96,
+          "instEok": -3.3
+        },
+        {
+          "date": "2026.12.17",
+          "close": 23600.0,
+          "foreignEok": 2.47,
+          "instEok": -2.48
+        },
+        {
+          "date": "2026.12.18",
+          "close": 23500.0,
+          "foreignEok": -0.67,
+          "instEok": 0.55
+        },
+        {
+          "date": "2026.12.21",
+          "close": 24150.0,
+          "foreignEok": 0.61,
+          "instEok": 2.96
+        },
+        {
+          "date": "2026.12.22",
+          "close": 23100.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "016380",
+      "name": "KG스틸",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.23",
+      "t0Close": 4075.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 4335.0,
+      "pctFromT0": 6.38,
+      "elapsedTradingDays": 21,
+      "ttlDays": 25,
+      "avgVal20dEok": 11.12,
+      "flowCoverage": 0.977,
+      "resetCount": 0,
+      "status": "SIGNAL",
+      "signalGrade": "SUB_ONLY",
+      "firstSignalDate": "2026-12-22",
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 3,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -17.078,
+        "fRate": 20.0,
+        "iRate": 40.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "pass",
+          "val": 10.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 0.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "fail",
+          "val": 5.767,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        4080.0,
+        4110.0,
+        4300.0,
+        4250.0,
+        4230.0,
+        4160.0,
+        4220.0,
+        4110.0,
+        4265.0,
+        4425.0,
+        4460.0,
+        4460.0,
+        4405.0,
+        4370.0,
+        4320.0,
+        4260.0,
+        4245.0,
+        4275.0,
+        4310.0,
+        4335.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 4460.0,
+          "foreignEok": 0.16,
+          "instEok": 1.04
+        },
+        {
+          "date": "2026.12.10",
+          "close": 4460.0,
+          "foreignEok": -5.18,
+          "instEok": 3.04
+        },
+        {
+          "date": "2026.12.11",
+          "close": 4405.0,
+          "foreignEok": -5.09,
+          "instEok": 3.97
+        },
+        {
+          "date": "2026.12.14",
+          "close": 4370.0,
+          "foreignEok": -1.17,
+          "instEok": -1.15
+        },
+        {
+          "date": "2026.12.15",
+          "close": 4320.0,
+          "foreignEok": -1.77,
+          "instEok": -0.19
+        },
+        {
+          "date": "2026.12.16",
+          "close": 4260.0,
+          "foreignEok": -0.81,
+          "instEok": -0.11
+        },
+        {
+          "date": "2026.12.17",
+          "close": 4245.0,
+          "foreignEok": -3.45,
+          "instEok": 0.29
+        },
+        {
+          "date": "2026.12.18",
+          "close": 4275.0,
+          "foreignEok": 0.55,
+          "instEok": -0.09
+        },
+        {
+          "date": "2026.12.21",
+          "close": 4310.0,
+          "foreignEok": -0.82,
+          "instEok": -0.12
+        },
+        {
+          "date": "2026.12.22",
+          "close": 4335.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -1952,8 +3192,8 @@
       "t0Date": "2026.11.25",
       "t0Close": 8390.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 9200.0,
-      "pctFromT0": 9.65,
+      "lastPrice": 9220.0,
+      "pctFromT0": 9.89,
       "elapsedTradingDays": 19,
       "ttlDays": 25,
       "avgVal20dEok": 6.75,
@@ -2033,7 +3273,7 @@
         9280.0,
         9240.0,
         9330.0,
-        9200.0
+        9220.0
       ],
       "recentDailyFlows": [
         {
@@ -2092,7 +3332,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 9200.0,
+          "close": 9220.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -2107,8 +3347,8 @@
       "t0Date": "2026.11.25",
       "t0Close": 12680.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 14900.0,
-      "pctFromT0": 17.51,
+      "lastPrice": 14960.0,
+      "pctFromT0": 17.98,
       "elapsedTradingDays": 19,
       "ttlDays": 25,
       "avgVal20dEok": 6.74,
@@ -2188,7 +3428,7 @@
         14440.0,
         14700.0,
         14980.0,
-        14900.0
+        14960.0
       ],
       "recentDailyFlows": [
         {
@@ -2247,7 +3487,162 @@
         },
         {
           "date": "2026.12.22",
-          "close": 14900.0,
+          "close": 14960.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "228760",
+      "name": "지노믹트리",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 7900.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 8490.0,
+      "pctFromT0": 7.47,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 5.0,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "SIGNAL",
+      "signalGrade": "SUB_ONLY",
+      "firstSignalDate": "2026-12-22",
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 3,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -7.726,
+        "fRate": 20.0,
+        "iRate": 50.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "pass",
+          "val": 30.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        7900.0,
+        8100.0,
+        8780.0,
+        9090.0,
+        8930.0,
+        8740.0,
+        8980.0,
+        8320.0,
+        8090.0,
+        8310.0,
+        8280.0,
+        8340.0,
+        8440.0,
+        9030.0,
+        9050.0,
+        8640.0,
+        8450.0,
+        8580.0,
+        8960.0,
+        8490.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 8280.0,
+          "foreignEok": -0.1,
+          "instEok": -0.16
+        },
+        {
+          "date": "2026.12.10",
+          "close": 8340.0,
+          "foreignEok": -0.08,
+          "instEok": -0.22
+        },
+        {
+          "date": "2026.12.11",
+          "close": 8440.0,
+          "foreignEok": -0.78,
+          "instEok": -0.18
+        },
+        {
+          "date": "2026.12.14",
+          "close": 9030.0,
+          "foreignEok": 0.61,
+          "instEok": -0.11
+        },
+        {
+          "date": "2026.12.15",
+          "close": 9050.0,
+          "foreignEok": 0.26,
+          "instEok": 0.31
+        },
+        {
+          "date": "2026.12.16",
+          "close": 8640.0,
+          "foreignEok": -0.84,
+          "instEok": 0.37
+        },
+        {
+          "date": "2026.12.17",
+          "close": 8450.0,
+          "foreignEok": -0.23,
+          "instEok": -0.25
+        },
+        {
+          "date": "2026.12.18",
+          "close": 8580.0,
+          "foreignEok": 1.18,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.21",
+          "close": 8960.0,
+          "foreignEok": 1.1,
+          "instEok": -0.1
+        },
+        {
+          "date": "2026.12.22",
+          "close": 8490.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -2262,11 +3657,11 @@
       "t0Date": "2026.12.18",
       "t0Close": 8950.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 9080.0,
-      "pctFromT0": 1.45,
+      "lastPrice": 9060.0,
+      "pctFromT0": 1.23,
       "elapsedTradingDays": 2,
       "ttlDays": 25,
-      "avgVal20dEok": 100.01,
+      "avgVal20dEok": 100.05,
       "flowCoverage": 0.971,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -2343,7 +3738,7 @@
         9100.0,
         8950.0,
         9140.0,
-        9080.0
+        9060.0
       ],
       "recentDailyFlows": [
         {
@@ -2402,7 +3797,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 9080.0,
+          "close": 9060.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -2417,11 +3812,11 @@
       "t0Date": "2026.12.18",
       "t0Close": 46300.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 47500.0,
-      "pctFromT0": 2.59,
+      "lastPrice": 47250.0,
+      "pctFromT0": 2.05,
       "elapsedTradingDays": 2,
       "ttlDays": 25,
-      "avgVal20dEok": 83.63,
+      "avgVal20dEok": 83.65,
       "flowCoverage": 0.971,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -2498,7 +3893,7 @@
         46850.0,
         46300.0,
         47850.0,
-        47500.0
+        47250.0
       ],
       "recentDailyFlows": [
         {
@@ -2557,7 +3952,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 47500.0,
+          "close": 47250.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -2572,11 +3967,11 @@
       "t0Date": "2026.12.16",
       "t0Close": 13180.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 13390.0,
-      "pctFromT0": 1.59,
+      "lastPrice": 13360.0,
+      "pctFromT0": 1.37,
       "elapsedTradingDays": 4,
       "ttlDays": 25,
-      "avgVal20dEok": 73.73,
+      "avgVal20dEok": 73.74,
       "flowCoverage": 0.971,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -2653,7 +4048,7 @@
         13280.0,
         13310.0,
         13340.0,
-        13390.0
+        13360.0
       ],
       "recentDailyFlows": [
         {
@@ -2712,7 +4107,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 13390.0,
+          "close": 13360.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -2727,11 +4122,11 @@
       "t0Date": "2026.12.18",
       "t0Close": 4330.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 4550.0,
-      "pctFromT0": 5.08,
+      "lastPrice": 4350.0,
+      "pctFromT0": 0.46,
       "elapsedTradingDays": 2,
       "ttlDays": 25,
-      "avgVal20dEok": 18.54,
+      "avgVal20dEok": 18.7,
       "flowCoverage": 0.971,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -2808,7 +4203,7 @@
         5390.0,
         4330.0,
         4785.0,
-        4550.0
+        4350.0
       ],
       "recentDailyFlows": [
         {
@@ -2867,7 +4262,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 4550.0,
+          "close": 4350.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -2882,11 +4277,11 @@
       "t0Date": "2026.12.17",
       "t0Close": 11300.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 12560.0,
-      "pctFromT0": 11.15,
+      "lastPrice": 12670.0,
+      "pctFromT0": 12.12,
       "elapsedTradingDays": 3,
       "ttlDays": 25,
-      "avgVal20dEok": 14.07,
+      "avgVal20dEok": 14.08,
       "flowCoverage": 0.971,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -2963,7 +4358,7 @@
         11300.0,
         11300.0,
         12930.0,
-        12560.0
+        12670.0
       ],
       "recentDailyFlows": [
         {
@@ -3022,7 +4417,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 12560.0,
+          "close": 12670.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -3037,11 +4432,11 @@
       "t0Date": "2026.12.17",
       "t0Close": 4355.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 4435.0,
-      "pctFromT0": 1.84,
+      "lastPrice": 4445.0,
+      "pctFromT0": 2.07,
       "elapsedTradingDays": 3,
       "ttlDays": 25,
-      "avgVal20dEok": 7.57,
+      "avgVal20dEok": 7.58,
       "flowCoverage": 0.971,
       "resetCount": 0,
       "status": "SIGNAL",
@@ -3118,7 +4513,7 @@
         4355.0,
         4470.0,
         4480.0,
-        4435.0
+        4445.0
       ],
       "recentDailyFlows": [
         {
@@ -3177,7 +4572,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 4435.0,
+          "close": 4445.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -3185,6 +4580,1711 @@
     }
   ],
   "watchlist": [
+    {
+      "code": "015760",
+      "name": "한국전력",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.17",
+      "t0Close": 24850.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 26300.0,
+      "pctFromT0": 5.84,
+      "elapsedTradingDays": 25,
+      "ttlDays": 25,
+      "avgVal20dEok": 459.87,
+      "flowCoverage": 0.978,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 1,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -4.662,
+        "fRate": 10.0,
+        "iRate": 70.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "fail",
+          "val": 12.274,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        24950.0,
+        25500.0,
+        26150.0,
+        26650.0,
+        26800.0,
+        26150.0,
+        26800.0,
+        25650.0,
+        25950.0,
+        26700.0,
+        26750.0,
+        27200.0,
+        27050.0,
+        28050.0,
+        27900.0,
+        27550.0,
+        27550.0,
+        26350.0,
+        27150.0,
+        26300.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 26750.0,
+          "foreignEok": -45.1,
+          "instEok": 59.0
+        },
+        {
+          "date": "2026.12.10",
+          "close": 27200.0,
+          "foreignEok": 198.68,
+          "instEok": -165.14
+        },
+        {
+          "date": "2026.12.11",
+          "close": 27050.0,
+          "foreignEok": -90.04,
+          "instEok": 102.86
+        },
+        {
+          "date": "2026.12.14",
+          "close": 28050.0,
+          "foreignEok": -54.27,
+          "instEok": 219.28
+        },
+        {
+          "date": "2026.12.15",
+          "close": 27900.0,
+          "foreignEok": -125.27,
+          "instEok": 116.33
+        },
+        {
+          "date": "2026.12.16",
+          "close": 27550.0,
+          "foreignEok": -144.22,
+          "instEok": 127.89
+        },
+        {
+          "date": "2026.12.17",
+          "close": 27550.0,
+          "foreignEok": -20.74,
+          "instEok": 71.21
+        },
+        {
+          "date": "2026.12.18",
+          "close": 26350.0,
+          "foreignEok": -188.55,
+          "instEok": -48.84
+        },
+        {
+          "date": "2026.12.21",
+          "close": 27150.0,
+          "foreignEok": -23.2,
+          "instEok": 143.34
+        },
+        {
+          "date": "2026.12.22",
+          "close": 26300.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "194480",
+      "name": "데브시스터즈",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.17",
+      "t0Close": 9790.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 9800.0,
+      "pctFromT0": 0.1,
+      "elapsedTradingDays": 25,
+      "ttlDays": 25,
+      "avgVal20dEok": 10.11,
+      "flowCoverage": 0.978,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 1,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": 1.758,
+        "fRate": 40.0,
+        "iRate": 60.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 50.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "fail",
+          "val": 5.516,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        10710.0,
+        11200.0,
+        11890.0,
+        11920.0,
+        11530.0,
+        11550.0,
+        11880.0,
+        11500.0,
+        11510.0,
+        11810.0,
+        11800.0,
+        10580.0,
+        10330.0,
+        10400.0,
+        10330.0,
+        10250.0,
+        9880.0,
+        9800.0,
+        9930.0,
+        9800.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 11800.0,
+          "foreignEok": 0.73,
+          "instEok": -0.62
+        },
+        {
+          "date": "2026.12.10",
+          "close": 10580.0,
+          "foreignEok": 33.17,
+          "instEok": -50.96
+        },
+        {
+          "date": "2026.12.11",
+          "close": 10330.0,
+          "foreignEok": 0.12,
+          "instEok": -1.09
+        },
+        {
+          "date": "2026.12.14",
+          "close": 10400.0,
+          "foreignEok": 1.36,
+          "instEok": -1.21
+        },
+        {
+          "date": "2026.12.15",
+          "close": 10330.0,
+          "foreignEok": -0.31,
+          "instEok": -0.7
+        },
+        {
+          "date": "2026.12.16",
+          "close": 10250.0,
+          "foreignEok": -2.88,
+          "instEok": -0.37
+        },
+        {
+          "date": "2026.12.17",
+          "close": 9880.0,
+          "foreignEok": -1.39,
+          "instEok": 0.09
+        },
+        {
+          "date": "2026.12.18",
+          "close": 9800.0,
+          "foreignEok": -0.76,
+          "instEok": -0.08
+        },
+        {
+          "date": "2026.12.21",
+          "close": 9930.0,
+          "foreignEok": -0.13,
+          "instEok": 0.16
+        },
+        {
+          "date": "2026.12.22",
+          "close": 9800.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "225570",
+      "name": "넥슨게임즈",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.17",
+      "t0Close": 6710.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 7320.0,
+      "pctFromT0": 9.09,
+      "elapsedTradingDays": 25,
+      "ttlDays": 25,
+      "avgVal20dEok": 10.07,
+      "flowCoverage": 0.978,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 2,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -15.16,
+        "fRate": 50.0,
+        "iRate": 20.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 40.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 0.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "fail",
+          "val": 13.711,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        7100.0,
+        7080.0,
+        7320.0,
+        7480.0,
+        7290.0,
+        7350.0,
+        7590.0,
+        7300.0,
+        7320.0,
+        7510.0,
+        7560.0,
+        7600.0,
+        7480.0,
+        7700.0,
+        7630.0,
+        7300.0,
+        7290.0,
+        7250.0,
+        7410.0,
+        7320.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 7560.0,
+          "foreignEok": 2.53,
+          "instEok": -0.03
+        },
+        {
+          "date": "2026.12.10",
+          "close": 7600.0,
+          "foreignEok": 5.52,
+          "instEok": -7.09
+        },
+        {
+          "date": "2026.12.11",
+          "close": 7480.0,
+          "foreignEok": 5.09,
+          "instEok": -3.12
+        },
+        {
+          "date": "2026.12.14",
+          "close": 7700.0,
+          "foreignEok": 3.17,
+          "instEok": -0.13
+        },
+        {
+          "date": "2026.12.15",
+          "close": 7630.0,
+          "foreignEok": -1.74,
+          "instEok": 0.99
+        },
+        {
+          "date": "2026.12.16",
+          "close": 7300.0,
+          "foreignEok": -3.44,
+          "instEok": -0.75
+        },
+        {
+          "date": "2026.12.17",
+          "close": 7290.0,
+          "foreignEok": -0.79,
+          "instEok": 0.36
+        },
+        {
+          "date": "2026.12.18",
+          "close": 7250.0,
+          "foreignEok": -0.43,
+          "instEok": 0.83
+        },
+        {
+          "date": "2026.12.21",
+          "close": 7410.0,
+          "foreignEok": 0.94,
+          "instEok": 0.4
+        },
+        {
+          "date": "2026.12.22",
+          "close": 7320.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "060280",
+      "name": "큐렉소",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.20",
+      "t0Close": 6130.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 6670.0,
+      "pctFromT0": 8.81,
+      "elapsedTradingDays": 22,
+      "ttlDays": 25,
+      "avgVal20dEok": 28.87,
+      "flowCoverage": 0.977,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 0,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": 4.848,
+        "fRate": 40.0,
+        "iRate": 60.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "fail",
+          "val": 80.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "fail",
+          "val": 8.157,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        6660.0,
+        6780.0,
+        7460.0,
+        7620.0,
+        7580.0,
+        7400.0,
+        7720.0,
+        7120.0,
+        7090.0,
+        7280.0,
+        7310.0,
+        7200.0,
+        7070.0,
+        7000.0,
+        7060.0,
+        6800.0,
+        6710.0,
+        6630.0,
+        6930.0,
+        6670.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 7310.0,
+          "foreignEok": 0.2,
+          "instEok": -0.05
+        },
+        {
+          "date": "2026.12.10",
+          "close": 7200.0,
+          "foreignEok": 104.81,
+          "instEok": -134.79
+        },
+        {
+          "date": "2026.12.11",
+          "close": 7070.0,
+          "foreignEok": -6.41,
+          "instEok": 3.45
+        },
+        {
+          "date": "2026.12.14",
+          "close": 7000.0,
+          "foreignEok": -3.9,
+          "instEok": 0.12
+        },
+        {
+          "date": "2026.12.15",
+          "close": 7060.0,
+          "foreignEok": 3.58,
+          "instEok": -3.64
+        },
+        {
+          "date": "2026.12.16",
+          "close": 6800.0,
+          "foreignEok": -10.86,
+          "instEok": -0.75
+        },
+        {
+          "date": "2026.12.17",
+          "close": 6710.0,
+          "foreignEok": -0.6,
+          "instEok": -1.24
+        },
+        {
+          "date": "2026.12.18",
+          "close": 6630.0,
+          "foreignEok": -2.61,
+          "instEok": 0.03
+        },
+        {
+          "date": "2026.12.21",
+          "close": 6930.0,
+          "foreignEok": 2.24,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.22",
+          "close": 6670.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "047050",
+      "name": "포스코인터내셔널",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.23",
+      "t0Close": 45500.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 49250.0,
+      "pctFromT0": 8.24,
+      "elapsedTradingDays": 21,
+      "ttlDays": 25,
+      "avgVal20dEok": 284.3,
+      "flowCoverage": 0.977,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 1,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": 0.579,
+        "fRate": 70.0,
+        "iRate": 30.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 70.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "fail",
+          "val": 8.791,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        45650.0,
+        46600.0,
+        47850.0,
+        48100.0,
+        48400.0,
+        49200.0,
+        50700.0,
+        51200.0,
+        53600.0,
+        55900.0,
+        55700.0,
+        55000.0,
+        54500.0,
+        54900.0,
+        53300.0,
+        48500.0,
+        49850.0,
+        50200.0,
+        49500.0,
+        49250.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 55700.0,
+          "foreignEok": 16.14,
+          "instEok": 4.69
+        },
+        {
+          "date": "2026.12.10",
+          "close": 55000.0,
+          "foreignEok": -450.09,
+          "instEok": 510.69
+        },
+        {
+          "date": "2026.12.11",
+          "close": 54500.0,
+          "foreignEok": -59.25,
+          "instEok": 84.45
+        },
+        {
+          "date": "2026.12.14",
+          "close": 54900.0,
+          "foreignEok": -57.64,
+          "instEok": 69.52
+        },
+        {
+          "date": "2026.12.15",
+          "close": 53300.0,
+          "foreignEok": -122.4,
+          "instEok": 160.08
+        },
+        {
+          "date": "2026.12.16",
+          "close": 48500.0,
+          "foreignEok": -168.8,
+          "instEok": -131.09
+        },
+        {
+          "date": "2026.12.17",
+          "close": 49850.0,
+          "foreignEok": 60.51,
+          "instEok": -2.88
+        },
+        {
+          "date": "2026.12.18",
+          "close": 50200.0,
+          "foreignEok": 30.94,
+          "instEok": 2.54
+        },
+        {
+          "date": "2026.12.21",
+          "close": 49500.0,
+          "foreignEok": -7.16,
+          "instEok": -30.39
+        },
+        {
+          "date": "2026.12.22",
+          "close": 49250.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "025980",
+      "name": "아난티",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.23",
+      "t0Close": 3050.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 3280.0,
+      "pctFromT0": 7.54,
+      "elapsedTradingDays": 21,
+      "ttlDays": 25,
+      "avgVal20dEok": 52.18,
+      "flowCoverage": 0.977,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 0,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -4.262,
+        "fRate": 30.0,
+        "iRate": 60.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 40.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "fail",
+          "val": 11.148,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        3230.0,
+        3160.0,
+        3420.0,
+        3915.0,
+        3860.0,
+        3600.0,
+        3670.0,
+        3465.0,
+        3525.0,
+        3675.0,
+        3600.0,
+        3615.0,
+        3545.0,
+        3510.0,
+        3350.0,
+        3395.0,
+        3430.0,
+        3495.0,
+        3390.0,
+        3280.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 3600.0,
+          "foreignEok": -0.34,
+          "instEok": -0.17
+        },
+        {
+          "date": "2026.12.10",
+          "close": 3615.0,
+          "foreignEok": 11.16,
+          "instEok": -10.95
+        },
+        {
+          "date": "2026.12.11",
+          "close": 3545.0,
+          "foreignEok": 1.6,
+          "instEok": -1.21
+        },
+        {
+          "date": "2026.12.14",
+          "close": 3510.0,
+          "foreignEok": 3.64,
+          "instEok": 0.24
+        },
+        {
+          "date": "2026.12.15",
+          "close": 3350.0,
+          "foreignEok": -5.8,
+          "instEok": 0.08
+        },
+        {
+          "date": "2026.12.16",
+          "close": 3395.0,
+          "foreignEok": -14.17,
+          "instEok": -0.23
+        },
+        {
+          "date": "2026.12.17",
+          "close": 3430.0,
+          "foreignEok": 1.17,
+          "instEok": -0.22
+        },
+        {
+          "date": "2026.12.18",
+          "close": 3495.0,
+          "foreignEok": 4.16,
+          "instEok": 0.88
+        },
+        {
+          "date": "2026.12.21",
+          "close": 3390.0,
+          "foreignEok": -1.55,
+          "instEok": 1.93
+        },
+        {
+          "date": "2026.12.22",
+          "close": 3280.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "009970",
+      "name": "영원무역홀딩스",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.23",
+      "t0Close": 152500.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 173800.0,
+      "pctFromT0": 13.97,
+      "elapsedTradingDays": 21,
+      "ttlDays": 25,
+      "avgVal20dEok": 25.96,
+      "flowCoverage": 0.977,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 1,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": 1.629,
+        "fRate": 10.0,
+        "iRate": 90.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 40.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "fail",
+          "val": 9.377,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        160600.0,
+        160100.0,
+        160800.0,
+        166200.0,
+        168000.0,
+        166700.0,
+        159700.0,
+        158900.0,
+        164700.0,
+        177600.0,
+        178000.0,
+        177300.0,
+        170500.0,
+        171600.0,
+        167400.0,
+        159900.0,
+        159800.0,
+        164100.0,
+        166800.0,
+        173800.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 178000.0,
+          "foreignEok": 8.78,
+          "instEok": -4.17
+        },
+        {
+          "date": "2026.12.10",
+          "close": 177300.0,
+          "foreignEok": -12.78,
+          "instEok": 12.52
+        },
+        {
+          "date": "2026.12.11",
+          "close": 170500.0,
+          "foreignEok": 2.99,
+          "instEok": -4.5
+        },
+        {
+          "date": "2026.12.14",
+          "close": 171600.0,
+          "foreignEok": 3.43,
+          "instEok": -3.08
+        },
+        {
+          "date": "2026.12.15",
+          "close": 167400.0,
+          "foreignEok": 3.14,
+          "instEok": -5.14
+        },
+        {
+          "date": "2026.12.16",
+          "close": 159900.0,
+          "foreignEok": -3.96,
+          "instEok": 0.86
+        },
+        {
+          "date": "2026.12.17",
+          "close": 159800.0,
+          "foreignEok": 2.39,
+          "instEok": -3.13
+        },
+        {
+          "date": "2026.12.18",
+          "close": 164100.0,
+          "foreignEok": 0.45,
+          "instEok": 0.84
+        },
+        {
+          "date": "2026.12.21",
+          "close": 166800.0,
+          "foreignEok": -1.31,
+          "instEok": 2.15
+        },
+        {
+          "date": "2026.12.22",
+          "close": 173800.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "095660",
+      "name": "네오위즈",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.23",
+      "t0Close": 15360.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 16190.0,
+      "pctFromT0": 5.4,
+      "elapsedTradingDays": 21,
+      "ttlDays": 25,
+      "avgVal20dEok": 8.98,
+      "flowCoverage": 0.977,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 2,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -13.748,
+        "fRate": 20.0,
+        "iRate": 60.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "pass",
+          "val": 30.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "fail",
+          "val": 5.339,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        15900.0,
+        15910.0,
+        16510.0,
+        16140.0,
+        15770.0,
+        16090.0,
+        16310.0,
+        15600.0,
+        15570.0,
+        15830.0,
+        16240.0,
+        16200.0,
+        16000.0,
+        16130.0,
+        16020.0,
+        15530.0,
+        15430.0,
+        15770.0,
+        16180.0,
+        16190.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 16240.0,
+          "foreignEok": 0.77,
+          "instEok": 0.07
+        },
+        {
+          "date": "2026.12.10",
+          "close": 16200.0,
+          "foreignEok": 4.65,
+          "instEok": -7.21
+        },
+        {
+          "date": "2026.12.11",
+          "close": 16000.0,
+          "foreignEok": 3.45,
+          "instEok": -3.98
+        },
+        {
+          "date": "2026.12.14",
+          "close": 16130.0,
+          "foreignEok": 1.77,
+          "instEok": 0.61
+        },
+        {
+          "date": "2026.12.15",
+          "close": 16020.0,
+          "foreignEok": -2.16,
+          "instEok": 1.21
+        },
+        {
+          "date": "2026.12.16",
+          "close": 15530.0,
+          "foreignEok": -1.82,
+          "instEok": 0.14
+        },
+        {
+          "date": "2026.12.17",
+          "close": 15430.0,
+          "foreignEok": -3.55,
+          "instEok": -0.64
+        },
+        {
+          "date": "2026.12.18",
+          "close": 15770.0,
+          "foreignEok": -0.79,
+          "instEok": 1.61
+        },
+        {
+          "date": "2026.12.21",
+          "close": 16180.0,
+          "foreignEok": 0.64,
+          "instEok": 0.93
+        },
+        {
+          "date": "2026.12.22",
+          "close": 16190.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "004770",
+      "name": "써니전자",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.23",
+      "t0Close": 1264.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 1575.0,
+      "pctFromT0": 24.6,
+      "elapsedTradingDays": 21,
+      "ttlDays": 25,
+      "avgVal20dEok": 7.04,
+      "flowCoverage": 0.977,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 2,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 2,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -12.838,
+        "fRate": 40.0,
+        "iRate": 0.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 40.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pass",
+          "val": 28.877,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        1264.0,
+        1268.0,
+        1330.0,
+        1386.0,
+        1383.0,
+        1381.0,
+        1417.0,
+        1420.0,
+        1421.0,
+        1430.0,
+        1423.0,
+        1420.0,
+        1445.0,
+        1440.0,
+        1440.0,
+        1433.0,
+        1412.0,
+        1413.0,
+        1629.0,
+        1575.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 1423.0,
+          "foreignEok": -0.32,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.10",
+          "close": 1420.0,
+          "foreignEok": -0.22,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.11",
+          "close": 1445.0,
+          "foreignEok": -1.06,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.14",
+          "close": 1440.0,
+          "foreignEok": 0.57,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.15",
+          "close": 1440.0,
+          "foreignEok": -0.34,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.16",
+          "close": 1433.0,
+          "foreignEok": -0.09,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.17",
+          "close": 1412.0,
+          "foreignEok": -0.85,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.18",
+          "close": 1413.0,
+          "foreignEok": -0.01,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.21",
+          "close": 1629.0,
+          "foreignEok": -1.17,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.22",
+          "close": 1575.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "263750",
+      "name": "펄어비스",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.24",
+      "t0Close": 26850.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 28800.0,
+      "pctFromT0": 7.26,
+      "elapsedTradingDays": 20,
+      "ttlDays": 25,
+      "avgVal20dEok": 114.63,
+      "flowCoverage": 0.977,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 0,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": 0.222,
+        "fRate": 60.0,
+        "iRate": 60.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 70.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "fail",
+          "val": 100.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "fail",
+          "val": 7.263,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        27900.0,
+        28000.0,
+        30300.0,
+        31300.0,
+        30700.0,
+        31900.0,
+        32800.0,
+        31400.0,
+        31650.0,
+        32100.0,
+        33450.0,
+        34900.0,
+        34150.0,
+        35000.0,
+        34550.0,
+        33050.0,
+        28500.0,
+        28800.0,
+        28950.0,
+        28800.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 33450.0,
+          "foreignEok": -15.12,
+          "instEok": 39.52
+        },
+        {
+          "date": "2026.12.10",
+          "close": 34900.0,
+          "foreignEok": 34.91,
+          "instEok": -35.48
+        },
+        {
+          "date": "2026.12.11",
+          "close": 34150.0,
+          "foreignEok": 1.97,
+          "instEok": -23.68
+        },
+        {
+          "date": "2026.12.14",
+          "close": 35000.0,
+          "foreignEok": 0.5,
+          "instEok": 4.36
+        },
+        {
+          "date": "2026.12.15",
+          "close": 34550.0,
+          "foreignEok": -4.91,
+          "instEok": -6.63
+        },
+        {
+          "date": "2026.12.16",
+          "close": 33050.0,
+          "foreignEok": -28.86,
+          "instEok": -7.45
+        },
+        {
+          "date": "2026.12.17",
+          "close": 28500.0,
+          "foreignEok": -109.65,
+          "instEok": -98.67
+        },
+        {
+          "date": "2026.12.18",
+          "close": 28800.0,
+          "foreignEok": 42.51,
+          "instEok": 19.55
+        },
+        {
+          "date": "2026.12.21",
+          "close": 28950.0,
+          "foreignEok": -7.22,
+          "instEok": 2.42
+        },
+        {
+          "date": "2026.12.22",
+          "close": 28800.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "029780",
+      "name": "삼성카드",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.24",
+      "t0Close": 40100.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 43750.0,
+      "pctFromT0": 9.1,
+      "elapsedTradingDays": 20,
+      "ttlDays": 25,
+      "avgVal20dEok": 54.04,
+      "flowCoverage": 0.977,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 0,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -6.183,
+        "fRate": 20.0,
+        "iRate": 60.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 40.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "fail",
+          "val": 9.102,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        40500.0,
+        41100.0,
+        41850.0,
+        43500.0,
+        43800.0,
+        43100.0,
+        43150.0,
+        42250.0,
+        43200.0,
+        43500.0,
+        43850.0,
+        43200.0,
+        42000.0,
+        41900.0,
+        41050.0,
+        40900.0,
+        41500.0,
+        42500.0,
+        43550.0,
+        43750.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 43850.0,
+          "foreignEok": -2.53,
+          "instEok": 5.84
+        },
+        {
+          "date": "2026.12.10",
+          "close": 43200.0,
+          "foreignEok": 15.08,
+          "instEok": -20.97
+        },
+        {
+          "date": "2026.12.11",
+          "close": 42000.0,
+          "foreignEok": 36.93,
+          "instEok": -49.83
+        },
+        {
+          "date": "2026.12.14",
+          "close": 41900.0,
+          "foreignEok": 53.17,
+          "instEok": -62.38
+        },
+        {
+          "date": "2026.12.15",
+          "close": 41050.0,
+          "foreignEok": 89.77,
+          "instEok": -124.58
+        },
+        {
+          "date": "2026.12.16",
+          "close": 40900.0,
+          "foreignEok": 4.13,
+          "instEok": -4.33
+        },
+        {
+          "date": "2026.12.17",
+          "close": 41500.0,
+          "foreignEok": -1.27,
+          "instEok": 7.99
+        },
+        {
+          "date": "2026.12.18",
+          "close": 42500.0,
+          "foreignEok": 1.61,
+          "instEok": 10.13
+        },
+        {
+          "date": "2026.12.21",
+          "close": 43550.0,
+          "foreignEok": -0.33,
+          "instEok": 12.0
+        },
+        {
+          "date": "2026.12.22",
+          "close": 43750.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
     {
       "code": "089850",
       "name": "유비벨록스",
@@ -3194,11 +6294,11 @@
       "t0Date": "2026.11.24",
       "t0Close": 3660.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 3930.0,
-      "pctFromT0": 7.38,
+      "lastPrice": 3900.0,
+      "pctFromT0": 6.56,
       "elapsedTradingDays": 20,
       "ttlDays": 25,
-      "avgVal20dEok": 42.13,
+      "avgVal20dEok": 42.16,
       "flowCoverage": 0.977,
       "resetCount": 0,
       "status": "WATCHING",
@@ -3250,7 +6350,7 @@
         {
           "feature": "post20_ret_pct",
           "status": "fail",
-          "val": 7.377,
+          "val": 6.557,
           "threshold": 16.056,
           "direction": "higher"
         }
@@ -3275,7 +6375,7 @@
         4040.0,
         4040.0,
         4110.0,
-        3930.0
+        3900.0
       ],
       "recentDailyFlows": [
         {
@@ -3334,7 +6434,1557 @@
         },
         {
           "date": "2026.12.22",
-          "close": 3930.0,
+          "close": 3900.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "006730",
+      "name": "서부T&D",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.24",
+      "t0Close": 8990.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 9560.0,
+      "pctFromT0": 6.34,
+      "elapsedTradingDays": 20,
+      "ttlDays": 25,
+      "avgVal20dEok": 31.21,
+      "flowCoverage": 0.977,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 2,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -9.343,
+        "fRate": 40.0,
+        "iRate": 50.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "pass",
+          "val": 10.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 20.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "fail",
+          "val": 6.34,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        9160.0,
+        9380.0,
+        9700.0,
+        9790.0,
+        9370.0,
+        9140.0,
+        9340.0,
+        9000.0,
+        9450.0,
+        9760.0,
+        9580.0,
+        9290.0,
+        8990.0,
+        9530.0,
+        9120.0,
+        9100.0,
+        9230.0,
+        9420.0,
+        9640.0,
+        9560.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 9580.0,
+          "foreignEok": -1.96,
+          "instEok": 1.95
+        },
+        {
+          "date": "2026.12.10",
+          "close": 9290.0,
+          "foreignEok": 10.19,
+          "instEok": -21.68
+        },
+        {
+          "date": "2026.12.11",
+          "close": 8990.0,
+          "foreignEok": 0.02,
+          "instEok": -3.39
+        },
+        {
+          "date": "2026.12.14",
+          "close": 9530.0,
+          "foreignEok": 10.24,
+          "instEok": 4.07
+        },
+        {
+          "date": "2026.12.15",
+          "close": 9120.0,
+          "foreignEok": -9.26,
+          "instEok": -1.68
+        },
+        {
+          "date": "2026.12.16",
+          "close": 9100.0,
+          "foreignEok": -2.78,
+          "instEok": 2.79
+        },
+        {
+          "date": "2026.12.17",
+          "close": 9230.0,
+          "foreignEok": -0.59,
+          "instEok": 1.92
+        },
+        {
+          "date": "2026.12.18",
+          "close": 9420.0,
+          "foreignEok": -1.81,
+          "instEok": 5.82
+        },
+        {
+          "date": "2026.12.21",
+          "close": 9640.0,
+          "foreignEok": -5.4,
+          "instEok": 6.39
+        },
+        {
+          "date": "2026.12.22",
+          "close": 9560.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "005250",
+      "name": "녹십자홀딩스",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.24",
+      "t0Close": 8600.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 10190.0,
+      "pctFromT0": 18.49,
+      "elapsedTradingDays": 20,
+      "ttlDays": 25,
+      "avgVal20dEok": 8.11,
+      "flowCoverage": 0.977,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 1,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 3,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -4.139,
+        "fRate": 40.0,
+        "iRate": 60.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 50.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pass",
+          "val": 18.488,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        8840.0,
+        8850.0,
+        9140.0,
+        9370.0,
+        9210.0,
+        9150.0,
+        9350.0,
+        9230.0,
+        9570.0,
+        9960.0,
+        10310.0,
+        10350.0,
+        10000.0,
+        10080.0,
+        9860.0,
+        9590.0,
+        9350.0,
+        9430.0,
+        10040.0,
+        10190.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 10310.0,
+          "foreignEok": 6.43,
+          "instEok": -0.6
+        },
+        {
+          "date": "2026.12.10",
+          "close": 10350.0,
+          "foreignEok": 1.47,
+          "instEok": 0.23
+        },
+        {
+          "date": "2026.12.11",
+          "close": 10000.0,
+          "foreignEok": -1.86,
+          "instEok": 0.84
+        },
+        {
+          "date": "2026.12.14",
+          "close": 10080.0,
+          "foreignEok": 1.65,
+          "instEok": -0.97
+        },
+        {
+          "date": "2026.12.15",
+          "close": 9860.0,
+          "foreignEok": -2.21,
+          "instEok": -1.86
+        },
+        {
+          "date": "2026.12.16",
+          "close": 9590.0,
+          "foreignEok": -0.12,
+          "instEok": -1.03
+        },
+        {
+          "date": "2026.12.17",
+          "close": 9350.0,
+          "foreignEok": -1.91,
+          "instEok": -1.41
+        },
+        {
+          "date": "2026.12.18",
+          "close": 9430.0,
+          "foreignEok": 0.92,
+          "instEok": -0.72
+        },
+        {
+          "date": "2026.12.21",
+          "close": 10040.0,
+          "foreignEok": 4.48,
+          "instEok": -1.89
+        },
+        {
+          "date": "2026.12.22",
+          "close": 10190.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "010140",
+      "name": "삼성중공업",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 13850.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 15950.0,
+      "pctFromT0": 15.16,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 562.2,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 0,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": 1.535,
+        "fRate": 70.0,
+        "iRate": 20.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 50.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        13850.0,
+        13980.0,
+        14620.0,
+        15070.0,
+        16370.0,
+        16040.0,
+        16570.0,
+        15440.0,
+        15420.0,
+        15930.0,
+        15770.0,
+        15880.0,
+        15700.0,
+        15570.0,
+        15500.0,
+        15340.0,
+        15420.0,
+        16030.0,
+        16060.0,
+        15950.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 15770.0,
+          "foreignEok": -20.61,
+          "instEok": -5.99
+        },
+        {
+          "date": "2026.12.10",
+          "close": 15880.0,
+          "foreignEok": 164.38,
+          "instEok": -165.84
+        },
+        {
+          "date": "2026.12.11",
+          "close": 15700.0,
+          "foreignEok": -18.39,
+          "instEok": 29.87
+        },
+        {
+          "date": "2026.12.14",
+          "close": 15570.0,
+          "foreignEok": -15.59,
+          "instEok": -29.16
+        },
+        {
+          "date": "2026.12.15",
+          "close": 15500.0,
+          "foreignEok": -43.42,
+          "instEok": 33.12
+        },
+        {
+          "date": "2026.12.16",
+          "close": 15340.0,
+          "foreignEok": 6.28,
+          "instEok": -53.04
+        },
+        {
+          "date": "2026.12.17",
+          "close": 15420.0,
+          "foreignEok": 57.24,
+          "instEok": -48.12
+        },
+        {
+          "date": "2026.12.18",
+          "close": 16030.0,
+          "foreignEok": 64.07,
+          "instEok": 54.23
+        },
+        {
+          "date": "2026.12.21",
+          "close": 16060.0,
+          "foreignEok": 13.67,
+          "instEok": 14.74
+        },
+        {
+          "date": "2026.12.22",
+          "close": 15950.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "000720",
+      "name": "현대건설",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 65000.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 83900.0,
+      "pctFromT0": 29.08,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 291.12,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 1,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": 0.22,
+        "fRate": 60.0,
+        "iRate": 40.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 50.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        65000.0,
+        67400.0,
+        72000.0,
+        75800.0,
+        77300.0,
+        75500.0,
+        83800.0,
+        81200.0,
+        81600.0,
+        82200.0,
+        79100.0,
+        80300.0,
+        78800.0,
+        80100.0,
+        77300.0,
+        75800.0,
+        77200.0,
+        81200.0,
+        84300.0,
+        83900.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 79100.0,
+          "foreignEok": -35.36,
+          "instEok": -36.48
+        },
+        {
+          "date": "2026.12.10",
+          "close": 80300.0,
+          "foreignEok": 25.83,
+          "instEok": -27.81
+        },
+        {
+          "date": "2026.12.11",
+          "close": 78800.0,
+          "foreignEok": -1.15,
+          "instEok": 4.96
+        },
+        {
+          "date": "2026.12.14",
+          "close": 80100.0,
+          "foreignEok": -14.83,
+          "instEok": 28.02
+        },
+        {
+          "date": "2026.12.15",
+          "close": 77300.0,
+          "foreignEok": -32.95,
+          "instEok": 4.84
+        },
+        {
+          "date": "2026.12.16",
+          "close": 75800.0,
+          "foreignEok": -11.96,
+          "instEok": -26.45
+        },
+        {
+          "date": "2026.12.17",
+          "close": 77200.0,
+          "foreignEok": 11.34,
+          "instEok": 1.78
+        },
+        {
+          "date": "2026.12.18",
+          "close": 81200.0,
+          "foreignEok": 13.03,
+          "instEok": 111.08
+        },
+        {
+          "date": "2026.12.21",
+          "close": 84300.0,
+          "foreignEok": -18.36,
+          "instEok": 64.68
+        },
+        {
+          "date": "2026.12.22",
+          "close": 83900.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "000990",
+      "name": "DB하이텍",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 63600.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 74800.0,
+      "pctFromT0": 17.61,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 226.3,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 2,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -12.663,
+        "fRate": 70.0,
+        "iRate": 30.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        63600.0,
+        66600.0,
+        70700.0,
+        75100.0,
+        76600.0,
+        75400.0,
+        81200.0,
+        76000.0,
+        75200.0,
+        77600.0,
+        76600.0,
+        79900.0,
+        76600.0,
+        79600.0,
+        77000.0,
+        79200.0,
+        81200.0,
+        78600.0,
+        78900.0,
+        74800.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 76600.0,
+          "foreignEok": 23.14,
+          "instEok": -28.19
+        },
+        {
+          "date": "2026.12.10",
+          "close": 79900.0,
+          "foreignEok": -75.95,
+          "instEok": 110.54
+        },
+        {
+          "date": "2026.12.11",
+          "close": 76600.0,
+          "foreignEok": 20.76,
+          "instEok": -34.0
+        },
+        {
+          "date": "2026.12.14",
+          "close": 79600.0,
+          "foreignEok": -55.63,
+          "instEok": 31.88
+        },
+        {
+          "date": "2026.12.15",
+          "close": 77000.0,
+          "foreignEok": -49.87,
+          "instEok": -15.2
+        },
+        {
+          "date": "2026.12.16",
+          "close": 79200.0,
+          "foreignEok": -19.07,
+          "instEok": 37.04
+        },
+        {
+          "date": "2026.12.17",
+          "close": 81200.0,
+          "foreignEok": 17.74,
+          "instEok": 19.59
+        },
+        {
+          "date": "2026.12.18",
+          "close": 78600.0,
+          "foreignEok": 21.52,
+          "instEok": -34.23
+        },
+        {
+          "date": "2026.12.21",
+          "close": 78900.0,
+          "foreignEok": 6.97,
+          "instEok": 9.08
+        },
+        {
+          "date": "2026.12.22",
+          "close": 74800.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "267270",
+      "name": "HD건설기계",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 72700.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 86600.0,
+      "pctFromT0": 19.12,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 164.31,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 1,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -5.902,
+        "fRate": 10.0,
+        "iRate": 80.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 50.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        72700.0,
+        74600.0,
+        80200.0,
+        85600.0,
+        87400.0,
+        85100.0,
+        87900.0,
+        82300.0,
+        82900.0,
+        83900.0,
+        82200.0,
+        82900.0,
+        80100.0,
+        84300.0,
+        84500.0,
+        86900.0,
+        88100.0,
+        86700.0,
+        87900.0,
+        86600.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 82200.0,
+          "foreignEok": -10.6,
+          "instEok": -2.52
+        },
+        {
+          "date": "2026.12.10",
+          "close": 82900.0,
+          "foreignEok": 15.14,
+          "instEok": -20.39
+        },
+        {
+          "date": "2026.12.11",
+          "close": 80100.0,
+          "foreignEok": 35.57,
+          "instEok": -51.53
+        },
+        {
+          "date": "2026.12.14",
+          "close": 84300.0,
+          "foreignEok": -17.04,
+          "instEok": 32.55
+        },
+        {
+          "date": "2026.12.15",
+          "close": 84500.0,
+          "foreignEok": -34.12,
+          "instEok": 36.93
+        },
+        {
+          "date": "2026.12.16",
+          "close": 86900.0,
+          "foreignEok": 1.18,
+          "instEok": 7.09
+        },
+        {
+          "date": "2026.12.17",
+          "close": 88100.0,
+          "foreignEok": -42.97,
+          "instEok": 71.41
+        },
+        {
+          "date": "2026.12.18",
+          "close": 86700.0,
+          "foreignEok": -25.98,
+          "instEok": 12.04
+        },
+        {
+          "date": "2026.12.21",
+          "close": 87900.0,
+          "foreignEok": 18.16,
+          "instEok": -17.1
+        },
+        {
+          "date": "2026.12.22",
+          "close": 86600.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "005290",
+      "name": "동진쎄미켐",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 30900.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 33650.0,
+      "pctFromT0": 8.9,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 88.54,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 2,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -2.042,
+        "fRate": 50.0,
+        "iRate": 60.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 40.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        30900.0,
+        31750.0,
+        34650.0,
+        36850.0,
+        36550.0,
+        35750.0,
+        37800.0,
+        35750.0,
+        35800.0,
+        36650.0,
+        35800.0,
+        35900.0,
+        33700.0,
+        33550.0,
+        34200.0,
+        35000.0,
+        35950.0,
+        35300.0,
+        35800.0,
+        33650.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 35800.0,
+          "foreignEok": -5.73,
+          "instEok": -9.86
+        },
+        {
+          "date": "2026.12.10",
+          "close": 35900.0,
+          "foreignEok": 37.14,
+          "instEok": -62.82
+        },
+        {
+          "date": "2026.12.11",
+          "close": 33700.0,
+          "foreignEok": -8.24,
+          "instEok": -46.54
+        },
+        {
+          "date": "2026.12.14",
+          "close": 33550.0,
+          "foreignEok": 13.91,
+          "instEok": -2.14
+        },
+        {
+          "date": "2026.12.15",
+          "close": 34200.0,
+          "foreignEok": 6.09,
+          "instEok": 1.35
+        },
+        {
+          "date": "2026.12.16",
+          "close": 35000.0,
+          "foreignEok": 2.83,
+          "instEok": 1.4
+        },
+        {
+          "date": "2026.12.17",
+          "close": 35950.0,
+          "foreignEok": 3.58,
+          "instEok": -1.95
+        },
+        {
+          "date": "2026.12.18",
+          "close": 35300.0,
+          "foreignEok": 1.71,
+          "instEok": -0.51
+        },
+        {
+          "date": "2026.12.21",
+          "close": 35800.0,
+          "foreignEok": -23.29,
+          "instEok": 7.58
+        },
+        {
+          "date": "2026.12.22",
+          "close": 33650.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "120110",
+      "name": "코오롱인더",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 33550.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 35900.0,
+      "pctFromT0": 7.0,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 35.96,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 2,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -4.258,
+        "fRate": 40.0,
+        "iRate": 60.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 40.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        33550.0,
+        34000.0,
+        35600.0,
+        36400.0,
+        36200.0,
+        35600.0,
+        37200.0,
+        35200.0,
+        35700.0,
+        37250.0,
+        37400.0,
+        38100.0,
+        36300.0,
+        37250.0,
+        36400.0,
+        35800.0,
+        35800.0,
+        35500.0,
+        35950.0,
+        35900.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 37400.0,
+          "foreignEok": -4.68,
+          "instEok": -15.77
+        },
+        {
+          "date": "2026.12.10",
+          "close": 38100.0,
+          "foreignEok": 1.1,
+          "instEok": -8.69
+        },
+        {
+          "date": "2026.12.11",
+          "close": 36300.0,
+          "foreignEok": -4.43,
+          "instEok": -2.74
+        },
+        {
+          "date": "2026.12.14",
+          "close": 37250.0,
+          "foreignEok": 3.79,
+          "instEok": 1.94
+        },
+        {
+          "date": "2026.12.15",
+          "close": 36400.0,
+          "foreignEok": 2.3,
+          "instEok": -11.49
+        },
+        {
+          "date": "2026.12.16",
+          "close": 35800.0,
+          "foreignEok": 6.19,
+          "instEok": -8.78
+        },
+        {
+          "date": "2026.12.17",
+          "close": 35800.0,
+          "foreignEok": -2.09,
+          "instEok": -0.58
+        },
+        {
+          "date": "2026.12.18",
+          "close": 35500.0,
+          "foreignEok": 1.15,
+          "instEok": -5.45
+        },
+        {
+          "date": "2026.12.21",
+          "close": 35950.0,
+          "foreignEok": 0.53,
+          "instEok": -1.02
+        },
+        {
+          "date": "2026.12.22",
+          "close": 35900.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "092790",
+      "name": "넥스틸",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 6690.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 8300.0,
+      "pctFromT0": 24.07,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 31.64,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 1,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -9.943,
+        "fRate": 70.0,
+        "iRate": 20.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "fail",
+          "val": 80.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        6690.0,
+        6910.0,
+        7620.0,
+        7840.0,
+        7910.0,
+        8100.0,
+        8690.0,
+        8260.0,
+        8520.0,
+        8840.0,
+        8590.0,
+        8590.0,
+        8420.0,
+        8700.0,
+        8440.0,
+        8800.0,
+        8870.0,
+        9180.0,
+        8430.0,
+        8300.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 8590.0,
+          "foreignEok": 0.03,
+          "instEok": 0.17
+        },
+        {
+          "date": "2026.12.10",
+          "close": 8590.0,
+          "foreignEok": 0.67,
+          "instEok": -0.02
+        },
+        {
+          "date": "2026.12.11",
+          "close": 8420.0,
+          "foreignEok": -0.06,
+          "instEok": 0.01
+        },
+        {
+          "date": "2026.12.14",
+          "close": 8700.0,
+          "foreignEok": -7.11,
+          "instEok": -0.08
+        },
+        {
+          "date": "2026.12.15",
+          "close": 8440.0,
+          "foreignEok": 1.57,
+          "instEok": -1.25
+        },
+        {
+          "date": "2026.12.16",
+          "close": 8800.0,
+          "foreignEok": -30.14,
+          "instEok": -6.47
+        },
+        {
+          "date": "2026.12.17",
+          "close": 8870.0,
+          "foreignEok": -3.59,
+          "instEok": -2.74
+        },
+        {
+          "date": "2026.12.18",
+          "close": 9180.0,
+          "foreignEok": 1.55,
+          "instEok": -1.37
+        },
+        {
+          "date": "2026.12.21",
+          "close": 8430.0,
+          "foreignEok": -9.15,
+          "instEok": 0.11
+        },
+        {
+          "date": "2026.12.22",
+          "close": 8300.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "213420",
+      "name": "덕산네오룩스",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 17960.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 18590.0,
+      "pctFromT0": 3.51,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 15.96,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 0,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -1.879,
+        "fRate": 60.0,
+        "iRate": 60.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 50.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        17960.0,
+        18290.0,
+        20000.0,
+        21050.0,
+        20700.0,
+        20000.0,
+        20750.0,
+        19470.0,
+        19140.0,
+        19730.0,
+        19420.0,
+        19140.0,
+        18690.0,
+        19070.0,
+        18860.0,
+        18840.0,
+        19120.0,
+        18960.0,
+        19230.0,
+        18590.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 19420.0,
+          "foreignEok": -0.75,
+          "instEok": -1.66
+        },
+        {
+          "date": "2026.12.10",
+          "close": 19140.0,
+          "foreignEok": 14.66,
+          "instEok": -19.16
+        },
+        {
+          "date": "2026.12.11",
+          "close": 18690.0,
+          "foreignEok": 2.23,
+          "instEok": -3.36
+        },
+        {
+          "date": "2026.12.14",
+          "close": 19070.0,
+          "foreignEok": 0.89,
+          "instEok": 0.64
+        },
+        {
+          "date": "2026.12.15",
+          "close": 18860.0,
+          "foreignEok": -2.09,
+          "instEok": -2.05
+        },
+        {
+          "date": "2026.12.16",
+          "close": 18840.0,
+          "foreignEok": 2.31,
+          "instEok": -4.02
+        },
+        {
+          "date": "2026.12.17",
+          "close": 19120.0,
+          "foreignEok": 4.49,
+          "instEok": -5.25
+        },
+        {
+          "date": "2026.12.18",
+          "close": 18960.0,
+          "foreignEok": 0.27,
+          "instEok": -2.75
+        },
+        {
+          "date": "2026.12.21",
+          "close": 19230.0,
+          "foreignEok": 0.29,
+          "instEok": 0.08
+        },
+        {
+          "date": "2026.12.22",
+          "close": 18590.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -3349,11 +7999,11 @@
       "t0Date": "2026.11.25",
       "t0Close": 1035.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 1154.0,
-      "pctFromT0": 11.5,
+      "lastPrice": 1157.0,
+      "pctFromT0": 11.79,
       "elapsedTradingDays": 19,
       "ttlDays": 25,
-      "avgVal20dEok": 14.55,
+      "avgVal20dEok": 14.56,
       "flowCoverage": 0.976,
       "resetCount": 0,
       "status": "WATCHING",
@@ -3430,7 +8080,7 @@
         1167.0,
         1164.0,
         1193.0,
-        1154.0
+        1157.0
       ],
       "recentDailyFlows": [
         {
@@ -3489,7 +8139,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 1154.0,
+          "close": 1157.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -3504,11 +8154,11 @@
       "t0Date": "2026.11.25",
       "t0Close": 4700.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 5530.0,
-      "pctFromT0": 17.66,
+      "lastPrice": 5490.0,
+      "pctFromT0": 16.81,
       "elapsedTradingDays": 19,
       "ttlDays": 25,
-      "avgVal20dEok": 12.27,
+      "avgVal20dEok": 12.28,
       "flowCoverage": 0.976,
       "resetCount": 0,
       "status": "WATCHING",
@@ -3585,7 +8235,7 @@
         5730.0,
         5600.0,
         5730.0,
-        5530.0
+        5490.0
       ],
       "recentDailyFlows": [
         {
@@ -3644,7 +8294,162 @@
         },
         {
           "date": "2026.12.22",
-          "close": 5530.0,
+          "close": 5490.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "005010",
+      "name": "휴스틸",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 2285.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 2910.0,
+      "pctFromT0": 27.35,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 10.73,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 2,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": 6.304,
+        "fRate": 60.0,
+        "iRate": 20.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        2285.0,
+        2350.0,
+        2515.0,
+        2565.0,
+        2635.0,
+        2690.0,
+        2830.0,
+        2740.0,
+        2810.0,
+        3230.0,
+        3045.0,
+        3020.0,
+        2955.0,
+        2935.0,
+        2880.0,
+        2925.0,
+        2935.0,
+        3010.0,
+        2895.0,
+        2910.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 3045.0,
+          "foreignEok": -3.89,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.10",
+          "close": 3020.0,
+          "foreignEok": -0.79,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.11",
+          "close": 2955.0,
+          "foreignEok": 0.55,
+          "instEok": 0.02
+        },
+        {
+          "date": "2026.12.14",
+          "close": 2935.0,
+          "foreignEok": -1.62,
+          "instEok": -2.69
+        },
+        {
+          "date": "2026.12.15",
+          "close": 2880.0,
+          "foreignEok": 0.27,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.16",
+          "close": 2925.0,
+          "foreignEok": -2.52,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.17",
+          "close": 2935.0,
+          "foreignEok": 0.81,
+          "instEok": 0.19
+        },
+        {
+          "date": "2026.12.18",
+          "close": 3010.0,
+          "foreignEok": 0.63,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.21",
+          "close": 2895.0,
+          "foreignEok": 0.11,
+          "instEok": -0.26
+        },
+        {
+          "date": "2026.12.22",
+          "close": 2910.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -3663,7 +8468,7 @@
       "pctFromT0": 10.35,
       "elapsedTradingDays": 19,
       "ttlDays": 25,
-      "avgVal20dEok": 8.87,
+      "avgVal20dEok": 8.89,
       "flowCoverage": 0.976,
       "resetCount": 0,
       "status": "WATCHING",
@@ -3806,6 +8611,316 @@
       ]
     },
     {
+      "code": "168360",
+      "name": "펨트론",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 5910.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 7930.0,
+      "pctFromT0": 34.18,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 8.39,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 1,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -6.083,
+        "fRate": 50.0,
+        "iRate": 30.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 50.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "fail",
+          "val": 60.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        5910.0,
+        6180.0,
+        6800.0,
+        7250.0,
+        7510.0,
+        7330.0,
+        8040.0,
+        7840.0,
+        7330.0,
+        7480.0,
+        7450.0,
+        7870.0,
+        7330.0,
+        8140.0,
+        7990.0,
+        8300.0,
+        8910.0,
+        8540.0,
+        8570.0,
+        7930.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 7450.0,
+          "foreignEok": 0.33,
+          "instEok": -0.15
+        },
+        {
+          "date": "2026.12.10",
+          "close": 7870.0,
+          "foreignEok": -2.51,
+          "instEok": -0.03
+        },
+        {
+          "date": "2026.12.11",
+          "close": 7330.0,
+          "foreignEok": -1.56,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.14",
+          "close": 8140.0,
+          "foreignEok": 0.61,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.15",
+          "close": 7990.0,
+          "foreignEok": -1.12,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.16",
+          "close": 8300.0,
+          "foreignEok": 0.7,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.17",
+          "close": 8910.0,
+          "foreignEok": -1.58,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.18",
+          "close": 8540.0,
+          "foreignEok": -0.57,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.21",
+          "close": 8570.0,
+          "foreignEok": -0.77,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.22",
+          "close": 7930.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "007570",
+      "name": "일양약품",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 6150.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 7170.0,
+      "pctFromT0": 16.59,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 8.37,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 1,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": 3.25,
+        "fRate": 40.0,
+        "iRate": 0.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 40.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        6150.0,
+        6240.0,
+        6180.0,
+        6260.0,
+        6310.0,
+        6280.0,
+        6530.0,
+        6440.0,
+        6520.0,
+        6480.0,
+        6590.0,
+        6560.0,
+        6400.0,
+        6570.0,
+        6480.0,
+        6270.0,
+        6300.0,
+        6980.0,
+        7780.0,
+        7170.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 6590.0,
+          "foreignEok": 0.35,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.10",
+          "close": 6560.0,
+          "foreignEok": 0.01,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.11",
+          "close": 6400.0,
+          "foreignEok": -0.49,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.14",
+          "close": 6570.0,
+          "foreignEok": 0.01,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.15",
+          "close": 6480.0,
+          "foreignEok": -0.35,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.16",
+          "close": 6270.0,
+          "foreignEok": -0.4,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.17",
+          "close": 6300.0,
+          "foreignEok": -0.4,
+          "instEok": 0.13
+        },
+        {
+          "date": "2026.12.18",
+          "close": 6980.0,
+          "foreignEok": -2.65,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.21",
+          "close": 7780.0,
+          "foreignEok": -1.18,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.22",
+          "close": 7170.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
       "code": "017940",
       "name": "E1",
       "market": "KOSPI",
@@ -3814,11 +8929,11 @@
       "t0Date": "2026.11.25",
       "t0Close": 72000.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 74400.0,
-      "pctFromT0": 3.33,
+      "lastPrice": 74300.0,
+      "pctFromT0": 3.19,
       "elapsedTradingDays": 19,
       "ttlDays": 25,
-      "avgVal20dEok": 7.91,
+      "avgVal20dEok": 7.92,
       "flowCoverage": 0.976,
       "resetCount": 0,
       "status": "WATCHING",
@@ -3895,7 +9010,7 @@
         74200.0,
         74200.0,
         73500.0,
-        74400.0
+        74300.0
       ],
       "recentDailyFlows": [
         {
@@ -3954,7 +9069,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 74400.0,
+          "close": 74300.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -3973,7 +9088,7 @@
       "pctFromT0": 16.11,
       "elapsedTradingDays": 19,
       "ttlDays": 25,
-      "avgVal20dEok": 6.16,
+      "avgVal20dEok": 7.03,
       "flowCoverage": 0.976,
       "resetCount": 0,
       "status": "WATCHING",
@@ -4124,11 +9239,11 @@
       "t0Date": "2026.11.25",
       "t0Close": 3175.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 3680.0,
-      "pctFromT0": 15.91,
+      "lastPrice": 3710.0,
+      "pctFromT0": 16.85,
       "elapsedTradingDays": 19,
       "ttlDays": 25,
-      "avgVal20dEok": 5.41,
+      "avgVal20dEok": 5.42,
       "flowCoverage": 0.976,
       "resetCount": 0,
       "status": "WATCHING",
@@ -4205,7 +9320,7 @@
         3615.0,
         3615.0,
         3720.0,
-        3680.0
+        3710.0
       ],
       "recentDailyFlows": [
         {
@@ -4264,7 +9379,162 @@
         },
         {
           "date": "2026.12.22",
-          "close": 3680.0,
+          "close": 3710.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "112290",
+      "name": "와이씨켐",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.25",
+      "t0Close": 6360.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 8420.0,
+      "pctFromT0": 32.39,
+      "elapsedTradingDays": 19,
+      "ttlDays": 25,
+      "avgVal20dEok": 5.2,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 2,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -3.931,
+        "fRate": 40.0,
+        "iRate": 30.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 40.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        6360.0,
+        6920.0,
+        7710.0,
+        8080.0,
+        8050.0,
+        7820.0,
+        8390.0,
+        8080.0,
+        7750.0,
+        7970.0,
+        7770.0,
+        7860.0,
+        7680.0,
+        8350.0,
+        8500.0,
+        8510.0,
+        8790.0,
+        8860.0,
+        8940.0,
+        8420.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 7770.0,
+          "foreignEok": -0.16,
+          "instEok": 0.02
+        },
+        {
+          "date": "2026.12.10",
+          "close": 7860.0,
+          "foreignEok": -0.04,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.11",
+          "close": 7680.0,
+          "foreignEok": 0.24,
+          "instEok": 0.05
+        },
+        {
+          "date": "2026.12.14",
+          "close": 8350.0,
+          "foreignEok": 1.56,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.15",
+          "close": 8500.0,
+          "foreignEok": 0.19,
+          "instEok": 0.11
+        },
+        {
+          "date": "2026.12.16",
+          "close": 8510.0,
+          "foreignEok": 0.37,
+          "instEok": 0.07
+        },
+        {
+          "date": "2026.12.17",
+          "close": 8790.0,
+          "foreignEok": -0.05,
+          "instEok": 0.17
+        },
+        {
+          "date": "2026.12.18",
+          "close": 8860.0,
+          "foreignEok": -0.69,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.21",
+          "close": 8940.0,
+          "foreignEok": 0.24,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.22",
+          "close": 8420.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -4279,8 +9549,8 @@
       "t0Date": "2026.11.25",
       "t0Close": 3755.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 4335.0,
-      "pctFromT0": 15.45,
+      "lastPrice": 4310.0,
+      "pctFromT0": 14.78,
       "elapsedTradingDays": 19,
       "ttlDays": 25,
       "avgVal20dEok": 5.05,
@@ -4360,7 +9630,7 @@
         4255.0,
         4215.0,
         4325.0,
-        4335.0
+        4310.0
       ],
       "recentDailyFlows": [
         {
@@ -4419,7 +9689,162 @@
         },
         {
           "date": "2026.12.22",
-          "close": 4335.0,
+          "close": 4310.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "034220",
+      "name": "LG디스플레이",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.26",
+      "t0Close": 6470.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 6900.0,
+      "pctFromT0": 6.65,
+      "elapsedTradingDays": 18,
+      "ttlDays": 25,
+      "avgVal20dEok": 130.18,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 2,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -1.3,
+        "fRate": 20.0,
+        "iRate": 90.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 40.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        6500.0,
+        6470.0,
+        6780.0,
+        6920.0,
+        6850.0,
+        6940.0,
+        7180.0,
+        6810.0,
+        6790.0,
+        7050.0,
+        6970.0,
+        7050.0,
+        6940.0,
+        7020.0,
+        6880.0,
+        6820.0,
+        6980.0,
+        7050.0,
+        7090.0,
+        6900.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 6970.0,
+          "foreignEok": -1.86,
+          "instEok": -3.65
+        },
+        {
+          "date": "2026.12.10",
+          "close": 7050.0,
+          "foreignEok": -50.33,
+          "instEok": 66.48
+        },
+        {
+          "date": "2026.12.11",
+          "close": 6940.0,
+          "foreignEok": -26.63,
+          "instEok": 14.66
+        },
+        {
+          "date": "2026.12.14",
+          "close": 7020.0,
+          "foreignEok": 16.85,
+          "instEok": -8.81
+        },
+        {
+          "date": "2026.12.15",
+          "close": 6880.0,
+          "foreignEok": -17.03,
+          "instEok": -0.89
+        },
+        {
+          "date": "2026.12.16",
+          "close": 6820.0,
+          "foreignEok": -28.44,
+          "instEok": 5.29
+        },
+        {
+          "date": "2026.12.17",
+          "close": 6980.0,
+          "foreignEok": 21.87,
+          "instEok": 2.03
+        },
+        {
+          "date": "2026.12.18",
+          "close": 7050.0,
+          "foreignEok": 27.82,
+          "instEok": 4.7
+        },
+        {
+          "date": "2026.12.21",
+          "close": 7090.0,
+          "foreignEok": -6.34,
+          "instEok": 6.21
+        },
+        {
+          "date": "2026.12.22",
+          "close": 6900.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -4434,11 +9859,11 @@
       "t0Date": "2026.11.26",
       "t0Close": 900.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 956.0,
-      "pctFromT0": 6.22,
+      "lastPrice": 952.0,
+      "pctFromT0": 5.78,
       "elapsedTradingDays": 18,
       "ttlDays": 25,
-      "avgVal20dEok": 13.96,
+      "avgVal20dEok": 13.97,
       "flowCoverage": 0.976,
       "resetCount": 0,
       "status": "WATCHING",
@@ -4515,7 +9940,7 @@
         985.0,
         993.0,
         983.0,
-        956.0
+        952.0
       ],
       "recentDailyFlows": [
         {
@@ -4574,7 +9999,162 @@
         },
         {
           "date": "2026.12.22",
-          "close": 956.0,
+          "close": 952.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "108320",
+      "name": "LX세미콘",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.26",
+      "t0Close": 21600.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 23900.0,
+      "pctFromT0": 10.65,
+      "elapsedTradingDays": 18,
+      "ttlDays": 25,
+      "avgVal20dEok": 7.84,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 0,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": 5.656,
+        "fRate": 50.0,
+        "iRate": 50.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 70.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "fail",
+          "val": 80.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        21850.0,
+        21600.0,
+        22700.0,
+        23800.0,
+        23650.0,
+        23600.0,
+        24750.0,
+        23600.0,
+        23550.0,
+        24150.0,
+        24100.0,
+        24050.0,
+        23300.0,
+        23700.0,
+        23300.0,
+        23300.0,
+        23900.0,
+        23650.0,
+        24150.0,
+        23900.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 24100.0,
+          "foreignEok": -0.82,
+          "instEok": 0.08
+        },
+        {
+          "date": "2026.12.10",
+          "close": 24050.0,
+          "foreignEok": -1.71,
+          "instEok": -0.01
+        },
+        {
+          "date": "2026.12.11",
+          "close": 23300.0,
+          "foreignEok": -1.97,
+          "instEok": -1.79
+        },
+        {
+          "date": "2026.12.14",
+          "close": 23700.0,
+          "foreignEok": 0.09,
+          "instEok": -0.05
+        },
+        {
+          "date": "2026.12.15",
+          "close": 23300.0,
+          "foreignEok": -2.89,
+          "instEok": -0.27
+        },
+        {
+          "date": "2026.12.16",
+          "close": 23300.0,
+          "foreignEok": -0.22,
+          "instEok": 0.02
+        },
+        {
+          "date": "2026.12.17",
+          "close": 23900.0,
+          "foreignEok": -0.02,
+          "instEok": 0.58
+        },
+        {
+          "date": "2026.12.18",
+          "close": 23650.0,
+          "foreignEok": -0.55,
+          "instEok": 0.02
+        },
+        {
+          "date": "2026.12.21",
+          "close": 24150.0,
+          "foreignEok": 1.75,
+          "instEok": -0.03
+        },
+        {
+          "date": "2026.12.22",
+          "close": 23900.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -4589,8 +10169,8 @@
       "t0Date": "2026.11.26",
       "t0Close": 1406.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 1480.0,
-      "pctFromT0": 5.26,
+      "lastPrice": 1479.0,
+      "pctFromT0": 5.19,
       "elapsedTradingDays": 18,
       "ttlDays": 25,
       "avgVal20dEok": 6.99,
@@ -4670,7 +10250,7 @@
         1500.0,
         1486.0,
         1497.0,
-        1480.0
+        1479.0
       ],
       "recentDailyFlows": [
         {
@@ -4729,7 +10309,317 @@
         },
         {
           "date": "2026.12.22",
-          "close": 1480.0,
+          "close": 1479.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "012800",
+      "name": "대창",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.26",
+      "t0Close": 698.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 939.0,
+      "pctFromT0": 34.53,
+      "elapsedTradingDays": 18,
+      "ttlDays": 25,
+      "avgVal20dEok": 6.44,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 1,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -4.623,
+        "fRate": 40.0,
+        "iRate": 0.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 40.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        720.0,
+        698.0,
+        750.0,
+        755.0,
+        754.0,
+        756.0,
+        938.0,
+        933.0,
+        991.0,
+        1012.0,
+        1032.0,
+        1004.0,
+        990.0,
+        1012.0,
+        1010.0,
+        996.0,
+        993.0,
+        950.0,
+        950.0,
+        939.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 1032.0,
+          "foreignEok": -1.53,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.10",
+          "close": 1004.0,
+          "foreignEok": -2.6,
+          "instEok": -0.04
+        },
+        {
+          "date": "2026.12.11",
+          "close": 990.0,
+          "foreignEok": -1.26,
+          "instEok": -0.01
+        },
+        {
+          "date": "2026.12.14",
+          "close": 1012.0,
+          "foreignEok": 0.09,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.15",
+          "close": 1010.0,
+          "foreignEok": -0.22,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.16",
+          "close": 996.0,
+          "foreignEok": -0.38,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.17",
+          "close": 993.0,
+          "foreignEok": -0.89,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.18",
+          "close": 950.0,
+          "foreignEok": -0.15,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.21",
+          "close": 950.0,
+          "foreignEok": -0.34,
+          "instEok": -0.0
+        },
+        {
+          "date": "2026.12.22",
+          "close": 939.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "264450",
+      "name": "유비쿼스",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.11.26",
+      "t0Close": 8800.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 10860.0,
+      "pctFromT0": 23.41,
+      "elapsedTradingDays": 18,
+      "ttlDays": 25,
+      "avgVal20dEok": 5.36,
+      "flowCoverage": 0.976,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 2,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 1,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -12.61,
+        "fRate": 10.0,
+        "iRate": 10.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "pass",
+          "val": 20.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 20.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        8820.0,
+        8800.0,
+        9550.0,
+        9740.0,
+        9680.0,
+        9690.0,
+        10240.0,
+        10160.0,
+        10550.0,
+        11280.0,
+        11290.0,
+        11310.0,
+        11030.0,
+        11100.0,
+        10620.0,
+        10640.0,
+        10770.0,
+        10690.0,
+        11070.0,
+        10860.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 11290.0,
+          "foreignEok": 0.72,
+          "instEok": 0.29
+        },
+        {
+          "date": "2026.12.10",
+          "close": 11310.0,
+          "foreignEok": 0.19,
+          "instEok": 0.11
+        },
+        {
+          "date": "2026.12.11",
+          "close": 11030.0,
+          "foreignEok": 1.38,
+          "instEok": -1.35
+        },
+        {
+          "date": "2026.12.14",
+          "close": 11100.0,
+          "foreignEok": 1.07,
+          "instEok": 0.2
+        },
+        {
+          "date": "2026.12.15",
+          "close": 10620.0,
+          "foreignEok": -0.07,
+          "instEok": 0.22
+        },
+        {
+          "date": "2026.12.16",
+          "close": 10640.0,
+          "foreignEok": -0.55,
+          "instEok": 0.34
+        },
+        {
+          "date": "2026.12.17",
+          "close": 10770.0,
+          "foreignEok": 0.32,
+          "instEok": 0.13
+        },
+        {
+          "date": "2026.12.18",
+          "close": 10690.0,
+          "foreignEok": 2.32,
+          "instEok": -2.21
+        },
+        {
+          "date": "2026.12.21",
+          "close": 11070.0,
+          "foreignEok": 2.29,
+          "instEok": -1.96
+        },
+        {
+          "date": "2026.12.22",
+          "close": 10860.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -4744,11 +10634,11 @@
       "t0Date": "2026.11.26",
       "t0Close": 7400.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 8050.0,
-      "pctFromT0": 8.78,
+      "lastPrice": 8030.0,
+      "pctFromT0": 8.51,
       "elapsedTradingDays": 18,
       "ttlDays": 25,
-      "avgVal20dEok": 5.16,
+      "avgVal20dEok": 5.18,
       "flowCoverage": 0.976,
       "resetCount": 0,
       "status": "WATCHING",
@@ -4825,7 +10715,7 @@
         8200.0,
         8190.0,
         8240.0,
-        8050.0
+        8030.0
       ],
       "recentDailyFlows": [
         {
@@ -4884,7 +10774,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 8050.0,
+          "close": 8030.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -4899,11 +10789,11 @@
       "t0Date": "2026.12.01",
       "t0Close": 43850.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 46800.0,
-      "pctFromT0": 6.73,
+      "lastPrice": 46850.0,
+      "pctFromT0": 6.84,
       "elapsedTradingDays": 15,
       "ttlDays": 25,
-      "avgVal20dEok": 243.0,
+      "avgVal20dEok": 243.06,
       "flowCoverage": 0.975,
       "resetCount": 0,
       "status": "WATCHING",
@@ -4980,7 +10870,7 @@
         46000.0,
         46050.0,
         46550.0,
-        46800.0
+        46850.0
       ],
       "recentDailyFlows": [
         {
@@ -5039,7 +10929,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 46800.0,
+          "close": 46850.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -5054,11 +10944,11 @@
       "t0Date": "2026.12.04",
       "t0Close": 1940.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 2105.0,
-      "pctFromT0": 8.51,
+      "lastPrice": 2120.0,
+      "pctFromT0": 9.28,
       "elapsedTradingDays": 12,
       "ttlDays": 25,
-      "avgVal20dEok": 10.29,
+      "avgVal20dEok": 10.31,
       "flowCoverage": 0.974,
       "resetCount": 0,
       "status": "WATCHING",
@@ -5135,7 +11025,7 @@
         2070.0,
         2075.0,
         2110.0,
-        2105.0
+        2120.0
       ],
       "recentDailyFlows": [
         {
@@ -5194,7 +11084,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 2105.0,
+          "close": 2120.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -5209,11 +11099,11 @@
       "t0Date": "2026.12.08",
       "t0Close": 8730.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 11150.0,
-      "pctFromT0": 27.72,
+      "lastPrice": 11130.0,
+      "pctFromT0": 27.49,
       "elapsedTradingDays": 10,
       "ttlDays": 25,
-      "avgVal20dEok": 378.01,
+      "avgVal20dEok": 379.47,
       "flowCoverage": 0.974,
       "resetCount": 0,
       "status": "WATCHING",
@@ -5290,7 +11180,7 @@
         10960.0,
         10540.0,
         11010.0,
-        11150.0
+        11130.0
       ],
       "recentDailyFlows": [
         {
@@ -5349,7 +11239,162 @@
         },
         {
           "date": "2026.12.22",
-          "close": 11150.0,
+          "close": 11130.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "317770",
+      "name": "엑스페릭스",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.12.11",
+      "t0Close": 1728.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 2055.0,
+      "pctFromT0": 18.92,
+      "elapsedTradingDays": 7,
+      "ttlDays": 25,
+      "avgVal20dEok": 5.0,
+      "flowCoverage": 0.973,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 2,
+      "readySub": 4,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 1,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -6.283,
+        "fRate": 40.0,
+        "iRate": 0.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 40.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 40.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        1806.0,
+        1829.0,
+        1939.0,
+        1929.0,
+        1950.0,
+        1919.0,
+        1935.0,
+        1868.0,
+        1879.0,
+        1874.0,
+        1859.0,
+        1809.0,
+        1728.0,
+        1915.0,
+        1869.0,
+        1795.0,
+        1807.0,
+        1940.0,
+        2070.0,
+        2055.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 1859.0,
+          "foreignEok": 0.04,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.10",
+          "close": 1809.0,
+          "foreignEok": -1.5,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.11",
+          "close": 1728.0,
+          "foreignEok": -0.75,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.14",
+          "close": 1915.0,
+          "foreignEok": 1.48,
+          "instEok": 0.68
+        },
+        {
+          "date": "2026.12.15",
+          "close": 1869.0,
+          "foreignEok": 0.41,
+          "instEok": 0.39
+        },
+        {
+          "date": "2026.12.16",
+          "close": 1795.0,
+          "foreignEok": -2.17,
+          "instEok": 0.24
+        },
+        {
+          "date": "2026.12.17",
+          "close": 1807.0,
+          "foreignEok": -0.08,
+          "instEok": 0.27
+        },
+        {
+          "date": "2026.12.18",
+          "close": 1940.0,
+          "foreignEok": 1.5,
+          "instEok": 0.69
+        },
+        {
+          "date": "2026.12.21",
+          "close": 2070.0,
+          "foreignEok": -0.99,
+          "instEok": 0.82
+        },
+        {
+          "date": "2026.12.22",
+          "close": 2055.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -5364,11 +11409,11 @@
       "t0Date": "2026.12.15",
       "t0Close": 21900.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 23600.0,
-      "pctFromT0": 7.76,
+      "lastPrice": 23500.0,
+      "pctFromT0": 7.31,
       "elapsedTradingDays": 5,
       "ttlDays": 25,
-      "avgVal20dEok": 158.99,
+      "avgVal20dEok": 159.01,
       "flowCoverage": 0.972,
       "resetCount": 0,
       "status": "WATCHING",
@@ -5445,7 +11490,7 @@
         22800.0,
         23000.0,
         23800.0,
-        23600.0
+        23500.0
       ],
       "recentDailyFlows": [
         {
@@ -5504,7 +11549,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 23600.0,
+          "close": 23500.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -5519,11 +11564,11 @@
       "t0Date": "2026.12.15",
       "t0Close": 10400.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 11180.0,
-      "pctFromT0": 7.5,
+      "lastPrice": 11200.0,
+      "pctFromT0": 7.69,
       "elapsedTradingDays": 5,
       "ttlDays": 25,
-      "avgVal20dEok": 16.46,
+      "avgVal20dEok": 16.48,
       "flowCoverage": 0.972,
       "resetCount": 0,
       "status": "WATCHING",
@@ -5600,7 +11645,7 @@
         10450.0,
         10600.0,
         11050.0,
-        11180.0
+        11200.0
       ],
       "recentDailyFlows": [
         {
@@ -5659,7 +11704,162 @@
         },
         {
           "date": "2026.12.22",
-          "close": 11180.0,
+          "close": 11200.0,
+          "foreignEok": null,
+          "instEok": null
+        }
+      ]
+    },
+    {
+      "code": "035420",
+      "name": "NAVER",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "registeredDate": "2026-12-22",
+      "t0Date": "2026.12.16",
+      "t0Close": 148900.0,
+      "lastDate": "2026.12.22",
+      "lastPrice": 154900.0,
+      "pctFromT0": 4.03,
+      "elapsedTradingDays": 4,
+      "ttlDays": 25,
+      "avgVal20dEok": 1126.22,
+      "flowCoverage": 0.971,
+      "resetCount": 0,
+      "status": "WATCHING",
+      "signalGrade": null,
+      "firstSignalDate": null,
+      "matchedAdopt": 0,
+      "readyAdopt": 0,
+      "totalAdopt": 0,
+      "matchedSub": 1,
+      "readySub": 3,
+      "totalSub": 5,
+      "matchedPrice": 0,
+      "readyPrice": 0,
+      "preSnapshot": {
+        "windowDays": 10,
+        "dualInt": -5.023,
+        "fRate": 70.0,
+        "iRate": 40.0
+      },
+      "ruleDetails": [
+        {
+          "feature": "post30_vol_ratio_vs_pre20",
+          "status": "pending",
+          "val": null,
+          "threshold": 1.778,
+          "direction": "higher"
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "status": "fail",
+          "val": 40.0,
+          "threshold": 30.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "pre5_dual_pos_rate",
+          "status": "pass",
+          "val": 20.0,
+          "threshold": 40.0,
+          "direction": "lower"
+        },
+        {
+          "feature": "post30_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 24.194,
+          "direction": "higher"
+        },
+        {
+          "feature": "post20_ret_pct",
+          "status": "pending",
+          "val": null,
+          "threshold": 16.056,
+          "direction": "higher"
+        }
+      ],
+      "sparkline": [
+        156000.0,
+        160400.0,
+        164000.0,
+        164400.0,
+        165300.0,
+        164500.0,
+        169200.0,
+        162600.0,
+        161800.0,
+        162900.0,
+        163500.0,
+        164800.0,
+        160300.0,
+        159200.0,
+        155700.0,
+        148900.0,
+        149500.0,
+        150700.0,
+        157300.0,
+        154900.0
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.09",
+          "close": 163500.0,
+          "foreignEok": 40.62,
+          "instEok": 14.62
+        },
+        {
+          "date": "2026.12.10",
+          "close": 164800.0,
+          "foreignEok": 228.18,
+          "instEok": -296.39
+        },
+        {
+          "date": "2026.12.11",
+          "close": 160300.0,
+          "foreignEok": -366.81,
+          "instEok": 227.19
+        },
+        {
+          "date": "2026.12.14",
+          "close": 159200.0,
+          "foreignEok": -125.03,
+          "instEok": 9.08
+        },
+        {
+          "date": "2026.12.15",
+          "close": 155700.0,
+          "foreignEok": -204.91,
+          "instEok": -175.42
+        },
+        {
+          "date": "2026.12.16",
+          "close": 148900.0,
+          "foreignEok": -231.65,
+          "instEok": -740.69
+        },
+        {
+          "date": "2026.12.17",
+          "close": 149500.0,
+          "foreignEok": -49.68,
+          "instEok": -163.8
+        },
+        {
+          "date": "2026.12.18",
+          "close": 150700.0,
+          "foreignEok": 96.42,
+          "instEok": 70.24
+        },
+        {
+          "date": "2026.12.21",
+          "close": 157300.0,
+          "foreignEok": 227.25,
+          "instEok": 96.31
+        },
+        {
+          "date": "2026.12.22",
+          "close": 154900.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -5674,11 +11874,11 @@
       "t0Date": "2026.12.16",
       "t0Close": 17510.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 18220.0,
-      "pctFromT0": 4.05,
+      "lastPrice": 18200.0,
+      "pctFromT0": 3.94,
       "elapsedTradingDays": 4,
       "ttlDays": 25,
-      "avgVal20dEok": 212.43,
+      "avgVal20dEok": 212.5,
       "flowCoverage": 0.971,
       "resetCount": 0,
       "status": "WATCHING",
@@ -5755,7 +11955,7 @@
         17650.0,
         17830.0,
         18130.0,
-        18220.0
+        18200.0
       ],
       "recentDailyFlows": [
         {
@@ -5814,7 +12014,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 18220.0,
+          "close": 18200.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -5829,8 +12029,8 @@
       "t0Date": "2026.12.16",
       "t0Close": 197400.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 204000.0,
-      "pctFromT0": 3.34,
+      "lastPrice": 203500.0,
+      "pctFromT0": 3.09,
       "elapsedTradingDays": 4,
       "ttlDays": 25,
       "avgVal20dEok": 20.21,
@@ -5910,7 +12110,7 @@
         202000.0,
         201000.0,
         204500.0,
-        204000.0
+        203500.0
       ],
       "recentDailyFlows": [
         {
@@ -5969,7 +12169,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 204000.0,
+          "close": 203500.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -5984,11 +12184,11 @@
       "t0Date": "2026.12.17",
       "t0Close": 64300.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 68800.0,
-      "pctFromT0": 7.0,
+      "lastPrice": 68900.0,
+      "pctFromT0": 7.15,
       "elapsedTradingDays": 3,
       "ttlDays": 25,
-      "avgVal20dEok": 53.94,
+      "avgVal20dEok": 53.96,
       "flowCoverage": 0.971,
       "resetCount": 0,
       "status": "WATCHING",
@@ -6065,7 +12265,7 @@
         64300.0,
         65000.0,
         66800.0,
-        68800.0
+        68900.0
       ],
       "recentDailyFlows": [
         {
@@ -6124,7 +12324,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 68800.0,
+          "close": 68900.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -6139,11 +12339,11 @@
       "t0Date": "2026.12.18",
       "t0Close": 57500.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 59600.0,
-      "pctFromT0": 3.65,
+      "lastPrice": 58900.0,
+      "pctFromT0": 2.43,
       "elapsedTradingDays": 2,
       "ttlDays": 25,
-      "avgVal20dEok": 48.73,
+      "avgVal20dEok": 48.75,
       "flowCoverage": 0.971,
       "resetCount": 0,
       "status": "WATCHING",
@@ -6220,7 +12420,7 @@
         58500.0,
         57500.0,
         58400.0,
-        59600.0
+        58900.0
       ],
       "recentDailyFlows": [
         {
@@ -6279,7 +12479,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 59600.0,
+          "close": 58900.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -6292,13 +12492,13 @@
       "source": "low52_sig",
       "registeredDate": "2026-12-22",
       "t0Date": "2026.12.22",
-      "t0Close": 7910.0,
+      "t0Close": 7890.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 7910.0,
+      "lastPrice": 7890.0,
       "pctFromT0": 0.0,
       "elapsedTradingDays": 0,
       "ttlDays": 25,
-      "avgVal20dEok": 75.51,
+      "avgVal20dEok": 75.58,
       "flowCoverage": 0.97,
       "resetCount": 0,
       "status": "WATCHING",
@@ -6375,7 +12575,7 @@
         8010.0,
         7980.0,
         8190.0,
-        7910.0
+        7890.0
       ],
       "recentDailyFlows": [
         {
@@ -6434,7 +12634,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 7910.0,
+          "close": 7890.0,
           "foreignEok": null,
           "instEok": null
         }
@@ -6447,13 +12647,13 @@
       "source": "low52_sig",
       "registeredDate": "2026-12-22",
       "t0Date": "2026.12.22",
-      "t0Close": 1461.0,
+      "t0Close": 1463.0,
       "lastDate": "2026.12.22",
-      "lastPrice": 1461.0,
+      "lastPrice": 1463.0,
       "pctFromT0": 0.0,
       "elapsedTradingDays": 0,
       "ttlDays": 25,
-      "avgVal20dEok": 13.05,
+      "avgVal20dEok": 13.1,
       "flowCoverage": 0.97,
       "resetCount": 0,
       "status": "WATCHING",
@@ -6530,7 +12730,7 @@
         1467.0,
         1466.0,
         1478.0,
-        1461.0
+        1463.0
       ],
       "recentDailyFlows": [
         {
@@ -6589,7 +12789,7 @@
         },
         {
           "date": "2026.12.22",
-          "close": 1461.0,
+          "close": 1463.0,
           "foreignEok": null,
           "instEok": null
         }
