@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-22 16:45:28 KST",
-  "generation": 1,
+  "updatedAt": "2026-12-22 16:52:23 KST",
+  "generation": 2,
   "status": "ACTIVE_BOOTSTRAP",
-  "promotionNote": "초기 부트스트랩 모델 활성화",
+  "promotionNote": "세대 승격 (OOS AUC 0.6713 → 0.6713, Δ+0.0000)",
   "samples": {
     "bootstrapTotal": 167,
     "bootstrapSuccess": 88,
@@ -15,7 +15,7 @@
     "ensembleAuc": 0.6713,
     "lrAuc": 0.6702,
     "rfAuc": 0.6441,
-    "gbAuc": 0.642
+    "gbAuc": 0.6464
   },
   "featureImportances": [
     {
@@ -33,19 +33,19 @@
     {
       "feature": "pre10_vol_ratio_vs60",
       "label": "거래량 10/60비",
-      "importancePct": 11.7,
+      "importancePct": 11.8,
       "direction": "lower"
     },
     {
       "feature": "pre20_ret_pct",
       "label": "20일 등락(%)",
-      "importancePct": 8.8,
+      "importancePct": 8.7,
       "direction": "higher"
     },
     {
       "feature": "pre60_rs_pct",
       "label": "60일 상대강도(%)",
-      "importancePct": 8.8,
+      "importancePct": 8.7,
       "direction": "lower"
     },
     {
@@ -57,7 +57,7 @@
     {
       "feature": "pre20_vol_ratio_vs60",
       "label": "거래량 20/60비",
-      "importancePct": 7.4,
+      "importancePct": 7.5,
       "direction": "higher"
     },
     {
@@ -75,7 +75,7 @@
     {
       "feature": "delta_dual_int",
       "label": "저점전후 수급전환(Δ%p)",
-      "importancePct": 5.2,
+      "importancePct": 5.3,
       "direction": "lower"
     }
   ],
@@ -101,8 +101,8 @@
       "actionScore": 79.0,
       "similarityScore": 70.6,
       "flowTrendSimScore": 77.0,
-      "aiWinProbPct": 75.8,
-      "aiRankScore": 77.7,
+      "aiWinProbPct": 75.9,
+      "aiRankScore": 77.8,
       "aiPass": true,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 8.11,
@@ -131,7 +131,7 @@
       "actionScore": 73.0,
       "similarityScore": 62.9,
       "flowTrendSimScore": 56.2,
-      "aiWinProbPct": 58.4,
+      "aiWinProbPct": 58.6,
       "aiRankScore": 67.2,
       "aiPass": true,
       "safetyGrade": "SAFE",
@@ -161,8 +161,8 @@
       "actionScore": 68.2,
       "similarityScore": 69.1,
       "flowTrendSimScore": 66.4,
-      "aiWinProbPct": 43.6,
-      "aiRankScore": 58.4,
+      "aiWinProbPct": 43.9,
+      "aiRankScore": 58.5,
       "aiPass": false,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 1.76,
@@ -191,8 +191,8 @@
       "actionScore": 73.7,
       "similarityScore": 48.7,
       "flowTrendSimScore": 41.7,
-      "aiWinProbPct": 60.6,
-      "aiRankScore": 68.5,
+      "aiWinProbPct": 60.3,
+      "aiRankScore": 68.3,
       "aiPass": true,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 4.24,
@@ -221,8 +221,8 @@
       "actionScore": 75.2,
       "similarityScore": 51.6,
       "flowTrendSimScore": 57.1,
-      "aiWinProbPct": 35.6,
-      "aiRankScore": 59.4,
+      "aiWinProbPct": 35.5,
+      "aiRankScore": 59.3,
       "aiPass": false,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 9.79,
@@ -251,7 +251,7 @@
       "actionScore": 73.4,
       "similarityScore": 44.6,
       "flowTrendSimScore": 33.7,
-      "aiWinProbPct": 27.6,
+      "aiWinProbPct": 27.7,
       "aiRankScore": 55.1,
       "aiPass": false,
       "safetyGrade": "SAFE",
@@ -335,6 +335,14 @@
     {
       "date": "2026-12-22",
       "generation": 1,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 3,
+      "ensembleAuc": 0.6713,
+      "promoted": true
+    },
+    {
+      "date": "2026-12-22",
+      "generation": 2,
       "bootstrapSamples": 167,
       "realClosedSamples": 3,
       "ensembleAuc": 0.6713,

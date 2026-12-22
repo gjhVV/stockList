@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-22 16:45:33 KST",
+  "updatedAt": "2026-12-22 16:52:20 KST",
   "env": "VTS",
   "dryRun": true,
   "runMode": "full",
   "marketOpenNow": false,
-  "connectionStatus": "DRY_RUN_NO_CREDS",
+  "connectionStatus": "API_ERROR: KIS balance error: OPSQ0008 호출 후처리(MCI전송) 오류 입니다.",
   "guardrails": {
     "perStockBudgetKrw": 1500000,
     "maxOpenHoldings": 6,
@@ -24,7 +24,7 @@
   "positions": {},
   "lastPlannedOrders": [
     {
-      "time": "2026-12-22 16:45:33 KST",
+      "time": "2026-12-22 16:52:20 KST",
       "date": "2026-12-22",
       "env": "VTS",
       "action": "BUY",
@@ -40,7 +40,7 @@
       "status": "DRY_RUN"
     },
     {
-      "time": "2026-12-22 16:45:33 KST",
+      "time": "2026-12-22 16:52:20 KST",
       "date": "2026-12-22",
       "env": "VTS",
       "action": "BUY",
