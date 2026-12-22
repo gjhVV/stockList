@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-22 15:41:13 KST",
+  "checkedAt": "2026-12-22 16:18:08 KST",
   "files": {
     "high52_log": {
       "path": "data/high52_history_log.json",
@@ -39,12 +39,12 @@
     "t0_ledger": {
       "path": "data/t0_sim_ledger.json",
       "ok": true,
-      "updatedAt": "2026-12-22 07:24:47 KST"
+      "updatedAt": "2026-12-22 16:18:03 KST"
     },
     "evolution": {
       "path": "data/evolution_report.json",
       "ok": true,
-      "updatedAt": "2026-12-22 07:24:47 KST"
+      "updatedAt": "2026-12-22 16:18:03 KST"
     }
   },
   "alerts": [
@@ -75,13 +75,19 @@
     "closedPositions": 0
   },
   "t0Ledger": {
-    "totalRecords": 10,
-    "openPositions": 10,
-    "closedPositions": 0,
+    "totalRecords": 16,
+    "openPositions": 13,
+    "closedPositions": 3,
     "byTrackOpen": {
-      "CHAMPION_SIM": 4,
-      "CHALLENGER_HYBRID": 5,
+      "CHAMPION_SIM": 6,
+      "CHALLENGER_HYBRID": 6,
       "TRACK_B_PULLBACK": 1
+    },
+    "exitSignalCounts": {
+      "EXIT_NOW": 0,
+      "HEAT_WARN": 0,
+      "TAKE_1ST": 0,
+      "HOLD": 13
     },
     "riskReviewOpenPositions": [
       "213420(CHAMPION_SIM)"

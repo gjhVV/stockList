@@ -112,10 +112,16 @@ def main():
         if isinstance(p, dict) and str(p.get("status") or "").upper() == "CLOSED"
     ]
     by_track_open = {}
+    exit_signal_counts = {"EXIT_NOW": 0, "HEAT_WARN": 0, "TAKE_1ST": 0, "HOLD": 0}
     risk_review_open = []
+    exit_now_open = []
     for p in t0_open:
         tr = str(p.get("track") or "UNKNOWN")
         by_track_open[tr] = by_track_open.get(tr, 0) + 1
+        sg = str(p.get("exitSignal") or "HOLD")
+        exit_signal_counts[sg] = exit_signal_counts.get(sg, 0) + 1
+        if sg == "EXIT_NOW":
+            exit_now_open.append(f"{p.get('code', '')}({tr})")
         if p.get("riskReviewFlag"):
             risk_review_open.append(f"{p.get('code', '')}({tr})")
     report["t0Ledger"] = {
@@ -123,8 +129,11 @@ def main():
         "openPositions": len(t0_open),
         "closedPositions": len(t0_closed),
         "byTrackOpen": by_track_open,
+        "exitSignalCounts": exit_signal_counts,
         "riskReviewOpenPositions": risk_review_open,
     }
+    if exit_now_open:
+        report["alerts"].append(f"EXIT_NOW_OPEN: {', '.join(exit_now_open)}")
     if risk_review_open:
         report["alerts"].append(f"RISK_REVIEW_OPEN: {', '.join(risk_review_open)}")
 
