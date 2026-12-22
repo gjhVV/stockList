@@ -180,7 +180,7 @@ def build_telegram_report(
     elif live_holdings:
         lines.append("\n📦 보유종목 현황:")
         for h in live_holdings[:6]:
-            lines.append(f"- {h['name']}({h['code']}) {h['qty']}주 | 수익률 {h['profitPct']:+.2f}%")
+            lines.append(f"- {h['name']}({h['code']}) {h['qty']}주 | 수익률 {h.get('pnlPct', 0.0):+.2f}%")
 
     return "\n".join(lines)
 
@@ -277,10 +277,16 @@ class KISClient:
             "CTX_AREA_FK100": "",
             "CTX_AREA_NK100": "",
         }
-        res = self.sess.get(url, headers=self._headers(self._tr_id("balance")), params=params, timeout=12)
-        res.raise_for_status()
-        data = res.json()
-        if data.get("rt_cd") != "0":
+        data = {}
+        for attempt in range(2):
+            res = self.sess.get(url, headers=self._headers(self._tr_id("balance")), params=params, timeout=12)
+            res.raise_for_status()
+            data = res.json()
+            if data.get("rt_cd") == "0":
+                break
+            if attempt == 0 and str(data.get("msg_cd") or "") == "OPSQ0008":
+                time.sleep(1.5)
+                continue
             raise RuntimeError(f"KIS balance error: {data.get('msg_cd')} {data.get('msg1')}")
 
         holdings = []
