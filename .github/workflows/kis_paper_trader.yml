@@ -2,9 +2,9 @@ name: KIS Paper Auto-Trader (VTS)
 
 on:
   schedule:
-    # KST 09:15 (UTC 00:15) 장초반 매수·리스크점검, KST 14:50 (UTC 05:50) 장마감전 분할익절·매도점검
+    # KST 09:15 (UTC 00:15) 장초반 매수·리스크점검, KST 14:40 (UTC 05:40) 장마감전 분할익절·매도점검
     - cron: "15 0 * * 1-5"
-    - cron: "50 5 * * 1-5"
+    - cron: "40 5 * * 1-5"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -50,7 +50,7 @@ jobs:
       - name: Run KIS Paper Auto-Trader (VTS)
         env:
           KIS_ENV: ${{ vars.KIS_ENV || 'VTS' }}
-          KIS_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || vars.KIS_DRY_RUN || 'true' }}
+          KIS_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.dry_run) || vars.KIS_DRY_RUN || 'true' }}
           KIS_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'full' }}
           KIS_PER_STOCK_BUDGET: ${{ vars.KIS_PER_STOCK_BUDGET || '1500000' }}
           KIS_MAX_OPEN_HOLDINGS: ${{ vars.KIS_MAX_OPEN_HOLDINGS || '6' }}
