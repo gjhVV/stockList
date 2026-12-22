@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-22 15:12:23 KST",
+  "checkedAt": "2026-12-22 15:41:13 KST",
   "files": {
     "high52_log": {
       "path": "data/high52_history_log.json",
@@ -9,12 +9,12 @@
     "watchlist": {
       "path": "data/low52_watchlist.json",
       "ok": true,
-      "updatedAt": "2026-12-22 07:23:44 KST"
+      "updatedAt": "2026-12-22 15:37:10 KST"
     },
     "similarity": {
       "path": "data/low52_t0_similarity.json",
       "ok": true,
-      "updatedAt": "2026-12-22 15:12:22 KST"
+      "updatedAt": "2026-12-22 15:40:20 KST"
     },
     "pullback": {
       "path": "data/high52_pullback.json",
@@ -52,11 +52,11 @@
   ],
   "similarity": {
     "successCount": 88,
-    "candidateCount": 70,
-    "droppedLowLiq": 165,
-    "watchlistOverlap": 1,
-    "topScore": 69.7,
-    "doublePassCount": 0
+    "candidateCount": 291,
+    "droppedLowLiq": 22,
+    "watchlistOverlap": 41,
+    "topScore": 70.6,
+    "doublePassCount": 3
   },
   "pullback": {
     "matchedCount": 32,

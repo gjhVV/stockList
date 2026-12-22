@@ -41,8 +41,8 @@ MIN_REAL_BUY_KRW = 20_000_000
 MIN_REAL_BUY_VOL_RATIO = 0.01
 MIN_FLOW_COVERAGE_RATIO = 0.70
 
-MAX_FRESH_LOW_AGE_DAYS = 10   # 최근 10거래일 이내 신저가만 신규 편입
-MAX_NEW_PER_DAY = 25
+MAX_FRESH_LOW_AGE_DAYS = 30   # 최근 30거래일 이내 저점 형성 종목 편입
+MAX_NEW_PER_DAY = 40
 MAX_ACTIVE_WATCHLIST = 150
 MAX_ARCHIVE_ITEMS = 80
 MAX_TREND_PAGES = 10
@@ -309,7 +309,7 @@ def load_market_map():
 def load_low52_seeds(mkt_map, existing_codes):
     seeds = {}
 
-    def add_seed(raw, src_tag):
+    def add_seed(raw, src_tag, sort_key):
         code = str(raw.get("code") or raw.get("itemCode") or "").strip().zfill(6)
         name = str(raw.get("name") or raw.get("stockName") or "").strip()
         if not name or code in existing_codes or is_excluded_stock(code, name, raw):
@@ -321,18 +321,29 @@ def load_low52_seeds(mkt_map, existing_codes):
                 "name": name,
                 "market": normalize_market(mkt_raw),
                 "source": src_tag,
+                "_sort": sort_key,
             }
 
     sig = load_json(LOW52_SIG_PATH, {})
     for key in ("candidates", "items"):
         for r in (sig.get(key) or []):
-            if isinstance(r, dict):
-                add_seed(r, "low52_sig")
+            if not isinstance(r, dict):
+                continue
+            ew = r.get("eventWindow") if isinstance(r.get("eventWindow"), dict) else {}
+            days_since = int(to_num(ew.get("daysSinceLow"), 999) or 999)
+            avg_val_eok = float(to_num(r.get("avgVal20dEok"), 0.0) or 0.0)
+            pct_low = float(to_num(r.get("pctFromLow"), 99.0) or 99.0)
+            is_fresh = 0 if days_since <= MAX_FRESH_LOW_AGE_DAYS else 1
+            is_liq = 0 if (avg_val_eok == 0.0 or avg_val_eok >= 5.0) else 1
+            add_seed(r, "low52_sig", (is_fresh, is_liq, days_since, pct_low, -avg_val_eok))
 
     for r in scrape_sise_low():
-        add_seed(r, "sise_low")
+        add_seed(r, "sise_low", (0, 0, 0, 0.0, 0.0))
 
-    return list(seeds.values())
+    ordered = sorted(seeds.values(), key=lambda x: x["_sort"])
+    for x in ordered:
+        x.pop("_sort", None)
+    return ordered
 
 
 def parse_rule_horizon(feature_name):
@@ -348,7 +359,7 @@ def load_blueprint_config():
             "updatedAt": None,
             "preWindowK": 20,
             "postWatchH": 20,
-            "ttlDays": 20,
+            "ttlDays": 25,
             "minSignalDay": 1,
             "adoptRules": [],
             "subRules": [],
@@ -359,8 +370,8 @@ def load_blueprint_config():
     raw_k = int(to_num(rec.get("optimalPreWindowK"), 20) or 20)
     raw_h = int(to_num(rec.get("optimalPostWatchH"), 20) if rec.get("optimalPostWatchH") is not None else 20)
     pre_k = max(5, min(PRE_BUF, raw_k))
-    ttl_days = max(20, min(40, raw_h)) if raw_h > 0 else 20
-    min_sig_day = 0 if raw_h == 0 else 1
+    ttl_days = max(25, min(40, raw_h)) if raw_h > 0 else 25
+    min_sig_day = 1
 
     flow_sigs = [r for r in (bp.get("topFlowVolSignals") or []) if isinstance(r, dict) and r.get("threshold") is not None]
     adopt_rules = [r for r in flow_sigs if r.get("verdict") == "ADOPT"][:5]
@@ -678,7 +689,7 @@ def evaluate_blueprint_rules(feat, elapsed, bp_cfg, last_close, t0_close):
                 status = "SIGNAL"
                 grade = "ADOPT_RULE"
         elif len(bp_cfg["subRules"]) >= 2:
-            if r_sb >= 2 and m_sb >= 2 and (m_sb / r_sb) >= 0.75:
+            if r_sb >= 2 and m_sb >= 2 and (m_sb / r_sb) >= 0.60 and last_close > t0_close:
                 status = "SIGNAL"
                 grade = "SUB_ONLY"
 
@@ -713,7 +724,7 @@ def process_stock_worker(args):
     code = entry["code"]
     time.sleep(random.uniform(0.01, 0.04))
 
-    fetch_count = 160 if mode == "existing" else 260
+    fetch_count = 160 if mode == "existing" else 330
     chron, _ = fetch_fchart_ohlcv(code, count=fetch_count)
     if not chron:
         return ("skip_temp", code, "fchart_empty", None, None)
@@ -934,7 +945,7 @@ def main():
         existing_codes = set(active_raw.keys())
         new_seeds = load_low52_seeds(mkt_map, existing_codes)
         room = max(0, MAX_ACTIVE_WATCHLIST - len(active_raw))
-        new_seeds = new_seeds[:min(MAX_NEW_PER_DAY * 2, room + 10)]  # 필터 탈락 여유 포함
+        new_seeds = new_seeds[:min(MAX_NEW_PER_DAY * 3, room + 30)]  # 필터 탈락 여유 포함
 
         tasks = []
         for code, obj in active_raw.items():

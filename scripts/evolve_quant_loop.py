@@ -467,6 +467,8 @@ def main():
             "watchlistStatus": row.get("watchlistStatus") or "CANDIDATE",
             "entryActionScore": float(row.get("actionScore") or 0),
             "entrySimScore": float(row.get("similarityScore") or 0),
+            "entryFlowTrendSimScore": row.get("flowTrendSimScore"),
+            "entryRangePosPct": row.get("rangePosPct"),
             "entryReboundScore": float(row.get("reboundScore") or row.get("trendScore") or 0),
             "entryFlowScore": row.get("flowScore"),
             "entryDeepScore": flow.get("deepScore"),
@@ -556,6 +558,7 @@ def main():
 
     feat_keys = [
         ("entrySimScore", "유사도 점수"),
+        ("entryFlowTrendSimScore", "T0 수급유사도"),
         ("entryReboundScore", "반전/눌림 점수"),
         ("entryFlowScore", "수급 점수"),
         ("entryVolReboundRatio", "거래량 배수"),

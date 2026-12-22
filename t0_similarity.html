@@ -636,9 +636,12 @@
         const pct = Number(r.pctFromT0 ?? 0);
         const ma20 = Number(r.ma20ReclaimPct ?? 0);
         const volR = Number(r.volReboundRatio ?? 0);
+        const vol5R = r.volRecent5Ratio != null ? Number(r.volRecent5Ratio) : null;
         const volTip = r.volSpikeFade
           ? ` title="단발 급등 후 식음: 평균 ${esc(r.volReboundMean ?? "-")}x → 최근5일 중앙 ${esc(r.volRecent5Ratio ?? "-")}x"`
           : "";
+        const flowSimTxt = r.flowTrendSimScore != null ? ` · 수급유사 ${Number(r.flowTrendSimScore).toFixed(0)}` : "";
+        const rangeTxt = r.rangePosPct != null ? `<div class="code-sub">52주위치 ${Number(r.rangePosPct).toFixed(0)}%</div>` : "";
         const peer = r.nearestPeer
           ? `${esc(r.nearestPeer.name)}<div class="code-sub">${esc(r.nearestPeer.peerSim)}% · ${esc(r.nearestPeer.maxRallyPct ?? "")}%</div>`
           : "-";
@@ -647,7 +650,7 @@
         const trCls = r.tier === "A_DOUBLE_PASS" ? "row-a" : (r.tier === "RISK_BLOCK" ? "row-risk" : "");
         return `
           <tr class="${trCls}">
-            <td><span class="${scoreClass(r.actionScore)}">${Number(r.actionScore || 0).toFixed(1)}</span><div class="code-sub">유사 ${Number(r.similarityScore || 0).toFixed(1)}</div></td>
+            <td><span class="${scoreClass(r.actionScore)}">${Number(r.actionScore || 0).toFixed(1)}</span><div class="code-sub">유사 ${Number(r.similarityScore || 0).toFixed(1)}${flowSimTxt}</div></td>
             <td>${tierPill(r.tier)}<div class="tag-row">${zonePill(r.entryZone)}${fade}${pen}</div></td>
             <td class="ellipsis">
               <a class="stock-link" target="_blank" rel="noopener" href="https://finance.naver.com/item/main.naver?code=${encodeURIComponent(r.code)}">${esc(r.name)}</a>
@@ -655,8 +658,8 @@
             </td>
             <td>${renderSpark(r.spark60, r.t0PosInSpark, pct >= 0)}</td>
             <td class="num">${esc(r.daysFromT0)}d<div class="code-sub">${esc(r.t0Date)}</div></td>
-            <td class="num ${pct > 0 ? "up" : (pct < 0 ? "down" : "flat")}">${pct > 0 ? "+" : ""}${pct.toFixed(2)}%</td>
-            <td class="num ${ma20 >= 0 ? "up" : "down"}">${ma20 >= 0 ? "+" : ""}${ma20.toFixed(1)}%<div class="code-sub"${volTip}>중앙 ${volR.toFixed(2)}x</div></td>
+            <td class="num ${pct > 0 ? "up" : (pct < 0 ? "down" : "flat")}">${pct > 0 ? "+" : ""}${pct.toFixed(2)}%${rangeTxt}</td>
+            <td class="num ${ma20 >= 0 ? "up" : "down"}">${ma20 >= 0 ? "+" : ""}${ma20.toFixed(1)}%<div class="code-sub"${volTip}>중앙 ${volR.toFixed(2)}x${vol5R != null ? ` / 5d ${vol5R.toFixed(2)}x` : ""}</div></td>
             <td>${flowCell(r.flow)}</td>
             <td>${gradeBadge(r.flow)}</td>
             <td class="ellipsis">${peer}</td>

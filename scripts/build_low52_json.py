@@ -21,7 +21,9 @@ OUT_PATH = os.path.join("data", "low52_signals.json")
 SAMPLE_LOOKBACK_DAYS = 4  # D-3, D-2, D-1, 오늘
 TOP_SURGE_EXTRA_COUNT = 5
 MAX_PCT_FROM_LOW = 25.0
+MAX_RANGE_POS_PCT = 30.0  # 52주 가격 레인지 하위 30% 저가권 포함
 CORE_LOW_PCT = 15.0
+MIN_AVG_VAL_20D_KRW = 300_000_000  # 최근 20일 평균 거래대금 3억 미만 저유동성 종목 제외
 MIN_SIMILARITY_SCORE = 35.0
 TREND_PAGE_SIZE = 60
 MAX_TREND_PAGES = 6
@@ -162,10 +164,11 @@ def fetch_1y_candles(code, start_str, end_str):
         for r in rows:
             dt = re.sub(r"\D", "", str(r.get("localDate") or r.get("date") or ""))[:8]
             close = parse_num(r.get("closePrice") or r.get("close"))
+            high = parse_num(r.get("highPrice") or r.get("high") or close)
             low = parse_num(r.get("lowPrice") or r.get("low") or close)
             vol = parse_num(r.get("accumulatedTradingVolume") or r.get("volume"))
             if len(dt) == 8 and close > 0:
-                candles.append({"date": dt, "close": close, "low": low, "vol": vol})
+                candles.append({"date": dt, "close": close, "high": high, "low": low, "vol": vol})
         return candles
     except Exception:
         return []
@@ -384,11 +387,20 @@ def main():
         low_idx = min(range(len(candles)), key=lambda i: candles[i]["low"])
         low52_price = candles[low_idx]["low"]
         low52_date = candles[low_idx]["date"]
+        high52_price = max(c["high"] for c in candles)
         if low52_price <= 0:
             return None
 
         pct_from_low = round(((stock["price"] - low52_price) / low52_price) * 100.0, 2)
+        if high52_price > low52_price:
+            range_pos_pct = round(((stock["price"] - low52_price) / (high52_price - low52_price)) * 100.0, 1)
+        else:
+            range_pos_pct = 50.0
         has_upper, upper_date, ret_window = inspect_window_metrics(candles, stock["changePct"], SAMPLE_LOOKBACK_DAYS)
+        recent20 = candles[-20:]
+        avg_val_20d = sum(c["close"] * c["vol"] for c in recent20) / len(recent20)
+        zero_vol_5 = sum(1 for c in candles[-5:] if c["vol"] <= 0)
+        is_liquid = (avg_val_20d >= MIN_AVG_VAL_20D_KRW) and (candles[-1]["vol"] > 0) and (zero_vol_5 < 2)
         vol10 = sum(c["vol"] for c in candles[-10:]) or 1.0
         sparkline = [int(c["close"]) for c in candles[-20:] if c.get("close", 0) > 0]
 
@@ -397,9 +409,14 @@ def main():
             "candles": candles,
             "lowIdx": low_idx,
             "low52Price": int(low52_price),
+            "high52Price": int(high52_price),
             "low52DateRaw": low52_date,
             "low52Date": f"{low52_date[:4]}.{low52_date[4:6]}.{low52_date[6:8]}",
             "pctFromLow": pct_from_low,
+            "rangePosPct": range_pos_pct,
+            "avgVal20d": avg_val_20d,
+            "avgVal20dEok": round(avg_val_20d / 1e8, 2),
+            "isLiquid": is_liquid,
             "isUpperLimit": has_upper,
             "upperDate": upper_date,
             "retWindow": ret_window,
@@ -419,9 +436,23 @@ def main():
     for m in scanned_meta:
         m["isTop5Surge"] = m["stock"]["code"] in top5_codes
 
+    dropped_illiquid = sum(
+        1 for m in scanned_meta
+        if (not m["isLiquid"])
+        and ((0.0 <= m["pctFromLow"] <= MAX_PCT_FROM_LOW) or (0.0 <= m["rangePosPct"] <= MAX_RANGE_POS_PCT))
+    )
+
     target_meta = [
         m for m in scanned_meta
-        if m["isUpperLimit"] or m["isTop5Surge"] or (0.0 <= m["pctFromLow"] <= MAX_PCT_FROM_LOW)
+        if m["isUpperLimit"]
+        or m["isTop5Surge"]
+        or (
+            m["isLiquid"]
+            and (
+                (0.0 <= m["pctFromLow"] <= MAX_PCT_FROM_LOW)
+                or (0.0 <= m["rangePosPct"] <= MAX_RANGE_POS_PCT)
+            )
+        )
     ]
 
     raw_records = []
@@ -459,6 +490,8 @@ def main():
         if not event_win:
             return None
 
+        low_zone_type = "LOW52_NEAR" if meta["pctFromLow"] <= MAX_PCT_FROM_LOW else "RANGE_BOTTOM_30"
+
         return {
             "code": code,
             "name": stock["name"],
@@ -467,8 +500,14 @@ def main():
             "changePct": stock["changePct"],
             "ret5d": meta["retWindow"],
             "low52Price": meta["low52Price"],
+            "high52Price": meta["high52Price"],
             "low52Date": meta["low52Date"],
             "pctFromLow": meta["pctFromLow"],
+            "rangePosPct": meta["rangePosPct"],
+            "lowZoneType": low_zone_type,
+            "avgVal20dEok": meta["avgVal20dEok"],
+            "avgTradingValue": round(meta["avgVal20d"], 0),
+            "isLiquid": meta["isLiquid"],
             "isUpperLimit": meta["isUpperLimit"],
             "isTop5Surge": meta["isTop5Surge"],
             "upperDate": meta["upperDate"],
@@ -520,20 +559,22 @@ def main():
         sim = round(cosine_similarity(build_flow_vector(rec), ref_centroid) * 100.0, 1)
         ew = rec["eventWindow"]
         pct_low = float(rec["pctFromLow"])
+        range_pos = float(rec.get("rangePosPct", 50.0))
         days_since = int(ew.get("daysSinceLow", 30))
 
-        zone_score = 20.0 if pct_low <= CORE_LOW_PCT else max(0.0, 20.0 - ((pct_low - CORE_LOW_PCT) / 10.0) * 14.0)
-        recency_score = max(0.0, 15.0 - min(days_since, 30) * 0.5)
+        zone_score = 20.0 if pct_low <= CORE_LOW_PCT else max(0.0, 20.0 - ((pct_low - CORE_LOW_PCT) / 15.0) * 14.0)
+        recency_score = max(0.0, 15.0 - min(days_since, 45) * 0.33)
         flow_score = min(15.0, max(0.0, (ew["preCombinedRate"] / 100.0) * 10.0 + max(0.0, ew["preDualIntensity"]) * 0.8))
 
         rec["similarityScore"] = sim
         rec["score"] = round(sim * 0.50 + zone_score + recency_score + flow_score, 1)
 
-        if rec["code"] not in ref_codes and 0.0 <= pct_low <= MAX_PCT_FROM_LOW and sim >= MIN_SIMILARITY_SCORE:
+        in_low_zone = (0.0 <= pct_low <= MAX_PCT_FROM_LOW) or (0.0 <= range_pos <= MAX_RANGE_POS_PCT)
+        if rec["code"] not in ref_codes and rec.get("isLiquid") and in_low_zone and sim >= MIN_SIMILARITY_SCORE:
             candidates.append(rec)
 
     ref_samples.sort(key=lambda x: (x["isUpperLimit"], x["ret5d"]), reverse=True)
-    candidates.sort(key=lambda x: (x["similarityScore"], x["score"]), reverse=True)
+    candidates.sort(key=lambda x: (x["score"], x["similarityScore"], x.get("avgVal20dEok", 0.0)), reverse=True)
 
     win_samples = [x["eventWindow"] for x in ref_samples if x.get("eventWindow")]
     pre_f_rate_avg = sum(w["preForeignRate"] for w in win_samples) / len(win_samples) if win_samples else 50.0
@@ -552,6 +593,9 @@ def main():
         "extraSurgeCount": len(extra5_samples),
         "totalScanned": len(all_stocks),
         "cleanEquityCount": len(clean_stocks),
+        "droppedIlliquidCount": dropped_illiquid,
+        "minAvgVal20dEok": round(MIN_AVG_VAL_20D_KRW / 1e8, 1),
+        "maxRangePosPct": MAX_RANGE_POS_PCT,
         "upperLimitCount": len(upper_samples),
         "sampleTotalCount": len(ref_samples),
         "candidateCount": len(candidates),
@@ -568,7 +612,7 @@ def main():
     payload = {
         "summary": summary,
         "upperLimitSamples": ref_samples[:85],
-        "candidates": candidates[:250],
+        "candidates": candidates[:300],
     }
 
     os.makedirs("data", exist_ok=True)
@@ -576,7 +620,7 @@ def main():
         json.dump(payload, f, ensure_ascii=False, indent=2)
     print(
         f"[INFO] Saved {OUT_PATH} (ref={len(ref_samples)}, upper={len(upper_samples)}, "
-        f"extra5={len(extra5_samples)}, candidates={len(candidates)})"
+        f"extra5={len(extra5_samples)}, candidates={len(candidates)}, dropped_illiquid={dropped_illiquid})"
     )
 
 

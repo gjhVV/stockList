@@ -1,14 +1,17 @@
 import gzip
+import html as html_lib
 import json
 import math
 import os
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import requests
 
 RAW_52W_GZ = "data/raw_52w_daily.json.gz"
+BLUEPRINT_JSON = "data/blueprint_52w_report.json"
 WATCHLIST_JSON = "data/low52_watchlist.json"
 LOW52_SIG_JSON = "data/low52_signals.json"
 DEEP_FLOW_JSON = "data/deep_flow_picks.json"
@@ -17,26 +20,59 @@ LATEST_FLOW_PATHS = ("data/latest_flow.json", "data/flow_latest.json", "data/sto
 OUT_JSON = "data/low52_t0_similarity.json"
 
 KST = timezone(timedelta(hours=9))
-FCHART_COUNT = 320
+FCHART_COUNT = 340
 LOOKBACK_52W = 240
 SPARK_LEN = 60
 MAX_DAYS_FROM_T0 = 45
+MAX_BASE_DAYS_FROM_T0 = 120             # 바닥 다지기(T0 대비 +25% 이내 또는 52주 레인지 하위 35%) 허용 상한
+MAX_LOW_RANGE_POS_PCT = 35.0
+MAX_LATEST_FLOW_EXTRA_CANDS = 80        # latest_flow.json 저가권 수급 유입 추가 후보 상한
+MAX_ONDEMAND_DEEP_ENRICH = 45           # 상위 유동성 후보 온디맨드 T0 수급·안전성 정밀 검증 상한
 
 HARD_MIN_VAL_20D_KRW = 300_000_000      # 3억 미만 완전 제외
 MIN_INVEST_VAL_20D_KRW = 1_000_000_000  # 10억 미만 LOW_LIQ(D_SKIP) 태깅 및 진입 제외
-SWEET_SPOT_T0_MIN = 3.0
-SWEET_SPOT_T0_MAX = 15.0
+SWEET_SPOT_T0_MIN = 2.0
+SWEET_SPOT_T0_MAX = 18.0
 SWEET_SPOT_MA20_MIN = -2.0
-SWEET_SPOT_MA20_MAX = 8.0
+SWEET_SPOT_MA20_MAX = 9.0
 MIN_FLOW_DEEP_SCORE = 45.0
 SUMMARY_5D_SKIP_INTENSITY = -5.0        # Layer 2 5일 수급강도가 -5% 미만이면 D_SKIP
+DISCLOSURE_LOOKBACK_DAYS = 30
+OVERHANG_WARN_DAYS = 180
+REQUEST_DELAY_SEC = 0.08
 
 FCHART_ROW_RE = re.compile(r'data="(\d{8})\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|([^"]+)"')
 CODE_RE = re.compile(r"^[0-9A-Z]{6}$")
+DATE_ANY_RE = re.compile(r"(\d{4})[.\-]?(\d{2})[.\-]?(\d{2})")
+TR_RE = re.compile(r"<tr[^>]*>(.*?)</tr>", re.IGNORECASE | re.DOTALL)
+TD_RE = re.compile(r"<td[^>]*>(.*?)</td>", re.IGNORECASE | re.DOTALL)
+TAG_RE = re.compile(r"<[^>]+>")
+ETF_PREFIX_RE = re.compile(
+    r"^(KODEX|TIGER|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|TIMEFOLIO|TIME|KIWOOM|BNK|FOCUS|HERO|WOORI|KBSTAR|WON|1Q|KoAct|VITA|TREX|SMART|TRUSTON|KINDEX|UNICORN|MIGHTY|ITF|N2|MIDAS|마이티|마이다스|에셋플러스|파워|히어로즈)\b|\b(ETF|ETN)\b",
+    re.IGNORECASE,
+)
+PREF_CODE_RE = re.compile(r"^\d{5}[5-9KLMN]$", re.IGNORECASE)
+PREF_NAME_RE = re.compile(r"(\d?우B?|\d?우\(전환\))$")
+
+DANGER_DISCLOSURE_KEYWORDS = (
+    "유상증자", "전환사채", "신주인수권부사채", "교환사채", "감자결정", "자본감소",
+    "배임", "횡령", "불성실공시", "상장적격성", "회생절차", "매매거래정지",
+    "관리종목지정", "공개매수", "주식교환", "간이주식교환", "상장폐지", "정리매매",
+)
+OVERHANG_KEYWORDS = ("유상증자", "전환사채", "신주인수권부사채", "교환사채", "감자결정", "자본감소")
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "ko-KR,ko;q=0.9",
+}
 
 FLOW_CONTAINERS = ("picks", "qualified", "trades", "items", "candidates", "signals", "stocks", "rows", "passed")
 SKIP_KEYS = {"launchBenchmark", "sampleLeaders", "marketContext", "series"}
 
+# 가격·거래량 기반 T0 구조 피처 (7개)
 FEATURES = [
     ("pre60_avg_range_pct", "60일 변동폭", 1.0),
     ("pre20_avg_range_pct", "20일 변동폭", 1.1),
@@ -45,6 +81,15 @@ FEATURES = [
     ("pre10_ret_pct", "10일 등락", 0.9),
     ("pre20_ret_pct", "20일 등락", 0.8),
     ("pre60_rs_pct", "60일 상대강도", 1.2),
+]
+
+# 성공군 T0 전후 외인·기관 매매동향 피처 (5개, raw_52w_daily.json.gz에서 직접 추출)
+FLOW_T0_FEATURES = [
+    ("pre20_dual_int", "저점전20일 수급강도", 1.2),
+    ("pre10_dual_pos_rate", "저점전10일 쌍매수비율", 1.3),
+    ("pre60_f_int", "저점전60일 외인강도", 1.0),
+    ("post_dual_int", "저점후 초입 수급강도", 1.3),
+    ("delta_dual_int", "저점전후 수급전환Δ", 1.4),
 ]
 
 TIER_RANK = {
@@ -85,6 +130,24 @@ def to_float(v):
         return None
 
 
+def parse_int(v):
+    n = to_float(v)
+    return int(round(n)) if n is not None else 0
+
+
+def clamp(v, lo, hi):
+    return max(lo, min(hi, v))
+
+
+def normalize_date_dot(raw):
+    m = DATE_ANY_RE.search(str(raw or ""))
+    return f"{m.group(1)}.{m.group(2)}.{m.group(3)}" if m else ""
+
+
+def strip_html(raw):
+    return " ".join(html_lib.unescape(TAG_RE.sub(" ", raw or "")).split())
+
+
 def pick_val(dicts, keys):
     for d in dicts:
         if not isinstance(d, dict):
@@ -104,6 +167,51 @@ def load_json(path, default):
         return json.loads(txt) if txt else default
     except (OSError, json.JSONDecodeError):
         return default
+
+
+def is_excluded_instrument(raw, code_override=""):
+    raw = raw or {}
+    if raw.get("isSpac") or raw.get("isPreferred") or raw.get("isReit") or raw.get("isEtf"):
+        return True
+    if raw.get("isHalt") or raw.get("isHalted") or raw.get("halted") or raw.get("isTradingHalt") or raw.get("isSuspended"):
+        return True
+    name = str(raw.get("name") or raw.get("stockName") or "")
+    code = norm_code(code_override or raw.get("code") or raw.get("itemCode"))
+    if any(k in name for k in ("스팩", "SPAC", "기업인수", "리츠", "REIT", "인프라", "거래정지", "매매정지")):
+        return True
+    if ETF_PREFIX_RE.search(name):
+        return True
+    if PREF_CODE_RE.match(code) or PREF_NAME_RE.search(name):
+        return True
+    sp = [to_float(x) for x in (raw.get("sparkline") or [])]
+    sp = [x for x in sp if x is not None and x > 0]
+    if len(sp) >= 5 and min(sp) == max(sp):
+        return True
+    return False
+
+
+def is_event_pinned_series(rows):
+    if len(rows) < 15:
+        return False
+    closes = [float(r["c"]) for r in rows[-15:] if r.get("c", 0) > 0]
+    if len(closes) < 15:
+        return False
+    min_c, max_c = min(closes), max(closes)
+    if min_c <= 0:
+        return False
+    band_pct = ((max_c - min_c) / min_c) * 100.0
+    distinct_ratio = len({round(c, 1) for c in closes}) / len(closes)
+    return band_pct <= 2.2 and distinct_ratio <= 0.6
+
+
+def load_blueprint_auc_map():
+    bp = load_json(BLUEPRINT_JSON, {})
+    auc_map = {}
+    for bucket in ("topFlowVolSignals", "topPriceConfirmSignals"):
+        for r in (bp.get(bucket) or []):
+            if isinstance(r, dict) and r.get("feature") and r.get("auc") is not None:
+                auc_map[str(r["feature"])] = float(r["auc"])
+    return auc_map
 
 
 def extract_flow_fields(rec, source_name):
@@ -213,6 +321,7 @@ def load_latest_flow_map():
             code = norm_code(r.get("code") or r.get("itemCode") or r.get("ticker"))
             if not code:
                 continue
+            name = str(r.get("name") or r.get("stockName") or "").strip()
             raw_f5 = r.get("foreign5d")
             raw_i5 = r.get("inst5d")
             f5d = to_float(raw_f5 if raw_f5 is not None else r.get("foreignNet"))
@@ -222,9 +331,14 @@ def load_latest_flow_map():
             p_streak = int(to_float(r.get("indivStreak")) or 0)
             mval_eok = to_float(r.get("marketValue"))
             px = to_float(r.get("price"))
+            sp = [to_float(x) for x in (r.get("sparkline") or [])]
+            sp = [x for x in sp if x is not None and x > 0]
+            ret1m = ((sp[-1] - sp[0]) / sp[0] * 100.0) if len(sp) >= 5 and sp[0] > 0 else None
             mkt_raw = str(r.get("marketCode") or r.get("market") or "").strip().upper()
             mkt = "KOSDAQ" if ("KOSDAQ" in mkt_raw or "닥" in mkt_raw) else ("KOSPI" if mkt_raw else "")
             out[code] = {
+                "code": code,
+                "name": name or code,
                 "foreign5d": f5d if f5d is not None else 0.0,
                 "inst5d": i5d if i5d is not None else 0.0,
                 "foreignStreak": f_streak,
@@ -232,8 +346,10 @@ def load_latest_flow_map():
                 "indivStreak": p_streak,
                 "marketValueEok": round(mval_eok, 1) if mval_eok is not None else None,
                 "price": px if px is not None else 0.0,
+                "ret1m": round(ret1m, 2) if ret1m is not None else None,
                 "market": mkt,
                 "updatedAt": updated_at,
+                "raw": r,
             }
         return out, updated_at, path
     return {}, "", ""
@@ -313,32 +429,36 @@ def calc_flow_score(flow):
         score += 10.0 if dd > 0 else (-15.0 if dd < 0 else 0.0)
     if grade == "SAFE":
         score += 5.0
+    elif grade == "CAUTION":
+        score -= 10.0
     elif grade not in ("", "UNKNOWN"):
         score -= 25.0
     return round(max(0.0, min(100.0, score)), 1)
 
 
-def is_risk_blocked(flow):
+def is_risk_blocked(flow, event_pinned=False):
+    if event_pinned:
+        return True
     if not flow:
         return False
     grade = str(flow.get("safetyGrade") or "UNKNOWN").upper()
-    return grade not in ("", "SAFE", "UNKNOWN")
+    return grade == "DROP"
 
 
 def is_flow_pass(flow):
-    """A_DOUBLE_PASS는 Layer 1(DEEP_VERIFIED) + SAFE 검증 완료 종목만 허용"""
+    """A_DOUBLE_PASS는 Layer 1(DEEP_VERIFIED) + SAFE 검증 완료 + 양수 수급 전환 종목만 허용"""
     if not flow or flow.get("flowTier") != "DEEP_VERIFIED":
         return False
     deep = flow.get("deepScore")
     dual5 = flow.get("recent5dDualIntensity")
     dd = flow.get("deltaDualIntensity")
     grade = str(flow.get("safetyGrade") or "UNKNOWN").upper()
-    return (
-        deep is not None and deep >= MIN_FLOW_DEEP_SCORE
-        and dual5 is not None and dual5 > 0
-        and dd is not None and dd > 0
-        and grade == "SAFE"
-    )
+    if grade != "SAFE" or dual5 is None or dual5 <= 0 or dd is None or dd <= 0:
+        return False
+    if deep is not None and deep >= MIN_FLOW_DEEP_SCORE:
+        return True
+    f_score = calc_flow_score(flow)
+    return bool(f_score is not None and f_score >= 50.0 and dual5 >= 1.5 and dd >= 10.0)
 
 
 def median(vals):
@@ -361,6 +481,18 @@ def iqr(vals):
 
 def mean_safe(vals):
     return sum(vals) / len(vals) if vals else 0.0
+
+
+def fetch_json_api(url, referer="https://m.stock.naver.com/"):
+    hdrs = dict(HEADERS)
+    hdrs["Referer"] = referer
+    try:
+        res = requests.get(url, headers=hdrs, timeout=8)
+        if res.status_code != 200 or res.text.lstrip().startswith("<"):
+            return None
+        return res.json()
+    except Exception:
+        return None
 
 
 def fetch_ohlcv(symbol, count=FCHART_COUNT):
@@ -387,6 +519,243 @@ def fetch_ohlcv(symbol, count=FCHART_COUNT):
         return rows
     except Exception:
         return []
+
+
+def fetch_stock_trend_window(code, start_dot, now_kst, max_pages=3):
+    """후보 종목의 T0 전후 일별 외인·기관 순매수 조회 (네이버 모바일 API)"""
+    by_date = {}
+    seen = set()
+    bizdate = now_kst.strftime("%Y%m%d")
+    start_d8 = start_dot.replace(".", "")
+    ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
+
+    for attempt in range(max_pages):
+        url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60&bizdate={bizdate}"
+        data = fetch_json_api(url, referer=ref)
+        if data is None and attempt == 0:
+            data = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60", referer=ref)
+        if data is None:
+            break
+
+        items = data if isinstance(data, list) else (data.get("dealTrendInfos") or data.get("result") or data.get("items") or [])
+        if not isinstance(items, list) or not items:
+            break
+
+        added = 0
+        oldest_d8 = None
+        for row in items:
+            if not isinstance(row, dict):
+                continue
+            d_dot = normalize_date_dot(row.get("bizdate") or row.get("localTradedAt") or row.get("date"))
+            if not d_dot:
+                continue
+            d8 = d_dot.replace(".", "")
+            if oldest_d8 is None or d8 < oldest_d8:
+                oldest_d8 = d8
+            if d_dot in seen:
+                continue
+            seen.add(d_dot)
+
+            close_p = parse_int(row.get("closePrice"))
+            vol = parse_int(row.get("accumulatedTradingVolume"))
+            inst_q = parse_int(row.get("organPureBuyQuant"))
+            frgn_q = parse_int(row.get("foreignerPureBuyQuant"))
+            if close_p <= 0:
+                continue
+            by_date[d_dot] = {
+                "d": d_dot,
+                "c": close_p,
+                "v": max(0, vol),
+                "fq": frgn_q,
+                "iq": inst_q,
+                "fv": frgn_q * close_p,
+                "iv": inst_q * close_p,
+                "tv": close_p * max(0, vol),
+            }
+            added += 1
+
+        if added == 0 or not oldest_d8 or oldest_d8 <= start_d8:
+            break
+        try:
+            bizdate = (datetime.strptime(oldest_d8, "%Y%m%d").date() - timedelta(days=1)).strftime("%Y%m%d")
+        except ValueError:
+            break
+        time.sleep(REQUEST_DELAY_SEC)
+
+    return by_date
+
+
+def extract_finance_values(fin_json, keyword):
+    if not isinstance(fin_json, dict):
+        return []
+    info = fin_json.get("financeInfo") or fin_json
+    titles = info.get("trTitleList") or []
+    rows = info.get("rowList") or []
+    valid_keys = [
+        t.get("key") for t in titles
+        if t.get("key") and str(t.get("isConsensus", "N")).upper() != "Y"
+    ] or [t.get("key") for t in titles if t.get("key")]
+
+    for row in rows:
+        if keyword in str(row.get("title") or ""):
+            cols = row.get("columns") or {}
+            vals = []
+            for k in valid_keys:
+                cell = cols.get(k)
+                raw_v = cell.get("value") if isinstance(cell, dict) else cell
+                v = to_float(raw_v)
+                if v is not None:
+                    vals.append(v)
+            return vals
+    return []
+
+
+def check_safety_ondemand(code, now_kst):
+    """naver_deep_flow_crawler.py와 동일한 기준의 재무·공시 지뢰 검증"""
+    hard_reasons = []
+    soft_warnings = []
+    penalty = 0.0
+    ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
+
+    basic = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/basic", referer=ref)
+    if isinstance(basic, dict):
+        stop_info = basic.get("tradeStopType")
+        if isinstance(stop_info, dict):
+            stop_name = str(stop_info.get("name") or "").upper()
+            stop_text = str(stop_info.get("text") or "")
+            is_normal = ("TRADING" in stop_name) or ("운영" in stop_text)
+            is_stop = ("정지" in stop_text) or any(k in stop_name for k in ("STOP", "HALT", "SUSPEND"))
+            if is_stop and not is_normal:
+                hard_reasons.append(f"시장경보:{stop_text or stop_name}")
+        for fld in ("stockStatus", "marketWarning", "investmentCaution", "warningText"):
+            txt = str(basic.get(fld) or "")
+            for tag in ("관리종목", "투자경고", "투자위험", "거래정지"):
+                if tag in txt and f"시장경보:{tag}" not in hard_reasons:
+                    hard_reasons.append(f"시장경보:{tag}")
+
+    annual = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/finance/annual", referer=ref)
+    if isinstance(annual, dict):
+        op_a = extract_finance_values(annual, "영업이익")
+        debt_a = extract_finance_values(annual, "부채비율")
+        roe_a = extract_finance_values(annual, "ROE")
+        pbr_a = extract_finance_values(annual, "PBR")
+        if len(op_a) >= 3 and all(x < 0 for x in op_a[-3:]):
+            hard_reasons.append("3년연속영업적자")
+        if debt_a:
+            if debt_a[-1] < 0:
+                hard_reasons.append("자본잠식(부채비율음수)")
+            elif debt_a[-1] >= 400.0 and op_a and op_a[-1] < 0:
+                hard_reasons.append(f"고부채적자(부채{debt_a[-1]:.0f}%)")
+        if pbr_a and roe_a and 0 < pbr_a[-1] < 0.3 and roe_a[-1] < 0:
+            soft_warnings.append("가치함정주의")
+            penalty += 5.0
+
+    quarter = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/finance/quarter", referer=ref)
+    if isinstance(quarter, dict):
+        op_q = extract_finance_values(quarter, "영업이익")
+        if op_q and op_q[-1] < 0:
+            soft_warnings.append("최근분기적자")
+            penalty += 8.0
+
+    hard_cutoff = now_kst.date() - timedelta(days=DISCLOSURE_LOOKBACK_DAYS)
+    warn_cutoff = now_kst.date() - timedelta(days=OVERHANG_WARN_DAYS)
+    disc_data = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/disclosure?pageSize=40&page=1", referer=ref)
+    raw_list = []
+    if isinstance(disc_data, list):
+        raw_list = disc_data
+    elif isinstance(disc_data, dict):
+        raw_list = disc_data.get("disclosures") or disc_data.get("items") or disc_data.get("result") or []
+
+    seen_overhang = set()
+    overhang_pen_added = False
+    for item in raw_list[:40]:
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title") or item.get("tit") or "").strip()
+        d_dot = normalize_date_dot(item.get("datetime") or item.get("date") or item.get("regDate") or item.get("dt"))
+        if not title or not d_dot:
+            continue
+        try:
+            nd = datetime.strptime(d_dot, "%Y.%m.%d").date()
+        except ValueError:
+            continue
+        if nd < warn_cutoff:
+            continue
+        if nd >= hard_cutoff:
+            for kw in DANGER_DISCLOSURE_KEYWORDS:
+                if kw in title:
+                    hard_reasons.append(f"최근공시:{kw}({d_dot[5:]})")
+                    break
+        else:
+            for kw in OVERHANG_KEYWORDS:
+                if kw in title and kw not in seen_overhang:
+                    seen_overhang.add(kw)
+                    soft_warnings.append(f"오버행주의:{kw}({d_dot[5:]})")
+                    if not overhang_pen_added:
+                        penalty += 10.0
+                        overhang_pen_added = True
+                    break
+        if len(hard_reasons) >= 3:
+            break
+
+    return {
+        "grade": "DROP" if hard_reasons else ("CAUTION" if soft_warnings else "SAFE"),
+        "hardReasons": hard_reasons,
+        "softWarnings": soft_warnings,
+        "penalty": penalty,
+    }
+
+
+def summarize_flow_slice(rows):
+    valid = [r for r in rows if r.get("fv") is not None and r.get("iv") is not None and (r.get("tv") or 0) > 0]
+    if not valid:
+        return None
+    n = len(valid)
+    sum_f = sum(r["fv"] for r in valid)
+    sum_i = sum(r["iv"] for r in valid)
+    sum_tv = sum(r["tv"] for r in valid)
+    dual_pos = sum(1 for r in valid if (r["fv"] + r["iv"]) > 0)
+    return {
+        "cov": n / max(1, len(rows)),
+        "f_int": (sum_f / sum_tv) * 100.0 if sum_tv > 0 else 0.0,
+        "i_int": (sum_i / sum_tv) * 100.0 if sum_tv > 0 else 0.0,
+        "dual_int": ((sum_f + sum_i) / sum_tv) * 100.0 if sum_tv > 0 else 0.0,
+        "dual_pos_rate": (dual_pos / n) * 100.0,
+        "n": n,
+    }
+
+
+def extract_t0_flow_features(aligned_rows, t0_idx):
+    """T0 저점 전후 외인·기관 매매동향 5개 피처 추출 (성공군·후보군 공통 스키마)"""
+    pre20 = aligned_rows[max(0, t0_idx - 20):t0_idx]
+    pre10 = aligned_rows[max(0, t0_idx - 10):t0_idx]
+    pre60 = aligned_rows[max(0, t0_idx - 60):t0_idx]
+    post_end = min(len(aligned_rows), t0_idx + 21)
+    post_sl = aligned_rows[t0_idx + 1:post_end]
+    if not post_sl:
+        post_sl = aligned_rows[t0_idx:t0_idx + 1]
+
+    s_pre20 = summarize_flow_slice(pre20)
+    s_pre10 = summarize_flow_slice(pre10)
+    s_pre60 = summarize_flow_slice(pre60)
+    s_post = summarize_flow_slice(post_sl)
+
+    if not s_pre20 or s_pre20["cov"] < 0.5 or not s_post or s_post["cov"] < 0.5:
+        return None
+
+    pre20_dual = round(s_pre20["dual_int"], 2)
+    pre10_pos = round(s_pre10["dual_pos_rate"], 1) if (s_pre10 and s_pre10["cov"] >= 0.5) else round(s_pre20["dual_pos_rate"], 1)
+    pre60_f = round(s_pre60["f_int"], 2) if (s_pre60 and s_pre60["cov"] >= 0.4) else round(s_pre20["f_int"], 2)
+    post_dual = round(s_post["dual_int"], 2)
+    delta_dual = round(post_dual - pre20_dual, 2)
+
+    return {
+        "pre20_dual_int": pre20_dual,
+        "pre10_dual_pos_rate": pre10_pos,
+        "pre60_f_int": pre60_f,
+        "post_dual_int": post_dual,
+        "delta_dual_int": delta_dual,
+    }
 
 
 def build_index_map(index_series):
@@ -471,7 +840,7 @@ def calc_window_features(rows, end_idx, idx_map=None, market="KOSPI"):
     }
 
 
-def collect_candidates(flow_map):
+def collect_candidates(flow_map, latest_flow_map):
     cands = {}
     wl = load_json(WATCHLIST_JSON, {})
     for key in ("signals", "watchlist"):
@@ -479,7 +848,7 @@ def collect_candidates(flow_map):
             if not isinstance(r, dict):
                 continue
             code = norm_code(r.get("code"))
-            if code:
+            if code and not is_excluded_instrument(r, code):
                 cands[code] = {
                     "code": code,
                     "name": r.get("name") or code,
@@ -495,7 +864,7 @@ def collect_candidates(flow_map):
             if not isinstance(r, dict):
                 continue
             code = norm_code(r.get("code") or r.get("itemCode"))
-            if code and code not in cands:
+            if code and code not in cands and not is_excluded_instrument(r, code):
                 cands[code] = {
                     "code": code,
                     "name": r.get("name") or r.get("stockName") or code,
@@ -512,7 +881,7 @@ def collect_candidates(flow_map):
         recs = []
         walk_flow_records(raw_d, recs)
         for code, r in recs:
-            if code in cands or code not in flow_map:
+            if code in cands or code not in flow_map or is_excluded_instrument(r, code):
                 continue
             cands[code] = {
                 "code": code,
@@ -523,14 +892,55 @@ def collect_candidates(flow_map):
                 "adoptsMatched": "",
             }
 
+    # Layer 2 전종목에서 1개월 눌림/저가권 + 외인/기관 수급 유입 종목 추가 보강
+    extra_pullbacks = []
+    for code, lr in latest_flow_map.items():
+        if code in cands or is_excluded_instrument(lr.get("raw"), code):
+            continue
+        if lr["price"] < 1000:
+            continue
+        ret1m = lr.get("ret1m")
+        if ret1m is None or not (-28.0 <= ret1m <= 10.0):
+            continue
+        dual_val = (lr["foreign5d"] + lr["inst5d"]) * lr["price"]
+        strong_flow = (
+            (lr["foreign5d"] > 0 and lr["inst5d"] > 0)
+            or lr["foreignStreak"] >= 2
+            or lr["instStreak"] >= 2
+        )
+        if not (strong_flow and dual_val >= 100_000_000):  # 5일 외인·기관 합산 순매수 1억 이상
+            continue
+        extra_pullbacks.append((
+            1 if (lr["foreign5d"] > 0 and lr["inst5d"] > 0) else 0,
+            lr["foreignStreak"] + lr["instStreak"],
+            dual_val,
+            lr,
+        ))
+
+    extra_pullbacks.sort(key=lambda x: x[:3], reverse=True)
+    for _, _, _, lr in extra_pullbacks[:MAX_LATEST_FLOW_EXTRA_CANDS]:
+        cands[lr["code"]] = {
+            "code": lr["code"],
+            "name": lr["name"],
+            "market": normalize_market(lr.get("market")),
+            "source": "latest_low_flow",
+            "watchlistStatus": "CANDIDATE",
+            "adoptsMatched": "",
+        }
+
     return list(cands.values())
 
 
-def similarity_score(vec, center, scale):
+def weighted_similarity(vec, center, scale, feat_specs, auc_map=None):
     num = 0.0
     den = 0.0
     details = []
-    for key, label, w in FEATURES:
+    auc_map = auc_map or {}
+    for key, label, base_w in feat_specs:
+        if key not in vec or vec[key] is None or key not in center:
+            continue
+        auc = auc_map.get(key)
+        w = base_w * (1.0 + max(0.0, auc - 0.55) * 1.5) if auc else base_w
         d = abs(vec[key] - center[key]) / max(scale[key], 1e-6)
         item_sim = math.exp(-1.15 * d) * 100.0
         num += item_sim * w
@@ -542,6 +952,8 @@ def similarity_score(vec, center, scale):
             "targetMedian": round(center[key], 3),
             "sim": round(item_sim, 1),
         })
+    if den <= 0:
+        return None, []
     details.sort(key=lambda x: -x["sim"])
     return round(num / den, 1), details
 
@@ -550,6 +962,8 @@ def calc_rebound_metrics(rows, t0_idx, pct_from_t0):
     curr_close = rows[-1]["c"]
     ma20 = mean_safe([r["c"] for r in rows[-20:]])
     ma20_reclaim_pct = round((curr_close - ma20) / ma20 * 100.0, 2) if ma20 > 0 else 0.0
+    c5_prev = rows[-6]["c"] if len(rows) >= 6 else rows[0]["c"]
+    ret5d_pct = round((curr_close - c5_prev) / c5_prev * 100.0, 2) if c5_prev > 0 else 0.0
 
     pre_seg = rows[max(0, t0_idx - 19):t0_idx + 1]
     post_seg = rows[t0_idx + 1:] if t0_idx + 1 < len(rows) else rows[-1:]
@@ -576,12 +990,21 @@ def calc_rebound_metrics(rows, t0_idx, pct_from_t0):
         and post_max > 0
         and (recent5_med / post_max) < 0.20
     )
-    eff_vol_ratio = min(vol_rebound_ratio, vol_recent5_ratio) if vol_spike_fade else vol_rebound_ratio
+    eff_vol_ratio = min(vol_rebound_ratio, vol_recent5_ratio) if vol_spike_fade else max(vol_rebound_ratio, vol_recent5_ratio)
+
+    vol_confirmed = bool(
+        (not vol_spike_fade)
+        and (
+            vol_recent5_ratio >= 1.25
+            or vol_rebound_ratio >= 1.25
+            or (vol_recent5_ratio >= 1.05 and ma20_reclaim_pct >= 0.0 and ret5d_pct > 0.0)
+        )
+    )
 
     if ma20_reclaim_pct < -2.0:
         ma20_pts = max(-20.0, (ma20_reclaim_pct + 2.0) * 2.5)
-    elif ma20_reclaim_pct <= 5.0:
-        ma20_pts = 10.0 + ((ma20_reclaim_pct + 2.0) / 7.0) * 15.0
+    elif ma20_reclaim_pct <= 6.0:
+        ma20_pts = 10.0 + ((ma20_reclaim_pct + 2.0) / 8.0) * 15.0
     else:
         ma20_pts = 20.0
 
@@ -590,6 +1013,7 @@ def calc_rebound_metrics(rows, t0_idx, pct_from_t0):
     else:
         vol_pts = max(-20.0, (eff_vol_ratio - 1.0) * 20.0)
 
+    mom_pts = clamp(ret5d_pct * 0.6, -6.0, 6.0)
     fade_penalty = 15.0 if vol_spike_fade else 0.0
 
     overheat_penalty = 0.0
@@ -611,14 +1035,16 @@ def calc_rebound_metrics(rows, t0_idx, pct_from_t0):
     else:
         entry_zone = "EARLY_BASE"
 
-    score = round(max(0.0, min(100.0, 50.0 + ma20_pts + vol_pts - overheat_penalty - fade_penalty)), 1)
+    score = round(max(0.0, min(100.0, 50.0 + ma20_pts + vol_pts + mom_pts - overheat_penalty - fade_penalty)), 1)
     return (
         score,
         vol_rebound_ratio,
         vol_recent5_ratio,
         vol_rebound_mean,
         vol_spike_fade,
+        vol_confirmed,
         ma20_reclaim_pct,
+        ret5d_pct,
         overheat_penalty,
         entry_zone,
     )
@@ -627,12 +1053,17 @@ def calc_rebound_metrics(rows, t0_idx, pct_from_t0):
 def days_age_factor(days_from_t0):
     if 2 <= days_from_t0 <= 30:
         return 1.03
-    if days_from_t0 <= 45:
-        return 0.96
+    if days_from_t0 <= 60:
+        return 0.98
+    if days_from_t0 <= MAX_BASE_DAYS_FROM_T0:
+        return 0.93
     return 0.80
 
 
-def classify_tier(liq_pass, entry_zone, vol_rebound_ratio, vol_spike_fade, flow, risk_blocked):
+def classify_tier(
+    liq_pass, entry_zone, vol_confirmed, vol_spike_fade,
+    vol_rebound_ratio, vol_recent5_ratio, ma20_reclaim_pct, ret5d_pct, flow, risk_blocked
+):
     if risk_blocked:
         return "RISK_BLOCK", False
     if not liq_pass or entry_zone == "BELOW_T0":
@@ -640,7 +1071,9 @@ def classify_tier(liq_pass, entry_zone, vol_rebound_ratio, vol_spike_fade, flow,
 
     if flow:
         if flow.get("flowTier") == "DEEP_VERIFIED":
-            if flow.get("deltaDualIntensity") is not None and flow["deltaDualIntensity"] < 0:
+            dd = flow.get("deltaDualIntensity")
+            d5 = flow.get("recent5dDualIntensity")
+            if dd is not None and dd < -2.0 and (d5 is None or d5 < 0):
                 return "D_SKIP", False
         elif flow.get("flowTier") == "SUMMARY_5D":
             if flow.get("recent5dDualIntensity") is not None and flow["recent5dDualIntensity"] < SUMMARY_5D_SKIP_INTENSITY:
@@ -650,19 +1083,131 @@ def classify_tier(liq_pass, entry_zone, vol_rebound_ratio, vol_spike_fade, flow,
         return "C_WATCH", False
 
     flow_ok = is_flow_pass(flow)
-    if entry_zone == "SWEET_SPOT" and vol_rebound_ratio >= 1.5 and flow_ok:
+    # 패턴 B: 투매 바닥 후 거래량이 말라 죽지 않은 상태(>=0.70x)에서 외인·기관 강한 매집으로 20일선 돌파 + 5일 상승 전환
+    accum_breakout = bool(
+        flow_ok
+        and ma20_reclaim_pct >= 0.0
+        and ret5d_pct > 0.0
+        and max(vol_rebound_ratio, vol_recent5_ratio) >= 0.70
+        and float((flow or {}).get("recent5dDualIntensity") or 0.0) >= 2.0
+    )
+
+    if entry_zone == "SWEET_SPOT" and flow_ok and (vol_confirmed or accum_breakout):
         return "A_DOUBLE_PASS", True
     if entry_zone == "OVERHEATED" and flow_ok:
         return "B_WAIT_PULLBACK", False
 
+    grade = str((flow or {}).get("safetyGrade") or "UNKNOWN").upper()
     summary_neg = bool(
         flow and flow.get("flowTier") == "SUMMARY_5D"
         and flow.get("recent5dDualIntensity") is not None
         and flow["recent5dDualIntensity"] < 0
     )
-    if entry_zone == "SWEET_SPOT" and vol_rebound_ratio >= 1.5 and not summary_neg:
+    deep_neg = bool(
+        flow and flow.get("flowTier") == "DEEP_VERIFIED"
+        and flow.get("recent5dDualIntensity") is not None
+        and flow["recent5dDualIntensity"] < 0
+    )
+    # 매수 준비: (1) 거래량 돌파 SWEET_SPOT, (2) 수급 검증 완료 + 20일선 안착 SWEET_SPOT/EARLY_BASE
+    if entry_zone == "SWEET_SPOT" and vol_confirmed and not summary_neg and not deep_neg and grade in ("SAFE", "UNKNOWN"):
+        return "B_PRICE_READY", False
+    if entry_zone == "SWEET_SPOT" and flow_ok and ma20_reclaim_pct >= 0.0 and max(vol_rebound_ratio, vol_recent5_ratio) >= 0.70:
+        return "B_PRICE_READY", False
+    if entry_zone == "EARLY_BASE" and flow_ok and ma20_reclaim_pct >= -1.0 and ret5d_pct > 0.0:
         return "B_PRICE_READY", False
     return "C_WATCH", False
+
+
+def build_ondemand_deep_flow(existing_flow, trend_by_date, rows, t0_idx, safety_info, latest_rec):
+    """후보 종목의 일별 수급·안전성으로 DEEP_VERIFIED 수급 객체 생성"""
+    aligned = []
+    for r in rows:
+        fl = trend_by_date.get(r["d"])
+        aligned.append({
+            **r,
+            "fq": fl["fq"] if fl else None,
+            "iq": fl["iq"] if fl else None,
+            "fv": fl["fv"] if fl else None,
+            "iv": fl["iv"] if fl else None,
+            "tv": fl["tv"] if fl else None,
+        })
+
+    t0_flow_feats = extract_t0_flow_features(aligned, t0_idx)
+
+    valid_days = [r for r in aligned if r.get("fv") is not None and r.get("iv") is not None and (r.get("tv") or 0) > 0]
+    if len(valid_days) < 10:
+        return existing_flow, t0_flow_feats
+
+    rec5 = valid_days[-5:]
+    prev5 = valid_days[-10:-5] if len(valid_days) >= 10 else valid_days[:5]
+    rec20 = valid_days[-20:]
+    s_rec5 = summarize_flow_slice(rec5)
+    s_prev5 = summarize_flow_slice(prev5)
+    s_rec20 = summarize_flow_slice(rec20)
+    if not s_rec5 or not s_rec20:
+        return existing_flow, t0_flow_feats
+
+    dual5 = round(s_rec5["dual_int"], 2)
+    dual20 = round(s_rec20["dual_int"], 2)
+    delta_5v5 = round(s_rec5["dual_int"] - (s_prev5["dual_int"] if s_prev5 else 0.0), 2)
+    delta_dual = t0_flow_feats["delta_dual_int"] if t0_flow_feats else delta_5v5
+    pre_dual = t0_flow_feats["pre20_dual_int"] if t0_flow_feats else round(s_prev5["dual_int"], 2) if s_prev5 else 0.0
+    post_dual = t0_flow_feats["post_dual_int"] if t0_flow_feats else dual5
+
+    # 이미 deep_flow_picks.json에 검증된 종목이면 기존 deepScore/safety 유지하되 T0 수급 피처만 보강
+    if existing_flow and existing_flow.get("flowTier") == "DEEP_VERIFIED":
+        merged = dict(existing_flow)
+        if merged.get("deltaDualIntensity") is None:
+            merged["deltaDualIntensity"] = delta_dual
+        if merged.get("preDualIntensity") is None:
+            merged["preDualIntensity"] = pre_dual
+        if merged.get("postDualIntensity") is None:
+            merged["postDualIntensity"] = post_dual
+        return merged, t0_flow_feats
+
+    # 온디맨드 정밀 deepScore 산출 (naver_deep_flow_crawler.py 기준 정합)
+    blended_flow = dual5 * 0.65 + dual20 * 0.35
+    flow_part = clamp((blended_flow + 1.5) / 8.5, 0.0, 1.0) * 42.0
+    delta_part = clamp((delta_dual + 2.0) / 10.0, 0.0, 1.0) * 30.0
+    pos_rate_part = (s_rec5["dual_pos_rate"] / 100.0) * 18.0
+    streak_bonus = 0.0
+    if latest_rec:
+        if latest_rec["foreignStreak"] >= 2 and latest_rec["instStreak"] >= 2:
+            streak_bonus = 10.0
+        elif latest_rec["foreignStreak"] >= 2 or latest_rec["instStreak"] >= 2:
+            streak_bonus = 5.0
+    dump_pen = min(15.0, abs(dual5 + 5.0) * 0.8) if dual5 < -5.0 else 0.0
+    safety_pen = float((safety_info or {}).get("penalty") or 0.0)
+    deep_score = round(clamp(flow_part + delta_part + pos_rate_part + streak_bonus - dump_pen - safety_pen, 0.0, 100.0), 1)
+
+    safety_grade = (safety_info or {}).get("grade", "UNKNOWN")
+    out_flow = {
+        "deepScore": deep_score,
+        "recent5dDualIntensity": dual5,
+        "deltaDualIntensity": round(delta_dual, 2),
+        "deltaIntensity5v5": delta_5v5,
+        "flowFadeWarn": bool(delta_5v5 < -10.0),
+        "rebalanceFlag": False,
+        "rebalanceSpikeDates": [],
+        "preDualIntensity": round(pre_dual, 2),
+        "postDualIntensity": round(post_dual, 2),
+        "launchSimPct": None,
+        "rs5d": None,
+        "rs20d": None,
+        "volSurgeRatio": None,
+        "safetyGrade": safety_grade,
+        "hardReasons": (safety_info or {}).get("hardReasons") or [],
+        "softWarnings": (safety_info or {}).get("softWarnings") or [],
+        "flowTier": "DEEP_VERIFIED",
+        "flowSource": "t0_deep_verified",
+        "flowUpdatedAt": valid_days[-1]["d"],
+    }
+    if latest_rec:
+        out_flow["foreignStreak"] = latest_rec["foreignStreak"]
+        out_flow["instStreak"] = latest_rec["instStreak"]
+        out_flow["indivStreak"] = latest_rec["indivStreak"]
+        out_flow["marketValueEok"] = latest_rec["marketValueEok"]
+    return out_flow, t0_flow_feats
 
 
 def main():
@@ -670,14 +1215,17 @@ def main():
         print(f"[ERROR] Missing {RAW_52W_GZ}")
         return
 
+    now_kst = datetime.now(KST)
     with gzip.open(RAW_52W_GZ, "rt", encoding="utf-8") as f:
         raw = json.load(f)
 
+    auc_map = load_blueprint_auc_map()
     idx_map = build_index_map(raw.get("indexSeries"))
     deep_flow_map = load_flow_map()
     latest_flow_map, latest_flow_updated_at, latest_flow_path = load_latest_flow_map()
 
     success_profiles = []
+    success_flow_profiles = []
     for st in (raw.get("stocks") or []):
         if st.get("label") != 1:
             continue
@@ -685,6 +1233,7 @@ def main():
         t0_pos = int(st.get("t0Pos", 65))
         mkt = normalize_market(st.get("market"))
         feats = calc_window_features(rows, t0_pos, idx_map=idx_map, market=mkt)
+        flow_feats = extract_t0_flow_features(rows, t0_pos)
         if feats:
             success_profiles.append({
                 "code": st.get("code"),
@@ -693,7 +1242,10 @@ def main():
                 "t0Date": st.get("t0Date"),
                 "maxRallyPct": st.get("maxRallyPct"),
                 "feats": feats,
+                "flowFeats": flow_feats,
             })
+        if flow_feats:
+            success_flow_profiles.append(flow_feats)
 
     if len(success_profiles) < 5:
         print(f"[ERROR] Not enough success profiles: {len(success_profiles)}")
@@ -706,9 +1258,19 @@ def main():
         center[key] = median(vals)
         scale[key] = iqr(vals) * 1.05
 
-    candidates = collect_candidates(deep_flow_map)
+    flow_center = {}
+    flow_scale = {}
+    if len(success_flow_profiles) >= 5:
+        for key, _, _ in FLOW_T0_FEATURES:
+            vals = [f[key] for f in success_flow_profiles if f.get(key) is not None]
+            if len(vals) >= 5:
+                flow_center[key] = median(vals)
+                flow_scale[key] = iqr(vals) * 1.05
 
-    def process_cand(cand):
+    candidates = collect_candidates(deep_flow_map, latest_flow_map)
+
+    # Pass 1: 전 후보 OHLCV + 가격/거래량 T0 유사도 + 반등 지표 + 기존 수급 결합
+    def process_cand_pass1(cand):
         rows = fetch_ohlcv(cand["code"], count=FCHART_COUNT)
         if len(rows) < 70:
             return "short", None
@@ -720,8 +1282,21 @@ def main():
 
         w_start = max(0, len(rows) - LOOKBACK_52W)
         t0_idx = min(range(w_start, len(rows)), key=lambda i: rows[i]["c"])
+        high240 = max(r["h"] for r in rows[w_start:])
+        t0_close = rows[t0_idx]["c"]
+        curr_close = rows[-1]["c"]
         days_from_t0 = len(rows) - 1 - t0_idx
-        if days_from_t0 > MAX_DAYS_FROM_T0:
+        pct_from_t0 = round((curr_close - t0_close) / t0_close * 100.0, 2) if t0_close > 0 else 0.0
+        range_pos_pct = (
+            round((curr_close - t0_close) / (high240 - t0_close) * 100.0, 1)
+            if high240 > t0_close else 50.0
+        )
+
+        # 최근 45거래일 신저가 반전 OR 120거래일 이내 바닥권(T0 대비 +25% 이내 또는 52주 레인지 하위 35%) 허용
+        in_low_base = (days_from_t0 <= MAX_BASE_DAYS_FROM_T0) and (
+            pct_from_t0 <= 25.0 or range_pos_pct <= MAX_LOW_RANGE_POS_PCT
+        )
+        if days_from_t0 > MAX_DAYS_FROM_T0 and not in_low_base:
             return "stale", None
         if t0_idx < 60:
             return "short", None
@@ -733,12 +1308,10 @@ def main():
         if not feats:
             return "short", None
 
-        raw_score, details = similarity_score(feats, center, scale)
-        sim_score = round(min(99.9, raw_score * days_age_factor(days_from_t0)), 1)
-
-        t0_close = rows[t0_idx]["c"]
-        curr_close = rows[-1]["c"]
-        pct_from_t0 = round((curr_close - t0_close) / t0_close * 100.0, 2) if t0_close > 0 else 0.0
+        raw_price_sim, price_details = weighted_similarity(feats, center, scale, FEATURES, auc_map=auc_map)
+        if raw_price_sim is None:
+            return "short", None
+        price_sim = round(min(99.9, raw_price_sim * days_age_factor(days_from_t0)), 1)
 
         (
             rebound_score,
@@ -746,28 +1319,32 @@ def main():
             vol_recent5_ratio,
             vol_rebound_mean,
             vol_spike_fade,
+            vol_confirmed,
             ma20_reclaim_pct,
+            ret5d_pct,
             overheat_penalty,
             entry_zone,
         ) = calc_rebound_metrics(rows, t0_idx, pct_from_t0)
 
+        event_pinned = is_event_pinned_series(rows)
         flow = enrich_with_latest_flow(deep_flow_map.get(cand["code"]), latest_rec, avg_val_20d, curr_close)
         flow_score = calc_flow_score(flow)
-        risk_blocked = is_risk_blocked(flow)
+        risk_blocked = is_risk_blocked(flow, event_pinned=event_pinned)
         liq_pass_10eok = avg_val_20d >= MIN_INVEST_VAL_20D_KRW
         tier, double_pass = classify_tier(
-            liq_pass_10eok, entry_zone, vol_rebound_ratio, vol_spike_fade, flow, risk_blocked
+            liq_pass_10eok, entry_zone, vol_confirmed, vol_spike_fade,
+            vol_rebound_ratio, vol_recent5_ratio, ma20_reclaim_pct, ret5d_pct, flow, risk_blocked
         )
 
         flow_eff = flow_score if flow_score is not None else 35.0
         status_bonus = 5.0 if cand["watchlistStatus"] == "SIGNAL" else (2.0 if cand["watchlistStatus"].startswith("WATCH") else 0.0)
-        action_score = round(max(0.0, min(100.0, sim_score * 0.25 + rebound_score * 0.35 + flow_eff * 0.40 + status_bonus)), 1)
+        action_score = round(max(0.0, min(100.0, price_sim * 0.25 + rebound_score * 0.35 + flow_eff * 0.40 + status_bonus)), 1)
 
         best_peer = None
         best_peer_sim = -1.0
         for p in success_profiles:
-            p_sim, _ = similarity_score(feats, p["feats"], scale)
-            if p_sim > best_peer_sim:
+            p_sim, _ = weighted_similarity(feats, p["feats"], scale, FEATURES, auc_map=auc_map)
+            if p_sim is not None and p_sim > best_peer_sim:
                 best_peer_sim = p_sim
                 best_peer = p
 
@@ -775,7 +1352,7 @@ def main():
         spark_closes = [round(r["c"], 1) for r in spark_rows]
         t0_pos_spark = t0_idx - (len(rows) - len(spark_rows))
 
-        return "ok", {
+        rec = {
             "code": cand["code"],
             "name": cand["name"],
             "market": mkt,
@@ -789,21 +1366,28 @@ def main():
             "daysFromT0": days_from_t0,
             "currClose": int(curr_close),
             "pctFromT0": pct_from_t0,
+            "rangePosPct": range_pos_pct,
+            "ret5dPct": ret5d_pct,
             "entryZone": entry_zone,
             "overheatPenalty": overheat_penalty,
             "tier": tier,
             "doublePass": double_pass,
             "riskBlocked": risk_blocked,
+            "eventPinned": event_pinned,
             "actionScore": action_score,
-            "similarityScore": sim_score,
-            "rawSimilarityScore": raw_score,
+            "similarityScore": price_sim,
+            "rawSimilarityScore": raw_price_sim,
+            "priceVolSimScore": price_sim,
+            "flowTrendSimScore": None,
             "reboundScore": rebound_score,
             "flowScore": flow_score,
             "flow": flow,
+            "t0FlowFeatures": None,
             "volReboundRatio": vol_rebound_ratio,
             "volRecent5Ratio": vol_recent5_ratio,
             "volReboundMean": vol_rebound_mean,
             "volSpikeFade": vol_spike_fade,
+            "volConfirmed": vol_confirmed,
             "ma20ReclaimPct": ma20_reclaim_pct,
             "spark60": spark_closes,
             "t0PosInSpark": t0_pos_spark if 0 <= t0_pos_spark < len(spark_closes) else None,
@@ -814,9 +1398,15 @@ def main():
                 "maxRallyPct": best_peer["maxRallyPct"],
                 "peerSim": best_peer_sim,
             } if best_peer else None,
-            "topMatches": details[:2],
+            "topMatches": price_details[:2],
             "features": feats,
+            # Pass 2 임시 참조용(저장 전 제거)
+            "_rows": rows,
+            "_t0Idx": t0_idx,
+            "_priceDetails": price_details,
+            "_statusBonus": status_bonus,
         }
+        return "ok", rec
 
     results = []
     dropped_low_liq = 0
@@ -824,7 +1414,7 @@ def main():
     dropped_short_hist = 0
 
     with ThreadPoolExecutor(max_workers=6) as ex:
-        for tag, rec in ex.map(process_cand, candidates):
+        for tag, rec in ex.map(process_cand_pass1, candidates):
             if tag == "ok" and rec is not None:
                 results.append(rec)
             elif tag == "liq":
@@ -834,6 +1424,89 @@ def main():
             else:
                 dropped_short_hist += 1
 
+    # Pass 2: 유동성 10억 이상 유망 후보 온디맨드 T0 수급 매매동향 매칭 + 재무/공시 정밀 검증
+    zone_prio = {"SWEET_SPOT": 0, "EARLY_BASE": 1, "OVERHEATED": 2, "BELOW_T0": 3}
+    enrich_targets = [
+        r for r in results
+        if r["liqPass10Eok"] and r["entryZone"] != "BELOW_T0" and not r["riskBlocked"]
+    ]
+    enrich_targets.sort(key=lambda r: (
+        zone_prio.get(r["entryZone"], 9),
+        0 if r["volConfirmed"] else 1,
+        -r["actionScore"],
+    ))
+    enrich_targets = enrich_targets[:MAX_ONDEMAND_DEEP_ENRICH]
+
+    def enrich_pass2(rec):
+        code = rec["code"]
+        rows = rec["_rows"]
+        t0_idx = rec["_t0Idx"]
+        start_idx = max(0, t0_idx - 25)
+        start_dot = rows[start_idx]["d"]
+        pages_needed = max(2, min(4, math.ceil((len(rows) - start_idx) / 55)))
+        trend_map = fetch_stock_trend_window(code, start_dot, now_kst, max_pages=pages_needed)
+
+        existing_flow = rec.get("flow")
+        need_safety = not (existing_flow and existing_flow.get("flowTier") == "DEEP_VERIFIED")
+        safety_info = check_safety_ondemand(code, now_kst) if need_safety else None
+
+        latest_rec = latest_flow_map.get(code)
+        upgraded_flow, t0_flow_feats = build_ondemand_deep_flow(
+            existing_flow, trend_map, rows, t0_idx, safety_info, latest_rec
+        )
+
+        flow_trend_sim = None
+        flow_details = []
+        if t0_flow_feats and flow_center:
+            flow_trend_sim, flow_details = weighted_similarity(
+                t0_flow_feats, flow_center, flow_scale, FLOW_T0_FEATURES, auc_map=auc_map
+            )
+
+        rec["flow"] = upgraded_flow
+        rec["t0FlowFeatures"] = t0_flow_feats
+        rec["flowTrendSimScore"] = flow_trend_sim
+
+        if flow_trend_sim is not None:
+            blended_sim = round(rec["priceVolSimScore"] * 0.55 + flow_trend_sim * 0.45, 1)
+            rec["similarityScore"] = blended_sim
+            combined_details = sorted(rec["_priceDetails"] + flow_details, key=lambda x: -x["sim"])
+            rec["topMatches"] = combined_details[:3]
+
+        flow_score = calc_flow_score(upgraded_flow)
+        risk_blocked = is_risk_blocked(upgraded_flow, event_pinned=rec["eventPinned"])
+        tier, double_pass = classify_tier(
+            rec["liqPass10Eok"],
+            rec["entryZone"],
+            rec["volConfirmed"],
+            rec["volSpikeFade"],
+            rec["volReboundRatio"],
+            rec["volRecent5Ratio"],
+            rec["ma20ReclaimPct"],
+            rec["ret5dPct"],
+            upgraded_flow,
+            risk_blocked,
+        )
+        flow_eff = flow_score if flow_score is not None else 35.0
+        rec["flowScore"] = flow_score
+        rec["riskBlocked"] = risk_blocked
+        rec["tier"] = tier
+        rec["doublePass"] = double_pass
+        rec["actionScore"] = round(
+            max(0.0, min(100.0, rec["similarityScore"] * 0.25 + rec["reboundScore"] * 0.35 + flow_eff * 0.40 + rec["_statusBonus"])),
+            1,
+        )
+        return code
+
+    if enrich_targets:
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            list(ex.map(enrich_pass2, enrich_targets))
+
+    for r in results:
+        r.pop("_rows", None)
+        r.pop("_t0Idx", None)
+        r.pop("_priceDetails", None)
+        r.pop("_statusBonus", None)
+
     results.sort(key=lambda x: (TIER_RANK.get(x["tier"], 9), -x["actionScore"], -x["similarityScore"]))
 
     tier_counts = {}
@@ -842,17 +1515,23 @@ def main():
 
     deep_joined = sum(1 for r in results if (r.get("flow") or {}).get("flowTier") == "DEEP_VERIFIED")
     summary_joined = sum(1 for r in results if (r.get("flow") or {}).get("flowTier") == "SUMMARY_5D")
+    flow_sim_matched = sum(1 for r in results if r.get("flowTrendSimScore") is not None)
 
     payload = {
-        "updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"),
+        "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
         "chartWindowDays": SPARK_LEN,
         "lookback52wDays": LOOKBACK_52W,
         "maxDaysFromT0": MAX_DAYS_FROM_T0,
-        "featureEvalPoint": "T0_AT_BOTTOM",
+        "maxBaseDaysFromT0": MAX_BASE_DAYS_FROM_T0,
+        "featureEvalPoint": "T0_PRICE_VOL_AND_INVESTOR_FLOW",
         "scoreWeights": {"similarity": 0.25, "rebound": 0.35, "flow": 0.40},
+        "similarityBlend": {"priceVol": 0.55, "t0InvestorFlow": 0.45},
         "successCount": len(success_profiles),
+        "successFlowProfileCount": len(success_flow_profiles),
         "candidateCount": len(results),
         "flowPoolSize": len(deep_flow_map),
+        "onDemandEnrichedCount": len(enrich_targets),
+        "flowTrendSimMatchedCount": flow_sim_matched,
         "latestFlowSource": latest_flow_path,
         "latestFlowUpdatedAt": latest_flow_updated_at,
         "latestFlowUniverseCount": len(latest_flow_map),
@@ -870,6 +1549,11 @@ def main():
             key: {"label": label, "median": round(center[key], 3), "iqr": round(scale[key], 3)}
             for key, label, _ in FEATURES
         },
+        "targetFlowProfile": {
+            key: {"label": label, "median": round(flow_center[key], 3), "iqr": round(flow_scale[key], 3)}
+            for key, label, _ in FLOW_T0_FEATURES
+            if key in flow_center
+        },
         "items": results,
     }
 
@@ -878,7 +1562,8 @@ def main():
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
     print(
-        f"[T0 SIMILARITY] saved {OUT_JSON} | success={len(success_profiles)} | matched={len(results)} | "
+        f"[T0 SIMILARITY] saved {OUT_JSON} | success={len(success_profiles)}(flowProf={len(success_flow_profiles)}) | "
+        f"matched={len(results)} | ondemand={len(enrich_targets)}(flowSim={flow_sim_matched}) | "
         f"flow_joined={payload['flowJoinedCount']}(deep={deep_joined}, 5d={summary_joined}) | "
         f"double_pass={payload['doublePassCount']} | spike_fade={payload['volSpikeFadeCount']} | "
         f"tiers={tier_counts} | dropped_liq={dropped_low_liq} | dropped_stale={dropped_stale_t0}"
