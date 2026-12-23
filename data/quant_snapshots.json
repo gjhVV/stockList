@@ -1,6 +1,1910 @@
 {
-  "updatedAt": "2026-12-23 04:37:53 KST",
+  "updatedAt": "2026-12-24 04:18:41 KST",
   "snapshots": [
+    {
+      "date": "2026-12-24",
+      "sourceDate": "2026-12-24",
+      "closedDayFallback": false,
+      "tag": "2026-12-24 04:18:41 KST",
+      "recordedAtKst": "2026-12-24 04:20:12 KST",
+      "auto": true,
+      "newItems": [
+        {
+          "code": "017390",
+          "name": "서울가스",
+          "entryPrice": 60100.0,
+          "score": 88.7,
+          "pctFromLow": 18.77
+        },
+        {
+          "code": "017800",
+          "name": "현대엘리베이터",
+          "entryPrice": 69500.0,
+          "score": 86.3,
+          "pctFromLow": 19.21
+        },
+        {
+          "code": "095570",
+          "name": "AJ네트웍스",
+          "entryPrice": 4450.0,
+          "score": 85.0,
+          "pctFromLow": 20.11
+        },
+        {
+          "code": "058860",
+          "name": "KTis",
+          "entryPrice": 2735.0,
+          "score": 80.7,
+          "pctFromLow": 15.4
+        },
+        {
+          "code": "462870",
+          "name": "시프트업",
+          "entryPrice": 29150.0,
+          "score": 77.6,
+          "pctFromLow": 21.21
+        },
+        {
+          "code": "089850",
+          "name": "유비벨록스",
+          "entryPrice": 3855.0,
+          "score": 76.7,
+          "pctFromLow": 8.59
+        },
+        {
+          "code": "415640",
+          "name": "KB발해인프라",
+          "entryPrice": 10400.0,
+          "score": 76.2,
+          "pctFromLow": 12.19
+        },
+        {
+          "code": "484590",
+          "name": "삼양컴텍",
+          "entryPrice": 5630.0,
+          "score": 75.5,
+          "pctFromLow": 24.83
+        },
+        {
+          "code": "017180",
+          "name": "명문제약",
+          "entryPrice": 1040.0,
+          "score": 74.7,
+          "pctFromLow": 6.12
+        },
+        {
+          "code": "036460",
+          "name": "한국가스공사",
+          "entryPrice": 37350.0,
+          "score": 74.2,
+          "pctFromLow": 19.9
+        },
+        {
+          "code": "088980",
+          "name": "맥쿼리인프라",
+          "entryPrice": 9740.0,
+          "score": 74.2,
+          "pctFromLow": 4.51
+        },
+        {
+          "code": "365340",
+          "name": "성일하이텍",
+          "entryPrice": 18150.0,
+          "score": 74.0,
+          "pctFromLow": 5.03
+        },
+        {
+          "code": "078520",
+          "name": "에이블씨엔씨",
+          "entryPrice": 8440.0,
+          "score": 73.8,
+          "pctFromLow": 5.5
+        },
+        {
+          "code": "018670",
+          "name": "SK가스",
+          "entryPrice": 208000.0,
+          "score": 72.7,
+          "pctFromLow": 8.0
+        },
+        {
+          "code": "039130",
+          "name": "하나투어",
+          "entryPrice": 29050.0,
+          "score": 72.5,
+          "pctFromLow": 8.4
+        },
+        {
+          "code": "029480",
+          "name": "광무",
+          "entryPrice": 1247.0,
+          "score": 72.1,
+          "pctFromLow": 9.19
+        },
+        {
+          "code": "381970",
+          "name": "KG모빌리티플랫폼",
+          "entryPrice": 4815.0,
+          "score": 72.0,
+          "pctFromLow": 9.43
+        },
+        {
+          "code": "002350",
+          "name": "넥센타이어",
+          "entryPrice": 5550.0,
+          "score": 71.6,
+          "pctFromLow": 10.34
+        },
+        {
+          "code": "004370",
+          "name": "농심",
+          "entryPrice": 351500.0,
+          "score": 70.5,
+          "pctFromLow": 10.19
+        },
+        {
+          "code": "199800",
+          "name": "툴젠",
+          "entryPrice": 30200.0,
+          "score": 70.0,
+          "pctFromLow": 13.96
+        }
+      ],
+      "legacyItems": [
+        {
+          "code": "115450",
+          "name": "HLB테라퓨틱스",
+          "entryPrice": 985.0,
+          "score": 83.1,
+          "pctFromLow": 17.54
+        },
+        {
+          "code": "340360",
+          "name": "다보링크",
+          "entryPrice": 150.0,
+          "score": 82.9,
+          "pctFromLow": 0.67
+        },
+        {
+          "code": "365270",
+          "name": "큐라클",
+          "entryPrice": 6870.0,
+          "score": 78.7,
+          "pctFromLow": 6.84
+        },
+        {
+          "code": "011690",
+          "name": "와이투솔루션",
+          "entryPrice": 2545.0,
+          "score": 78.7,
+          "pctFromLow": 12.86
+        },
+        {
+          "code": "002220",
+          "name": "한일철강",
+          "entryPrice": 2535.0,
+          "score": 78.4,
+          "pctFromLow": 12.92
+        },
+        {
+          "code": "240810",
+          "name": "원익IPS",
+          "entryPrice": 70600.0,
+          "score": 78.3,
+          "pctFromLow": 14.98
+        },
+        {
+          "code": "014680",
+          "name": "한솔케미칼",
+          "entryPrice": 184800.0,
+          "score": 77.8,
+          "pctFromLow": 13.37
+        },
+        {
+          "code": "007570",
+          "name": "일양약품",
+          "entryPrice": 6990.0,
+          "score": 77.6,
+          "pctFromLow": 17.48
+        },
+        {
+          "code": "486510",
+          "name": "글로벌테크놀로지",
+          "entryPrice": 4740.0,
+          "score": 77.4,
+          "pctFromLow": 13.13
+        },
+        {
+          "code": "009730",
+          "name": "이렘",
+          "entryPrice": 845.0,
+          "score": 77.2,
+          "pctFromLow": 1.2
+        },
+        {
+          "code": "025980",
+          "name": "아난티",
+          "entryPrice": 3270.0,
+          "score": 77.1,
+          "pctFromLow": 9.18
+        },
+        {
+          "code": "457370",
+          "name": "한켐",
+          "entryPrice": 6240.0,
+          "score": 76.5,
+          "pctFromLow": 14.5
+        },
+        {
+          "code": "194480",
+          "name": "데브시스터즈",
+          "entryPrice": 9840.0,
+          "score": 76.3,
+          "pctFromLow": 3.69
+        },
+        {
+          "code": "043150",
+          "name": "바텍",
+          "entryPrice": 17720.0,
+          "score": 76.1,
+          "pctFromLow": 10.54
+        },
+        {
+          "code": "323990",
+          "name": "박셀바이오",
+          "entryPrice": 4070.0,
+          "score": 75.9,
+          "pctFromLow": 22.22
+        },
+        {
+          "code": "026910",
+          "name": "광진실업",
+          "entryPrice": 855.0,
+          "score": 75.8,
+          "pctFromLow": 5.95
+        },
+        {
+          "code": "381970",
+          "name": "KG모빌리티플랫폼",
+          "entryPrice": 4815.0,
+          "score": 75.8,
+          "pctFromLow": 9.43
+        },
+        {
+          "code": "008830",
+          "name": "대동기어",
+          "entryPrice": 2725.0,
+          "score": 75.4,
+          "pctFromLow": 11.22
+        },
+        {
+          "code": "060230",
+          "name": "제이케이시냅스",
+          "entryPrice": 500.0,
+          "score": 75.0,
+          "pctFromLow": 1.63
+        },
+        {
+          "code": "263750",
+          "name": "펄어비스",
+          "entryPrice": 29150.0,
+          "score": 75.0,
+          "pctFromLow": 10.63
+        }
+      ],
+      "benchmark": [
+        {
+          "code": "115450",
+          "entryPrice": 985.0,
+          "pctFromLow": 17.54
+        },
+        {
+          "code": "340360",
+          "entryPrice": 150.0,
+          "pctFromLow": 0.67
+        },
+        {
+          "code": "365270",
+          "entryPrice": 6870.0,
+          "pctFromLow": 6.84
+        },
+        {
+          "code": "011690",
+          "entryPrice": 2545.0,
+          "pctFromLow": 12.86
+        },
+        {
+          "code": "002220",
+          "entryPrice": 2535.0,
+          "pctFromLow": 12.92
+        },
+        {
+          "code": "240810",
+          "entryPrice": 70600.0,
+          "pctFromLow": 14.98
+        },
+        {
+          "code": "014680",
+          "entryPrice": 184800.0,
+          "pctFromLow": 13.37
+        },
+        {
+          "code": "007570",
+          "entryPrice": 6990.0,
+          "pctFromLow": 17.48
+        },
+        {
+          "code": "486510",
+          "entryPrice": 4740.0,
+          "pctFromLow": 13.13
+        },
+        {
+          "code": "009730",
+          "entryPrice": 845.0,
+          "pctFromLow": 1.2
+        },
+        {
+          "code": "025980",
+          "entryPrice": 3270.0,
+          "pctFromLow": 9.18
+        },
+        {
+          "code": "457370",
+          "entryPrice": 6240.0,
+          "pctFromLow": 14.5
+        },
+        {
+          "code": "194480",
+          "entryPrice": 9840.0,
+          "pctFromLow": 3.69
+        },
+        {
+          "code": "043150",
+          "entryPrice": 17720.0,
+          "pctFromLow": 10.54
+        },
+        {
+          "code": "323990",
+          "entryPrice": 4070.0,
+          "pctFromLow": 22.22
+        },
+        {
+          "code": "026910",
+          "entryPrice": 855.0,
+          "pctFromLow": 5.95
+        },
+        {
+          "code": "381970",
+          "entryPrice": 4815.0,
+          "pctFromLow": 9.43
+        },
+        {
+          "code": "008830",
+          "entryPrice": 2725.0,
+          "pctFromLow": 11.22
+        },
+        {
+          "code": "060230",
+          "entryPrice": 500.0,
+          "pctFromLow": 1.63
+        },
+        {
+          "code": "263750",
+          "entryPrice": 29150.0,
+          "pctFromLow": 10.63
+        },
+        {
+          "code": "003280",
+          "entryPrice": 1482.0,
+          "pctFromLow": 2.49
+        },
+        {
+          "code": "095190",
+          "entryPrice": 1500.0,
+          "pctFromLow": 7.14
+        },
+        {
+          "code": "017860",
+          "entryPrice": 8230.0,
+          "pctFromLow": 17.4
+        },
+        {
+          "code": "079960",
+          "entryPrice": 13870.0,
+          "pctFromLow": 15.2
+        },
+        {
+          "code": "014830",
+          "entryPrice": 55900.0,
+          "pctFromLow": 16.7
+        },
+        {
+          "code": "311320",
+          "entryPrice": 5540.0,
+          "pctFromLow": 20.3
+        },
+        {
+          "code": "002310",
+          "entryPrice": 6580.0,
+          "pctFromLow": 11.15
+        },
+        {
+          "code": "004980",
+          "entryPrice": 7470.0,
+          "pctFromLow": 13.53
+        },
+        {
+          "code": "003530",
+          "entryPrice": 3750.0,
+          "pctFromLow": 16.64
+        },
+        {
+          "code": "076610",
+          "entryPrice": 539.0,
+          "pctFromLow": 1.32
+        },
+        {
+          "code": "140860",
+          "entryPrice": 166700.0,
+          "pctFromLow": 12.64
+        },
+        {
+          "code": "013120",
+          "entryPrice": 2155.0,
+          "pctFromLow": 20.12
+        },
+        {
+          "code": "048870",
+          "entryPrice": 1195.0,
+          "pctFromLow": 14.9
+        },
+        {
+          "code": "323410",
+          "entryPrice": 21900.0,
+          "pctFromLow": 15.14
+        },
+        {
+          "code": "091440",
+          "entryPrice": 1035.0,
+          "pctFromLow": 4.55
+        },
+        {
+          "code": "111770",
+          "entryPrice": 72600.0,
+          "pctFromLow": 14.87
+        },
+        {
+          "code": "003520",
+          "entryPrice": 663.0,
+          "pctFromLow": 12.18
+        },
+        {
+          "code": "439270",
+          "entryPrice": 4955.0,
+          "pctFromLow": 25.44
+        },
+        {
+          "code": "119830",
+          "entryPrice": 4630.0,
+          "pctFromLow": 16.77
+        },
+        {
+          "code": "290660",
+          "entryPrice": 1039.0,
+          "pctFromLow": 6.02
+        },
+        {
+          "code": "051980",
+          "entryPrice": 3490.0,
+          "pctFromLow": 9.06
+        },
+        {
+          "code": "196170",
+          "entryPrice": 181400.0,
+          "pctFromLow": 18.95
+        },
+        {
+          "code": "0161M0",
+          "entryPrice": 5250.0,
+          "pctFromLow": 26.51
+        },
+        {
+          "code": "179880",
+          "entryPrice": 9620.0,
+          "pctFromLow": 21.01
+        },
+        {
+          "code": "377300",
+          "entryPrice": 33300.0,
+          "pctFromLow": 9.54
+        },
+        {
+          "code": "025860",
+          "entryPrice": 5890.0,
+          "pctFromLow": 17.56
+        },
+        {
+          "code": "213420",
+          "entryPrice": 18550.0,
+          "pctFromLow": 5.1
+        },
+        {
+          "code": "018670",
+          "entryPrice": 208000.0,
+          "pctFromLow": 8.0
+        },
+        {
+          "code": "006220",
+          "entryPrice": 8720.0,
+          "pctFromLow": 12.37
+        },
+        {
+          "code": "015760",
+          "entryPrice": 27100.0,
+          "pctFromLow": 11.98
+        },
+        {
+          "code": "064260",
+          "entryPrice": 4045.0,
+          "pctFromLow": 23.32
+        },
+        {
+          "code": "199800",
+          "entryPrice": 30200.0,
+          "pctFromLow": 13.96
+        },
+        {
+          "code": "475560",
+          "entryPrice": 13910.0,
+          "pctFromLow": 14.67
+        },
+        {
+          "code": "003720",
+          "entryPrice": 3475.0,
+          "pctFromLow": 14.31
+        },
+        {
+          "code": "011420",
+          "entryPrice": 1187.0,
+          "pctFromLow": 17.64
+        },
+        {
+          "code": "094850",
+          "entryPrice": 3725.0,
+          "pctFromLow": 6.58
+        },
+        {
+          "code": "000990",
+          "entryPrice": 76400.0,
+          "pctFromLow": 20.5
+        },
+        {
+          "code": "120110",
+          "entryPrice": 37050.0,
+          "pctFromLow": 14.71
+        },
+        {
+          "code": "320000",
+          "entryPrice": 4560.0,
+          "pctFromLow": 12.59
+        },
+        {
+          "code": "183300",
+          "entryPrice": 14890.0,
+          "pctFromLow": 6.66
+        },
+        {
+          "code": "322510",
+          "entryPrice": 2595.0,
+          "pctFromLow": 12.1
+        },
+        {
+          "code": "021080",
+          "entryPrice": 1774.0,
+          "pctFromLow": 18.35
+        },
+        {
+          "code": "359410",
+          "entryPrice": 6680.0,
+          "pctFromLow": 22.34
+        },
+        {
+          "code": "011790",
+          "entryPrice": 66800.0,
+          "pctFromLow": 9.87
+        },
+        {
+          "code": "084110",
+          "entryPrice": 21800.0,
+          "pctFromLow": 21.92
+        },
+        {
+          "code": "389140",
+          "entryPrice": 3690.0,
+          "pctFromLow": 26.59
+        },
+        {
+          "code": "365660",
+          "entryPrice": 2310.0,
+          "pctFromLow": 15.62
+        },
+        {
+          "code": "003000",
+          "entryPrice": 4095.0,
+          "pctFromLow": 14.39
+        },
+        {
+          "code": "317850",
+          "entryPrice": 5150.0,
+          "pctFromLow": 13.69
+        },
+        {
+          "code": "241560",
+          "entryPrice": 48600.0,
+          "pctFromLow": 5.65
+        },
+        {
+          "code": "005490",
+          "entryPrice": 280000.0,
+          "pctFromLow": 16.91
+        },
+        {
+          "code": "010140",
+          "entryPrice": 16190.0,
+          "pctFromLow": 19.66
+        },
+        {
+          "code": "006280",
+          "entryPrice": 124100.0,
+          "pctFromLow": 17.19
+        },
+        {
+          "code": "228760",
+          "entryPrice": 8350.0,
+          "pctFromLow": 9.29
+        },
+        {
+          "code": "290690",
+          "entryPrice": 2250.0,
+          "pctFromLow": 15.38
+        },
+        {
+          "code": "000020",
+          "entryPrice": 5290.0,
+          "pctFromLow": 18.88
+        },
+        {
+          "code": "330860",
+          "entryPrice": 16450.0,
+          "pctFromLow": 16.67
+        },
+        {
+          "code": "004090",
+          "entryPrice": 9350.0,
+          "pctFromLow": 6.01
+        },
+        {
+          "code": "037350",
+          "entryPrice": 5910.0,
+          "pctFromLow": 23.12
+        },
+        {
+          "code": "100090",
+          "entryPrice": 9990.0,
+          "pctFromLow": 15.36
+        },
+        {
+          "code": "166090",
+          "entryPrice": 42050.0,
+          "pctFromLow": 18.12
+        },
+        {
+          "code": "006730",
+          "entryPrice": 9750.0,
+          "pctFromLow": 11.43
+        },
+        {
+          "code": "293780",
+          "entryPrice": 4650.0,
+          "pctFromLow": 22.37
+        },
+        {
+          "code": "256840",
+          "entryPrice": 2610.0,
+          "pctFromLow": 27.94
+        },
+        {
+          "code": "036570",
+          "entryPrice": 185100.0,
+          "pctFromLow": 12.18
+        },
+        {
+          "code": "089010",
+          "entryPrice": 19420.0,
+          "pctFromLow": 22.91
+        },
+        {
+          "code": "066970",
+          "entryPrice": 69300.0,
+          "pctFromLow": 10.17
+        },
+        {
+          "code": "298000",
+          "entryPrice": 32300.0,
+          "pctFromLow": 18.75
+        },
+        {
+          "code": "041190",
+          "entryPrice": 4145.0,
+          "pctFromLow": 11.28
+        },
+        {
+          "code": "128820",
+          "entryPrice": 4180.0,
+          "pctFromLow": 26.67
+        },
+        {
+          "code": "259960",
+          "entryPrice": 200500.0,
+          "pctFromLow": 12.32
+        },
+        {
+          "code": "051900",
+          "entryPrice": 239500.0,
+          "pctFromLow": 14.05
+        },
+        {
+          "code": "136480",
+          "entryPrice": 2655.0,
+          "pctFromLow": 4.53
+        },
+        {
+          "code": "200670",
+          "entryPrice": 23450.0,
+          "pctFromLow": 16.38
+        },
+        {
+          "code": "001040",
+          "entryPrice": 125600.0,
+          "pctFromLow": 24.48
+        },
+        {
+          "code": "052260",
+          "entryPrice": 3755.0,
+          "pctFromLow": 20.16
+        },
+        {
+          "code": "271560",
+          "entryPrice": 117500.0,
+          "pctFromLow": 15.2
+        },
+        {
+          "code": "316140",
+          "entryPrice": 30000.0,
+          "pctFromLow": 11.11
+        },
+        {
+          "code": "029480",
+          "entryPrice": 1247.0,
+          "pctFromLow": 9.19
+        },
+        {
+          "code": "065450",
+          "entryPrice": 2900.0,
+          "pctFromLow": 16.0
+        },
+        {
+          "code": "249420",
+          "entryPrice": 13400.0,
+          "pctFromLow": 19.11
+        },
+        {
+          "code": "002700",
+          "entryPrice": 1009.0,
+          "pctFromLow": 18.43
+        },
+        {
+          "code": "136490",
+          "entryPrice": 8200.0,
+          "pctFromLow": 10.22
+        },
+        {
+          "code": "078020",
+          "entryPrice": 5640.0,
+          "pctFromLow": 20.26
+        },
+        {
+          "code": "357780",
+          "entryPrice": 233000.0,
+          "pctFromLow": 8.12
+        },
+        {
+          "code": "108320",
+          "entryPrice": 24200.0,
+          "pctFromLow": 12.82
+        },
+        {
+          "code": "151860",
+          "entryPrice": 3920.0,
+          "pctFromLow": 24.64
+        },
+        {
+          "code": "460930",
+          "entryPrice": 10330.0,
+          "pctFromLow": 25.98
+        },
+        {
+          "code": "357880",
+          "entryPrice": 1177.0,
+          "pctFromLow": 14.83
+        },
+        {
+          "code": "308080",
+          "entryPrice": 4000.0,
+          "pctFromLow": 8.84
+        },
+        {
+          "code": "035250",
+          "entryPrice": 13550.0,
+          "pctFromLow": 3.44
+        },
+        {
+          "code": "246710",
+          "entryPrice": 1803.0,
+          "pctFromLow": 23.49
+        },
+        {
+          "code": "005290",
+          "entryPrice": 33900.0,
+          "pctFromLow": 11.15
+        },
+        {
+          "code": "200710",
+          "entryPrice": 17040.0,
+          "pctFromLow": 28.12
+        },
+        {
+          "code": "001120",
+          "entryPrice": 34000.0,
+          "pctFromLow": 9.68
+        },
+        {
+          "code": "123890",
+          "entryPrice": 2130.0,
+          "pctFromLow": 4.41
+        },
+        {
+          "code": "069260",
+          "entryPrice": 11580.0,
+          "pctFromLow": 14.31
+        },
+        {
+          "code": "329180",
+          "entryPrice": 284500.0,
+          "pctFromLow": 20.81
+        },
+        {
+          "code": "005380",
+          "entryPrice": 317000.0,
+          "pctFromLow": 31.81
+        },
+        {
+          "code": "215600",
+          "entryPrice": 1983.0,
+          "pctFromLow": 11.4
+        },
+        {
+          "code": "092790",
+          "entryPrice": 8490.0,
+          "pctFromLow": 28.05
+        },
+        {
+          "code": "100250",
+          "entryPrice": 3295.0,
+          "pctFromLow": 18.1
+        },
+        {
+          "code": "002630",
+          "entryPrice": 1284.0,
+          "pctFromLow": 20.68
+        },
+        {
+          "code": "145020",
+          "entryPrice": 202500.0,
+          "pctFromLow": 24.85
+        },
+        {
+          "code": "047050",
+          "entryPrice": 55600.0,
+          "pctFromLow": 24.38
+        },
+        {
+          "code": "0158S0",
+          "entryPrice": 52200.0,
+          "pctFromLow": 25.63
+        },
+        {
+          "code": "462350",
+          "entryPrice": 5000.0,
+          "pctFromLow": 20.48
+        },
+        {
+          "code": "005010",
+          "entryPrice": 3000.0,
+          "pctFromLow": 36.36
+        },
+        {
+          "code": "060370",
+          "entryPrice": 24000.0,
+          "pctFromLow": 11.63
+        },
+        {
+          "code": "047770",
+          "entryPrice": 2255.0,
+          "pctFromLow": 25.28
+        },
+        {
+          "code": "058860",
+          "entryPrice": 2735.0,
+          "pctFromLow": 15.4
+        },
+        {
+          "code": "214420",
+          "entryPrice": 4335.0,
+          "pctFromLow": 12.31
+        },
+        {
+          "code": "225570",
+          "entryPrice": 7620.0,
+          "pctFromLow": 15.98
+        },
+        {
+          "code": "060280",
+          "entryPrice": 6630.0,
+          "pctFromLow": 10.68
+        },
+        {
+          "code": "001500",
+          "entryPrice": 7640.0,
+          "pctFromLow": 16.46
+        },
+        {
+          "code": "122900",
+          "entryPrice": 8310.0,
+          "pctFromLow": 20.61
+        },
+        {
+          "code": "005880",
+          "entryPrice": 2015.0,
+          "pctFromLow": 22.12
+        },
+        {
+          "code": "383800",
+          "entryPrice": 7910.0,
+          "pctFromLow": 18.41
+        },
+        {
+          "code": "185750",
+          "entryPrice": 64300.0,
+          "pctFromLow": 14.62
+        },
+        {
+          "code": "017180",
+          "entryPrice": 1040.0,
+          "pctFromLow": 6.12
+        },
+        {
+          "code": "011760",
+          "entryPrice": 23450.0,
+          "pctFromLow": 15.52
+        },
+        {
+          "code": "101490",
+          "entryPrice": 32750.0,
+          "pctFromLow": 16.34
+        },
+        {
+          "code": "175330",
+          "entryPrice": 24000.0,
+          "pctFromLow": 14.83
+        },
+        {
+          "code": "005500",
+          "entryPrice": 20250.0,
+          "pctFromLow": 22.14
+        },
+        {
+          "code": "017510",
+          "entryPrice": 6260.0,
+          "pctFromLow": 30.28
+        },
+        {
+          "code": "306200",
+          "entryPrice": 118900.0,
+          "pctFromLow": 19.14
+        },
+        {
+          "code": "004770",
+          "entryPrice": 1575.0,
+          "pctFromLow": 28.05
+        },
+        {
+          "code": "005300",
+          "entryPrice": 105500.0,
+          "pctFromLow": 13.44
+        },
+        {
+          "code": "284740",
+          "entryPrice": 23050.0,
+          "pctFromLow": 14.39
+        },
+        {
+          "code": "005420",
+          "entryPrice": 7990.0,
+          "pctFromLow": 13.98
+        },
+        {
+          "code": "007860",
+          "entryPrice": 7320.0,
+          "pctFromLow": 25.77
+        },
+        {
+          "code": "001200",
+          "entryPrice": 3775.0,
+          "pctFromLow": 23.57
+        },
+        {
+          "code": "361610",
+          "entryPrice": 10950.0,
+          "pctFromLow": 6.83
+        },
+        {
+          "code": "089850",
+          "entryPrice": 3855.0,
+          "pctFromLow": 8.59
+        },
+        {
+          "code": "493330",
+          "entryPrice": 9600.0,
+          "pctFromLow": 29.03
+        },
+        {
+          "code": "066910",
+          "entryPrice": 1427.0,
+          "pctFromLow": 23.76
+        },
+        {
+          "code": "026960",
+          "entryPrice": 25100.0,
+          "pctFromLow": 12.3
+        },
+        {
+          "code": "009540",
+          "entryPrice": 274500.0,
+          "pctFromLow": 29.48
+        },
+        {
+          "code": "011210",
+          "entryPrice": 54700.0,
+          "pctFromLow": 17.38
+        },
+        {
+          "code": "055550",
+          "entryPrice": 85900.0,
+          "pctFromLow": 15.15
+        },
+        {
+          "code": "001060",
+          "entryPrice": 25600.0,
+          "pctFromLow": 18.79
+        },
+        {
+          "code": "415640",
+          "entryPrice": 10400.0,
+          "pctFromLow": 12.19
+        },
+        {
+          "code": "125020",
+          "entryPrice": 3675.0,
+          "pctFromLow": 14.66
+        },
+        {
+          "code": "0117P0",
+          "entryPrice": 3775.0,
+          "pctFromLow": 16.69
+        },
+        {
+          "code": "067310",
+          "entryPrice": 23250.0,
+          "pctFromLow": 16.66
+        },
+        {
+          "code": "097230",
+          "entryPrice": 12740.0,
+          "pctFromLow": 29.87
+        },
+        {
+          "code": "064350",
+          "entryPrice": 73400.0,
+          "pctFromLow": 29.45
+        },
+        {
+          "code": "484590",
+          "entryPrice": 5630.0,
+          "pctFromLow": 24.83
+        },
+        {
+          "code": "373200",
+          "entryPrice": 1161.0,
+          "pctFromLow": 31.78
+        },
+        {
+          "code": "042520",
+          "entryPrice": 12120.0,
+          "pctFromLow": 9.49
+        },
+        {
+          "code": "950250",
+          "entryPrice": 1982.0,
+          "pctFromLow": 16.59
+        },
+        {
+          "code": "317770",
+          "entryPrice": 1995.0,
+          "pctFromLow": 20.04
+        },
+        {
+          "code": "011930",
+          "entryPrice": 10900.0,
+          "pctFromLow": 15.59
+        },
+        {
+          "code": "290720",
+          "entryPrice": 834.0,
+          "pctFromLow": 8.03
+        },
+        {
+          "code": "014940",
+          "entryPrice": 3595.0,
+          "pctFromLow": 24.39
+        },
+        {
+          "code": "071090",
+          "entryPrice": 2920.0,
+          "pctFromLow": 25.32
+        },
+        {
+          "code": "386380",
+          "entryPrice": 7340.0,
+          "pctFromLow": 25.9
+        },
+        {
+          "code": "043370",
+          "entryPrice": 11160.0,
+          "pctFromLow": 14.7
+        },
+        {
+          "code": "214450",
+          "entryPrice": 229500.0,
+          "pctFromLow": 10.34
+        },
+        {
+          "code": "220100",
+          "entryPrice": 5800.0,
+          "pctFromLow": 16.0
+        },
+        {
+          "code": "024110",
+          "entryPrice": 18680.0,
+          "pctFromLow": 8.92
+        },
+        {
+          "code": "251270",
+          "entryPrice": 31850.0,
+          "pctFromLow": 7.24
+        },
+        {
+          "code": "008730",
+          "entryPrice": 9350.0,
+          "pctFromLow": 14.58
+        },
+        {
+          "code": "214370",
+          "entryPrice": 28800.0,
+          "pctFromLow": 23.87
+        },
+        {
+          "code": "336570",
+          "entryPrice": 3935.0,
+          "pctFromLow": 32.49
+        },
+        {
+          "code": "317450",
+          "entryPrice": 43250.0,
+          "pctFromLow": 10.61
+        },
+        {
+          "code": "095500",
+          "entryPrice": 5650.0,
+          "pctFromLow": 22.69
+        },
+        {
+          "code": "039420",
+          "entryPrice": 2650.0,
+          "pctFromLow": 14.72
+        },
+        {
+          "code": "031210",
+          "entryPrice": 37600.0,
+          "pctFromLow": 9.94
+        },
+        {
+          "code": "206650",
+          "entryPrice": 8750.0,
+          "pctFromLow": 25.9
+        },
+        {
+          "code": "424870",
+          "entryPrice": 2740.0,
+          "pctFromLow": 24.55
+        },
+        {
+          "code": "010950",
+          "entryPrice": 96500.0,
+          "pctFromLow": 21.38
+        },
+        {
+          "code": "089030",
+          "entryPrice": 31850.0,
+          "pctFromLow": 18.18
+        },
+        {
+          "code": "373220",
+          "entryPrice": 350000.0,
+          "pctFromLow": 22.38
+        },
+        {
+          "code": "096770",
+          "entryPrice": 93700.0,
+          "pctFromLow": 6.84
+        },
+        {
+          "code": "001360",
+          "entryPrice": 1228.0,
+          "pctFromLow": 8.67
+        },
+        {
+          "code": "0162D0",
+          "entryPrice": 21650.0,
+          "pctFromLow": 43.85
+        },
+        {
+          "code": "372320",
+          "entryPrice": 25000.0,
+          "pctFromLow": 23.15
+        },
+        {
+          "code": "005950",
+          "entryPrice": 8950.0,
+          "pctFromLow": 27.67
+        },
+        {
+          "code": "000100",
+          "entryPrice": 75500.0,
+          "pctFromLow": 16.15
+        },
+        {
+          "code": "039130",
+          "entryPrice": 29050.0,
+          "pctFromLow": 8.4
+        },
+        {
+          "code": "095340",
+          "entryPrice": 111700.0,
+          "pctFromLow": 14.56
+        },
+        {
+          "code": "004000",
+          "entryPrice": 33800.0,
+          "pctFromLow": 14.97
+        },
+        {
+          "code": "139480",
+          "entryPrice": 72000.0,
+          "pctFromLow": 18.03
+        },
+        {
+          "code": "084010",
+          "entryPrice": 8090.0,
+          "pctFromLow": 18.97
+        },
+        {
+          "code": "034220",
+          "entryPrice": 7010.0,
+          "pctFromLow": 9.87
+        },
+        {
+          "code": "003100",
+          "entryPrice": 20550.0,
+          "pctFromLow": 18.04
+        },
+        {
+          "code": "074600",
+          "entryPrice": 24150.0,
+          "pctFromLow": 21.48
+        },
+        {
+          "code": "017960",
+          "entryPrice": 13860.0,
+          "pctFromLow": 19.48
+        },
+        {
+          "code": "025320",
+          "entryPrice": 3340.0,
+          "pctFromLow": 16.38
+        },
+        {
+          "code": "036530",
+          "entryPrice": 42500.0,
+          "pctFromLow": 27.63
+        },
+        {
+          "code": "036460",
+          "entryPrice": 37350.0,
+          "pctFromLow": 19.9
+        },
+        {
+          "code": "095570",
+          "entryPrice": 4450.0,
+          "pctFromLow": 20.11
+        },
+        {
+          "code": "011780",
+          "entryPrice": 104600.0,
+          "pctFromLow": 19.41
+        },
+        {
+          "code": "383220",
+          "entryPrice": 61300.0,
+          "pctFromLow": 9.07
+        },
+        {
+          "code": "365340",
+          "entryPrice": 18150.0,
+          "pctFromLow": 5.03
+        },
+        {
+          "code": "250030",
+          "entryPrice": 13030.0,
+          "pctFromLow": 71.45
+        },
+        {
+          "code": "001440",
+          "entryPrice": 21150.0,
+          "pctFromLow": 31.53
+        },
+        {
+          "code": "049630",
+          "entryPrice": 5580.0,
+          "pctFromLow": 21.3
+        },
+        {
+          "code": "092220",
+          "entryPrice": 2605.0,
+          "pctFromLow": 28.64
+        },
+        {
+          "code": "004370",
+          "entryPrice": 351500.0,
+          "pctFromLow": 10.19
+        },
+        {
+          "code": "010690",
+          "entryPrice": 7360.0,
+          "pctFromLow": 40.73
+        },
+        {
+          "code": "266690",
+          "entryPrice": 6140.0,
+          "pctFromLow": 36.14
+        },
+        {
+          "code": "017390",
+          "entryPrice": 60100.0,
+          "pctFromLow": 18.77
+        },
+        {
+          "code": "137310",
+          "entryPrice": 6310.0,
+          "pctFromLow": 8.79
+        },
+        {
+          "code": "033100",
+          "entryPrice": 39100.0,
+          "pctFromLow": 25.52
+        },
+        {
+          "code": "092200",
+          "entryPrice": 6810.0,
+          "pctFromLow": 82.57
+        },
+        {
+          "code": "389470",
+          "entryPrice": 23700.0,
+          "pctFromLow": 32.92
+        },
+        {
+          "code": "144510",
+          "entryPrice": 12520.0,
+          "pctFromLow": 35.5
+        },
+        {
+          "code": "013030",
+          "entryPrice": 33200.0,
+          "pctFromLow": 20.51
+        },
+        {
+          "code": "008350",
+          "entryPrice": 1077.0,
+          "pctFromLow": 22.25
+        },
+        {
+          "code": "032350",
+          "entryPrice": 8010.0,
+          "pctFromLow": 2.82
+        },
+        {
+          "code": "084370",
+          "entryPrice": 71200.0,
+          "pctFromLow": 8.04
+        },
+        {
+          "code": "170900",
+          "entryPrice": 36400.0,
+          "pctFromLow": 18.37
+        },
+        {
+          "code": "267270",
+          "entryPrice": 89900.0,
+          "pctFromLow": 24.17
+        },
+        {
+          "code": "069960",
+          "entryPrice": 82000.0,
+          "pctFromLow": 16.48
+        },
+        {
+          "code": "017940",
+          "entryPrice": 76200.0,
+          "pctFromLow": 7.02
+        },
+        {
+          "code": "035420",
+          "entryPrice": 157400.0,
+          "pctFromLow": 8.63
+        },
+        {
+          "code": "482630",
+          "entryPrice": 8580.0,
+          "pctFromLow": 11.43
+        },
+        {
+          "code": "484810",
+          "entryPrice": 10140.0,
+          "pctFromLow": 40.44
+        },
+        {
+          "code": "192400",
+          "entryPrice": 27400.0,
+          "pctFromLow": 17.6
+        },
+        {
+          "code": "384470",
+          "entryPrice": 2295.0,
+          "pctFromLow": 26.1
+        },
+        {
+          "code": "088980",
+          "entryPrice": 9740.0,
+          "pctFromLow": 4.51
+        },
+        {
+          "code": "102940",
+          "entryPrice": 12180.0,
+          "pctFromLow": 21.92
+        },
+        {
+          "code": "052690",
+          "entryPrice": 88100.0,
+          "pctFromLow": 51.11
+        },
+        {
+          "code": "475040",
+          "entryPrice": 2845.0,
+          "pctFromLow": 50.77
+        },
+        {
+          "code": "012800",
+          "entryPrice": 967.0,
+          "pctFromLow": 45.41
+        },
+        {
+          "code": "078520",
+          "entryPrice": 8440.0,
+          "pctFromLow": 5.5
+        },
+        {
+          "code": "255220",
+          "entryPrice": 948.0,
+          "pctFromLow": 7.73
+        },
+        {
+          "code": "067390",
+          "entryPrice": 4965.0,
+          "pctFromLow": 31.35
+        },
+        {
+          "code": "265520",
+          "entryPrice": 15140.0,
+          "pctFromLow": 12.99
+        },
+        {
+          "code": "006660",
+          "entryPrice": 10760.0,
+          "pctFromLow": 22.41
+        },
+        {
+          "code": "019170",
+          "entryPrice": 8180.0,
+          "pctFromLow": 29.64
+        },
+        {
+          "code": "441270",
+          "entryPrice": 5260.0,
+          "pctFromLow": 3.34
+        },
+        {
+          "code": "0007C0",
+          "entryPrice": 15910.0,
+          "pctFromLow": 60.87
+        },
+        {
+          "code": "027360",
+          "entryPrice": 4190.0,
+          "pctFromLow": 90.02
+        },
+        {
+          "code": "348210",
+          "entryPrice": 23200.0,
+          "pctFromLow": 14.85
+        },
+        {
+          "code": "029780",
+          "entryPrice": 44650.0,
+          "pctFromLow": 13.76
+        },
+        {
+          "code": "112290",
+          "entryPrice": 8640.0,
+          "pctFromLow": 39.35
+        },
+        {
+          "code": "137400",
+          "entryPrice": 26550.0,
+          "pctFromLow": 25.53
+        },
+        {
+          "code": "131400",
+          "entryPrice": 6430.0,
+          "pctFromLow": 22.94
+        },
+        {
+          "code": "046940",
+          "entryPrice": 2475.0,
+          "pctFromLow": 17.02
+        },
+        {
+          "code": "099190",
+          "entryPrice": 13040.0,
+          "pctFromLow": 13.29
+        },
+        {
+          "code": "376900",
+          "entryPrice": 23850.0,
+          "pctFromLow": 59.21
+        },
+        {
+          "code": "464080",
+          "entryPrice": 9670.0,
+          "pctFromLow": 47.63
+        },
+        {
+          "code": "026890",
+          "entryPrice": 7550.0,
+          "pctFromLow": 26.04
+        },
+        {
+          "code": "058430",
+          "entryPrice": 4090.0,
+          "pctFromLow": 27.02
+        },
+        {
+          "code": "000720",
+          "entryPrice": 92000.0,
+          "pctFromLow": 42.64
+        },
+        {
+          "code": "008770",
+          "entryPrice": 36400.0,
+          "pctFromLow": 7.69
+        },
+        {
+          "code": "017800",
+          "entryPrice": 69500.0,
+          "pctFromLow": 19.21
+        },
+        {
+          "code": "003470",
+          "entryPrice": 4265.0,
+          "pctFromLow": 25.63
+        },
+        {
+          "code": "007390",
+          "entryPrice": 19440.0,
+          "pctFromLow": 17.46
+        },
+        {
+          "code": "102710",
+          "entryPrice": 41750.0,
+          "pctFromLow": 25.38
+        },
+        {
+          "code": "030200",
+          "entryPrice": 47400.0,
+          "pctFromLow": 9.34
+        },
+        {
+          "code": "036620",
+          "entryPrice": 3005.0,
+          "pctFromLow": 8.29
+        },
+        {
+          "code": "208370",
+          "entryPrice": 2190.0,
+          "pctFromLow": 27.85
+        },
+        {
+          "code": "462870",
+          "entryPrice": 29150.0,
+          "pctFromLow": 21.21
+        },
+        {
+          "code": "130660",
+          "entryPrice": 10210.0,
+          "pctFromLow": 23.31
+        },
+        {
+          "code": "005690",
+          "entryPrice": 9630.0,
+          "pctFromLow": 29.26
+        },
+        {
+          "code": "009830",
+          "entryPrice": 22550.0,
+          "pctFromLow": 23.77
+        },
+        {
+          "code": "065660",
+          "entryPrice": 15330.0,
+          "pctFromLow": 24.63
+        },
+        {
+          "code": "068760",
+          "entryPrice": 41750.0,
+          "pctFromLow": 17.28
+        },
+        {
+          "code": "037270",
+          "entryPrice": 3225.0,
+          "pctFromLow": 20.56
+        },
+        {
+          "code": "393890",
+          "entryPrice": 4290.0,
+          "pctFromLow": 0.0
+        },
+        {
+          "code": "002350",
+          "entryPrice": 5550.0,
+          "pctFromLow": 10.34
+        },
+        {
+          "code": "075580",
+          "entryPrice": 7300.0,
+          "pctFromLow": 31.06
+        },
+        {
+          "code": "095660",
+          "entryPrice": 16260.0,
+          "pctFromLow": 7.97
+        },
+        {
+          "code": "093240",
+          "entryPrice": 1803.0,
+          "pctFromLow": 41.75
+        },
+        {
+          "code": "033780",
+          "entryPrice": 161800.0,
+          "pctFromLow": 15.99
+        },
+        {
+          "code": "336370",
+          "entryPrice": 5690.0,
+          "pctFromLow": 6.75
+        },
+        {
+          "code": "003090",
+          "entryPrice": 17840.0,
+          "pctFromLow": 24.06
+        },
+        {
+          "code": "045390",
+          "entryPrice": 2470.0,
+          "pctFromLow": 23.56
+        },
+        {
+          "code": "087010",
+          "entryPrice": 101100.0,
+          "pctFromLow": 69.63
+        },
+        {
+          "code": "094480",
+          "entryPrice": 5310.0,
+          "pctFromLow": 35.63
+        },
+        {
+          "code": "215100",
+          "entryPrice": 3640.0,
+          "pctFromLow": 44.16
+        },
+        {
+          "code": "463020",
+          "entryPrice": 5340.0,
+          "pctFromLow": 26.84
+        },
+        {
+          "code": "389650",
+          "entryPrice": 29900.0,
+          "pctFromLow": 32.89
+        },
+        {
+          "code": "388720",
+          "entryPrice": 60700.0,
+          "pctFromLow": 18.55
+        },
+        {
+          "code": "417030",
+          "entryPrice": 8850.0,
+          "pctFromLow": 10.76
+        },
+        {
+          "code": "499790",
+          "entryPrice": 29800.0,
+          "pctFromLow": 28.73
+        },
+        {
+          "code": "377030",
+          "entryPrice": 1578.0,
+          "pctFromLow": 75.33
+        },
+        {
+          "code": "950200",
+          "entryPrice": 4185.0,
+          "pctFromLow": 84.36
+        },
+        {
+          "code": "047400",
+          "entryPrice": 4225.0,
+          "pctFromLow": 88.2
+        },
+        {
+          "code": "000910",
+          "entryPrice": 3630.0,
+          "pctFromLow": 78.38
+        },
+        {
+          "code": "382150",
+          "entryPrice": 5390.0,
+          "pctFromLow": 141.16
+        },
+        {
+          "code": "445680",
+          "entryPrice": 58000.0,
+          "pctFromLow": 83.25
+        },
+        {
+          "code": "475960",
+          "entryPrice": 43100.0,
+          "pctFromLow": 129.38
+        },
+        {
+          "code": "070300",
+          "entryPrice": 369.0,
+          "pctFromLow": 126.38
+        },
+        {
+          "code": "127120",
+          "entryPrice": 28500.0,
+          "pctFromLow": 106.52
+        },
+        {
+          "code": "199480",
+          "entryPrice": 4150.0,
+          "pctFromLow": 108.33
+        },
+        {
+          "code": "229640",
+          "entryPrice": 51400.0,
+          "pctFromLow": 60.62
+        },
+        {
+          "code": "461030",
+          "entryPrice": 3405.0,
+          "pctFromLow": 78.27
+        },
+        {
+          "code": "058970",
+          "entryPrice": 16840.0,
+          "pctFromLow": 55.78
+        },
+        {
+          "code": "002870",
+          "entryPrice": 1174.0,
+          "pctFromLow": 76.81
+        },
+        {
+          "code": "109740",
+          "entryPrice": 3235.0,
+          "pctFromLow": 29.66
+        },
+        {
+          "code": "340450",
+          "entryPrice": 13790.0,
+          "pctFromLow": 236.34
+        },
+        {
+          "code": "069920",
+          "entryPrice": 1073.0,
+          "pctFromLow": 115.03
+        },
+        {
+          "code": "211270",
+          "entryPrice": 14030.0,
+          "pctFromLow": 145.28
+        },
+        {
+          "code": "460470",
+          "entryPrice": 2745.0,
+          "pctFromLow": 76.87
+        },
+        {
+          "code": "038290",
+          "entryPrice": 20050.0,
+          "pctFromLow": 92.05
+        },
+        {
+          "code": "012030",
+          "entryPrice": 2730.0,
+          "pctFromLow": 117.18
+        },
+        {
+          "code": "086040",
+          "entryPrice": 3050.0,
+          "pctFromLow": 81.87
+        }
+      ]
+    },
     {
       "date": "2026-12-23",
       "sourceDate": "2026-12-23",

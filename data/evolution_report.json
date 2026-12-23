@@ -1,12 +1,9 @@
 {
-  "updatedAt": "2026-12-23 04:44:35 KST",
-  "latestMarketDate": "2026-12-22",
+  "updatedAt": "2026-12-24 04:25:33 KST",
+  "latestMarketDate": "2026-12-23",
   "ledgerFile": "data/t0_sim_ledger.json",
   "migratedFromLegacy": false,
-  "dailyGuardSkippedTracks": [
-    "CHALLENGER_HYBRID",
-    "CHAMPION_SIM"
-  ],
+  "dailyGuardSkippedTracks": [],
   "riskReviewOpenPositions": [],
   "rules": {
     "minEntryValEok": 10.0,
@@ -37,18 +34,18 @@
   "regimeDetail": {
     "KOSPI": {
       "state": "NEUTRAL",
-      "lastDate": "2026-12-22",
-      "close": 5173.41,
-      "ma20": 5155.82,
-      "distMa20Pct": 0.34,
+      "lastDate": "2026-12-23",
+      "close": 5223.44,
+      "ma20": 5182.11,
+      "distMa20Pct": 0.8,
       "source": "fchart_live"
     },
     "KOSDAQ": {
       "state": "RISK_ON",
-      "lastDate": "2026-12-22",
-      "close": 744.27,
-      "ma20": 724.37,
-      "distMa20Pct": 2.75,
+      "lastDate": "2026-12-23",
+      "close": 740.53,
+      "ma20": 728.87,
+      "distMa20Pct": 1.6,
       "source": "fchart_live"
     }
   },
@@ -70,13 +67,13 @@
     }
   },
   "todayDelta": {
-    "added": 0,
+    "added": 7,
     "byTrack": {
-      "CHAMPION_SIM": 0,
-      "CHALLENGER_HYBRID": 0,
-      "TRACK_B_PULLBACK": 0
+      "CHAMPION_SIM": 3,
+      "CHALLENGER_HYBRID": 3,
+      "TRACK_B_PULLBACK": 1
     },
-    "closed": 1,
+    "closed": 0,
     "partialExits": 0
   },
   "exitRadarSummary": {
@@ -84,7 +81,7 @@
       "EXIT_NOW": 0,
       "HEAT_WARN": 0,
       "TAKE_1ST": 0,
-      "HOLD": 12
+      "HOLD": 19
     },
     "winnerRidingCount": 0,
     "partialTakenCount": 0,
@@ -134,7 +131,7 @@
     "avgMaePct": 0.0,
     "maxDrawdownPct": 0.0
   },
-  "openPositions": 12,
+  "openPositions": 19,
   "featureComparison": {
     "entrySimScore": {
       "label": "유사도 점수",
