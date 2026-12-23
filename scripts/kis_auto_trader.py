@@ -152,8 +152,9 @@ def build_telegram_report(
             icon = "🔵" if o.get("side") == "buy" else "🔴"
             st = o.get("status", "")
             est = f" (~{format_krw_short(o['estAmount'])})" if o.get("estAmount") else ""
+            extra = f"\n   응답: {o['msg']}" if o.get("msg") else ""
             lines.append(
-                f"{icon} [{st}] {o['action']} {o['name']}({o['code']}) {o['qty']}주 @~{o['refPrice']:,}원{est}\n   사유: {o['reason']}"
+                f"{icon} [{st}] {o['action']} {o['name']}({o['code']}) {o['qty']}주 @~{o['refPrice']:,}원{est}\n   사유: {o['reason']}{extra}"
             )
     elif planned_orders:
         tag = "시뮬 예정 주문 (DRY-RUN)" if dry_run else "예정 주문 (장외/보류)"
@@ -239,15 +240,21 @@ class KISClient:
         return h
 
     def get_hashkey(self, body):
+        """KIS Open API hashkey는 선택사항. VTS /uapi/hashkey가 500 오류를 반환해도 주문은 정상 진행."""
         url = f"{self.base_url}/uapi/hashkey"
         h = {
             "content-type": "application/json; charset=utf-8",
             "appkey": self.app_key,
             "appsecret": self.app_secret,
         }
-        res = self.sess.post(url, headers=h, json=body, timeout=10)
-        res.raise_for_status()
-        return res.json().get("HASH", "")
+        try:
+            res = self.sess.post(url, headers=h, json=body, timeout=8)
+            if res.ok:
+                return res.json().get("HASH", "")
+            print(f"[WARN] KIS hashkey optional call returned HTTP {res.status_code}; proceeding without hashkey.")
+        except Exception as exc:
+            print(f"[WARN] KIS hashkey optional call skipped: {exc}")
+        return ""
 
     def get_current_price(self, code):
         url = f"{self.base_url}/uapi/domestic-stock/v1/quotations/inquire-price"
@@ -327,18 +334,38 @@ class KISClient:
             "ORD_UNPR": "0" if order_type == "01" else str(int(price)),
         }
         hk = self.get_hashkey(body)
-        res = self.sess.post(url, headers=self._headers(self._tr_id(side), hashkey=hk), json=body, timeout=12)
-        res.raise_for_status()
-        data = res.json()
-        ok = data.get("rt_cd") == "0"
-        out = data.get("output") or {}
-        return {
-            "ok": ok,
-            "orderNo": out.get("ODNO") or "",
-            "orderTime": out.get("ORD_TMD") or "",
-            "msgCode": data.get("msg_cd") or "",
-            "msg": data.get("msg1") or "",
-        }
+        try:
+            res = self.sess.post(url, headers=self._headers(self._tr_id(side), hashkey=hk), json=body, timeout=12)
+            try:
+                data = res.json()
+            except ValueError:
+                data = {}
+            if not res.ok:
+                msg = data.get("msg1") or f"HTTP {res.status_code}: {res.text[:160]}"
+                return {
+                    "ok": False,
+                    "orderNo": "",
+                    "orderTime": "",
+                    "msgCode": data.get("msg_cd") or f"HTTP_{res.status_code}",
+                    "msg": msg,
+                }
+            ok = data.get("rt_cd") == "0"
+            out = data.get("output") or {}
+            return {
+                "ok": ok,
+                "orderNo": out.get("ODNO") or "",
+                "orderTime": out.get("ORD_TMD") or "",
+                "msgCode": data.get("msg_cd") or "",
+                "msg": data.get("msg1") or "",
+            }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "orderNo": "",
+                "orderTime": "",
+                "msgCode": "EXCEPTION",
+                "msg": str(exc)[:200],
+            }
 
 
 def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, cooldown_codes, max_picks):
@@ -695,7 +722,34 @@ def main():
                         "entryActionScore": it.get("actionScore"),
                         "entryFeatures": ai_rec.get("entryFeatures") or {},
                     }
-                time.sleep(0.25)
+                time.sleep(0.6)
+
+    has_radar_alert = any(
+        r.get("exitSignal") in ("EXIT_NOW", "TAKE_1ST", "HEAT_WARN")
+        for r in radar_snapshot
+    )
+    notify_always = parse_bool(os.environ.get("TELEGRAM_NOTIFY_ALWAYS"), default=False)
+    is_manual_run = os.environ.get("GITHUB_EVENT_NAME", "").strip() == "workflow_dispatch"
+    current_slot = f"{today_str}_{'AM' if now_kst.hour < 12 else 'PM'}"
+    prev_slot = str(ledger.get("lastNotifiedSlot") or "")
+    routine_ping_due = notify_always and (prev_slot != current_slot)
+    should_notify = bool(executed_orders or planned_orders or has_radar_alert or is_manual_run or routine_ping_due)
+    sent_ok = False
+    if should_notify:
+        msg = build_telegram_report(
+            kis_env=kis_env,
+            dry_run=dry_run,
+            market_open_now=market_open_now,
+            connection_status=connection_status,
+            now_str=now_str,
+            account_summary=account_summary,
+            live_holdings=live_holdings,
+            radar_snapshot=radar_snapshot,
+            planned_orders=planned_orders,
+            executed_orders=executed_orders,
+            ai_report=ai_report,
+        )
+        sent_ok = send_telegram(msg)
 
     out_ledger = {
         "updatedAt": now_str,
@@ -704,6 +758,7 @@ def main():
         "runMode": run_mode,
         "marketOpenNow": market_open_now,
         "connectionStatus": connection_status,
+        "lastNotifiedSlot": current_slot if sent_ok else prev_slot,
         "guardrails": {
             "perStockBudgetKrw": per_stock_budget,
             "maxOpenHoldings": max_open_holdings,
@@ -723,29 +778,6 @@ def main():
     os.makedirs(os.path.dirname(KIS_LEDGER_JSON), exist_ok=True)
     with open(KIS_LEDGER_JSON, "w", encoding="utf-8") as f:
         json.dump(out_ledger, f, ensure_ascii=False, indent=2)
-
-    has_radar_alert = any(
-        r.get("exitSignal") in ("EXIT_NOW", "TAKE_1ST", "HEAT_WARN")
-        for r in radar_snapshot
-    )
-    notify_always = parse_bool(os.environ.get("TELEGRAM_NOTIFY_ALWAYS"), default=False)
-    is_manual_run = os.environ.get("GITHUB_EVENT_NAME", "").strip() == "workflow_dispatch"
-    should_notify = bool(executed_orders or planned_orders or has_radar_alert or notify_always or is_manual_run)
-    if should_notify:
-        msg = build_telegram_report(
-            kis_env=kis_env,
-            dry_run=dry_run,
-            market_open_now=market_open_now,
-            connection_status=connection_status,
-            now_str=now_str,
-            account_summary=account_summary,
-            live_holdings=live_holdings,
-            radar_snapshot=radar_snapshot,
-            planned_orders=planned_orders,
-            executed_orders=executed_orders,
-            ai_report=ai_report,
-        )
-        send_telegram(msg)
 
     print(
         f"[KIS TRADER] env={kis_env} dryRun={dry_run} mode={run_mode} marketOpen={market_open_now} | "

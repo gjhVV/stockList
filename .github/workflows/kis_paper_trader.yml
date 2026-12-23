@@ -2,9 +2,12 @@ name: KIS Paper Auto-Trader (VTS)
 
 on:
   schedule:
-    # KST 09:15 (UTC 00:15) 장초반 매수·리스크점검, KST 14:40 (UTC 05:40) 장마감전 분할익절·매도점검
-    - cron: "15 0 * * 1-5"
-    - cron: "40 5 * * 1-5"
+    # KST 09:17 / 09:47 (장초반 매수 + 백업), KST 14:13 / 14:43 (장마감전 매도점검 + 백업)
+    # GitHub Actions 정시/15분대 크론 누락·지연 회피용 홀수분 분산 (중복주문은 원장에서 자동 차단)
+    - cron: "17 0 * * 1-5"
+    - cron: "47 0 * * 1-5"
+    - cron: "13 5 * * 1-5"
+    - cron: "43 5 * * 1-5"
   workflow_dispatch:
     inputs:
       dry_run:
