@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-23 10:20:34 KST",
+  "updatedAt": "2026-12-23 21:18:08 KST",
   "env": "VTS",
   "dryRun": false,
   "runMode": "full",
-  "marketOpenNow": true,
-  "connectionStatus": "CONNECTED_VTS_LIVE_ORDER",
-  "lastNotifiedSlot": "2026-12-23_AM",
+  "marketOpenNow": false,
+  "connectionStatus": "CONNECTED_VTS_DRY_OR_CLOSED",
+  "lastNotifiedSlot": "2026-12-23_PM",
   "guardrails": {
     "perStockBudgetKrw": 1500000,
     "maxOpenHoldings": 6,
@@ -14,14 +14,60 @@
     "cooldownDays": 10
   },
   "accountSummary": {
-    "cashAvailable": 10000000,
+    "cashAvailable": 7050240,
     "depositTotal": 10000000,
-    "totalEvalAmt": 10000000,
-    "holdingsCount": 0,
+    "totalEvalAmt": 9994950,
+    "holdingsCount": 2,
     "source": "KIS_VTS_LIVE"
   },
-  "liveHoldings": [],
-  "holdingsRadar": [],
+  "liveHoldings": [
+    {
+      "code": "138930",
+      "name": "BNK금융지주",
+      "qty": 109,
+      "sellableQty": 109,
+      "avgPrice": 13650.0,
+      "currPrice": 13690,
+      "evalAmt": 1492210,
+      "pnlPct": 0.29
+    },
+    {
+      "code": "214430",
+      "name": "아이쓰리시스템",
+      "qty": 25,
+      "sellableQty": 25,
+      "avgPrice": 58460.0,
+      "currPrice": 58100,
+      "evalAmt": 1452500,
+      "pnlPct": -0.62
+    }
+  ],
+  "holdingsRadar": [
+    {
+      "code": "138930",
+      "name": "BNK금융지주",
+      "qty": 109,
+      "avgPrice": 13650.0,
+      "currPrice": 13690,
+      "pnlPct": 0.29,
+      "exitSignal": "HOLD",
+      "exitScore": 0.0,
+      "effectiveStopPrice": 12694,
+      "guide": "정상 보유 · 방어선 12,694원 / 1차익절 목표 15,288원(+12%)"
+    },
+    {
+      "code": "214430",
+      "name": "아이쓰리시스템",
+      "qty": 25,
+      "avgPrice": 58460.0,
+      "currPrice": 58100,
+      "pnlPct": -0.62,
+      "exitSignal": "HOLD",
+      "exitScore": 0.0,
+      "effectiveStopPrice": 54368,
+      "guide": "정상 보유 · 방어선 54,368원 / 1차익절 목표 65,475원(+12%)"
+    }
+  ],
   "positions": {
     "214430": {
       "code": "214430",
@@ -29,11 +75,11 @@
       "market": "KOSDAQ",
       "track": "KIS_PAPER",
       "entryDate": "2026-12-23",
-      "entryPrice": 58700,
+      "entryPrice": 58460.0,
       "entryT0Price": 52300,
-      "maxClose": 58700,
+      "maxClose": 58700.0,
       "mfePct": 0.0,
-      "maePct": 0.0,
+      "maePct": -0.62,
       "remainingWeight": 1.0,
       "partial1Taken": false,
       "partial2Taken": false,
@@ -52,7 +98,14 @@
         "pre20_dual_int": -8.02,
         "pre10_dual_pos_rate": 40.0,
         "delta_dual_int": 22.84
-      }
+      },
+      "lastPrice": 58100,
+      "grossRetPct": -0.62,
+      "exitScore": 0.0,
+      "exitSignal": "HOLD",
+      "exitActionGuide": "정상 보유 · 방어선 54,368원 / 1차익절 목표 65,475원(+12%)",
+      "effectiveStopPrice": 54368,
+      "effectiveStopLabel": "손절(-7%)"
     },
     "138930": {
       "code": "138930",
@@ -60,10 +113,10 @@
       "market": "KOSPI",
       "track": "KIS_PAPER",
       "entryDate": "2026-12-23",
-      "entryPrice": 13650,
+      "entryPrice": 13650.0,
       "entryT0Price": 11710,
-      "maxClose": 13650,
-      "mfePct": 0.0,
+      "maxClose": 13690.0,
+      "mfePct": 0.29,
       "maePct": 0.0,
       "remainingWeight": 1.0,
       "partial1Taken": false,
@@ -83,47 +136,17 @@
         "pre20_dual_int": -5.53,
         "pre10_dual_pos_rate": 20.0,
         "delta_dual_int": 5.55
-      }
+      },
+      "lastPrice": 13690,
+      "grossRetPct": 0.29,
+      "exitScore": 0.0,
+      "exitSignal": "HOLD",
+      "exitActionGuide": "정상 보유 · 방어선 12,694원 / 1차익절 목표 15,288원(+12%)",
+      "effectiveStopPrice": 12694,
+      "effectiveStopLabel": "손절(-7%)"
     }
   },
-  "lastPlannedOrders": [
-    {
-      "time": "2026-12-23 10:20:34 KST",
-      "date": "2026-12-23",
-      "env": "VTS",
-      "action": "BUY",
-      "side": "buy",
-      "code": "214430",
-      "name": "아이쓰리시스템",
-      "qty": 25,
-      "refPrice": 58700,
-      "estAmount": 1467500,
-      "reason": "A_DOUBLE_PASS(AI승률 65.5%, 종합 75.8)",
-      "aiWinProbPct": 65.5,
-      "actionScore": 82.6,
-      "status": "SENT",
-      "orderNo": "0000020256",
-      "msg": "모의투자 매수주문이 완료 되었습니다."
-    },
-    {
-      "time": "2026-12-23 10:20:34 KST",
-      "date": "2026-12-23",
-      "env": "VTS",
-      "action": "BUY",
-      "side": "buy",
-      "code": "138930",
-      "name": "BNK금융지주",
-      "qty": 109,
-      "refPrice": 13650,
-      "estAmount": 1487850,
-      "reason": "A_DOUBLE_PASS(AI승률 58.2%, 종합 67.6)",
-      "aiWinProbPct": 58.2,
-      "actionScore": 73.9,
-      "status": "SENT",
-      "orderNo": "0000020262",
-      "msg": "모의투자 매수주문이 완료 되었습니다."
-    }
-  ],
+  "lastPlannedOrders": [],
   "orders": [
     {
       "time": "2026-12-23 10:20:34 KST",
