@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-24 04:25:33 KST",
-  "latestMarketDate": "2026-12-23",
+  "updatedAt": "2026-12-25 04:18:27 KST",
+  "latestMarketDate": "2026-12-24",
   "ledgerFile": "data/t0_sim_ledger.json",
   "migratedFromLegacy": false,
   "dailyGuardSkippedTracks": [],
@@ -29,23 +29,23 @@
   },
   "regimeGate": {
     "KOSPI": "NEUTRAL",
-    "KOSDAQ": "RISK_ON"
+    "KOSDAQ": "NEUTRAL"
   },
   "regimeDetail": {
     "KOSPI": {
       "state": "NEUTRAL",
-      "lastDate": "2026-12-23",
-      "close": 5223.44,
-      "ma20": 5182.11,
-      "distMa20Pct": 0.8,
+      "lastDate": "2026-12-24",
+      "close": 5246.43,
+      "ma20": 5208.87,
+      "distMa20Pct": 0.72,
       "source": "fchart_live"
     },
     "KOSDAQ": {
-      "state": "RISK_ON",
-      "lastDate": "2026-12-23",
-      "close": 740.53,
-      "ma20": 728.87,
-      "distMa20Pct": 1.6,
+      "state": "NEUTRAL",
+      "lastDate": "2026-12-24",
+      "close": 737.23,
+      "ma20": 732.94,
+      "distMa20Pct": 0.58,
       "source": "fchart_live"
     }
   },
@@ -73,35 +73,35 @@
       "CHALLENGER_HYBRID": 3,
       "TRACK_B_PULLBACK": 1
     },
-    "closed": 0,
+    "closed": 2,
     "partialExits": 0
   },
   "exitRadarSummary": {
     "counts": {
-      "EXIT_NOW": 0,
+      "EXIT_NOW": 1,
       "HEAT_WARN": 0,
       "TAKE_1ST": 0,
-      "HOLD": 19
+      "HOLD": 23
     },
     "winnerRidingCount": 0,
     "partialTakenCount": 0,
     "flowDivergenceCount": 0,
-    "dangerDisclosureCount": 0,
+    "dangerDisclosureCount": 1,
     "partialEventsToday": 0
   },
   "championStats": {
-    "closed": 1,
+    "closed": 3,
     "winRatePct": 0.0,
-    "avgRetPct": -1.98,
-    "avgAlphaPct": -0.01,
+    "avgRetPct": -4.52,
+    "avgAlphaPct": -2.75,
     "avgWinPct": 0.0,
-    "avgLossPct": -1.98,
+    "avgLossPct": -4.52,
     "payoffRatio": null,
-    "expectancyPct": -1.98,
-    "avgHoldDays": 1.0,
-    "avgMfePct": 0.41,
-    "avgMaePct": -1.83,
-    "maxDrawdownPct": -1.98
+    "expectancyPct": -4.52,
+    "avgHoldDays": 1.7,
+    "avgMfePct": 0.71,
+    "avgMaePct": -4.87,
+    "maxDrawdownPct": -13.03
   },
   "challengerStats": {
     "closed": 3,
@@ -131,12 +131,12 @@
     "avgMaePct": 0.0,
     "maxDrawdownPct": 0.0
   },
-  "openPositions": 19,
+  "openPositions": 24,
   "featureComparison": {
     "entrySimScore": {
       "label": "유사도 점수",
       "winnerMedian": 0.0,
-      "loserMedian": 81.2
+      "loserMedian": 77.25
     },
     "entryFlowTrendSimScore": {
       "label": "T0 수급유사도",
@@ -146,22 +146,22 @@
     "entryReboundScore": {
       "label": "반전/눌림 점수",
       "winnerMedian": 0.0,
-      "loserMedian": 79.9
+      "loserMedian": 78.85
     },
     "entryFlowScore": {
       "label": "수급 점수",
       "winnerMedian": 0.0,
-      "loserMedian": 0.0
+      "loserMedian": 42.2
     },
     "entryVolReboundRatio": {
       "label": "거래량 배수",
       "winnerMedian": 0.0,
-      "loserMedian": 3.2
+      "loserMedian": 2.85
     },
     "entryMa20ReclaimPct": {
       "label": "20일선 이격(%)",
       "winnerMedian": 0.0,
-      "loserMedian": 1.96
+      "loserMedian": 1.55
     },
     "entryPre60RsPct": {
       "label": "60일 상대강도(%)",
