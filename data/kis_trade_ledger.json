@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-23 21:40:34 KST",
+  "updatedAt": "2026-12-24 15:03:43 KST",
   "env": "VTS",
   "dryRun": false,
   "runMode": "full",
-  "marketOpenNow": false,
-  "connectionStatus": "CONNECTED_VTS_DRY_OR_CLOSED",
-  "lastNotifiedSlot": "2026-12-23_PM",
+  "marketOpenNow": true,
+  "connectionStatus": "CONNECTED_VTS_LIVE_ORDER",
+  "lastNotifiedSlot": "2026-12-24_PM",
   "guardrails": {
     "perStockBudgetKrw": 1500000,
     "maxOpenHoldings": 6,
@@ -16,7 +16,7 @@
   "accountSummary": {
     "cashAvailable": 7050240,
     "depositTotal": 10000000,
-    "totalEvalAmt": 9994950,
+    "totalEvalAmt": 10013480,
     "holdingsCount": 2,
     "source": "KIS_VTS_LIVE"
   },
@@ -27,9 +27,9 @@
       "qty": 109,
       "sellableQty": 109,
       "avgPrice": 13650.0,
-      "currPrice": 13690,
-      "evalAmt": 1492210,
-      "pnlPct": 0.29
+      "currPrice": 13860,
+      "evalAmt": 1510740,
+      "pnlPct": 1.54
     },
     {
       "code": "214430",
@@ -48,8 +48,8 @@
       "name": "BNK금융지주",
       "qty": 109,
       "avgPrice": 13650.0,
-      "currPrice": 13690,
-      "pnlPct": 0.29,
+      "currPrice": 13860,
+      "pnlPct": 1.54,
       "exitSignal": "HOLD",
       "exitScore": 0.0,
       "effectiveStopPrice": 12694,
@@ -115,8 +115,8 @@
       "entryDate": "2026-12-23",
       "entryPrice": 13650.0,
       "entryT0Price": 11710,
-      "maxClose": 13690.0,
-      "mfePct": 0.29,
+      "maxClose": 13860.0,
+      "mfePct": 1.54,
       "maePct": 0.0,
       "remainingWeight": 1.0,
       "partial1Taken": false,
@@ -137,16 +137,66 @@
         "pre10_dual_pos_rate": 20.0,
         "delta_dual_int": 5.55
       },
-      "lastPrice": 13690,
-      "grossRetPct": 0.29,
+      "lastPrice": 13860,
+      "grossRetPct": 1.54,
       "exitScore": 0.0,
       "exitSignal": "HOLD",
       "exitActionGuide": "정상 보유 · 방어선 12,694원 / 1차익절 목표 15,288원(+12%)",
       "effectiveStopPrice": 12694,
       "effectiveStopLabel": "손절(-7%)"
+    },
+    "030200": {
+      "code": "030200",
+      "name": "KT",
+      "market": "KOSPI",
+      "track": "KIS_PAPER",
+      "entryDate": "2026-12-24",
+      "entryPrice": 47900,
+      "entryT0Price": 43850,
+      "maxClose": 47900,
+      "mfePct": 0.0,
+      "maePct": 0.0,
+      "remainingWeight": 1.0,
+      "partial1Taken": false,
+      "partial2Taken": false,
+      "breakevenLocked": false,
+      "partialExits": [],
+      "aiWinProbPct": 57.0,
+      "entryActionScore": 65.1,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 2.761,
+        "pre20_avg_range_pct": 3.698,
+        "pre20_vol_ratio_vs60": 1.344,
+        "pre10_vol_ratio_vs60": 1.335,
+        "pre10_ret_pct": -13.85,
+        "pre20_ret_pct": -7.68,
+        "pre60_rs_pct": 0.98,
+        "pre20_dual_int": -0.24,
+        "pre10_dual_pos_rate": 20.0,
+        "delta_dual_int": 4.02
+      }
     }
   },
-  "lastPlannedOrders": [],
+  "lastPlannedOrders": [
+    {
+      "time": "2026-12-24 15:03:43 KST",
+      "date": "2026-12-24",
+      "env": "VTS",
+      "action": "BUY",
+      "side": "buy",
+      "code": "030200",
+      "name": "KT",
+      "qty": 31,
+      "refPrice": 47900,
+      "estAmount": 1484900,
+      "reason": "A_DOUBLE_PASS(AI승률 57.0%, 종합 61.9)",
+      "aiWinProbPct": 57.0,
+      "actionScore": 65.1,
+      "status": "SENT",
+      "orderNo": "0000044865",
+      "msg": "모의투자 매수주문이 완료 되었습니다."
+    }
+  ],
   "orders": [
     {
       "time": "2026-12-23 10:20:34 KST",
@@ -182,6 +232,24 @@
       "actionScore": 73.9,
       "status": "SENT",
       "orderNo": "0000020262",
+      "msg": "모의투자 매수주문이 완료 되었습니다."
+    },
+    {
+      "time": "2026-12-24 15:03:43 KST",
+      "date": "2026-12-24",
+      "env": "VTS",
+      "action": "BUY",
+      "side": "buy",
+      "code": "030200",
+      "name": "KT",
+      "qty": 31,
+      "refPrice": 47900,
+      "estAmount": 1484900,
+      "reason": "A_DOUBLE_PASS(AI승률 57.0%, 종합 61.9)",
+      "aiWinProbPct": 57.0,
+      "actionScore": 65.1,
+      "status": "SENT",
+      "orderNo": "0000044865",
       "msg": "모의투자 매수주문이 완료 되었습니다."
     }
   ],
