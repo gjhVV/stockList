@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-24 15:03:43 KST",
+  "updatedAt": "2026-12-24 15:43:44 KST",
   "env": "VTS",
   "dryRun": false,
   "runMode": "full",
-  "marketOpenNow": true,
-  "connectionStatus": "CONNECTED_VTS_LIVE_ORDER",
+  "marketOpenNow": false,
+  "connectionStatus": "CONNECTED_VTS_DRY_OR_CLOSED",
   "lastNotifiedSlot": "2026-12-24_PM",
   "guardrails": {
     "perStockBudgetKrw": 1500000,
@@ -14,22 +14,32 @@
     "cooldownDays": 10
   },
   "accountSummary": {
-    "cashAvailable": 7050240,
+    "cashAvailable": 5565180,
     "depositTotal": 10000000,
-    "totalEvalAmt": 10013480,
-    "holdingsCount": 2,
+    "totalEvalAmt": 10013390,
+    "holdingsCount": 3,
     "source": "KIS_VTS_LIVE"
   },
   "liveHoldings": [
+    {
+      "code": "030200",
+      "name": "KT",
+      "qty": 31,
+      "sellableQty": 31,
+      "avgPrice": 47898.387,
+      "currPrice": 47650,
+      "evalAmt": 1477150,
+      "pnlPct": -0.52
+    },
     {
       "code": "138930",
       "name": "BNK금융지주",
       "qty": 109,
       "sellableQty": 109,
       "avgPrice": 13650.0,
-      "currPrice": 13860,
-      "evalAmt": 1510740,
-      "pnlPct": 1.54
+      "currPrice": 13840,
+      "evalAmt": 1508560,
+      "pnlPct": 1.39
     },
     {
       "code": "214430",
@@ -37,19 +47,31 @@
       "qty": 25,
       "sellableQty": 25,
       "avgPrice": 58460.0,
-      "currPrice": 58100,
-      "evalAmt": 1452500,
-      "pnlPct": -0.62
+      "currPrice": 58500,
+      "evalAmt": 1462500,
+      "pnlPct": 0.07
     }
   ],
   "holdingsRadar": [
+    {
+      "code": "030200",
+      "name": "KT",
+      "qty": 31,
+      "avgPrice": 47898.4,
+      "currPrice": 47650,
+      "pnlPct": -0.52,
+      "exitSignal": "HOLD",
+      "exitScore": 0.0,
+      "effectiveStopPrice": 44546,
+      "guide": "정상 보유 · 방어선 44,546원 / 1차익절 목표 53,646원(+12%)"
+    },
     {
       "code": "138930",
       "name": "BNK금융지주",
       "qty": 109,
       "avgPrice": 13650.0,
-      "currPrice": 13860,
-      "pnlPct": 1.54,
+      "currPrice": 13840,
+      "pnlPct": 1.39,
       "exitSignal": "HOLD",
       "exitScore": 0.0,
       "effectiveStopPrice": 12694,
@@ -60,8 +82,8 @@
       "name": "아이쓰리시스템",
       "qty": 25,
       "avgPrice": 58460.0,
-      "currPrice": 58100,
-      "pnlPct": -0.62,
+      "currPrice": 58500,
+      "pnlPct": 0.07,
       "exitSignal": "HOLD",
       "exitScore": 0.0,
       "effectiveStopPrice": 54368,
@@ -78,7 +100,7 @@
       "entryPrice": 58460.0,
       "entryT0Price": 52300,
       "maxClose": 58700.0,
-      "mfePct": 0.0,
+      "mfePct": 0.07,
       "maePct": -0.62,
       "remainingWeight": 1.0,
       "partial1Taken": false,
@@ -99,8 +121,8 @@
         "pre10_dual_pos_rate": 40.0,
         "delta_dual_int": 22.84
       },
-      "lastPrice": 58100,
-      "grossRetPct": -0.62,
+      "lastPrice": 58500,
+      "grossRetPct": 0.07,
       "exitScore": 0.0,
       "exitSignal": "HOLD",
       "exitActionGuide": "정상 보유 · 방어선 54,368원 / 1차익절 목표 65,475원(+12%)",
@@ -137,8 +159,8 @@
         "pre10_dual_pos_rate": 20.0,
         "delta_dual_int": 5.55
       },
-      "lastPrice": 13860,
-      "grossRetPct": 1.54,
+      "lastPrice": 13840,
+      "grossRetPct": 1.39,
       "exitScore": 0.0,
       "exitSignal": "HOLD",
       "exitActionGuide": "정상 보유 · 방어선 12,694원 / 1차익절 목표 15,288원(+12%)",
@@ -151,11 +173,11 @@
       "market": "KOSPI",
       "track": "KIS_PAPER",
       "entryDate": "2026-12-24",
-      "entryPrice": 47900,
+      "entryPrice": 47898.4,
       "entryT0Price": 43850,
-      "maxClose": 47900,
+      "maxClose": 47900.0,
       "mfePct": 0.0,
-      "maePct": 0.0,
+      "maePct": -0.52,
       "remainingWeight": 1.0,
       "partial1Taken": false,
       "partial2Taken": false,
@@ -174,29 +196,17 @@
         "pre20_dual_int": -0.24,
         "pre10_dual_pos_rate": 20.0,
         "delta_dual_int": 4.02
-      }
+      },
+      "lastPrice": 47650,
+      "grossRetPct": -0.52,
+      "exitScore": 0.0,
+      "exitSignal": "HOLD",
+      "exitActionGuide": "정상 보유 · 방어선 44,546원 / 1차익절 목표 53,646원(+12%)",
+      "effectiveStopPrice": 44546,
+      "effectiveStopLabel": "손절(-7%)"
     }
   },
-  "lastPlannedOrders": [
-    {
-      "time": "2026-12-24 15:03:43 KST",
-      "date": "2026-12-24",
-      "env": "VTS",
-      "action": "BUY",
-      "side": "buy",
-      "code": "030200",
-      "name": "KT",
-      "qty": 31,
-      "refPrice": 47900,
-      "estAmount": 1484900,
-      "reason": "A_DOUBLE_PASS(AI승률 57.0%, 종합 61.9)",
-      "aiWinProbPct": 57.0,
-      "actionScore": 65.1,
-      "status": "SENT",
-      "orderNo": "0000044865",
-      "msg": "모의투자 매수주문이 완료 되었습니다."
-    }
-  ],
+  "lastPlannedOrders": [],
   "orders": [
     {
       "time": "2026-12-23 10:20:34 KST",
