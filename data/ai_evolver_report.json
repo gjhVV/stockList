@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-25 23:18:51 KST",
-  "generation": 27,
+  "updatedAt": "2026-12-26 04:09:00 KST",
+  "generation": 28,
   "status": "ACTIVE_BOOTSTRAP",
   "promotionNote": "세대 승격 (OOS AUC 0.7018 → 0.7018, Δ+0.0000)",
   "samples": {
@@ -559,7 +559,7 @@
         }
       ],
       "bullBearVerdict": "BUY",
-      "bullBearSummary": "강세 4 vs 경계 1 · 분할 진입 적합",
+      "bullBearSummary": "강세 3 vs 경계 1 · 분할 진입 적합",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 6.72,
       "deltaDualIntensity": 24.46,
@@ -1140,6 +1140,14 @@
     {
       "date": "2026-12-25",
       "generation": 27,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 6,
+      "ensembleAuc": 0.7018,
+      "promoted": true
+    },
+    {
+      "date": "2026-12-26",
+      "generation": 28,
       "bootstrapSamples": 167,
       "realClosedSamples": 6,
       "ensembleAuc": 0.7018,

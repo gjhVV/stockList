@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 23:18:58 KST",
+  "updatedAt": "2026-12-26 04:09:04 KST",
   "sourceBaseUrl": "https://gjhvv.github.io/ai-duo",
   "syncStatus": "OK",
   "counts": {
@@ -1195,7 +1195,7 @@
     "champion": {
       "name": "stockList (Champion · 실모의 자동매매)",
       "modelFamily": "RobustLR + ExtraTrees + CalibSVC",
-      "aiGeneration": 27,
+      "aiGeneration": 28,
       "aiOosAuc": 0.7018,
       "aiPurgedAuc": 0.6657,
       "aiBrierScore": 0.218,
@@ -1214,10 +1214,10 @@
       "marketDate": "2026-12-25",
       "universeCount": 4345,
       "marketRegime": "NEUTRAL",
-      "mlOosAuc": 0.4604,
-      "mlBrierScore": 0.2877,
-      "ruleOosHitRate60dPct": 50.0,
-      "ruleOosAvgRet60dPct": 5.1,
+      "mlOosAuc": 0.5634,
+      "mlBrierScore": 0.2202,
+      "ruleOosHitRate60dPct": 72.4,
+      "ruleOosAvgRet60dPct": 5.09,
       "loggedPicksTotal": 81,
       "evaluated20dCount": 0,
       "evaluated60dCount": 0,
@@ -1236,6 +1236,16 @@
       "champAuc": 0.7018,
       "champEvalAmt": 10013390,
       "challengerAuc": 0.4604,
+      "challengerLoggedPicks": 81,
+      "challengerLiveHit20d": null,
+      "crossConsensusCount": 17,
+      "peakAlertCount": 11
+    },
+    {
+      "date": "2026-12-26",
+      "champAuc": 0.7018,
+      "champEvalAmt": 10013390,
+      "challengerAuc": 0.5634,
       "challengerLoggedPicks": 81,
       "challengerLiveHit20d": null,
       "crossConsensusCount": 17,
