@@ -50,6 +50,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests numpy scikit-learn
 
+      - name: Run pre-trade safety & regression tests
+        run: python -m unittest discover -s tests -v
+
       - name: Run KIS Paper Auto-Trader (VTS)
         env:
           KIS_ENV: ${{ vars.KIS_ENV || 'VTS' }}

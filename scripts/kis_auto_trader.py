@@ -160,6 +160,8 @@ def build_telegram_report(
     planned_orders,
     executed_orders,
     ai_report,
+    circuit_breaker="NORMAL",
+    stoploss_guard=None,
 ):
     """매매 체결·예정 주문·매도 레이더 경보·계좌 요약을 읽기 쉬운 텔레그램 메시지로 구성"""
     if executed_orders:
@@ -173,6 +175,9 @@ def build_telegram_report(
         header,
         f"🕒 {now_str} | 상태: {connection_status}",
     ]
+    if circuit_breaker and circuit_breaker != "NORMAL":
+        sg_note = f" ({(stoploss_guard or {}).get('summary', '')})" if circuit_breaker == "STOPLOSS_GUARD" else ""
+        lines.append(f"🛑 보호 서킷 발동: {circuit_breaker}{sg_note}")
     if not market_open_now and not dry_run:
         lines.append("⏸️ 현재 정규장 시간(09:05~15:18) 외 → 주문 보류")
 
@@ -708,6 +713,7 @@ def main():
     can_send_live = has_creds and (not dry_run) and market_open_now
 
     client = None
+    api_failed = False
     account_summary = ledger.get("accountSummary") or {
         "cashAvailable": 10_000_000,
         "depositTotal": 10_000_000,
@@ -715,7 +721,7 @@ def main():
         "holdingsCount": 0,
         "source": "dry_run_estimate",
     }
-    live_holdings = []
+    live_holdings = list(ledger.get("liveHoldings") or [])
     connection_status = "DRY_RUN_NO_CREDS"
 
     if has_creds:
@@ -733,9 +739,12 @@ def main():
             }
             connection_status = f"CONNECTED_{kis_env}" + ("_LIVE_ORDER" if can_send_live else "_DRY_OR_CLOSED")
         except Exception as exc:
+            api_failed = True
+            client = None
+            can_send_live = False
             connection_status = f"API_ERROR: {str(exc)[:120]}"
-            print(f"[WARN] KIS API connection failed: {exc}")
-            send_telegram(f"⚠️ [KIS {kis_env}] API 연결 실패: {str(exc)[:200]}")
+            print(f"[WARN] KIS API connection failed (preserving prior holdings & blocking orders): {exc}")
+            send_telegram(f"⚠️ [KIS {kis_env}] API 연결 실패 (보유종목 보존·주문 차단): {str(exc)[:200]}")
 
     # 당일 이미 실행한 (code, action) 중복 방지 세트
     done_today = {
@@ -970,6 +979,15 @@ def main():
                     "msg": cres["msg"],
                 })
             time.sleep(0.25)
+        if stale_canceled:
+            time.sleep(0.4)
+            try:
+                bal_ref = client.get_balance()
+                account_summary["cashAvailable"] = bal_ref["cashAvailable"]
+                account_summary["depositTotal"] = bal_ref["depositTotal"]
+                account_summary["totalEvalAmt"] = bal_ref["totalEvalAmt"]
+            except Exception as exc:
+                print(f"[WARN] Post-cancel balance refresh failed: {exc}")
 
     # 현재 보유 종목 업종별 카운트 (동일 업종 최대 MAX_PER_SECTOR=2 제한)
     sector_counts = {}
@@ -987,7 +1005,7 @@ def main():
     }
     remaining_slots = max(0, max_open_holdings - len(live_codes))
     remaining_buys = max(0, max_new_buys - buys_today)
-    buys_halted = cb_state in ("HALT_NEW_BUYS", "STOPLOSS_GUARD")
+    buys_halted = api_failed or (cb_state in ("HALT_NEW_BUYS", "STOPLOSS_GUARD"))
     pick_limit = 0 if buys_halted else min(remaining_slots, remaining_buys)
 
     corr_ohlcv_cache = {}
@@ -1286,6 +1304,8 @@ def main():
             planned_orders=planned_orders,
             executed_orders=executed_orders,
             ai_report=ai_report,
+            circuit_breaker=cb_state,
+            stoploss_guard=stoploss_guard,
         )
         sent_ok = send_telegram(msg)
 

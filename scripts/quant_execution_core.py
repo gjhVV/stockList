@@ -8,7 +8,9 @@ Shared by both simulation (evolve_quant_loop.py) and live KIS execution (kis_aut
 """
 
 import math
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+
+KST = timezone(timedelta(hours=9))
 
 # ── 단일 공통 전략·리스크 정책 (시뮬레이션 ↔ 실전 100% 동기화) ──
 EXECUTION_POLICY = {
@@ -116,7 +118,7 @@ def evaluate_stoploss_guard(closed_trades, ref_date_str, lookback_days=None, max
     try:
         ref_dt = datetime.strptime(str(ref_date_str)[:10].replace(".", "-"), "%Y-%m-%d").date()
     except ValueError:
-        ref_dt = datetime.utcnow().date()
+        ref_dt = datetime.now(KST).date()
     cutoff_str = (ref_dt - timedelta(days=lb)).strftime("%Y-%m-%d")
 
     stop_keywords = ("STOP_LOSS", "T0_BREAK", "MA60_BREAK", "DISCLOSURE_DROP", "FLOW_THESIS_BREAK")
