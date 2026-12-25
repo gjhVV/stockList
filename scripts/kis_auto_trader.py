@@ -21,6 +21,12 @@ from evolve_quant_loop import (  # noqa: E402
     fetch_ohlcv,
     infer_t0_price,
 )
+from quant_execution_core import (  # noqa: E402
+    EXECUTION_POLICY,
+    calc_vol_targeted_budget,
+    check_intraday_entry_timing,
+    evaluate_stoploss_guard,
+)
 from quant_indicators import calc_return_correlation  # noqa: E402
 
 KST = timezone(timedelta(hours=9))
@@ -34,25 +40,26 @@ KIS_LEDGER_JSON = "data/kis_trade_ledger.json"
 VTS_BASE_URL = "https://openapivts.koreainvestment.com:29443"
 REAL_BASE_URL = "https://openapi.koreainvestment.com:9443"
 
-COOLDOWN_DAYS = 10
-MAX_CASH_ALLOC_RATIO = 0.25  # 1종목당 가용 현금의 25% 초과 금지
-MAX_PER_SECTOR = 2           # 동일 업종 최대 동시 보유 2종목 (업종 쏠림 방지)
-MAX_PORTFOLIO_CORR = 0.72    # 기존 보유종목과 60일 수익률 상관계수 0.72 이상 시 중복 진입 차단
-CORR_HAIRCUT_TH = 0.55       # 상관계수 0.55~0.72 구간은 HRP 분산 감량(0.80x)
-MAX_MARKET_SPREAD_PCT = 0.80 # 호가 스프레드 0.80% 초과 시 시장가 대신 매도1호가 지정가 전환
-MAX_LIMIT_SPREAD_PCT = 1.80  # 호가 스프레드 1.80% 초과 시 유동성 공백으로 매수 보류
-MAX_GAP_UP_PCT = 5.0         # 당일 시가가 전일 종가 대비 +5.0% 이상 갭상승 시 추격 매수 보류
-MAX_INTRADAY_SURGE_PCT = 7.0 # 당일 현재가가 전일 종가 대비 +7.0% 이상 급등 시 추격 매수 보류
-MIN_INTRADAY_VS_OPEN_PCT = -3.0  # 당일 현재가가 시가 대비 -3.0% 이하 장중 음봉 투매 시 보류
-PYRAMID_FIRST_RATIO = 0.60   # 1차 선발대 매수 비중 (목표 예산의 60%)
-PYRAMID_ADD_RATIO = 0.40     # 2차 상승확인 피라미딩 비중 (잔여 40%)
-PYRAMID_MIN_PROFIT_PCT = 3.0 # 2차 피라미딩 최소 수익 안착 기준 (+3.0%)
-PYRAMID_MAX_PROFIT_PCT = 9.5 # 2차 피라미딩 최대 수익 상한 (+9.5%, 과열 추격 방지)
-ATR_TARGET_PCT = 3.0         # 변동성 역가중(1R 리스크패리티) 기준 ATR%
-VOL_SIZE_MIN_MULT = 0.60     # 고변동성 종목 최소 예산 배수
-VOL_SIZE_MAX_MULT = 1.35     # 저변동성 종목 최대 예산 배수
-PORTFOLIO_DD_REDUCE_PCT = -4.0  # 계좌 고점 대비 -4% 시 신규 매수 50% 감량
-PORTFOLIO_DD_HALT_PCT = -7.0    # 계좌 고점 대비 -7% 시 신규 매수 일시 중지 (서킷브레이커)
+# ── 단일 공통 전략·리스크 정책 (quant_execution_core 동기화) ──
+COOLDOWN_DAYS = EXECUTION_POLICY["cooldownDays"]
+MAX_CASH_ALLOC_RATIO = EXECUTION_POLICY["maxCashAllocRatio"]
+MAX_PER_SECTOR = EXECUTION_POLICY["maxPerSector"]
+MAX_PORTFOLIO_CORR = EXECUTION_POLICY["maxPortfolioCorr"]
+CORR_HAIRCUT_TH = EXECUTION_POLICY["corrHaircutTh"]
+MAX_MARKET_SPREAD_PCT = EXECUTION_POLICY["maxMarketSpreadPct"]
+MAX_LIMIT_SPREAD_PCT = EXECUTION_POLICY["maxLimitSpreadPct"]
+MAX_GAP_UP_PCT = EXECUTION_POLICY["maxGapUpPct"]
+MAX_INTRADAY_SURGE_PCT = EXECUTION_POLICY["maxIntradaySurgePct"]
+MIN_INTRADAY_VS_OPEN_PCT = EXECUTION_POLICY["minIntradayVsOpenPct"]
+PYRAMID_FIRST_RATIO = EXECUTION_POLICY["pyramidFirstRatio"]
+PYRAMID_ADD_RATIO = EXECUTION_POLICY["pyramidAddRatio"]
+PYRAMID_MIN_PROFIT_PCT = EXECUTION_POLICY["pyramidMinProfitPct"]
+PYRAMID_MAX_PROFIT_PCT = EXECUTION_POLICY["pyramidMaxProfitPct"]
+ATR_TARGET_PCT = EXECUTION_POLICY["atrTargetPct"]
+VOL_SIZE_MIN_MULT = EXECUTION_POLICY["volSizeMinMult"]
+VOL_SIZE_MAX_MULT = EXECUTION_POLICY["volSizeMaxMult"]
+PORTFOLIO_DD_REDUCE_PCT = EXECUTION_POLICY["portfolioDdReducePct"]
+PORTFOLIO_DD_HALT_PCT = EXECUTION_POLICY["portfolioDdHaltPct"]
 
 # KRX 공휴일·연말 휴장일 캘린더 (2026~2027)
 KRX_HOLIDAYS = {
@@ -109,36 +116,6 @@ def is_krx_market_hours(now_kst):
         return False
     hm = now_kst.hour * 100 + now_kst.minute
     return 905 <= hm <= 1518
-
-
-def calc_vol_targeted_budget(base_budget, atr_pct, dd_scale=1.0):
-    """ATR 변동성 역가중(1R 리스크패리티) + 낙폭 서킷브레이커 반영 종목당 매수 예산"""
-    eff_atr = to_float(atr_pct, ATR_TARGET_PCT)
-    if eff_atr <= 0.5:
-        eff_atr = ATR_TARGET_PCT
-    mult = max(VOL_SIZE_MIN_MULT, min(VOL_SIZE_MAX_MULT, ATR_TARGET_PCT / eff_atr))
-    return int(round(base_budget * mult * dd_scale)), round(mult, 2)
-
-
-def check_intraday_entry_timing(price, open_price, prev_close, change_pct=None):
-    """장중 시가 갭상승 추격 및 장초반 음봉 투매 진입 방지 필터"""
-    p = to_float(price, 0.0)
-    op = to_float(open_price, 0.0)
-    pc = to_float(prev_close, 0.0)
-    gap_pct = round(((op - pc) / pc) * 100.0, 2) if (op > 0 and pc > 0) else None
-    vs_open_pct = round(((p - op) / op) * 100.0, 2) if (p > 0 and op > 0) else None
-    day_chg = to_float(change_pct, None) if change_pct is not None else (
-        round(((p - pc) / pc) * 100.0, 2) if (p > 0 and pc > 0) else None
-    )
-    info = {"gapPct": gap_pct, "vsOpenPct": vs_open_pct, "dayChangePct": day_chg}
-
-    if gap_pct is not None and gap_pct >= MAX_GAP_UP_PCT:
-        return False, f"GAP_UP(+{gap_pct:.1f}%)", info
-    if day_chg is not None and day_chg >= MAX_INTRADAY_SURGE_PCT:
-        return False, f"INTRADAY_SURGE(+{day_chg:.1f}%)", info
-    if vs_open_pct is not None and vs_open_pct <= MIN_INTRADAY_VS_OPEN_PCT:
-        return False, f"INTRADAY_DUMP(시가대비 {vs_open_pct:.1f}%)", info
-    return True, "OK", info
 
 
 def send_telegram(text):
@@ -268,6 +245,8 @@ class KISClient:
             "balance": ("VTTC8434R", "TTTC8434R"),
             "psbl_order": ("VTTC8908R", "TTTC8908R"),
             "daily_ccld": ("VTTC8001R", "TTTC8001R"),
+            "psbl_rvsecncl": ("VTTC8036R", "TTTC8036R"),
+            "cancel": ("VTTC0803U", "TTTC0803U"),
             "buy": ("VTTC0802U", "TTTC0802U"),
             "sell": ("VTTC0801U", "TTTC0801U"),
             "price": ("FHKST01010100", "FHKST01010100"),
@@ -487,6 +466,66 @@ class KISClient:
             return fills
         except Exception:
             return {}
+
+    def inquire_psbl_rvsecncl(self):
+        """한투 공식 정정취소가능주문조회(VTTC8036R/TTTC8036R): 미체결 지정가 잔여 주문 목록 조회"""
+        url = f"{self.base_url}/uapi/domestic-stock/v1/trading/inquire-psbl-rvsecncl"
+        params = {
+            "CANO": self.cano,
+            "ACNT_PRDT_CD": self.acnt_prdt_cd,
+            "CTX_AREA_FK100": "",
+            "CTX_AREA_NK100": "",
+            "INQR_DVSN_1": "0",
+            "INQR_DVSN_2": "0",
+        }
+        try:
+            res = self.sess.get(url, headers=self._headers(self._tr_id("psbl_rvsecncl")), params=params, timeout=10)
+            if not res.ok:
+                return []
+            data = res.json()
+            if data.get("rt_cd") != "0":
+                return []
+            out = []
+            for row in (data.get("output") or []):
+                psbl_qty = int(to_float(row.get("psbl_qty"), 0.0))
+                if psbl_qty <= 0:
+                    continue
+                sll_buy = str(row.get("sll_buy_dvsn_cd") or "")
+                out.append({
+                    "orgNo": str(row.get("ord_gno_brno") or "").strip(),
+                    "orderNo": str(row.get("odno") or "").strip(),
+                    "code": str(row.get("pdno") or "").zfill(6),
+                    "name": str(row.get("prdt_name") or row.get("pdno") or "").strip(),
+                    "psblQty": psbl_qty,
+                    "side": "buy" if sll_buy == "02" else "sell",
+                    "orderPrice": int(to_float(row.get("ord_unpr"), 0.0)),
+                })
+            return out
+        except Exception:
+            return []
+
+    def cancel_order(self, org_no, order_no):
+        """한투 공식 주문 취소(VTTC0803U/TTTC0803U): 미체결 잔량 전량 취소하여 묶인 현금 즉시 해제"""
+        url = f"{self.base_url}/uapi/domestic-stock/v1/trading/order-rvsecncl"
+        body = {
+            "CANO": self.cano,
+            "ACNT_PRDT_CD": self.acnt_prdt_cd,
+            "KRX_FWDG_ORD_ORGNO": str(org_no or ""),
+            "ORGN_ODNO": str(order_no or ""),
+            "ORD_DVSN": "00",
+            "RVSE_CNCL_DVSN_CD": "02",
+            "ORD_QTY": "0",
+            "ORD_UNPR": "0",
+            "QTY_ALL_ORD_YN": "Y",
+        }
+        hk = self.get_hashkey(body)
+        try:
+            res = self.sess.post(url, headers=self._headers(self._tr_id("cancel"), hashkey=hk), json=body, timeout=12)
+            data = res.json() if res.ok else {}
+            ok = res.ok and data.get("rt_cd") == "0"
+            return {"ok": ok, "msg": data.get("msg1") or f"HTTP {res.status_code}"}
+        except Exception as exc:
+            return {"ok": False, "msg": str(exc)[:160]}
 
     def place_cash_order(self, side, code, qty, order_type="01", price=0):
         """side: 'buy' or 'sell', order_type: '01'=시장가, '00'=지정가"""
@@ -883,18 +922,54 @@ def main():
                     pos_meta_map.pop(code, None)
             time.sleep(0.25)
 
-    # ── 2) 포트폴리오 낙폭 서킷브레이커 & 업종 집중도 점검 ──
+    # ── 2) 포트폴리오 낙폭 서킷브레이커 & Freqtrade StoplossGuard & 업종 집중도 점검 ──
     curr_eval = int(to_float(account_summary.get("totalEvalAmt"), 0.0))
     prev_risk = ledger.get("portfolioRisk") if isinstance(ledger.get("portfolioRisk"), dict) else {}
     prev_peak = int(to_float(prev_risk.get("peakEquity"), 0.0))
     peak_equity = max(prev_peak, curr_eval) if curr_eval > 0 else prev_peak
     dd_pct = round(((curr_eval - peak_equity) / peak_equity) * 100.0, 2) if peak_equity > 0 and curr_eval > 0 else 0.0
+    stoploss_guard = evaluate_stoploss_guard(closed_trades, today_str)
+
     if dd_pct <= PORTFOLIO_DD_HALT_PCT:
         cb_state, dd_scale = "HALT_NEW_BUYS", 0.0
+    elif stoploss_guard["triggered"]:
+        cb_state, dd_scale = "STOPLOSS_GUARD", 0.0
     elif dd_pct <= PORTFOLIO_DD_REDUCE_PCT:
         cb_state, dd_scale = "REDUCED_50", 0.5
     else:
         cb_state, dd_scale = "NORMAL", 1.0
+
+    # 미체결 매수 지정가 자동 정리 (이전 회차 미체결로 묶인 현금 즉시 해제)
+    stale_canceled = []
+    if can_send_live and client and run_mode in ("full", "buy_only"):
+        open_unfilled = client.inquire_psbl_rvsecncl()
+        for uo in open_unfilled:
+            if uo.get("side") != "buy":
+                continue
+            cres = client.cancel_order(uo["orgNo"], uo["orderNo"])
+            if cres["ok"]:
+                stale_canceled.append({
+                    "code": uo["code"],
+                    "name": uo["name"],
+                    "orderNo": uo["orderNo"],
+                    "psblQty": uo["psblQty"],
+                })
+                order_log.append({
+                    "time": now_str,
+                    "date": today_str,
+                    "env": kis_env,
+                    "action": "CANCEL_STALE",
+                    "side": "cancel",
+                    "code": uo["code"],
+                    "name": uo["name"],
+                    "qty": uo["psblQty"],
+                    "refPrice": uo["orderPrice"],
+                    "reason": "이전 회차 미체결 지정가 자동 취소(현금 해제)",
+                    "status": "SENT",
+                    "orderNo": uo["orderNo"],
+                    "msg": cres["msg"],
+                })
+            time.sleep(0.25)
 
     # 현재 보유 종목 업종별 카운트 (동일 업종 최대 MAX_PER_SECTOR=2 제한)
     sector_counts = {}
@@ -912,7 +987,8 @@ def main():
     }
     remaining_slots = max(0, max_open_holdings - len(live_codes))
     remaining_buys = max(0, max_new_buys - buys_today)
-    pick_limit = 0 if cb_state == "HALT_NEW_BUYS" else min(remaining_slots, remaining_buys)
+    buys_halted = cb_state in ("HALT_NEW_BUYS", "STOPLOSS_GUARD")
+    pick_limit = 0 if buys_halted else min(remaining_slots, remaining_buys)
 
     corr_ohlcv_cache = {}
     corr_blocked = []
@@ -922,7 +998,7 @@ def main():
     avail_cash = int(account_summary.get("cashAvailable") or 0)
 
     # ── 2.5) 상승 확인 2차 피라미딩(불타기 40% 추가 매수 — 하락 물타기 절대 금지) ──
-    if run_mode in ("full", "buy_only") and cb_state != "HALT_NEW_BUYS" and avail_cash > 0:
+    if run_mode in ("full", "buy_only") and not buys_halted and avail_cash > 0:
         for r in radar_snapshot:
             code = r["code"]
             meta = pos_meta_map.get(code)
@@ -1183,6 +1259,7 @@ def main():
         "corrBlockedCount": len(corr_blocked),
         "spreadBlockedCount": len(spread_blocked),
         "intradayBlockedCount": len(intraday_blocked),
+        "staleCanceledCount": len(stale_canceled),
     }
 
     has_radar_alert = any(
@@ -1214,6 +1291,7 @@ def main():
 
     out_ledger = {
         "updatedAt": now_str,
+        "unifiedCore": "quant_execution_core",
         "env": kis_env,
         "dryRun": dry_run,
         "runMode": run_mode,
@@ -1226,6 +1304,7 @@ def main():
             "drawdownPct": dd_pct,
             "circuitBreaker": cb_state,
             "ddScale": dd_scale,
+            "stoplossGuard": stoploss_guard,
             "maxPerSector": MAX_PER_SECTOR,
             "sectorCounts": sector_counts,
             "atrTargetPct": ATR_TARGET_PCT,
@@ -1233,6 +1312,7 @@ def main():
             "corrBlocked": corr_blocked,
             "spreadBlocked": spread_blocked,
             "intradayBlocked": intraday_blocked,
+            "staleCanceled": stale_canceled,
         },
         "executionQuality": exec_quality,
         "guardrails": {
@@ -1246,6 +1326,8 @@ def main():
             "spreadGuard": f"≤{MAX_MARKET_SPREAD_PCT}% 시장가 / ≤{MAX_LIMIT_SPREAD_PCT}% 지정가",
             "intradayEntryGuard": f"갭<{MAX_GAP_UP_PCT}% · 급등<{MAX_INTRADAY_SURGE_PCT}% · 시가대비>{MIN_INTRADAY_VS_OPEN_PCT}%",
             "pyramiding": f"1차 {int(PYRAMID_FIRST_RATIO*100)}% → +{PYRAMID_MIN_PROFIT_PCT:.0f}~{PYRAMID_MAX_PROFIT_PCT:.1f}% 안착 시 2차 {int(PYRAMID_ADD_RATIO*100)}%",
+            "stoplossGuard": f"{EXECUTION_POLICY['stoplossGuardLookbackDays']}일 내 손절 {EXECUTION_POLICY['stoplossGuardMaxStops']}회 시 매수 자동휴식",
+            "unfilledOrderCleanup": "미체결 지정가 다음 회차 자동취소(VTTC8036R/VTTC0803U)",
             "volTargetedSizing": f"{VOL_SIZE_MIN_MULT}x~{VOL_SIZE_MAX_MULT}x (ATR {ATR_TARGET_PCT}%)",
             "ddCircuitBreaker": f"{PORTFOLIO_DD_REDUCE_PCT}% (50%) / {PORTFOLIO_DD_HALT_PCT}% (HALT)",
         },

@@ -577,3 +577,114 @@ tbody tr.row-my { border-left: 3px solid var(--accent); }
   .kpi-val { font-size: 18px; }
   .brand h1 { font-size: 17px; }
 }
+
+/* ── TradingView Lightweight Charts Container ── */
+.tv-chart-wrap {
+  width: 100%;
+  height: 176px;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+.tv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.tv-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.tv-dot { width: 8px; height: 2px; display: inline-block; border-radius: 2px; }
+
+/* ── FreqUI Position Risk Gauge ── */
+.risk-gauge {
+  margin-top: 5px;
+  min-width: 122px;
+}
+.risk-gauge-track {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fecaca 0%, #fef08a 42%, #bbf7d0 100%);
+  overflow: visible;
+}
+.risk-gauge-dot {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  transform: translate(-50%, -50%);
+}
+.risk-gauge-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── OpenBB Side-by-Side Comparison Dock ── */
+.compare-dock {
+  display: none;
+  margin-bottom: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.compare-dock.visible { display: block; }
+.compare-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.compare-head strong { font-size: 13px; color: var(--ink); }
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.compare-table th, .compare-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.compare-table th {
+  width: 130px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+.compare-best {
+  background: rgba(6, 118, 71, 0.08);
+  font-weight: 800;
+  color: var(--good);
+}
+.btn-cmp {
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: 5px;
+}
+.btn-cmp:hover { border-color: var(--ink); color: var(--ink); }
+.btn-cmp.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+

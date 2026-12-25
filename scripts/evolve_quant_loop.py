@@ -11,6 +11,11 @@ from datetime import datetime, timedelta, timezone
 import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quant_execution_core import (  # noqa: E402
+    EXECUTION_POLICY,
+    calc_position_gauge,
+    evaluate_stoploss_guard,
+)
 from quant_indicators import (  # noqa: E402
     compute_quantstats_tearsheet,
     compute_watchdog_indicators,
@@ -29,31 +34,31 @@ LEDGER_JSON = "data/t0_sim_ledger.json"
 LEGACY_LEDGER_JSON = "data/signal_ledger.json"
 OUT_REPORT = "data/evolution_report.json"
 
-# ── 리스크·청산·분할익절 파라미터 ──
-ROUND_TRIP_COST_PCT = 0.35
-STOP_LOSS_PCT = -7.0
+# ── 리스크·청산·분할익절 파라미터 (quant_execution_core 단일 정책 동기화) ──
+ROUND_TRIP_COST_PCT = EXECUTION_POLICY["roundTripCostPct"]
+STOP_LOSS_PCT = EXECUTION_POLICY["stopLossPct"]
 T0_BREAK_BUFFER = 0.99
 MA60_BREAK_BUFFER = 0.99
 
 # 1·2차 분할 익절 + 본전 잠금
-PARTIAL_1_ACTIVATE_PCT = 12.0   # +12% 도달 시 35% 1차 분할 익절 + 잔여 65% 본전 잠금
-PARTIAL_1_RATIO = 0.35
-BREAKEVEN_LOCK_PCT = 0.5        # 본전(+0.5% 수수료 버퍼) 스탑
-PARTIAL_2_ACTIVATE_PCT = 25.0   # +25% 도달(또는 ExitScore>=70 & +15%↑) 시 추가 30% 분할 익절
-PARTIAL_2_RATIO = 0.30
+PARTIAL_1_ACTIVATE_PCT = EXECUTION_POLICY["partial1ActivatePct"]
+PARTIAL_1_RATIO = EXECUTION_POLICY["partial1Ratio"]
+BREAKEVEN_LOCK_PCT = EXECUTION_POLICY["breakevenLockPct"]
+PARTIAL_2_ACTIVATE_PCT = EXECUTION_POLICY["partial2ActivatePct"]
+PARTIAL_2_RATIO = EXECUTION_POLICY["partial2Ratio"]
 
 # ATR(20) 변동성 적응형 트레일링 (Chandelier Exit)
-ATR_PERIOD = 20
-ATR_TRAIL_ACTIVATE_PCT = 8.0    # +8% 이상 도달 시 ATR 트레일링 활성화
-ATR_TRAIL_MULT = 2.5            # 고점 대비 2.5 * ATR(20) 하락 시 청산
-ATR_TRAIL_MIN_PCT = 4.0         # 최소 하락 여유폭 4%
-ATR_TRAIL_MAX_PCT = 11.0        # 최대 하락 허용폭 11%
+ATR_PERIOD = EXECUTION_POLICY["atrPeriod"]
+ATR_TRAIL_ACTIVATE_PCT = EXECUTION_POLICY["atrTrailActivatePct"]
+ATR_TRAIL_MULT = EXECUTION_POLICY["atrTrailMult"]
+ATR_TRAIL_MIN_PCT = EXECUTION_POLICY["atrTrailMinPct"]
+ATR_TRAIL_MAX_PCT = EXECUTION_POLICY["atrTrailMaxPct"]
 
 # 조건부 타임스탑 (좀비 컷 vs 위너 연장 보유)
-ZOMBIE_CHECK_DAYS = 20
-ZOMBIE_MIN_RET_PCT = 3.0
-WINNER_RIDE_MIN_RET_PCT = 5.0
-HARD_MAX_HOLD_DAYS = 60
+ZOMBIE_CHECK_DAYS = EXECUTION_POLICY["zombieCheckDays"]
+ZOMBIE_MIN_RET_PCT = EXECUTION_POLICY["zombieMinRetPct"]
+WINNER_RIDE_MIN_RET_PCT = EXECUTION_POLICY["winnerRideMinRetPct"]
+HARD_MAX_HOLD_DAYS = EXECUTION_POLICY["hardMaxHoldDays"]
 
 # 진입 제어
 MIN_ENTRY_VAL_EOK = 10.0
@@ -1318,14 +1323,18 @@ def main():
         best_t, best_s = max(mature_tracks, key=lambda x: x[1]["avgAlphaPct"])
         advice = f"{best_t} 알파 우세 (평균 알파 {best_s['avgAlphaPct']}%, 순수익 {best_s['avgRetPct']}%)"
 
+    stoploss_guard = evaluate_stoploss_guard(closed_all, market_date)
+
     report = {
         "updatedAt": now_str,
         "latestMarketDate": market_date,
+        "unifiedCore": "quant_execution_core",
         "ledgerFile": LEDGER_JSON,
         "migratedFromLegacy": migrated,
         "dailyGuardSkippedTracks": skipped_tracks,
         "riskReviewOpenPositions": risk_watch_codes,
         "rules": rules_dict,
+        "stoplossGuard": stoploss_guard,
         "regimeGate": regime,
         "regimeDetail": regime_detail,
         "regimeQuotas": REGIME_QUOTAS,

@@ -7,6 +7,7 @@
   <meta name="description" content="52주 신고가 역추적 T0 패턴, 외인·기관 정밀 수급, Watchdog 시계열 지표, 13피처 AI 자가진화, Exit Radar, 한국투자증권 자동매매를 통합한 국내주식 퀀트 스튜디오" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23171a1f'/><path d='M6 22 L13 15 L18 19 L26 9' stroke='%23067647' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
   <link rel="stylesheet" href="./assets/studio.css" />
+  <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -64,6 +65,8 @@
           <div id="fn-ai-sub" class="kpi-sub">13피처 앙상블 승률 검증</div>
         </div>
       </div>
+
+      <div id="openbb-compare" class="compare-dock" aria-label="종목 나란히 비교 패널"></div>
 
       <div class="split-layout">
         <div class="split-main">
@@ -287,12 +290,12 @@
         <div class="kpi-card accent-good">
           <div class="kpi-label"><span>보유 · 청산 현황</span><span>자동매매</span></div>
           <div id="kis-pos" class="kpi-val">-</div>
-          <div id="kis-guard" class="kpi-sub">-</div>
+          <div id="kis-guard" class="kpi-sub" style="white-space:normal;line-height:1.35;">-</div>
         </div>
         <div class="kpi-card accent-down">
           <div class="kpi-label"><span>AI 자가진화 세대</span><span id="ai-status-tag">-</span></div>
           <div id="ai-gen" class="kpi-val">-</div>
-          <div id="ai-auc" class="kpi-sub">-</div>
+          <div id="ai-auc" class="kpi-sub" style="white-space:normal;line-height:1.35;">-</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label"><span>실전 피드백 진화율</span><span>MFE/MAE</span></div>
@@ -489,6 +492,8 @@
       selectedA: null,
       selectedB: null,
       sectorFilterA: "ALL",
+      compareCodes: [],
+      tvCharts: {},
       t0Positions: [],
       kisRadar: [],
       allStocks: [],
@@ -626,6 +631,220 @@
           <span>최저 ${fmtInt(mn)}원</span>
           <span>● T0 저점${kalmanPx ? ` · 점선 칼만 ${fmtInt(kalmanPx)}원` : ""}</span>
           <span>최고 ${fmtInt(mx)}원</span>
+        </div>
+      `;
+    }
+
+    function buildTradingDayLabels(n) {
+      const out = [];
+      const cur = new Date();
+      cur.setHours(12, 0, 0, 0);
+      while (out.length < n) {
+        const dow = cur.getDay();
+        if (dow !== 0 && dow !== 6) {
+          const y = cur.getFullYear();
+          const m = String(cur.getMonth() + 1).padStart(2, "0");
+          const d = String(cur.getDate()).padStart(2, "0");
+          out.push(`${y}-${m}-${d}`);
+        }
+        cur.setDate(cur.getDate() - 1);
+      }
+      return out.reverse();
+    }
+
+    function mountTradingViewChart(containerId, arr, opts = {}) {
+      const el = document.getElementById(containerId);
+      if (!el || !Array.isArray(arr) || arr.length < 3) return;
+      const nums = arr.map(Number).filter(Number.isFinite);
+      if (nums.length < 3) return;
+
+      if (state.tvCharts[containerId]) {
+        try { state.tvCharts[containerId].remove(); } catch {}
+        delete state.tvCharts[containerId];
+      }
+      if (!window.LightweightCharts || typeof window.LightweightCharts.createChart !== "function") {
+        return; // keep clean SVG fallback when offline
+      }
+
+      el.innerHTML = "";
+      const up = nums[nums.length - 1] >= nums[0];
+      const lineCol = up ? "#d92d20" : "#155eef";
+      const chart = window.LightweightCharts.createChart(el, {
+        width: el.clientWidth || 340,
+        height: 176,
+        layout: { background: { type: "solid", color: "#ffffff" }, textColor: "#475467", fontSize: 11 },
+        grid: { vertLines: { color: "#f2f4f7" }, horzLines: { color: "#f2f4f7" } },
+        rightPriceScale: { borderColor: "#e4e7ec" },
+        timeScale: { borderColor: "#e4e7ec", timeVisible: false },
+        crosshair: { mode: window.LightweightCharts.CrosshairMode ? window.LightweightCharts.CrosshairMode.Normal : 0 },
+      });
+      const series = chart.addAreaSeries({
+        lineColor: lineCol,
+        topColor: up ? "rgba(217,45,32,0.18)" : "rgba(21,94,239,0.18)",
+        bottomColor: up ? "rgba(217,45,32,0.01)" : "rgba(21,94,239,0.01)",
+        lineWidth: 2,
+      });
+
+      const times = buildTradingDayLabels(nums.length);
+      const data = nums.map((v, i) => ({ time: times[i], value: v }));
+      series.setData(data);
+
+      const t0Pos = opts.t0Pos;
+      if (t0Pos != null && t0Pos >= 0 && t0Pos < data.length) {
+        series.setMarkers([{
+          time: data[t0Pos].time,
+          position: "belowBar",
+          color: "#171a1f",
+          shape: "arrowUp",
+          text: "T0 저점",
+        }]);
+        series.createPriceLine({
+          price: data[t0Pos].value,
+          color: "#b54708",
+          lineWidth: 1,
+          lineStyle: 2,
+          axisLabelVisible: true,
+          title: "T0",
+        });
+      }
+      if (opts.kalmanPx && opts.kalmanPx > 0) {
+        series.createPriceLine({
+          price: Number(opts.kalmanPx),
+          color: "#0f766e",
+          lineWidth: 1,
+          lineStyle: 3,
+          axisLabelVisible: true,
+          title: "칼만",
+        });
+      }
+      if (opts.box2Upper && opts.box2Upper > 0) {
+        series.createPriceLine({
+          price: Number(opts.box2Upper),
+          color: "#067647",
+          lineWidth: 1,
+          lineStyle: 1,
+          axisLabelVisible: false,
+          title: "Box2↑",
+        });
+      }
+      if (opts.box2Lower && opts.box2Lower > 0) {
+        series.createPriceLine({
+          price: Number(opts.box2Lower),
+          color: "#d92d20",
+          lineWidth: 1,
+          lineStyle: 1,
+          axisLabelVisible: true,
+          title: "Box2↓",
+        });
+      }
+      if (opts.target1Px && opts.target1Px > 0) {
+        series.createPriceLine({
+          price: Number(opts.target1Px),
+          color: "#059669",
+          lineWidth: 1,
+          lineStyle: 2,
+          axisLabelVisible: false,
+          title: "+12%",
+        });
+      }
+      chart.timeScale().fitContent();
+      state.tvCharts[containerId] = chart;
+    }
+
+    function toggleCompare(code, ev) {
+      if (ev) ev.stopPropagation();
+      const idx = state.compareCodes.indexOf(code);
+      if (idx >= 0) {
+        state.compareCodes.splice(idx, 1);
+      } else {
+        if (state.compareCodes.length >= 3) {
+          showToast("최대 3종목까지 나란히 비교할 수 있습니다.");
+          return;
+        }
+        state.compareCodes.push(code);
+      }
+      renderCompareDock();
+      renderTrackA();
+    }
+
+    function clearCompare() {
+      state.compareCodes = [];
+      renderCompareDock();
+      renderTrackA();
+    }
+
+    function renderCompareDock() {
+      const dock = document.getElementById("openbb-compare");
+      if (!dock) return;
+      const items = state.compareCodes.map(c => state.simMap[c]).filter(Boolean);
+      if (!items.length) {
+        dock.classList.remove("visible");
+        dock.innerHTML = "";
+        return;
+      }
+      dock.classList.add("visible");
+
+      const maxOf = fn => {
+        const vals = items.map(fn).filter(v => v != null && Number.isFinite(Number(v))).map(Number);
+        return vals.length > 1 ? Math.max(...vals) : null;
+      };
+      const bestAct = maxOf(r => r.actionScore);
+      const bestAi = maxOf(r => r.aiWinProbPct);
+      const bestD5 = maxOf(r => (r.flow || {}).recent5dDualIntensity);
+      const bestRoe = maxOf(r => (r.fundamentals || {}).roe);
+
+      const cols = items.map(r => {
+        const fn = r.fundamentals || {};
+        return `
+          <td style="min-width:170px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+              <a class="stock-link" target="_blank" rel="noopener noreferrer" href="${naverUrl(r.code)}"><strong>${esc(r.name)}</strong></a>
+              <button class="btn-cmp active" onclick="toggleCompare('${esc(r.code)}', event)">✕</button>
+            </div>
+            <div class="sub">${esc(r.code)} · ${esc(fn.sectorName || r.market)}</div>
+          </td>`;
+      }).join("");
+
+      const row = (label, cells) => `<tr><th>${label}</th>${cells.join("")}</tr>`;
+      dock.innerHTML = `
+        <div class="compare-head">
+          <strong>⚖️ OpenBB 스타일 종목 나란히 비교 (${items.length}/3)</strong>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="sub">표에서 [+비교] 버튼으로 최대 3종목 핀 고정</span>
+            <button class="btn btn-ghost btn-sm" onclick="clearCompare()">비교 닫기</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <tbody>
+              <tr><th>종목 · 업종</th>${cols}</tr>
+              ${row("현재가 · T0대비", items.map(r => `<td><strong>${fmtInt(r.currClose)}원</strong> <span class="${pctCls(r.pctFromT0)}">${fmtPct(r.pctFromT0)}</span></td>`))}
+              ${row("종합점수 · 등급", items.map(r => `<td class="${bestAct != null && Number(r.actionScore) === bestAct ? "compare-best" : ""}">${Number(r.actionScore || 0).toFixed(1)}점 ${tierPill(r.tier)}</td>`))}
+              ${row("AI 승률 · SHAP", items.map(r => {
+                const topD = (r.aiDrivers || [])[0];
+                const drv = topD ? `<div class="sub">${esc(topD.label)} ${Number(topD.impactPct) >= 0 ? "+" : ""}${Number(topD.impactPct).toFixed(1)}%p</div>` : "";
+                return `<td class="${bestAi != null && Number(r.aiWinProbPct) === bestAi ? "compare-best" : ""}">${r.aiWinProbPct != null ? Number(r.aiWinProbPct).toFixed(1) + "%" : "-"}${drv}</td>`;
+              }))}
+              ${row("5일 수급 · 키맞추기", items.map(r => {
+                const d5 = (r.flow || {}).recent5dDualIntensity;
+                const gap = (r.fundamentals || {}).sectorCatchupGapPct;
+                return `<td class="${bestD5 != null && Number(d5) === bestD5 ? "compare-best" : ""}">${d5 != null ? fmtPct(d5) : "-"}<div class="sub">대장주 갭 ${gap != null ? (gap > 0 ? "+" : "") + gap + "%p" : "-"}</div></td>`;
+              }))}
+              ${row("Watchdog 지표", items.map(r => {
+                const wd = r.watchdog || {};
+                return `<td>${esc(wd.sqzState || "-")} · ${esc(wd.waveletRegime || "-")}<div class="sub">Z ${wd.priceZ20 != null ? Number(wd.priceZ20).toFixed(2) : "-"} · 칼만 ${wd.kalmanAbove ? "상회" : "하회"}</div></td>`;
+              }))}
+              ${row("PER / PBR / ROE", items.map(r => {
+                const fn = r.fundamentals || {};
+                return `<td class="${bestRoe != null && Number(fn.roe) === bestRoe ? "compare-best" : ""}">PER ${fn.per ?? "-"} · PBR ${fn.pbr ?? "-"}<div class="sub">ROE ${fn.roe != null ? fn.roe + "%" : "-"} · 부채 ${fn.debtRatio != null ? fn.debtRatio + "%" : "-"}</div></td>`;
+              }))}
+              ${row("Bull/Bear 판정", items.map(r => {
+                const bb = r.bullBear || {};
+                const vCls = bb.verdict === "STRONG_BUY" ? "pill-a" : (bb.verdict === "AVOID_TRAP" ? "pill-danger" : (bb.verdict === "BUY" ? "pill-b" : ""));
+                return `<td><span class="pill ${vCls}">${esc(bb.verdict || "-")}</span><div class="sub">${esc(bb.summary || "")}</div></td>`;
+              }))}
+            </tbody>
+          </table>
         </div>
       `;
     }
@@ -769,11 +988,13 @@
         const leader = (fn.sectorLeader || {}).name;
         const secTxt = fn.sectorName ? ` · ${esc(fn.sectorName)}` : "";
         const sel = r.code === state.selectedA ? "selected" : "";
+        const isCmp = state.compareCodes.includes(r.code);
         const trCls = ["clickable", r.tier === "A_DOUBLE_PASS" ? "row-a" : "", sel].filter(Boolean).join(" ");
         return `
           <tr class="${trCls}" data-pick-a="${esc(r.code)}">
             <td>
               <a class="stock-link" target="_blank" rel="noopener noreferrer" href="${naverUrl(r.code)}" onclick="event.stopPropagation()">${esc(r.name)}</a>
+              <button class="btn-cmp ${isCmp ? "active" : ""}" onclick="toggleCompare('${esc(r.code)}', event)" title="최대 3종목 나란히 비교">${isCmp ? "✓비교중" : "+비교"}</button>
               <span class="sub">${esc(r.code)} · ${esc(r.market)}${secTxt}</span>
             </td>
             <td>${renderSpark(r.spark60, r.t0PosInSpark, pct >= 0)}</td>
@@ -813,6 +1034,8 @@
       const peer = r.nearestPeer;
       const leader = fn.sectorLeader;
       const aiProb = Number(r.aiWinProbPct || 0);
+      const isCmp = state.compareCodes.includes(r.code);
+      const target1Px = Number(r.currClose || 0) > 0 ? Math.round(Number(r.currClose) * 1.12) : 0;
       const bars = [
         ["T0 패턴·수급 유사도", Number(r.similarityScore || 0), "#171a1f"],
         ["바닥 반등 모멘텀", Number(r.reboundScore || 0), "#155eef"],
@@ -838,12 +1061,19 @@
         </div>
 
         <div style="display:flex;gap:6px;margin-bottom:12px;">
-          <button class="btn btn-sm" style="flex:1;" onclick="addMyHoldingQuick('${esc(r.code)}','${esc(r.name)}',${Number(r.currClose || 0)})">📌 매도 레이더에 보유 등록</button>
-          <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="${naverUrl(r.code)}">네이버 증권 ↗</a>
+          <button class="btn btn-sm" style="flex:1;" onclick="addMyHoldingQuick('${esc(r.code)}','${esc(r.name)}',${Number(r.currClose || 0)})">📌 보유 등록</button>
+          <button class="btn btn-ghost btn-sm" onclick="toggleCompare('${esc(r.code)}', event)">${isCmp ? "✓ 비교중" : "⚖️ 비교추가"}</button>
+          <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="${naverUrl(r.code)}">네이버 ↗</a>
         </div>
 
         <div class="chart-box">
-          ${renderDetailChart(r.spark60, r.t0PosInSpark, wd.kalmanPrice, r.currClose)}
+          <div id="tv-chart-a" class="tv-chart-wrap">${renderDetailChart(r.spark60, r.t0PosInSpark, wd.kalmanPrice, r.currClose)}</div>
+          <div class="tv-legend">
+            <span><i class="tv-dot" style="background:#b54708"></i>T0 기준</span>
+            ${wd.kalmanPrice ? `<span><i class="tv-dot" style="background:#0f766e"></i>칼만 ${fmtInt(wd.kalmanPrice)}</span>` : ""}
+            ${wd.box2Lower ? `<span><i class="tv-dot" style="background:#d92d20"></i>Box2↓ ${fmtInt(wd.box2Lower)}</span>` : ""}
+            ${target1Px ? `<span><i class="tv-dot" style="background:#059669"></i>+12% ${fmtInt(target1Px)}</span>` : ""}
+          </div>
         </div>
 
         <div class="detail-sec">
@@ -916,6 +1146,13 @@
           ${warnings.length ? `<div class="pill-row" style="margin-top:7px;">${warnings.map(w => `<span class="pill pill-danger">⚠️ ${esc(w)}</span>`).join("")}</div>` : ""}
         </div>
       `;
+      mountTradingViewChart("tv-chart-a", r.spark60, {
+        t0Pos: r.t0PosInSpark,
+        kalmanPx: wd.kalmanPrice,
+        box2Upper: wd.box2Upper,
+        box2Lower: wd.box2Lower,
+        target1Px,
+      });
     }
 
     // ── Track B (Pullback) Rendering ──
@@ -989,7 +1226,9 @@
           <button class="btn btn-sm" style="flex:1;" onclick="addMyHoldingQuick('${esc(p.code)}','${esc(p.name)}',${Number(p.currClose || 0)})">📌 매도 레이더에 보유 등록</button>
           <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="${naverUrl(p.code)}">네이버 증권 ↗</a>
         </div>
-        <div class="chart-box">${renderDetailChart(p.spark60, null, null, p.currClose)}</div>
+        <div class="chart-box">
+          <div id="tv-chart-b" class="tv-chart-wrap">${renderDetailChart(p.spark60, null, null, p.currClose)}</div>
+        </div>
         <div class="detail-sec">
           <div class="mini-grid">
             <div class="mini-box"><div class="mini-k">60일 상대강도</div><div class="mini-v ${pctCls(p.rs60Pct)}">${fmtPct(p.rs60Pct)}</div></div>
@@ -998,6 +1237,9 @@
           </div>
         </div>
       `;
+      mountTradingViewChart("tv-chart-b", p.spark60, {
+        target1Px: Number(p.currClose || 0) > 0 ? Math.round(Number(p.currClose) * 1.12) : 0,
+      });
     }
 
     // ── Exit Radar Calculation & Rendering ──
@@ -1129,6 +1371,19 @@
           ? `<button class="btn btn-ghost btn-sm" data-p1="${esc(r._myId)}">${r.partial1Taken ? "익절됨" : "1차익절"}</button> <button class="btn btn-danger btn-sm" data-del="${esc(r._myId)}">삭제</button>`
           : `<span class="sub" style="white-space:nowrap;">${esc(r.holdDays ?? 0)}일 보유</span>`;
 
+        const epPx = Number(r.entryPrice || 0);
+        const curPx = Number(r.lastPrice || epPx);
+        const stpPx = Number(r.effectiveStopPrice || 0) > 0 ? Number(r.effectiveStopPrice) : Math.round(epPx * 0.93);
+        const tgtPx = Math.round(epPx * 1.12);
+        const gSpan = Math.max(1, tgtPx - stpPx);
+        const gPct = epPx > 0 ? Math.max(0, Math.min(100, ((curPx - stpPx) / gSpan) * 100)) : 50;
+        const gaugeHtml = epPx > 0 ? `
+          <div class="risk-gauge" title="방어선 ${fmtInt(stpPx)}원 ◀── 현재가 ${fmtInt(curPx)}원 ──▶ 1차익절 ${fmtInt(tgtPx)}원">
+            <div class="risk-gauge-track"><div class="risk-gauge-dot" style="left:${gPct.toFixed(1)}%"></div></div>
+            <div class="risk-gauge-lbl"><span>방어 ${fmtInt(stpPx)}</span><span>+12% ${fmtInt(tgtPx)}</span></div>
+          </div>
+        ` : "";
+
         return `
           <tr class="${[m.row, (r._isKisLive || r._isLocalMy) ? "row-my" : ""].filter(Boolean).join(" ")}">
             <td><span class="pill ${m.cls}">${m.label}</span><span class="sub">Exit ${Number(r.exitScore || 0).toFixed(0)}/100</span></td>
@@ -1139,7 +1394,7 @@
             </td>
             <td class="num">${fmtInt(r.entryPrice)} → <strong>${fmtInt(r.lastPrice)}</strong></td>
             <td class="num ${pctCls(ret)}">${fmtPct(ret, 2)}</td>
-            <td class="num"><strong>${fmtInt(r.effectiveStopPrice)}</strong><span class="sub">${esc(r.effectiveStopLabel || "-")}</span></td>
+            <td class="num"><strong>${fmtInt(r.effectiveStopPrice)}</strong><span class="sub">${esc(r.effectiveStopLabel || "-")}</span>${gaugeHtml}</td>
             <td class="num">${r.ma20DistPct != null ? fmtPct(r.ma20DistPct) : "-"}<span class="sub">ATR ${r.atr20Pct != null ? Number(r.atr20Pct).toFixed(1) + "%" : "-"}</span></td>
             <td><span class="${pctCls(r.latestDual5d)}">${r.latestDual5d != null ? fmtPct(r.latestDual5d) : "-"}</span></td>
             <td><div class="guide-text">${esc(r.exitActionGuide || "-")}</div><div class="pill-row">${pills.join("")}</div></td>
@@ -1349,7 +1604,7 @@
         document.getElementById("kis-eval").textContent = `${fmtInt(acc.totalEvalAmt)}원`;
         document.getElementById("kis-cash").textContent = `가용현금 ${fmtInt(acc.cashAvailable)}원 · DD ${pr.drawdownPct != null ? pr.drawdownPct.toFixed(1) + "%" : "0.0%"}`;
         document.getElementById("kis-pos").textContent = `보유 ${hCnt} / 청산 ${cCnt}`;
-        document.getElementById("kis-guard").textContent = `2분할 피라미딩(60/40%) · 시가갭/음봉필터 · 호가스프레드 · 상관<${gr.maxPortfolioCorr || 0.72} · 업종≤${gr.maxPerSector || 2} · 서킷 -4/-7%`;
+        document.getElementById("kis-guard").textContent = `피라미딩(60/40) · 연속손절가드 · 미체결자동취소 · 시가갭/스프레드 · 상관<${gr.maxPortfolioCorr || 0.72} · 업종≤${gr.maxPerSector || 2} · 서킷 -4/-7%`;
         document.getElementById("kis-conn-meta").textContent = `${kis.connectionStatus || "-"}${slipTxt} · ${kis.updatedAt || ""}`;
 
         const ords = [...(kis.orders || [])].reverse().slice(0, 25);
@@ -1485,7 +1740,27 @@
       }
 
       // ── Events ──
-      document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
+        switchTab(btn.dataset.tab);
+        requestAnimationFrame(() => {
+          ["tv-chart-a", "tv-chart-b"].forEach(id => {
+            const c = state.tvCharts[id], el = document.getElementById(id);
+            if (c && el && el.clientWidth > 40) {
+              c.applyOptions({ width: el.clientWidth });
+              c.timeScale().fitContent();
+            }
+          });
+        });
+      }));
+      window.addEventListener("resize", () => {
+        ["tv-chart-a", "tv-chart-b"].forEach(id => {
+          const c = state.tvCharts[id], el = document.getElementById(id);
+          if (c && el && el.clientWidth > 40) {
+            c.applyOptions({ width: el.clientWidth });
+            c.timeScale().fitContent();
+          }
+        });
+      });
       ["a-tier", "a-mkt", "a-sort", "a-wd-only"].forEach(id => document.getElementById(id).addEventListener("change", renderTrackA));
       document.getElementById("a-q").addEventListener("input", renderTrackA);
       document.getElementById("a-sector-chips").addEventListener("click", e => {
