@@ -1620,7 +1620,24 @@
       },
       "aiUncertaintyPct": 12.4,
       "aiConfidence": "MED",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "139480",
+        "name": "이마트",
+        "source": "AI_DUO_RADAR",
+        "rank": 1,
+        "totalScore": 77.1,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "52주 저점 대비 +19.0%로 바닥권이고 고점 대비 -47.2% 할인 구간입니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.91%입니다."
+        ],
+        "sources": [
+          "AI_DUO_RADAR",
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "100090",
@@ -2626,7 +2643,24 @@
       },
       "aiUncertaintyPct": 6.2,
       "aiConfidence": "HIGH",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "249420",
+        "name": "일동제약",
+        "source": "AI_DUO_RADAR",
+        "rank": 10,
+        "totalScore": 69.1,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "52주 저점 대비 +19.1%로 바닥권이고 고점 대비 -70.4% 할인 구간입니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.91%입니다."
+        ],
+        "sources": [
+          "AI_DUO_RADAR",
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "029780",
@@ -4516,7 +4550,23 @@
       },
       "aiUncertaintyPct": 9.9,
       "aiConfidence": "LOW",
-      "aiOodFlag": true
+      "aiOodFlag": true,
+      "aiDuoConsensus": {
+        "code": "499790",
+        "name": "GS피앤엘",
+        "source": "AI_DUO_T0",
+        "rank": 12,
+        "totalScore": 68.6,
+        "grade": "A",
+        "reboundConfirmed": true,
+        "evidence": [
+          "T0 이륙 패턴과 68.6점 일치합니다.",
+          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+        ],
+        "sources": [
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "102710",
@@ -4736,7 +4786,24 @@
       },
       "aiUncertaintyPct": 10.4,
       "aiConfidence": "MED",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "102710",
+        "name": "이엔에프테크놀로지",
+        "source": "AI_DUO_RADAR",
+        "rank": 5,
+        "totalScore": 70.8,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "52주 저점 대비 +24.6%로 바닥권이고 고점 대비 -36.9% 할인 구간입니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +1.91%입니다."
+        ],
+        "sources": [
+          "AI_DUO_RADAR",
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "009420",
@@ -11709,7 +11776,24 @@
       },
       "aiUncertaintyPct": 3.0,
       "aiConfidence": "HIGH",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "058850",
+        "name": "KTcs",
+        "source": "AI_DUO_RADAR",
+        "rank": 18,
+        "totalScore": 77.0,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.37%입니다."
+        ],
+        "sources": [
+          "AI_DUO_RADAR",
+          "AI_DUO_PULLBACK"
+        ]
+      }
     },
     {
       "code": "005500",
@@ -11926,7 +12010,23 @@
       },
       "aiUncertaintyPct": 1.2,
       "aiConfidence": "HIGH",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "005500",
+        "name": "삼진제약",
+        "source": "AI_DUO_RADAR",
+        "rank": 4,
+        "totalScore": 65.5,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "52주 저점 대비 +22.7%로 바닥권이지만 고점 할인율은 기준보다 작습니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.63%입니다."
+        ],
+        "sources": [
+          "AI_DUO_RADAR"
+        ]
+      }
     },
     {
       "code": "003530",
@@ -18204,7 +18304,24 @@
       },
       "aiUncertaintyPct": 6.7,
       "aiConfidence": "MED",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "017800",
+        "name": "현대엘리베이터",
+        "source": "AI_DUO_RADAR",
+        "rank": 11,
+        "totalScore": 69.0,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "52주 저점 대비 +18.7%로 바닥권이고 고점 대비 -39.5% 할인 구간입니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.92%입니다."
+        ],
+        "sources": [
+          "AI_DUO_RADAR",
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "005690",
@@ -19725,7 +19842,23 @@
       },
       "aiUncertaintyPct": 10.1,
       "aiConfidence": "MED",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "267270",
+        "name": "HD건설기계",
+        "source": "AI_DUO_T0",
+        "rank": 13,
+        "totalScore": 68.5,
+        "grade": "A",
+        "reboundConfirmed": true,
+        "evidence": [
+          "T0 이륙 패턴과 68.5점 일치합니다.",
+          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+        ],
+        "sources": [
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "005010",
@@ -20595,7 +20728,23 @@
       },
       "aiUncertaintyPct": 5.6,
       "aiConfidence": "HIGH",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "317850",
+        "name": "대모",
+        "source": "AI_DUO_RADAR",
+        "rank": 8,
+        "totalScore": 64.1,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "52주 저점 대비 +14.3%로 바닥권이고 고점 대비 -52.5% 할인 구간입니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.63%입니다."
+        ],
+        "sources": [
+          "AI_DUO_RADAR"
+        ]
+      }
     },
     {
       "code": "255220",
@@ -21287,7 +21436,23 @@
       },
       "aiUncertaintyPct": 5.4,
       "aiConfidence": "HIGH",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "045390",
+        "name": "대아티아이",
+        "source": "AI_DUO_T0",
+        "rank": 19,
+        "totalScore": 66.4,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "T0 이륙 패턴과 66.4점 일치합니다.",
+          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+        ],
+        "sources": [
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "322510",
@@ -23747,7 +23912,23 @@
       },
       "aiUncertaintyPct": 3.8,
       "aiConfidence": "HIGH",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "199820",
+        "name": "제일일렉트릭",
+        "source": "AI_DUO_T0",
+        "rank": 17,
+        "totalScore": 66.8,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "T0 이륙 패턴과 66.8점 일치합니다.",
+          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+        ],
+        "sources": [
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "087010",
@@ -28255,7 +28436,23 @@
       },
       "aiUncertaintyPct": 10.6,
       "aiConfidence": "MED",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "329180",
+        "name": "HD현대중공업",
+        "source": "AI_DUO_T0",
+        "rank": 7,
+        "totalScore": 70.5,
+        "grade": "A",
+        "reboundConfirmed": true,
+        "evidence": [
+          "T0 이륙 패턴과 70.5점 일치합니다.",
+          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+        ],
+        "sources": [
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "123690",
@@ -31313,7 +31510,23 @@
       },
       "aiUncertaintyPct": 4.3,
       "aiConfidence": "HIGH",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "013120",
+        "name": "동원개발",
+        "source": "AI_DUO_RADAR",
+        "rank": 6,
+        "totalScore": 64.9,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "52주 저점 대비 +21.5%로 바닥권이고 고점 대비 -39.9% 할인 구간입니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.40%입니다."
+        ],
+        "sources": [
+          "AI_DUO_RADAR"
+        ]
+      }
     },
     {
       "code": "003850",
@@ -33732,7 +33945,23 @@
       },
       "aiUncertaintyPct": 3.9,
       "aiConfidence": "HIGH",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "306200",
+        "name": "세아제강",
+        "source": "AI_DUO_T0",
+        "rank": 20,
+        "totalScore": 66.2,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "T0 이륙 패턴과 66.2점 일치합니다.",
+          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+        ],
+        "sources": [
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "254490",
@@ -35928,7 +36157,23 @@
       },
       "aiUncertaintyPct": 4.2,
       "aiConfidence": "HIGH",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "264450",
+        "name": "유비쿼스",
+        "source": "AI_DUO_T0",
+        "rank": 14,
+        "totalScore": 68.5,
+        "grade": "A",
+        "reboundConfirmed": true,
+        "evidence": [
+          "T0 이륙 패턴과 68.5점 일치합니다.",
+          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+        ],
+        "sources": [
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "039420",
@@ -37028,7 +37273,23 @@
       },
       "aiUncertaintyPct": 1.9,
       "aiConfidence": "HIGH",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "089010",
+        "name": "켐트로닉스",
+        "source": "AI_DUO_T0",
+        "rank": 9,
+        "totalScore": 69.5,
+        "grade": "A",
+        "reboundConfirmed": true,
+        "evidence": [
+          "T0 이륙 패턴과 69.5점 일치합니다.",
+          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+        ],
+        "sources": [
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "005810",
@@ -37905,7 +38166,23 @@
       },
       "aiUncertaintyPct": 4.2,
       "aiConfidence": "HIGH",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "484590",
+        "name": "삼양컴텍",
+        "source": "AI_DUO_T0",
+        "rank": 6,
+        "totalScore": 70.8,
+        "grade": "A",
+        "reboundConfirmed": true,
+        "evidence": [
+          "T0 이륙 패턴과 70.8점 일치합니다.",
+          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+        ],
+        "sources": [
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "214420",
@@ -47083,7 +47360,24 @@
       },
       "aiUncertaintyPct": 2.4,
       "aiConfidence": "HIGH",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "256840",
+        "name": "한국비엔씨",
+        "source": "AI_DUO_RADAR",
+        "rank": 2,
+        "totalScore": 76.7,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +1.03%입니다."
+        ],
+        "sources": [
+          "AI_DUO_RADAR",
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "033230",
@@ -47520,7 +47814,24 @@
       },
       "aiUncertaintyPct": 3.3,
       "aiConfidence": "HIGH",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "128820",
+        "name": "대성산업",
+        "source": "AI_DUO_RADAR",
+        "rank": 8,
+        "totalScore": 70.4,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.95%입니다."
+        ],
+        "sources": [
+          "AI_DUO_RADAR",
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "094850",
@@ -48169,7 +48480,23 @@
       },
       "aiUncertaintyPct": 1.1,
       "aiConfidence": "HIGH",
-      "aiOodFlag": false
+      "aiOodFlag": false,
+      "aiDuoConsensus": {
+        "code": "075580",
+        "name": "세진중공업",
+        "source": "AI_DUO_T0",
+        "rank": 15,
+        "totalScore": 67.4,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "T0 이륙 패턴과 67.4점 일치합니다.",
+          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+        ],
+        "sources": [
+          "AI_DUO_T0"
+        ]
+      }
     },
     {
       "code": "003520",

@@ -53,6 +53,10 @@ jobs:
       - name: Run pre-trade safety & regression tests
         run: python -m unittest discover -s tests -v
 
+      - name: Sync AI-Duo cross-consensus signals
+        continue-on-error: true
+        run: python scripts/sync_ai_duo_consensus.py
+
       - name: Run KIS Paper Auto-Trader (VTS)
         env:
           KIS_ENV: ${{ vars.KIS_ENV || 'VTS' }}
@@ -79,7 +83,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/kis_trade_ledger.json data/ai_evolver_report.json data/low52_t0_similarity.json
+          git add data/kis_trade_ledger.json data/ai_evolver_report.json data/low52_t0_similarity.json data/ai_duo_bridge.json
           if git diff --staged --quiet; then
             echo "No KIS/AI changes to commit."
           else

@@ -35,6 +35,7 @@ SIM_JSON = "data/low52_t0_similarity.json"
 AI_REPORT_JSON = "data/ai_evolver_report.json"
 EVO_REPORT_JSON = "data/evolution_report.json"
 DEEP_FLOW_JSON = "data/deep_flow_picks.json"
+AI_DUO_BRIDGE_JSON = "data/ai_duo_bridge.json"
 KIS_LEDGER_JSON = "data/kis_trade_ledger.json"
 
 VTS_BASE_URL = "https://openapivts.koreainvestment.com:29443"
@@ -602,12 +603,14 @@ def check_portfolio_correlation(cand_code, held_codes, ohlcv_cache):
     return round(max_corr, 3), max_peer
 
 
-def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, cooldown_codes, max_picks, sector_counts=None):
-    """A_DOUBLE_PASS 최우선 + AI OOS 예측승률 + 업종 집중도(최대 2종목) + 가치함정 차단 + 시장 레짐 게이트 선별"""
+def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, cooldown_codes, max_picks, sector_counts=None, duo_bridge=None):
+    """A_DOUBLE_PASS 최우선 + AI OOS 예측승률 + 업종 집중도(최대 2종목) + 가치함정/AI-Duo 교차검증 선별"""
     regime_gate = (evo_report.get("regimeGate") or {})
     evolved_params = (ai_report.get("evolvedParams") or {})
     min_ai_prob = float(evolved_params.get("minAiWinProbPct") or 52.0)
 
+    duo_buy_map = (duo_bridge or {}).get("buyConsensusMap") or {}
+    duo_peak_map = (duo_bridge or {}).get("peakExitAlertMap") or {}
     ai_top_map = {str(x.get("code")): x for x in (ai_report.get("aiTopPicks") or []) if x.get("code")}
     items = sim_data.get("items") or []
 
@@ -626,6 +629,10 @@ def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, coold
         if it.get("tier") != "A_DOUBLE_PASS":
             continue
         if it.get("entryZone") == "OVERHEATED":
+            continue
+        # AI-Duo 독립 고점경고(risk>=50) 종목은 신규 매수 회피
+        duo_pk = duo_peak_map.get(code) or it.get("aiDuoPeakExit") or {}
+        if to_float(duo_pk.get("peakRiskScore"), 0.0) >= 50.0:
             continue
 
         mkt = str(it.get("market") or "KOSPI").upper()
@@ -648,6 +655,8 @@ def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, coold
             continue
 
         ai_rank = to_float(it.get("aiRankScore"), to_float(it.get("actionScore"), 0.0))
+        if code in duo_buy_map or it.get("aiDuoConsensus"):
+            ai_rank = round(ai_rank + 3.0, 1)  # 양대 독립 AI 교차합의 우선순위 가산
         eligible.append((ai_rank, ai_prob, it, ai_top_map.get(code) or {}))
 
     eligible.sort(key=lambda x: (-x[0], -x[1]))
@@ -697,6 +706,9 @@ def main():
     evo_report = load_json(EVO_REPORT_JSON, {})
     deep_data = load_json(DEEP_FLOW_JSON, {})
     deep_map = {str(p.get("code")): p for p in (deep_data.get("picks") or []) if p.get("code")}
+    duo_bridge = load_json(AI_DUO_BRIDGE_JSON, {})
+    duo_buy_map = duo_bridge.get("buyConsensusMap") or {}
+    duo_peak_map = duo_bridge.get("peakExitAlertMap") or {}
 
     ledger = load_json(KIS_LEDGER_JSON, {
         "env": kis_env,
@@ -840,6 +852,7 @@ def main():
             "consecDualSellDays": radar["consecDualSellDays"],
             "indivBuyStreak": radar["indivBuyStreak"],
             "winnerRiding": radar["winnerRiding"],
+            "aiDuoPeakWarning": duo_peak_map.get(code),
             "flowDivergence": bool(radar.get("flowDivergence")),
             "dangerDisclosures": radar.get("dangerDisclosures") or [],
             "pyramidStage": int(meta.get("pyramidStage") or 0),
@@ -1115,7 +1128,8 @@ def main():
     if run_mode in ("full", "buy_only") and pick_limit > 0:
         # 상관계수/호가/장중타이밍 차단 여유분까지 넉넉히 후보 추출
         buy_cands = select_buy_candidates(
-            sim_data, ai_report, evo_report, live_codes, cooldown_codes, pick_limit + 4, sector_counts=sector_counts
+            sim_data, ai_report, evo_report, live_codes, cooldown_codes, pick_limit + 4,
+            sector_counts=sector_counts, duo_bridge=duo_bridge,
         )
         selected_buy_cnt = 0
 
@@ -1187,6 +1201,8 @@ def main():
             drv_txt = ", ".join(
                 f"{d['label']}({d['impactPct']:+.1f}%p)" for d in drv_list[:2] if d.get("label")
             )
+            duo_hit = bool(code in duo_buy_map or it.get("aiDuoConsensus"))
+            duo_tag = ", 🤝AI-Duo합의" if duo_hit else ""
             ord_tag = f"지정가({order_px:,})" if order_type == "00" else "시장가"
             order_rec = {
                 "time": now_str,
@@ -1207,8 +1223,9 @@ def main():
                 "estAmount": int(qty * ref_px),
                 "volSizeMult": vol_mult,
                 "pyramidStage": 1,
+                "aiDuoConsensus": duo_hit,
                 "aiDriversTxt": drv_txt,
-                "reason": f"A_DOUBLE_PASS 1차60%(AI {ai_prob:.1f}%, 종합 {ai_rank:.1f}, ATR {vol_mult:.2f}x, {ord_tag})",
+                "reason": f"A_DOUBLE_PASS 1차60%(AI {ai_prob:.1f}%, 종합 {ai_rank:.1f}, ATR {vol_mult:.2f}x, {ord_tag}{duo_tag})",
                 "aiWinProbPct": ai_prob,
                 "actionScore": it.get("actionScore"),
                 "status": "DRY_RUN",

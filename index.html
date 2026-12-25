@@ -376,6 +376,33 @@
           </table>
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">🤝 챔피언(stockList) vs 챌린저(ai-duo) 대결 · 독립 교차합의</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="duo-sync-meta" class="card-meta">브릿지 동기화 대기 중</span>
+            <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="https://gjhvv.github.io/ai-duo/">ai-duo ↗</a>
+          </div>
+        </div>
+        <div id="duo-cross-picks" style="margin-bottom:10px;padding:9px 11px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:12px;">
+          교차합의 종목 분석 중...
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>비교 항목</th>
+                <th>🥇 챔피언 · stockList (KIS 자동매매)</th>
+                <th>🥊 챌린저 · ai-duo (AGY+Codex)</th>
+              </tr>
+            </thead>
+            <tbody id="duo-vs-tbody">
+              <tr><td colspan="3" class="flat">데이터 대기 중</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- ════════════ TAB 5: 전종목 즉시 진단 · 52주 설계도 ════════════ -->
@@ -501,6 +528,7 @@
       nameToCode: {},
       simMap: {},
       pbMap: {},
+      duoBridge: null,
     };
 
     function esc(s) {
@@ -575,6 +603,21 @@
       if (wd.waveletRegime === "TREND") out.push(`<span class="pill pill-accent" title="Wavelet 추세장 (W=${esc(wd.waveletRatio)})">🌊추세</span>`);
       else if (wd.waveletRegime === "CHOPPY") out.push(`<span class="pill" title="Wavelet 횡보/잡음 (W=${esc(wd.waveletRatio)})">〰횡보</span>`);
       if (wd.priceZ20 != null && Number(wd.priceZ20) >= 2.2) out.push(`<span class="pill pill-warn" title="20일 통계 Z-Score 과열">🔥Z+${Number(wd.priceZ20).toFixed(1)}</span>`);
+      return out.join("");
+    }
+    function duoPills(r) {
+      if (!r) return "";
+      const out = [];
+      const b = state.duoBridge || {};
+      const c = r.aiDuoConsensus || (b.buyConsensusMap || {})[r.code];
+      const p = r.aiDuoPeakExit || (b.peakExitAlertMap || {})[r.code];
+      if (c) {
+        const src = Array.isArray(c.sources) ? c.sources.join(",") : (c.source || "ai-duo");
+        out.push(`<span class="pill pill-accent" title="ai-duo 독립 교차합의 (${esc(src)}, #${esc(c.rank ?? "-")}, ${esc(c.totalScore ?? "-")}점)">🤝AI-Duo</span>`);
+      }
+      if (p && Number(p.peakRiskScore || 0) >= 50) {
+        out.push(`<span class="pill pill-danger" title="ai-duo 고점경고 (${esc(p.peakRiskScore)}점 · ${esc(p.sellStage || "")})">⚠️Duo고점</span>`);
+      }
       return out.join("");
     }
 
@@ -1008,7 +1051,7 @@
               <span class="sub">${gap != null && leader ? `${gap > 0 ? "+" : ""}${gap}%p vs ${esc(leader)}` : `거래대금 ${esc(r.avgVal20dEok)}억`}</span>
             </td>
             <td>
-              <div class="pill-row">${tierPill(r.tier)}${zonePill(r.entryZone)}${watchdogPills(r.watchdog)}</div>
+              <div class="pill-row">${tierPill(r.tier)}${zonePill(r.entryZone)}${watchdogPills(r.watchdog)}${duoPills(r)}</div>
             </td>
             <td class="num">
               <strong style="font-size:14px;">${Number(r.actionScore || 0).toFixed(1)}</strong>
@@ -1052,7 +1095,7 @@
               <a class="stock-link" target="_blank" rel="noopener noreferrer" href="${naverUrl(r.code)}">${esc(r.name)} ↗</a>
             </div>
             <div class="detail-sub">${esc(r.code)} · ${esc(r.market)}${fn.sectorName ? ` · ${esc(fn.sectorName)}` : ""}</div>
-            <div class="pill-row">${tierPill(r.tier)}${zonePill(r.entryZone)}<span class="pill ${safetyCls}">안전성 ${esc(fl.safetyGrade || "확인중")}</span></div>
+            <div class="pill-row">${tierPill(r.tier)}${zonePill(r.entryZone)}<span class="pill ${safetyCls}">안전성 ${esc(fl.safetyGrade || "확인중")}</span>${duoPills(r)}</div>
           </div>
           <div class="detail-price">
             <div class="px">${fmtInt(r.currClose)}원</div>
@@ -1204,7 +1247,7 @@
             </td>
             <td class="num ${pctCls(r.rs60Pct)}">${fmtPct(r.rs60Pct)}</td>
             <td>
-              <div class="pill-row">${tierPill(r.tier)}${zonePill(r.pullbackZone)}${fl.safetyGrade ? `<span class="pill">${esc(fl.safetyGrade)}</span>` : ""}</div>
+              <div class="pill-row">${tierPill(r.tier)}${zonePill(r.pullbackZone)}${fl.safetyGrade ? `<span class="pill">${esc(fl.safetyGrade)}</span>` : ""}${duoPills(r)}</div>
             </td>
             <td class="num"><strong>${Number(r.actionScore || 0).toFixed(1)}</strong></td>
           </tr>
@@ -1363,6 +1406,10 @@
         if (r.priceZ20 != null && Math.abs(Number(r.priceZ20)) >= 1.8) pills.unshift(`<span class="pill ${Number(r.priceZ20) >= 2.1 ? "pill-warn" : ""}">Z${Number(r.priceZ20) > 0 ? "+" : ""}${Number(r.priceZ20).toFixed(1)}</span>`);
         if (r.winnerRiding) pills.unshift('<span class="pill pill-a">연장보유</span>');
         if (r.partial1Taken || r.breakevenLocked) pills.unshift('<span class="pill pill-a">본전잠금</span>');
+        const duoPk = r.aiDuoPeakWarning || ((state.duoBridge || {}).peakExitAlertMap || {})[r.code];
+        if (duoPk) {
+          pills.unshift(`<span class="pill pill-danger" title="ai-duo 고점/익절 레이더 경고 (${esc(duoPk.recommendedAction || duoPk.sellStage || "")})">⚠️AI-Duo 고점(${Number(duoPk.peakRiskScore || 0).toFixed(0)})</span>`);
+        }
 
         const trkBadge = r.track === "KIS_PAPER"
           ? `<span class="pill pill-a">🤖 한투 보유</span><span class="sub">${fmtInt(r.qty)}주</span>`
@@ -1465,7 +1512,7 @@
         } catch { return null; }
       };
 
-      const [sim, pb, t0Led, kis, ai, evo, latest, bp, wl] = await Promise.all([
+      const [sim, pb, t0Led, kis, ai, evo, latest, bp, wl, duo] = await Promise.all([
         getJson("./data/low52_t0_similarity.json"),
         getJson("./data/high52_pullback.json"),
         getJson("./data/t0_sim_ledger.json"),
@@ -1475,7 +1522,42 @@
         getJson("./data/latest_flow.json"),
         getJson("./data/blueprint_52w_report.json"),
         getJson("./data/low52_watchlist.json"),
+        getJson("./data/ai_duo_bridge.json"),
       ]);
+      state.duoBridge = duo || null;
+      if (duo) {
+        const cnts = duo.counts || {};
+        const vs = duo.championVsChallenger || {};
+        const ch = vs.champion || {};
+        const cl = vs.challenger || {};
+        const histLen = Array.isArray(duo.history) ? duo.history.length : 0;
+        document.getElementById("duo-sync-meta").textContent =
+          `동기화 ${duo.updatedAt || "-"} · 합의 ${cnts.crossConsensus ?? 0}종목 · 고점경고 ${cnts.aiDuoPeakAlerts ?? 0}건 · 누적 ${histLen}일`;
+
+        const crossEl = document.getElementById("duo-cross-picks");
+        const picks = Array.isArray(duo.crossConsensusPicks) ? duo.crossConsensusPicks : [];
+        if (picks.length) {
+          crossEl.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">🤝 오늘 두 엔진 독립 교차합의 종목 (${picks.length}건 · 자동매매 우선순위 +3.0 반영)</div>` +
+            `<div class="pill-row">` + picks.map(p => {
+              const tTag = p.stockListTier === "A_DOUBLE_PASS" ? "🔥A" : (p.stockListTrack === "TRACK_B" ? "🎯B" : (p.stockListTier || "-").slice(0, 1));
+              const warn = p.peakExitWarn ? " ⚠️고점경고" : "";
+              return `<a class="pill ${p.peakExitWarn ? "pill-danger" : "pill-accent"}" style="text-decoration:none;" target="_blank" rel="noopener noreferrer" href="${naverUrl(p.code)}" title="stockList ${esc(p.stockListTier)} (${esc(p.stockListActionScore ?? "-")}점 / AI ${esc(p.stockListAiWinProbPct ?? "-")}% ) · ai-duo #${esc(p.aiDuoRank ?? "-")} (${esc(p.aiDuoScore ?? "-")}점)">${esc(tTag)} ${esc(p.name)}(${esc(p.code)}) · SL ${esc(p.stockListActionScore ?? "-")} / Duo ${esc(p.aiDuoScore ?? "-")}${warn}</a>`;
+            }).join("") + `</div>`;
+        } else {
+          crossEl.innerHTML = `<span class="flat">🤝 오늘 stockList ↔ ai-duo 동시 합의 종목 없음 (ai-duo 매수풀 ${cnts.aiDuoBuyPool ?? 0}종목 · 고점경고 ${cnts.aiDuoPeakAlerts ?? 0}종목 감시 중)</span>`;
+        }
+
+        const evalTxt = ch.kisTotalEvalAmt != null ? `${Math.round(Number(ch.kisTotalEvalAmt) / 10000).toLocaleString("ko-KR")}만원` : "-";
+        const clLive = cl.liveHitRate20dPct != null ? `${cl.liveHitRate20dPct}% (${cl.evaluated20dCount || 0}건)` : `누적기록 ${cl.loggedPicksTotal ?? 0}건 (20일 만기 대기)`;
+        document.getElementById("duo-vs-tbody").innerHTML = [
+          ["엔진 / 모델", `${esc(ch.modelFamily || "3-Family Ensemble")} (Gen ${esc(ch.aiGeneration ?? "-")})`, `ai-duo (${esc(cl.marketRegime || "-")} · ${esc(cl.universeCount ?? "-")}종목)`],
+          ["AI OOS AUC", `<strong>${ch.aiOosAuc != null ? Number(ch.aiOosAuc).toFixed(4) : "-"}</strong> <span class="sub">Purged ${ch.aiPurgedAuc != null ? Number(ch.aiPurgedAuc).toFixed(4) : "-"}</span>`, `<strong>${cl.mlOosAuc != null ? Number(cl.mlOosAuc).toFixed(4) : "-"}</strong> <span class="sub">기준일 ${esc(cl.marketDate || "-")}</span>`],
+          ["확률교정 Brier (↓우수)", `<strong>${ch.aiBrierScore != null ? Number(ch.aiBrierScore).toFixed(4) : "-"}</strong>`, `<strong>${cl.mlBrierScore != null ? Number(cl.mlBrierScore).toFixed(4) : "-"}</strong>`],
+          ["상위선별 / OOS 적중률", `Top30% <strong>${ch.top30HitRatePct != null ? ch.top30HitRatePct + "%" : "-"}</strong> (${ch.top30Lift ?? "-"}x Lift)`, `Rule OOS 60일 <strong>${cl.ruleOosHitRate60dPct != null ? cl.ruleOosHitRate60dPct + "%" : "-"}</strong> (평균 ${cl.ruleOosAvgRet60dPct != null ? fmtPct(cl.ruleOosAvgRet60dPct) : "-"})`],
+          ["실전·모의 원장", `보유 ${ch.kisLiveHoldings ?? 0} · 평가 <strong>${evalTxt}</strong> · 청산 ${ch.kisClosedTrades ?? 0}건`, `${esc(clLive)}`],
+          ["시뮬 PF / MDD", `PF ${ch.simProfitFactor ?? "-"} · MDD ${ch.simMddPct != null ? ch.simMddPct + "%" : "-"} (${ch.simClosedTrades ?? 0}건)`, `WF 60일 ${cl.walkForwardHit60dPct != null ? cl.walkForwardHit60dPct + "%" : "-"} · MDD ${cl.walkForwardMddPct != null ? cl.walkForwardMddPct + "%" : "-"}`],
+        ].map(([k, v1, v2]) => `<tr><th>${k}</th><td>${v1}</td><td>${v2}</td></tr>`).join("");
+      }
 
       // 1) All stocks index (latest_flow.json)
       if (latest && Array.isArray(latest.stocks)) {

@@ -126,6 +126,10 @@ jobs:
         continue-on-error: true
         run: python scripts/ai_self_evolver.py
 
+      - name: Sync AI-Duo cross-consensus & Champion-vs-Challenger scoreboard
+        continue-on-error: true
+        run: python scripts/sync_ai_duo_consensus.py
+
       - name: Check pipeline health & sample bias
         continue-on-error: true
         run: python scripts/check_pipeline_health.py

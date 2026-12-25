@@ -247,5 +247,84 @@ class TestAiSelfEvolver(unittest.TestCase):
         self.assertEqual(int(ood_pipe.predict(extreme)[0]), -1)
 
 
+class TestAiDuoBridge(unittest.TestCase):
+    def test_bridge_consensus_filters_rejects_and_builds_scoreboard(self):
+        from datetime import datetime, timedelta, timezone
+        import sync_ai_duo_consensus as bridge
+
+        radar = {
+            "meta": {"market_date": "2026-12-24", "universe_count": 300, "market_regime": "NEUTRAL"},
+            "backtest": {"hit_rate_60d_pct": 22.5, "avg_return_60d_pct": -10.2, "max_drawdown_pct": -40.1},
+            "candidates": [
+                {"rank": 1, "ticker": "139480", "name": "이마트", "total_score": 77.1, "grade": "B", "rebound_confirmed": True},
+                {"rank": 2, "ticker": "013120", "name": "동원개발", "total_score": 64.9, "grade": "B"},
+            ],
+        }
+        peak_exit = {
+            "peak_radar_items": [
+                {"ticker": "999999", "name": "과열주", "peak_risk_score": 68.5, "sell_stage": "SPLIT_SELL_1", "recommended_action": "분할익절"},
+            ],
+        }
+        ml_snap = {
+            "ledger_stats": {"total_logged_picks": 61, "evaluated_20d_count": 0},
+            "validation": {"oos_auc": 0.4059, "brier_score": 0.4649, "rule_oos_hit_rate_60d_pct": 57.2},
+        }
+        sim_data = {
+            "items": [
+                {"code": "139480", "name": "이마트", "market": "KOSPI", "tier": "A_DOUBLE_PASS", "actionScore": 78.3, "aiWinProbPct": 58.0},
+                {"code": "013120", "name": "동원개발", "market": "KOSDAQ", "tier": "D_SKIP", "actionScore": 78.3, "aiWinProbPct": 43.8},
+            ],
+        }
+        ai_rep = {"generation": 3, "cvMetrics": {"ensembleAuc": 0.7018, "purgedAuc": 0.6657, "brierScore": 0.218}}
+        now_kst = datetime(2026, 12, 25, 17, 0, tzinfo=timezone(timedelta(hours=9)))
+
+        out = bridge.build_bridge_payload(radar, {}, {}, peak_exit, ml_snap, sim_data, {}, ai_rep, {}, {}, {}, now_kst)
+        self.assertEqual(out["syncStatus"], "OK")
+        # D_SKIP must be excluded from crossConsensusPicks, leaving only 이마트
+        self.assertEqual([p["code"] for p in out["crossConsensusPicks"]], ["139480"])
+        self.assertIn("999999", out["peakExitAlertMap"])
+        self.assertEqual(out["championVsChallenger"]["champion"]["aiOosAuc"], 0.7018)
+        self.assertEqual(out["championVsChallenger"]["challenger"]["mlOosAuc"], 0.4059)
+
+    def test_kis_select_buy_candidates_ai_duo_boost_and_peak_block(self):
+        import kis_auto_trader as kt
+
+        sim_data = {
+            "items": [
+                {
+                    "code": "111111", "name": "일반A", "market": "KOSPI", "tier": "A_DOUBLE_PASS",
+                    "liqPass10Eok": True, "actionScore": 75.0, "aiWinProbPct": 60.0, "aiPass": True, "aiRankScore": 65.0,
+                    "currClose": 10000, "flow": {"safetyGrade": "SAFE"}, "fundamentals": {"sectorName": "반도체"},
+                },
+                {
+                    "code": "222222", "name": "합의A", "market": "KOSPI", "tier": "A_DOUBLE_PASS",
+                    "liqPass10Eok": True, "actionScore": 74.0, "aiWinProbPct": 59.0, "aiPass": True, "aiRankScore": 64.0,
+                    "currClose": 10000, "flow": {"safetyGrade": "SAFE"}, "fundamentals": {"sectorName": "유통"},
+                },
+                {
+                    "code": "333333", "name": "고점경고A", "market": "KOSPI", "tier": "A_DOUBLE_PASS",
+                    "liqPass10Eok": True, "actionScore": 90.0, "aiWinProbPct": 75.0, "aiPass": True, "aiRankScore": 80.0,
+                    "currClose": 10000, "flow": {"safetyGrade": "SAFE"}, "fundamentals": {"sectorName": "바이오"},
+                },
+            ],
+        }
+        duo_bridge = {
+            "buyConsensusMap": {"222222": {"code": "222222", "rank": 1, "totalScore": 80.0, "sources": ["AI_DUO_RADAR"]}},
+            "peakExitAlertMap": {"333333": {"code": "333333", "peakRiskScore": 62.0, "sellStage": "SPLIT_SELL_1"}},
+        }
+        ai_report = {"evolvedParams": {"minAiWinProbPct": 52.0}, "aiTopPicks": []}
+        evo_report = {"regimeGate": {"KOSPI": "NORMAL", "KOSDAQ": "NORMAL"}}
+        cands = kt.select_buy_candidates(
+            sim_data, ai_report, evo_report, set(), set(), 5, duo_bridge=duo_bridge,
+        )
+        codes = [c[2]["code"] for c in cands]
+        # 333333 must be blocked by peakRiskScore >= 50, and 222222 (+3.0 boost -> 67.0) must outrank 111111 (65.0)
+        self.assertNotIn("333333", codes)
+        self.assertEqual(codes, ["222222", "111111"])
+        self.assertEqual(cands[0][0], 67.0)
+        self.assertEqual(cands[1][0], 65.0)
+
+
 if __name__ == "__main__":
     unittest.main()
+
