@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-25 21:12:53 KST",
+  "updatedAt": "2026-12-25 21:36:08 KST",
   "unifiedCore": "quant_execution_core",
   "env": "VTS",
   "dryRun": false,
   "runMode": "full",
   "marketOpenNow": false,
   "isKrxHoliday": true,
-  "connectionStatus": "API_ERROR: HTTPSConnectionPool(host='openapivts.koreainvestment.com', port=29443): Max retries exceeded with url: /oauth2/tokenP (C",
+  "connectionStatus": "CONNECTED_VTS_DRY_OR_CLOSED",
   "lastNotifiedSlot": "2026-12-25_PM",
   "portfolioRisk": {
     "peakEquity": 10013390,
@@ -24,8 +24,8 @@
     },
     "maxPerSector": 2,
     "sectorCounts": {
-      "다각화된통신서비스": 1,
-      "우주항공과국방": 1
+      "우주항공과국방": 1,
+      "다각화된통신서비스": 1
     },
     "atrTargetPct": 3.0,
     "maxPortfolioCorr": 0.72,
@@ -326,7 +326,34 @@
       "sqzState": "RELEASE_UP"
     }
   },
-  "lastPlannedOrders": [],
+  "lastPlannedOrders": [
+    {
+      "time": "2026-12-25 21:36:08 KST",
+      "date": "2026-12-25",
+      "env": "VTS",
+      "action": "BUY",
+      "side": "buy",
+      "code": "069260",
+      "name": "TKG휴켐스",
+      "sectorName": "화학",
+      "qty": 58,
+      "refPrice": 11440,
+      "orderType": "01",
+      "orderPrice": 0,
+      "spreadPct": 0.351,
+      "bidAskVolRatio": 0.71,
+      "maxCorr60d": 0.23,
+      "estAmount": 663520,
+      "volSizeMult": 0.75,
+      "pyramidStage": 1,
+      "aiDuoConsensus": false,
+      "aiDriversTxt": "저점전10일 쌍매수비율(%)(+8.6%p), 거래량 10/60비(-4.6%p)",
+      "reason": "A_DOUBLE_PASS 1차60%(AI 50.3%, 종합 70.5, ATR 0.75x, 시장가)",
+      "aiWinProbPct": 50.3,
+      "actionScore": 83.9,
+      "status": "DRY_RUN"
+    }
+  ],
   "orders": [
     {
       "time": "2026-12-23 10:20:34 KST",
