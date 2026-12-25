@@ -797,6 +797,9 @@ def build_bull_bear_verdict(item):
         trap_caution.append(f"부채비율 높음({float(debt):.0f}%)")
 
     # ── Bull Arguments ──
+    ns = item.get("newsSentiment") or {}
+    if ns.get("grade") == "CATALYST" and (ns.get("catalystKeywords") or []):
+        bulls.append(f"뉴스 호재 촉매({','.join(ns['catalystKeywords'][:2])})")
     dual5 = fl.get("recent5dDualIntensity")
     if dual5 is not None and float(dual5) >= 3.0:
         bulls.append(f"외인·기관 5일 수급 유입({float(dual5):+.1f}%)")
@@ -819,6 +822,8 @@ def build_bull_bear_verdict(item):
     # ── Bear Arguments ──
     bears.extend(trap_flags)
     bears.extend(trap_caution)
+    if ns.get("riskBlocked"):
+        bears.insert(0, f"속보 뉴스 악재({','.join((ns.get('criticalKeywords') or ['위험'])[:2])})")
     if tail_risk.get("splitLikeDrop"):
         bears.append("비정상 단기 급락/분할 이력 감지(-45%↓)")
     elif (tail_risk.get("cvar95Pct") or 0) >= 7.0:

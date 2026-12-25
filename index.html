@@ -402,6 +402,9 @@
             </tbody>
           </table>
         </div>
+        <div id="trade-memory-box" style="margin-top:10px;padding:9px 11px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:12px;">
+          🧠 매매 회고 메모리 불러오는 중...
+        </div>
       </div>
     </section>
 
@@ -529,6 +532,8 @@
       simMap: {},
       pbMap: {},
       duoBridge: null,
+      newsSnap: null,
+      tradeMemory: null,
     };
 
     function esc(s) {
@@ -619,6 +624,23 @@
         out.push(`<span class="pill pill-danger" title="ai-duo 고점경고 (${esc(p.peakRiskScore)}점 · ${esc(p.sellStage || "")})">⚠️Duo고점</span>`);
       }
       return out.join("");
+    }
+    function newsPill(r) {
+      if (!r) return "";
+      const ns = r.newsSentiment || ((state.newsSnap || {}).byCode || {})[r.code];
+      if (!ns) return "";
+      if (ns.riskBlocked) {
+        const kw = (ns.criticalKeywords || []).join(", ");
+        return `<span class="pill pill-danger" title="네이버 속보 악재 차단 (${esc(kw)})">🚨뉴스악재</span>`;
+      }
+      if (ns.grade === "CATALYST") {
+        const kw = (ns.catalystKeywords || []).join(", ");
+        return `<span class="pill pill-a" title="네이버 호재 촉매 (${esc(kw)}, 점수 ${esc(ns.score)})">📰호재</span>`;
+      }
+      if (ns.grade === "CAUTION") {
+        return `<span class="pill pill-warn" title="뉴스 주의 (점수 ${esc(ns.score)})">⚠️뉴스주의</span>`;
+      }
+      return "";
     }
 
     function renderSpark(arr, t0Pos, upFlag, w = 88, h = 28) {
@@ -1051,7 +1073,7 @@
               <span class="sub">${gap != null && leader ? `${gap > 0 ? "+" : ""}${gap}%p vs ${esc(leader)}` : `거래대금 ${esc(r.avgVal20dEok)}억`}</span>
             </td>
             <td>
-              <div class="pill-row">${tierPill(r.tier)}${zonePill(r.entryZone)}${watchdogPills(r.watchdog)}${duoPills(r)}</div>
+              <div class="pill-row">${tierPill(r.tier)}${zonePill(r.entryZone)}${watchdogPills(r.watchdog)}${duoPills(r)}${newsPill(r)}</div>
             </td>
             <td class="num">
               <strong style="font-size:14px;">${Number(r.actionScore || 0).toFixed(1)}</strong>
@@ -1095,7 +1117,7 @@
               <a class="stock-link" target="_blank" rel="noopener noreferrer" href="${naverUrl(r.code)}">${esc(r.name)} ↗</a>
             </div>
             <div class="detail-sub">${esc(r.code)} · ${esc(r.market)}${fn.sectorName ? ` · ${esc(fn.sectorName)}` : ""}</div>
-            <div class="pill-row">${tierPill(r.tier)}${zonePill(r.entryZone)}<span class="pill ${safetyCls}">안전성 ${esc(fl.safetyGrade || "확인중")}</span>${duoPills(r)}</div>
+            <div class="pill-row">${tierPill(r.tier)}${zonePill(r.entryZone)}<span class="pill ${safetyCls}">안전성 ${esc(fl.safetyGrade || "확인중")}</span>${duoPills(r)}${newsPill(r)}</div>
           </div>
           <div class="detail-price">
             <div class="px">${fmtInt(r.currClose)}원</div>
@@ -1175,6 +1197,22 @@
             </div>
           `;
         })() : ""}
+
+        ${(() => {
+          const ns = r.newsSentiment || ((state.newsSnap || {}).byCode || {})[r.code];
+          if (!ns || !Array.isArray(ns.headlines) || !ns.headlines.length) return "";
+          return `
+            <div class="detail-sec">
+              <div class="detail-sec-title"><span>📰 최신 속보 뉴스 감성</span><span>${newsPill(r) || `<span class="pill">중립 (${esc(ns.score ?? 0)})</span>`}</span></div>
+              <div style="font-size:11.5px;line-height:1.45;">
+                ${ns.headlines.map(h => {
+                  const tag = h.polarity === "CRITICAL_RISK" ? "🚨" : (h.polarity === "POSITIVE" ? "🟢" : (h.polarity === "NEGATIVE" ? "🟠" : "•"));
+                  return `<div style="margin-bottom:3px;">${tag} ${esc(h.title)} <span class="sub">(${esc(h.office || "")} ${esc(h.date || "")})</span></div>`;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        })()}
 
         <div class="detail-sec">
           <div class="detail-sec-title"><span>Watchdog 시계열 신호</span><span>보정 ${Number(r.watchdogBonus || 0) >= 0 ? "+" : ""}${Number(r.watchdogBonus || 0).toFixed(1)}</span></div>
@@ -1424,6 +1462,10 @@
         if (duoPk) {
           pills.unshift(`<span class="pill pill-danger" title="ai-duo 고점/익절 레이더 경고 (${esc(duoPk.recommendedAction || duoPk.sellStage || "")})">⚠️AI-Duo 고점(${Number(duoPk.peakRiskScore || 0).toFixed(0)})</span>`);
         }
+        const heldNews = ((state.newsSnap || {}).byCode || {})[r.code];
+        if (heldNews && heldNews.riskBlocked) {
+          pills.unshift(`<span class="pill pill-danger" title="보유종목 속보 악재 (${esc((heldNews.criticalKeywords || []).join(", "))})">🚨속보악재</span>`);
+        }
 
         const trkBadge = r.track === "KIS_PAPER"
           ? `<span class="pill pill-a">🤖 한투 보유</span><span class="sub">${fmtInt(r.qty)}주</span>`
@@ -1526,7 +1568,7 @@
         } catch { return null; }
       };
 
-      const [sim, pb, t0Led, kis, ai, evo, latest, bp, wl, duo] = await Promise.all([
+      const [sim, pb, t0Led, kis, ai, evo, latest, bp, wl, duo, newsSnap, tradeMem] = await Promise.all([
         getJson("./data/low52_t0_similarity.json"),
         getJson("./data/high52_pullback.json"),
         getJson("./data/t0_sim_ledger.json"),
@@ -1537,8 +1579,28 @@
         getJson("./data/blueprint_52w_report.json"),
         getJson("./data/low52_watchlist.json"),
         getJson("./data/ai_duo_bridge.json"),
+        getJson("./data/news_sentiment_snapshot.json"),
+        getJson("./data/trade_reflection_memory.json"),
       ]);
       state.duoBridge = duo || null;
+      state.newsSnap = newsSnap || null;
+      state.tradeMemory = tradeMem || null;
+      if (tradeMem && tradeMem.summary) {
+        const ms = tradeMem.summary;
+        const memBox = document.getElementById("trade-memory-box");
+        const modePill = ms.mode === "ACTIVE" ? '<span class="pill pill-a">ACTIVE 가중반영중</span>' : '<span class="pill">OBSERVING 표본수집중(≥3건 활성)</span>';
+        const cPills = (tradeMem.activeCautions || []).map(c => `<span class="pill pill-danger">주의 ${esc(c.key)} (${c.count}건 · 승률 ${c.winRatePct}%)</span>`).join("");
+        const ePills = (tradeMem.activeEdges || []).map(e => `<span class="pill pill-a">우세 ${esc(e.key)} (${e.count}건 · 승률 ${e.winRatePct}%)</span>`).join("");
+        const lessons = (tradeMem.recentLessons || []).slice(0, 3).map(l =>
+          `<div class="sub" style="margin-top:2px;">• [${esc(l.source)}] ${esc(l.name)}(${esc(l.code)}) ${esc(l.lesson)}</div>`
+        ).join("");
+        memBox.innerHTML =
+          `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px;">` +
+          `<strong>🧠 매매 회고 장기 메모리 (누적 ${ms.totalEpisodes ?? 0}건 · KIS ${ms.kisEpisodes ?? 0} / 시뮬 ${ms.simEpisodes ?? 0})</strong>` +
+          `<span>${modePill}</span></div>` +
+          ((cPills || ePills) ? `<div class="pill-row" style="margin-bottom:4px;">${cPills}${ePills}</div>` : "") +
+          (lessons || '<div class="sub">청산 거래가 쌓이면 반복 손절/수익 패턴을 자동 기억해 매수 순위에 반영합니다.</div>');
+      }
       if (duo) {
         const cnts = duo.counts || {};
         const vs = duo.championVsChallenger || {};

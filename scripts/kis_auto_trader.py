@@ -28,6 +28,7 @@ from quant_execution_core import (  # noqa: E402
     evaluate_stoploss_guard,
 )
 from quant_indicators import calc_return_correlation, compute_portfolio_risk_summary  # noqa: E402
+from trade_reflection_memory import recall_trade_lessons  # noqa: E402
 
 KST = timezone(timedelta(hours=9))
 
@@ -36,6 +37,8 @@ AI_REPORT_JSON = "data/ai_evolver_report.json"
 EVO_REPORT_JSON = "data/evolution_report.json"
 DEEP_FLOW_JSON = "data/deep_flow_picks.json"
 AI_DUO_BRIDGE_JSON = "data/ai_duo_bridge.json"
+NEWS_SENTIMENT_JSON = "data/news_sentiment_snapshot.json"
+TRADE_MEMORY_JSON = "data/trade_reflection_memory.json"
 KIS_LEDGER_JSON = "data/kis_trade_ledger.json"
 
 VTS_BASE_URL = "https://openapivts.koreainvestment.com:29443"
@@ -611,14 +614,18 @@ def check_portfolio_correlation(cand_code, held_codes, ohlcv_cache):
     return round(max_corr, 3), max_peer
 
 
-def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, cooldown_codes, max_picks, sector_counts=None, duo_bridge=None):
-    """A_DOUBLE_PASS 최우선 + AI OOS 예측승률 + 업종 집중도(최대 2종목) + 가치함정/AI-Duo 교차검증 선별"""
+def select_buy_candidates(
+    sim_data, ai_report, evo_report, existing_codes, cooldown_codes, max_picks,
+    sector_counts=None, duo_bridge=None, news_snap=None, trade_memory=None,
+):
+    """A_DOUBLE_PASS 최우선 + AI OOS 예측승률 + 업종 집중도(최대 2종목) + 가치함정/AI-Duo/뉴스악재/회고메모리 선별"""
     regime_gate = (evo_report.get("regimeGate") or {})
     evolved_params = (ai_report.get("evolvedParams") or {})
     min_ai_prob = float(evolved_params.get("minAiWinProbPct") or 52.0)
 
     duo_buy_map = (duo_bridge or {}).get("buyConsensusMap") or {}
     duo_peak_map = (duo_bridge or {}).get("peakExitAlertMap") or {}
+    news_by_code = (news_snap or {}).get("byCode") or {}
     ai_top_map = {str(x.get("code")): x for x in (ai_report.get("aiTopPicks") or []) if x.get("code")}
     items = sim_data.get("items") or []
 
@@ -641,6 +648,10 @@ def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, coold
         # AI-Duo 독립 고점경고(risk>=50) 종목은 신규 매수 회피
         duo_pk = duo_peak_map.get(code) or it.get("aiDuoPeakExit") or {}
         if to_float(duo_pk.get("peakRiskScore"), 0.0) >= 50.0:
+            continue
+        # 네이버 속보 뉴스 치명적 악재(유상증자·CB·횡령·어닝쇼크 등) 신규 매수 차단
+        ns = news_by_code.get(code) or it.get("newsSentiment") or {}
+        if ns.get("riskBlocked"):
             continue
 
         mkt = str(it.get("market") or "KOSPI").upper()
@@ -665,6 +676,11 @@ def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, coold
         ai_rank = to_float(it.get("aiRankScore"), to_float(it.get("actionScore"), 0.0))
         if code in duo_buy_map or it.get("aiDuoConsensus"):
             ai_rank = round(ai_rank + 3.0, 1)  # 양대 독립 AI 교차합의 우선순위 가산
+        if ns.get("grade") == "CATALYST":
+            ai_rank = round(ai_rank + 1.5, 1)  # 호재 뉴스 촉매 우선순위 가산
+        mem_rec = recall_trade_lessons(it, trade_memory)
+        if mem_rec.get("rankDelta"):
+            ai_rank = round(ai_rank + float(mem_rec["rankDelta"]), 1)
         eligible.append((ai_rank, ai_prob, it, ai_top_map.get(code) or {}))
 
     eligible.sort(key=lambda x: (-x[0], -x[1]))
@@ -717,6 +733,8 @@ def main():
     duo_bridge = load_json(AI_DUO_BRIDGE_JSON, {})
     duo_buy_map = duo_bridge.get("buyConsensusMap") or {}
     duo_peak_map = duo_bridge.get("peakExitAlertMap") or {}
+    news_snap = load_json(NEWS_SENTIMENT_JSON, {})
+    trade_memory = load_json(TRADE_MEMORY_JSON, {})
 
     ledger = load_json(KIS_LEDGER_JSON, {
         "env": kis_env,
@@ -1138,6 +1156,7 @@ def main():
         buy_cands = select_buy_candidates(
             sim_data, ai_report, evo_report, live_codes, cooldown_codes, pick_limit + 4,
             sector_counts=sector_counts, duo_bridge=duo_bridge,
+            news_snap=news_snap, trade_memory=trade_memory,
         )
         selected_buy_cnt = 0
 

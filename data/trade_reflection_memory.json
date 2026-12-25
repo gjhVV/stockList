@@ -1,0 +1,153 @@
+{
+  "updatedAt": "2026-12-25 23:18:49 KST",
+  "minSamplesForAction": 3,
+  "summary": {
+    "totalEpisodes": 5,
+    "kisEpisodes": 0,
+    "simEpisodes": 5,
+    "overallWinRatePct": 0.0,
+    "activeCautionCount": 3,
+    "activeEdgeCount": 0,
+    "mode": "ACTIVE"
+  },
+  "activeCautions": [
+    {
+      "key": "entryZone:EARLY_BASE",
+      "count": 3,
+      "winRatePct": 0.0,
+      "avgRetPct": -6.41
+    },
+    {
+      "key": "market:KOSDAQ",
+      "count": 5,
+      "winRatePct": 0.0,
+      "avgRetPct": -4.46
+    },
+    {
+      "key": "tier:CHAMPION_SIM",
+      "count": 3,
+      "winRatePct": 0.0,
+      "avgRetPct": -4.52
+    }
+  ],
+  "activeEdges": [],
+  "patternStats": {
+    "entryZone:EARLY_BASE": {
+      "count": 3,
+      "wins": 0,
+      "winRatePct": 0.0,
+      "avgRetPct": -6.41,
+      "status": "CAUTION"
+    },
+    "entryZone:SWEET_SPOT": {
+      "count": 1,
+      "wins": 0,
+      "winRatePct": 0.0,
+      "avgRetPct": -1.07,
+      "status": "OBSERVING"
+    },
+    "market:KOSDAQ": {
+      "count": 5,
+      "wins": 0,
+      "winRatePct": 0.0,
+      "avgRetPct": -4.46,
+      "status": "CAUTION"
+    },
+    "tier:CHALLENGER_HYBRID": {
+      "count": 2,
+      "wins": 0,
+      "winRatePct": 0.0,
+      "avgRetPct": -4.37,
+      "status": "OBSERVING"
+    },
+    "tier:CHAMPION_SIM": {
+      "count": 3,
+      "wins": 0,
+      "winRatePct": 0.0,
+      "avgRetPct": -4.52,
+      "status": "CAUTION"
+    }
+  },
+  "recentLessons": [
+    {
+      "source": "SIM_T0",
+      "code": "213420",
+      "name": "덕산네오룩스",
+      "market": "KOSDAQ",
+      "tier": "CHAMPION_SIM",
+      "entryZone": "EARLY_BASE",
+      "sector": "UNKNOWN",
+      "entryDate": "2026-12-21",
+      "exitDate": "2026-12-24",
+      "holdDays": 3,
+      "finalRetPct": -4.04,
+      "exitReason": "FLOW_THESIS_BREAK",
+      "outcome": "LOSS",
+      "lesson": "손실청산(-4.0%, 3일, FLOW_THESIS_BREAK) — 진입 타이밍 보수화 필요"
+    },
+    {
+      "source": "SIM_T0",
+      "code": "025320",
+      "name": "시노펙스",
+      "market": "KOSDAQ",
+      "tier": "CHAMPION_SIM",
+      "entryZone": "EARLY_BASE",
+      "sector": "UNKNOWN",
+      "entryDate": "2026-12-23",
+      "exitDate": "2026-12-24",
+      "holdDays": 1,
+      "finalRetPct": -7.54,
+      "exitReason": "STOP_LOSS(-7.0%)",
+      "outcome": "LOSS",
+      "lesson": "손절이탈(-7.5%, 1일) — EARLY_BASE 구간 변동성/수급 재점검 필요"
+    },
+    {
+      "source": "SIM_T0",
+      "code": "320000",
+      "name": "한울반도체",
+      "market": "KOSDAQ",
+      "tier": "CHALLENGER_HYBRID",
+      "entryZone": "EARLY_BASE",
+      "sector": "UNKNOWN",
+      "entryDate": "2026-12-21",
+      "exitDate": "2026-12-22",
+      "holdDays": 1,
+      "finalRetPct": -7.66,
+      "exitReason": "STOP_LOSS(-7.0%)",
+      "outcome": "LOSS",
+      "lesson": "손절이탈(-7.7%, 1일) — EARLY_BASE 구간 변동성/수급 재점검 필요"
+    },
+    {
+      "source": "SIM_T0",
+      "code": "046940",
+      "name": "우원개발",
+      "market": "KOSDAQ",
+      "tier": "CHAMPION_SIM",
+      "entryZone": "UNKNOWN",
+      "sector": "UNKNOWN",
+      "entryDate": "2026-12-21",
+      "exitDate": "2026-12-22",
+      "holdDays": 1,
+      "finalRetPct": -1.98,
+      "exitReason": "FLOW_THESIS_BREAK",
+      "outcome": "LOSS",
+      "lesson": "손실청산(-2.0%, 1일, FLOW_THESIS_BREAK) — 진입 타이밍 보수화 필요"
+    },
+    {
+      "source": "SIM_T0",
+      "code": "317770",
+      "name": "엑스페릭스",
+      "market": "KOSDAQ",
+      "tier": "CHALLENGER_HYBRID",
+      "entryZone": "SWEET_SPOT",
+      "sector": "UNKNOWN",
+      "entryDate": "2026-12-21",
+      "exitDate": "2026-12-22",
+      "holdDays": 1,
+      "finalRetPct": -1.07,
+      "exitReason": "DISCLOSURE_DROP(전환사채(12.15))",
+      "outcome": "LOSS",
+      "lesson": "손실청산(-1.1%, 1일, DISCLOSURE_DROP(전환사채(12.15))) — 진입 타이밍 보수화 필요"
+    }
+  ]
+}

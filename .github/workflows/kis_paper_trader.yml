@@ -50,12 +50,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests numpy scikit-learn
 
-      - name: Run pre-trade safety & regression tests
-        run: python -m unittest discover -s tests -v
+      - name: Run pre-trade safety, security & regression gates
+        run: |
+          python scripts/security_audit_gate.py
+          python -m unittest discover -s tests -v
 
-      - name: Sync AI-Duo cross-consensus signals
+      - name: Sync AI-Duo cross-consensus & Naver news sentiment
         continue-on-error: true
-        run: python scripts/sync_ai_duo_consensus.py
+        run: |
+          python scripts/sync_ai_duo_consensus.py
+          python scripts/news_sentiment.py
 
       - name: Run KIS Paper Auto-Trader (VTS)
         env:
@@ -75,15 +79,17 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: python scripts/kis_auto_trader.py
 
-      - name: Re-train AI Self-Evolver with latest KIS feedback
+      - name: Re-train AI Self-Evolver & update Trade Reflection Memory
         continue-on-error: true
-        run: python scripts/ai_self_evolver.py
+        run: |
+          python scripts/ai_self_evolver.py
+          python scripts/trade_reflection_memory.py
 
       - name: Commit updated KIS ledger and AI report
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/kis_trade_ledger.json data/ai_evolver_report.json data/low52_t0_similarity.json data/ai_duo_bridge.json
+          git add data/kis_trade_ledger.json data/ai_evolver_report.json data/low52_t0_similarity.json data/ai_duo_bridge.json data/news_sentiment_snapshot.json data/trade_reflection_memory.json
           if git diff --staged --quiet; then
             echo "No KIS/AI changes to commit."
           else

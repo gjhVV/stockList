@@ -126,9 +126,12 @@ jobs:
         continue-on-error: true
         run: python scripts/ai_self_evolver.py
 
-      - name: Sync AI-Duo cross-consensus & Champion-vs-Challenger scoreboard
+      - name: Sync AI-Duo cross-consensus, Naver news sentiment & Trade Memory
         continue-on-error: true
-        run: python scripts/sync_ai_duo_consensus.py
+        run: |
+          python scripts/sync_ai_duo_consensus.py
+          python scripts/news_sentiment.py
+          python scripts/trade_reflection_memory.py
 
       - name: Check pipeline health & sample bias
         continue-on-error: true

@@ -416,7 +416,102 @@ class TestProjectConstraints(unittest.TestCase):
         self.assertIn("m.stock.naver.com/domestic/stock/", html)
 
 
+class TestNewsMemoryAndSecurity(unittest.TestCase):
+    def test_news_sentiment_critical_risk_catalyst_and_negation(self):
+        from datetime import datetime, timedelta, timezone
+        import news_sentiment as ns
+
+        now = datetime(2026, 12, 25, 15, 0, tzinfo=timezone(timedelta(hours=9)))
+        risk_res = ns.classify_headlines(
+            [{"title": "A사, 1000억 규모 주주배정 유상증자 결정", "datetime": "202612241000", "officeName": "한경"}],
+            now_kst=now,
+        )
+        self.assertTrue(risk_res["riskBlocked"])
+        self.assertEqual(risk_res["grade"], "CRITICAL_RISK")
+
+        # Relief/negation guard must avoid false positive block
+        relief_res = ns.classify_headlines(
+            [{"title": "B사, 상장폐지 우려 해소 및 적자 탈출 본격화", "datetime": "202612241000", "officeName": "매경"}],
+            now_kst=now,
+        )
+        self.assertFalse(relief_res["riskBlocked"])
+
+        cat_res = ns.classify_headlines(
+            [{"title": "C사, 500억 규모 대형 수주 및 자사주 소각 결정", "datetime": "202612241400", "officeName": "연합"}],
+            now_kst=now,
+        )
+        self.assertFalse(cat_res["riskBlocked"])
+        self.assertEqual(cat_res["grade"], "CATALYST")
+        self.assertGreater(cat_res["score"], 20)
+
+    def test_trade_reflection_memory_and_trader_integration(self):
+        import kis_auto_trader as kt
+        import trade_reflection_memory as tm
+
+        # 3 losses in sector:바이오 -> CAUTION (-2.0); 3 wins in sector:반도체 -> EDGE (+1.5); 2 losses in 화학 -> OBSERVING
+        t0_led = {
+            "positions": [
+                {"status": "CLOSED", "code": "001", "name": "바1", "sector": "바이오", "exitDate": "2026-12-01", "finalRetPct": -7.0, "exitReason": "HARD_STOP"},
+                {"status": "CLOSED", "code": "002", "name": "바2", "sector": "바이오", "exitDate": "2026-12-02", "finalRetPct": -6.5, "exitReason": "HARD_STOP"},
+                {"status": "CLOSED", "code": "003", "name": "바3", "sector": "바이오", "exitDate": "2026-12-03", "finalRetPct": -5.0, "exitReason": "TIME_STOP"},
+                {"status": "CLOSED", "code": "004", "name": "반1", "sector": "반도체", "exitDate": "2026-12-04", "finalRetPct": 12.0, "exitReason": "TAKE_1ST"},
+                {"status": "CLOSED", "code": "005", "name": "반2", "sector": "반도체", "exitDate": "2026-12-05", "finalRetPct": 9.5, "exitReason": "TRAIL"},
+                {"status": "CLOSED", "code": "006", "name": "반3", "sector": "반도체", "exitDate": "2026-12-06", "finalRetPct": 14.0, "exitReason": "TRAIL"},
+                {"status": "CLOSED", "code": "007", "name": "화1", "sector": "화학", "exitDate": "2026-12-07", "finalRetPct": -4.0, "exitReason": "STOP"},
+                {"status": "CLOSED", "code": "008", "name": "화2", "sector": "화학", "exitDate": "2026-12-08", "finalRetPct": -5.0, "exitReason": "STOP"},
+            ]
+        }
+        mem = tm.build_reflection_memory(t0_led, {}, {})
+        self.assertEqual(mem["summary"]["mode"], "ACTIVE")
+        self.assertEqual(tm.recall_trade_lessons({"fundamentals": {"sectorName": "바이오"}}, mem)["signal"], "CAUTION")
+        self.assertEqual(tm.recall_trade_lessons({"fundamentals": {"sectorName": "반도체"}}, mem)["signal"], "EDGE")
+        self.assertEqual(tm.recall_trade_lessons({"fundamentals": {"sectorName": "화학"}}, mem)["signal"], "OBSERVING")
+
+        sim_data = {
+            "items": [
+                {
+                    "code": "100001", "name": "악재뉴스주", "market": "KOSPI", "tier": "A_DOUBLE_PASS",
+                    "liqPass10Eok": True, "actionScore": 90.0, "aiWinProbPct": 75.0, "aiRankScore": 80.0,
+                    "currClose": 10000, "fundamentals": {"sectorName": "반도체"},
+                },
+                {
+                    "code": "100002", "name": "호재반도체", "market": "KOSPI", "tier": "A_DOUBLE_PASS",
+                    "liqPass10Eok": True, "actionScore": 72.0, "aiWinProbPct": 60.0, "aiRankScore": 65.0,
+                    "currClose": 10000, "fundamentals": {"sectorName": "반도체"},
+                },
+                {
+                    "code": "100003", "name": "주의바이오", "market": "KOSPI", "tier": "A_DOUBLE_PASS",
+                    "liqPass10Eok": True, "actionScore": 74.0, "aiWinProbPct": 60.0, "aiRankScore": 66.0,
+                    "currClose": 10000, "fundamentals": {"sectorName": "바이오"},
+                },
+            ]
+        }
+        news_snap = {
+            "byCode": {
+                "100001": {"riskBlocked": True, "grade": "CRITICAL_RISK"},
+                "100002": {"riskBlocked": False, "grade": "CATALYST"},
+            }
+        }
+        cands = kt.select_buy_candidates(
+            sim_data, {"evolvedParams": {"minAiWinProbPct": 52.0}}, {"regimeGate": {"KOSPI": "NORMAL"}},
+            set(), set(), 5, news_snap=news_snap, trade_memory=mem,
+        )
+        # 100001 blocked by critical news; 100002 (65 + 1.5 news + 1.5 edge = 68) beats 100003 (66 - 2.0 caution = 64)
+        self.assertEqual([c[2]["code"] for c in cands], ["100002", "100003"])
+        self.assertEqual(cands[0][0], 68.0)
+        self.assertEqual(cands[1][0], 64.0)
+
+    def test_security_audit_gate_passes_clean_repo(self):
+        import security_audit_gate as sag
+
+        rep = sag.run_security_audit(ROOT_DIR)
+        self.assertEqual(rep["status"], "PASS", msg=json.dumps(rep["findings"], ensure_ascii=False))
+        self.assertEqual(rep["severityCounts"]["CRITICAL"], 0)
+        self.assertEqual(rep["severityCounts"]["HIGH"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
+
 
 
