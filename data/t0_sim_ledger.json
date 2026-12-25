@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 04:18:27 KST",
+  "updatedAt": "2026-12-25 11:26:07 KST",
   "migratedFrom": "data/signal_ledger.json",
   "positions": [
     {
@@ -120,7 +120,13 @@
       "indivBuyStreak": 0,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 1.02,
+      "waveletRegime": "MIXED",
+      "sqzState": "COILING",
+      "priceZ20": -0.787,
+      "box2Lower": 11560,
+      "kalmanPrice": 12943
     },
     {
       "code": "009240",
@@ -156,11 +162,12 @@
       "partial1Taken": false,
       "partial2Taken": false,
       "breakevenLocked": false,
-      "exitScore": 10.0,
+      "exitScore": 17.0,
       "exitSignal": "HOLD",
       "exitActionGuide": "정상 보유 · 방어선 33,727원 / 1차익절 목표 38,192원(+12%)",
       "exitSignals": [
-        "20일선 이격주의(+19.4%)"
+        "20일선 이격주의(+19.4%)",
+        "통계과열주의(Z+2.2)"
       ],
       "effectiveStopPrice": 33727,
       "effectiveStopLabel": "ATR트레일(-10.18%)",
@@ -175,7 +182,13 @@
       "indivBuyStreak": 0,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 0.542,
+      "waveletRegime": "TREND",
+      "sqzState": "RELEASE_UP",
+      "priceZ20": 2.205,
+      "box2Lower": 27800,
+      "kalmanPrice": 37454
     },
     {
       "code": "320000",
@@ -289,7 +302,13 @@
       "indivBuyStreak": 1,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 1.007,
+      "waveletRegime": "MIXED",
+      "sqzState": "NEUTRAL",
+      "priceZ20": -0.842,
+      "box2Lower": 838,
+      "kalmanPrice": 978
     },
     {
       "code": "214420",
@@ -325,11 +344,12 @@
       "partial1Taken": false,
       "partial2Taken": false,
       "breakevenLocked": false,
-      "exitScore": 11.0,
+      "exitScore": 18.0,
       "exitSignal": "HOLD",
       "exitActionGuide": "정상 보유 · 방어선 4,041원 / 1차익절 목표 4,866원(+12%)",
       "exitSignals": [
-        "20일선 하회"
+        "20일선 하회",
+        "칼만추세 하향이탈"
       ],
       "effectiveStopPrice": 4041,
       "effectiveStopLabel": "손절(-7%)",
@@ -344,7 +364,13 @@
       "indivBuyStreak": 0,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 0.997,
+      "waveletRegime": "TREND",
+      "sqzState": "NEUTRAL",
+      "priceZ20": -1.412,
+      "box2Lower": 4260,
+      "kalmanPrice": 4322
     },
     {
       "code": "046940",
@@ -593,7 +619,13 @@
       "indivBuyStreak": 0,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 0.899,
+      "waveletRegime": "TREND",
+      "sqzState": "FADE",
+      "priceZ20": 1.043,
+      "box2Lower": 16800,
+      "kalmanPrice": 19160
     },
     {
       "code": "094820",
@@ -657,7 +689,13 @@
       "indivBuyStreak": 0,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 1.0,
+      "waveletRegime": "MIXED",
+      "sqzState": "COILING",
+      "priceZ20": 0.745,
+      "box2Lower": 8050,
+      "kalmanPrice": 10200
     },
     {
       "code": "255220",
@@ -704,11 +742,12 @@
       "lastCheckedDate": "2026-12-24",
       "priceSource": "fchart_live",
       "entryT0Price": 900,
-      "exitScore": 16.0,
+      "exitScore": 23.0,
       "exitSignal": "HOLD",
       "exitActionGuide": "정상 보유 · 방어선 891원 / 1차익절 목표 1,071원(+12%)",
       "exitSignals": [
-        "20일선 하회"
+        "20일선 하회",
+        "칼만추세 하향이탈"
       ],
       "effectiveStopPrice": 891,
       "effectiveStopLabel": "구조이탈(T0/MA60)",
@@ -723,7 +762,13 @@
       "indivBuyStreak": 1,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 1.204,
+      "waveletRegime": "MIXED",
+      "sqzState": "NEUTRAL",
+      "priceZ20": -1.083,
+      "box2Lower": 880,
+      "kalmanPrice": 925
     },
     {
       "code": "005380",
@@ -770,11 +815,12 @@
       "lastCheckedDate": "2026-12-24",
       "priceSource": "fchart_live",
       "entryT0Price": 248500,
-      "exitScore": 10.0,
+      "exitScore": 17.0,
       "exitSignal": "HOLD",
       "exitActionGuide": "정상 보유 · 방어선 293,880원 / 1차익절 목표 353,920원(+12%)",
       "exitSignals": [
-        "20일선 이격주의(+15.7%)"
+        "20일선 이격주의(+15.7%)",
+        "통계과열주의(Z+2.3)"
       ],
       "effectiveStopPrice": 293880,
       "effectiveStopLabel": "손절(-7%)",
@@ -792,7 +838,13 @@
       "winnerRiding": false,
       "latestSafetyGrade": "SAFE",
       "latestRebalanceFlag": false,
-      "riskReviewFlag": false
+      "riskReviewFlag": false,
+      "waveletRatio": 1.253,
+      "waveletRegime": "MIXED",
+      "sqzState": "RELEASE_UP",
+      "priceZ20": 2.317,
+      "box2Lower": 259000,
+      "kalmanPrice": 324023
     },
     {
       "code": "058470",
@@ -839,11 +891,12 @@
       "lastCheckedDate": "2026-12-24",
       "priceSource": "fchart_live",
       "entryT0Price": 44950,
-      "exitScore": 16.0,
+      "exitScore": 23.0,
       "exitSignal": "HOLD",
       "exitActionGuide": "정상 보유 · 방어선 49,290원 / 1차익절 목표 59,360원(+12%)",
       "exitSignals": [
-        "20일선 하회"
+        "20일선 하회",
+        "칼만추세 하향이탈"
       ],
       "effectiveStopPrice": 49290,
       "effectiveStopLabel": "손절(-7%)",
@@ -858,7 +911,13 @@
       "indivBuyStreak": 1,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 1.715,
+      "waveletRegime": "CHOPPY",
+      "sqzState": "COILING",
+      "priceZ20": -0.641,
+      "box2Lower": 46700,
+      "kalmanPrice": 52723
     },
     {
       "code": "138930",
@@ -922,7 +981,13 @@
       "indivBuyStreak": 0,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 0.976,
+      "waveletRegime": "TREND",
+      "sqzState": "FADE",
+      "priceZ20": 1.759,
+      "box2Lower": 12250,
+      "kalmanPrice": 13896
     },
     {
       "code": "011210",
@@ -973,10 +1038,12 @@
       "latestRebalanceFlag": false,
       "latestDual5d": 13.32,
       "riskReviewFlag": false,
-      "exitScore": 0.0,
+      "exitScore": 7.0,
       "exitSignal": "HOLD",
       "exitActionGuide": "정상 보유 · 방어선 50,220원 / 1차익절 목표 60,480원(+12%)",
-      "exitSignals": [],
+      "exitSignals": [
+        "통계과열주의(Z+2.4)"
+      ],
       "effectiveStopPrice": 50220,
       "effectiveStopLabel": "손절(-7%)",
       "atr20Pct": 2.87,
@@ -989,7 +1056,13 @@
       "indivBuyStreak": 1,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 1.923,
+      "waveletRegime": "CHOPPY",
+      "sqzState": "FADE",
+      "priceZ20": 2.377,
+      "box2Lower": 48700,
+      "kalmanPrice": 55333
     },
     {
       "code": "329180",
@@ -1053,7 +1126,13 @@
       "indivBuyStreak": 1,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 1.853,
+      "waveletRegime": "CHOPPY",
+      "sqzState": "FADE",
+      "priceZ20": 1.23,
+      "box2Lower": 238500,
+      "kalmanPrice": 278590
     },
     {
       "code": "009420",
@@ -1104,11 +1183,12 @@
       "latestRebalanceFlag": false,
       "latestDual5d": 15.29,
       "riskReviewFlag": false,
-      "exitScore": 11.0,
+      "exitScore": 18.0,
       "exitSignal": "HOLD",
       "exitActionGuide": "정상 보유 · 방어선 53,847원 / 1차익절 목표 64,848원(+12%)",
       "exitSignals": [
-        "20일선 하회"
+        "20일선 하회",
+        "칼만추세 하향이탈"
       ],
       "effectiveStopPrice": 53847,
       "effectiveStopLabel": "손절(-7%)",
@@ -1122,7 +1202,13 @@
       "indivBuyStreak": 0,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 1.119,
+      "waveletRegime": "MIXED",
+      "sqzState": "COILING",
+      "priceZ20": -1.535,
+      "box2Lower": 55650,
+      "kalmanPrice": 57350
     },
     {
       "code": "025320",
@@ -1260,7 +1346,13 @@
       "indivBuyStreak": 1,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 1.369,
+      "waveletRegime": "CHOPPY",
+      "sqzState": "COILING",
+      "priceZ20": 0.887,
+      "box2Lower": 49350,
+      "kalmanPrice": 57921
     },
     {
       "code": "100090",
@@ -1324,7 +1416,13 @@
       "indivBuyStreak": 1,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 1.446,
+      "waveletRegime": "CHOPPY",
+      "sqzState": "COILING",
+      "priceZ20": 0.033,
+      "box2Lower": 9210,
+      "kalmanPrice": 9841
     },
     {
       "code": "069260",
@@ -1388,7 +1486,13 @@
       "indivBuyStreak": 1,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 0.605,
+      "waveletRegime": "TREND",
+      "sqzState": "RELEASE_UP",
+      "priceZ20": 1.555,
+      "box2Lower": 10130,
+      "kalmanPrice": 11450
     },
     {
       "code": "051160",
@@ -1436,10 +1540,12 @@
       "priceSource": "fchart_live",
       "entryMa60Price": 14871,
       "entryT0Price": 0,
-      "exitScore": 0.0,
+      "exitScore": 7.0,
       "exitSignal": "HOLD",
       "exitActionGuide": "정상 보유 · 방어선 16,972원 / 1차익절 목표 20,440원(+12%)",
-      "exitSignals": [],
+      "exitSignals": [
+        "칼만추세 하향이탈"
+      ],
       "effectiveStopPrice": 16972,
       "effectiveStopLabel": "손절(-7%)",
       "atr20Pct": 6.36,
@@ -1453,7 +1559,13 @@
       "indivBuyStreak": 0,
       "flowDivergence": false,
       "dangerDisclosures": [],
-      "winnerRiding": false
+      "winnerRiding": false,
+      "waveletRatio": 0.822,
+      "waveletRegime": "TREND",
+      "sqzState": "FADE",
+      "priceZ20": 0.744,
+      "box2Lower": 15550,
+      "kalmanPrice": 18272
     },
     {
       "code": "103140",
@@ -1889,10 +2001,12 @@
       "priceSource": "fchart_live",
       "entryMa60Price": 20299,
       "entryT0Price": 0,
-      "exitScore": 0.0,
+      "exitScore": 7.0,
       "exitSignal": "HOLD",
       "exitActionGuide": "정상 보유 · 방어선 25,482원 / 1차익절 목표 30,688원(+12%)",
-      "exitSignals": [],
+      "exitSignals": [
+        "칼만추세 하향이탈"
+      ],
       "effectiveStopPrice": 25482,
       "effectiveStopLabel": "손절(-7%)",
       "atr20Pct": 5.88,

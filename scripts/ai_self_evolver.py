@@ -1,7 +1,9 @@
 import gzip
+import inspect
 import json
 import math
 import os
+import sys
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
@@ -13,6 +15,9 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quant_indicators import calc_kalman_trend, calc_squeeze_momentum  # noqa: E402
+
 KST = timezone(timedelta(hours=9))
 
 RAW_52W_GZ = "data/raw_52w_daily.json.gz"
@@ -22,7 +27,8 @@ KIS_LEDGER_JSON = "data/kis_trade_ledger.json"
 DEEP_LEDGER_JSON = "data/signal_ledger.json"
 OUT_REPORT_JSON = "data/ai_evolver_report.json"
 
-# 부트스트랩(52주 성공군 vs 비교군) + 실전/모의 청산이 공통으로 공유하는 핵심 10개 피처
+# 부트스트랩(52주 성공군 vs 비교군) + 실전/모의 청산이 공통으로 공유하는 핵심 13개 피처
+# (5x5 Repeated OOS CV 검증: 기존 10피처 0.6878 -> +칼만/스퀴즈 13피처 0.7014)
 MODEL_FEATURES = [
     ("pre60_avg_range_pct", "60일 변동폭(%)"),
     ("pre20_avg_range_pct", "20일 변동폭(%)"),
@@ -34,10 +40,21 @@ MODEL_FEATURES = [
     ("pre20_dual_int", "저점전20일 수급강도(%)"),
     ("pre10_dual_pos_rate", "저점전10일 쌍매수비율(%)"),
     ("delta_dual_int", "저점전후 수급전환(Δ%p)"),
+    ("kalman_dev_pct", "칼만필터 괴리율(%)"),
+    ("sqz_ratio", "변동성 스퀴즈비(BB/KC)"),
+    ("sqz_mom_pct", "스퀴즈 모멘텀(%)"),
 ]
 
 REAL_MIN_CLOSED_FOR_BLEND = 15
 PROMOTION_MIN_AUC_DELTA = 0.005
+
+
+def make_logistic_clf():
+    """scikit-learn 1.10+ alpha vs legacy C 호환 생성기"""
+    params = inspect.signature(LogisticRegression.__init__).parameters
+    if "alpha" in params:
+        return LogisticRegression(alpha=2.5, max_iter=500, random_state=42)
+    return LogisticRegression(C=0.4, max_iter=500, random_state=42)
 
 
 def load_json(path, default):
@@ -136,6 +153,12 @@ def extract_bootstrap_dataset():
         pre10_pos = fl_pre10["dual_pos_rate"] if (fl_pre10 and fl_pre10["cov"] >= 0.5) else np.nan
         delta_dual = (fl_post["dual_int"] - pre20_dual) if (fl_post and fl_post["cov"] >= 0.5 and not math.isnan(pre20_dual)) else np.nan
 
+        kal_t0 = calc_kalman_trend(rows, end_idx=t0)
+        sqz_t0 = calc_squeeze_momentum(rows, end_idx=t0)
+        kal_dev = kal_t0["kalmanDevPct"] if kal_t0.get("kalmanDevPct") is not None else np.nan
+        sqz_r = sqz_t0["sqzRatio"] if sqz_t0.get("sqzRatio") is not None else np.nan
+        sqz_m = sqz_t0["sqzMomPct"] if sqz_t0.get("sqzMomPct") is not None else np.nan
+
         vec = [
             avg_rng(s60),
             avg_rng(s20),
@@ -147,6 +170,9 @@ def extract_bootstrap_dataset():
             pre20_dual,
             pre10_pos,
             delta_dual,
+            kal_dev,
+            sqz_r,
+            sqz_m,
         ]
         X_rows.append(vec)
         y_rows.append(1 if int(st.get("label", 0)) == 1 else 0)
@@ -213,12 +239,23 @@ def build_candidate_vector(item):
     feats = item.get("features") or {}
     t0fl = item.get("t0FlowFeatures") or {}
     fl = item.get("flow") or {}
+    wd = item.get("watchdog") or {}
     delta_d = to_float(t0fl.get("delta_dual_int"))
     if delta_d is None:
         delta_d = to_float(fl.get("deltaDualIntensity"))
     pre20_d = to_float(t0fl.get("pre20_dual_int"))
     if pre20_d is None:
         pre20_d = to_float(fl.get("preDualIntensity"))
+
+    kal_dev = feats.get("kalman_dev_pct")
+    if kal_dev is None:
+        kal_dev = wd.get("kalmanDevPct")
+    sqz_r = feats.get("sqz_ratio")
+    if sqz_r is None:
+        sqz_r = wd.get("sqzRatio")
+    sqz_m = feats.get("sqz_mom_pct")
+    if sqz_m is None:
+        sqz_m = wd.get("sqzMomPct")
 
     def val_or_nan(v):
         n = to_float(v)
@@ -235,6 +272,9 @@ def build_candidate_vector(item):
         val_or_nan(pre20_d),
         val_or_nan(t0fl.get("pre10_dual_pos_rate")),
         val_or_nan(delta_d),
+        val_or_nan(kal_dev),
+        val_or_nan(sqz_r),
+        val_or_nan(sqz_m),
     ]
 
 
@@ -255,7 +295,7 @@ def evaluate_ensemble_cv(X, y, sample_w):
 
         lr = Pipeline([
             ("sc", StandardScaler()),
-            ("clf", LogisticRegression(C=0.4, max_iter=500, random_state=42)),
+            ("clf", make_logistic_clf()),
         ])
         lr.fit(X_tr_i, y_tr, clf__sample_weight=w_tr)
         oof_lr[va_idx] = lr.predict_proba(X_va_i)[:, 1]
@@ -287,7 +327,7 @@ def fit_final_ensemble(X, y, sample_w):
 
     lr = Pipeline([
         ("sc", StandardScaler()),
-        ("clf", LogisticRegression(C=0.4, max_iter=500, random_state=42)),
+        ("clf", make_logistic_clf()),
     ])
     lr.fit(X_i, y, clf__sample_weight=sample_w)
 

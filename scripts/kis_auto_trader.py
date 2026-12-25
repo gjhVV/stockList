@@ -393,8 +393,19 @@ def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, coold
         if regime_gate.get(mkt, "NEUTRAL") == "RISK_OFF":
             continue
 
+        wd = it.get("watchdog") or {}
+        pz = wd.get("priceZ20")
+        if pz is not None and to_float(pz, 0.0) >= 2.5:
+            continue
+
         ai_prob = to_float(it.get("aiWinProbPct"), to_float((ai_top_map.get(code) or {}).get("aiWinProbPct"), 55.0))
-        if ai_prob < min_ai_prob:
+        wd_confluence = (
+            wd.get("sqzState") == "RELEASE_UP"
+            and wd.get("waveletRegime") == "TREND"
+            and to_float(it.get("actionScore"), 0.0) >= 75.0
+        )
+        eff_min_prob = max(45.0, min_ai_prob - 5.0) if wd_confluence else min_ai_prob
+        if ai_prob < eff_min_prob:
             continue
 
         ai_rank = to_float(it.get("aiRankScore"), to_float(it.get("actionScore"), 0.0))
@@ -527,7 +538,7 @@ def main():
         meta["mfePct"] = round(max(float(meta.get("mfePct") or 0.0), gross_ret), 2)
         meta["maePct"] = round(min(float(meta.get("maePct") or 0.0), gross_ret), 2)
 
-        rows = fetch_ohlcv(code, count=60)
+        rows = fetch_ohlcv(code, count=80)
         tech = calc_atr_and_tech(rows, len(rows) - 1) if rows else {}
         live_flow = fetch_live_flow_and_disclosure(code, now_kst)
         try:
@@ -544,17 +555,38 @@ def main():
         meta["exitActionGuide"] = radar["exitActionGuide"]
         meta["effectiveStopPrice"] = radar["effectiveStopPrice"]
         meta["effectiveStopLabel"] = radar["effectiveStopLabel"]
+        meta["waveletRatio"] = radar.get("waveletRatio")
+        meta["waveletRegime"] = radar.get("waveletRegime")
+        meta["priceZ20"] = radar.get("priceZ20")
+        meta["sqzState"] = radar.get("sqzState")
 
         radar_snapshot.append({
             "code": code,
             "name": meta["name"],
+            "entryDate": meta.get("entryDate") or today_str,
+            "holdDays": hold_td,
             "qty": h["qty"],
             "avgPrice": entry_px,
             "currPrice": curr_px,
             "pnlPct": gross_ret,
+            "remainingWeight": float(meta.get("remainingWeight") if meta.get("remainingWeight") is not None else 1.0),
+            "partial1Taken": bool(meta.get("partial1Taken")),
+            "breakevenLocked": bool(meta.get("breakevenLocked")),
             "exitSignal": radar["exitSignal"],
             "exitScore": radar["exitScore"],
+            "exitSignals": radar["exitReasons"],
             "effectiveStopPrice": radar["effectiveStopPrice"],
+            "effectiveStopLabel": radar["effectiveStopLabel"],
+            "ma20DistPct": radar["ma20DistPct"],
+            "atr20Pct": radar["atr20Pct"],
+            "latestDual5d": radar["dual5dIntensity"],
+            "consecDualSellDays": radar["consecDualSellDays"],
+            "indivBuyStreak": radar["indivBuyStreak"],
+            "winnerRiding": radar["winnerRiding"],
+            "waveletRatio": radar.get("waveletRatio"),
+            "waveletRegime": radar.get("waveletRegime"),
+            "sqzState": radar.get("sqzState"),
+            "priceZ20": radar.get("priceZ20"),
             "guide": radar["exitActionGuide"],
         })
 

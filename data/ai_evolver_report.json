@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-25 04:18:42 KST",
-  "generation": 13,
+  "updatedAt": "2026-12-25 11:26:16 KST",
+  "generation": 14,
   "status": "ACTIVE_BOOTSTRAP",
-  "promotionNote": "세대 승격 (OOS AUC 0.6713 → 0.6713, Δ+0.0000)",
+  "promotionNote": "세대 승격 (OOS AUC 0.6713 → 0.6844, Δ+0.0131)",
   "samples": {
     "bootstrapTotal": 167,
     "bootstrapSuccess": 88,
@@ -12,70 +12,88 @@
     "realBlendThreshold": 15
   },
   "cvMetrics": {
-    "ensembleAuc": 0.6713,
-    "lrAuc": 0.6702,
-    "rfAuc": 0.6441,
-    "gbAuc": 0.6464
+    "ensembleAuc": 0.6844,
+    "lrAuc": 0.7024,
+    "rfAuc": 0.6512,
+    "gbAuc": 0.6483
   },
   "featureImportances": [
     {
+      "feature": "kalman_dev_pct",
+      "label": "칼만필터 괴리율(%)",
+      "importancePct": 17.2,
+      "direction": "lower"
+    },
+    {
+      "feature": "sqz_ratio",
+      "label": "변동성 스퀴즈비(BB/KC)",
+      "importancePct": 10.9,
+      "direction": "higher"
+    },
+    {
       "feature": "pre10_dual_pos_rate",
       "label": "저점전10일 쌍매수비율(%)",
-      "importancePct": 18.7,
+      "importancePct": 10.1,
       "direction": "lower"
+    },
+    {
+      "feature": "sqz_mom_pct",
+      "label": "스퀴즈 모멘텀(%)",
+      "importancePct": 9.6,
+      "direction": "higher"
     },
     {
       "feature": "pre20_avg_range_pct",
       "label": "20일 변동폭(%)",
-      "importancePct": 17.0,
+      "importancePct": 9.1,
       "direction": "higher"
     },
     {
       "feature": "pre10_vol_ratio_vs60",
       "label": "거래량 10/60비",
-      "importancePct": 11.8,
+      "importancePct": 8.3,
+      "direction": "lower"
+    },
+    {
+      "feature": "pre60_rs_pct",
+      "label": "60일 상대강도(%)",
+      "importancePct": 6.9,
       "direction": "lower"
     },
     {
       "feature": "pre20_ret_pct",
       "label": "20일 등락(%)",
-      "importancePct": 8.7,
-      "direction": "higher"
-    },
-    {
-      "feature": "pre60_rs_pct",
-      "label": "60일 상대강도(%)",
-      "importancePct": 8.7,
+      "importancePct": 6.0,
       "direction": "lower"
     },
     {
-      "feature": "pre60_avg_range_pct",
-      "label": "60일 변동폭(%)",
-      "importancePct": 8.0,
+      "feature": "pre10_ret_pct",
+      "label": "10일 등락(%)",
+      "importancePct": 5.9,
+      "direction": "higher"
+    },
+    {
+      "feature": "pre20_dual_int",
+      "label": "저점전20일 수급강도(%)",
+      "importancePct": 4.4,
       "direction": "higher"
     },
     {
       "feature": "pre20_vol_ratio_vs60",
       "label": "거래량 20/60비",
-      "importancePct": 7.5,
+      "importancePct": 4.3,
       "direction": "higher"
     },
     {
-      "feature": "pre10_ret_pct",
-      "label": "10일 등락(%)",
-      "importancePct": 7.4,
-      "direction": "lower"
-    },
-    {
-      "feature": "pre20_dual_int",
-      "label": "저점전20일 수급강도(%)",
-      "importancePct": 7.0,
+      "feature": "pre60_avg_range_pct",
+      "label": "60일 변동폭(%)",
+      "importancePct": 4.2,
       "direction": "higher"
     },
     {
       "feature": "delta_dual_int",
       "label": "저점전후 수급전환(Δ%p)",
-      "importancePct": 5.3,
+      "importancePct": 3.1,
       "direction": "lower"
     }
   ],
@@ -98,12 +116,12 @@
       "entryZone": "SWEET_SPOT",
       "currClose": 58000,
       "avgVal20dEok": 41.62,
-      "actionScore": 86.7,
+      "actionScore": 87.7,
       "similarityScore": 50.5,
       "flowTrendSimScore": 60.6,
-      "aiWinProbPct": 66.6,
-      "aiRankScore": 78.7,
-      "aiPass": true,
+      "aiWinProbPct": 47.2,
+      "aiRankScore": 71.5,
+      "aiPass": false,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 10.47,
       "deltaDualIntensity": 19.01,
@@ -117,7 +135,10 @@
         "pre60_rs_pct": -0.43,
         "pre20_dual_int": -8.02,
         "pre10_dual_pos_rate": 40.0,
-        "delta_dual_int": 19.01
+        "delta_dual_int": 19.01,
+        "kalman_dev_pct": -0.247,
+        "sqz_ratio": 0.843,
+        "sqz_mom_pct": -3.487
       }
     },
     {
@@ -128,12 +149,12 @@
       "entryZone": "SWEET_SPOT",
       "currClose": 47600,
       "avgVal20dEok": 232.62,
-      "actionScore": 74.4,
+      "actionScore": 78.4,
       "similarityScore": 53.2,
       "flowTrendSimScore": 59.9,
-      "aiWinProbPct": 57.0,
-      "aiRankScore": 67.4,
-      "aiPass": true,
+      "aiWinProbPct": 51.5,
+      "aiRankScore": 67.6,
+      "aiPass": false,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 7.22,
       "deltaDualIntensity": 4.45,
@@ -147,37 +168,10 @@
         "pre60_rs_pct": 0.98,
         "pre20_dual_int": -0.24,
         "pre10_dual_pos_rate": 20.0,
-        "delta_dual_int": 4.45
-      }
-    },
-    {
-      "code": "064960",
-      "name": "SNT모티브",
-      "market": "KOSPI",
-      "tier": "A_DOUBLE_PASS",
-      "entryZone": "SWEET_SPOT",
-      "currClose": 26800,
-      "avgVal20dEok": 10.96,
-      "actionScore": 83.1,
-      "similarityScore": 70.0,
-      "flowTrendSimScore": 66.6,
-      "aiWinProbPct": 43.8,
-      "aiRankScore": 67.4,
-      "aiPass": false,
-      "safetyGrade": "SAFE",
-      "recent5dDualIntensity": 4.15,
-      "deltaDualIntensity": 9.99,
-      "entryFeatures": {
-        "pre60_avg_range_pct": 3.392,
-        "pre20_avg_range_pct": 3.485,
-        "pre20_vol_ratio_vs60": 0.826,
-        "pre10_vol_ratio_vs60": 0.907,
-        "pre10_ret_pct": -9.73,
-        "pre20_ret_pct": -13.11,
-        "pre60_rs_pct": -6.58,
-        "pre20_dual_int": -2.87,
-        "pre10_dual_pos_rate": 30.0,
-        "delta_dual_int": 9.99
+        "delta_dual_int": 4.45,
+        "kalman_dev_pct": -0.15,
+        "sqz_ratio": 2.135,
+        "sqz_mom_pct": -10.458
       }
     },
     {
@@ -188,11 +182,11 @@
       "entryZone": "SWEET_SPOT",
       "currClose": 11440,
       "avgVal20dEok": 16.53,
-      "actionScore": 79.9,
+      "actionScore": 83.9,
       "similarityScore": 43.6,
       "flowTrendSimScore": 30.9,
-      "aiWinProbPct": 46.6,
-      "aiRankScore": 66.6,
+      "aiWinProbPct": 42.0,
+      "aiRankScore": 67.1,
       "aiPass": false,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 16.86,
@@ -207,7 +201,43 @@
         "pre60_rs_pct": -10.73,
         "pre20_dual_int": -16.88,
         "pre10_dual_pos_rate": 20.0,
-        "delta_dual_int": 27.37
+        "delta_dual_int": 27.37,
+        "kalman_dev_pct": -0.87,
+        "sqz_ratio": 1.035,
+        "sqz_mom_pct": -4.483
+      }
+    },
+    {
+      "code": "064960",
+      "name": "SNT모티브",
+      "market": "KOSPI",
+      "tier": "A_DOUBLE_PASS",
+      "entryZone": "SWEET_SPOT",
+      "currClose": 26800,
+      "avgVal20dEok": 10.96,
+      "actionScore": 85.1,
+      "similarityScore": 70.0,
+      "flowTrendSimScore": 66.6,
+      "aiWinProbPct": 39.3,
+      "aiRankScore": 66.8,
+      "aiPass": false,
+      "safetyGrade": "SAFE",
+      "recent5dDualIntensity": 4.15,
+      "deltaDualIntensity": 9.99,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 3.392,
+        "pre20_avg_range_pct": 3.485,
+        "pre20_vol_ratio_vs60": 0.826,
+        "pre10_vol_ratio_vs60": 0.907,
+        "pre10_ret_pct": -9.73,
+        "pre20_ret_pct": -13.11,
+        "pre60_rs_pct": -6.58,
+        "pre20_dual_int": -2.87,
+        "pre10_dual_pos_rate": 30.0,
+        "delta_dual_int": 9.99,
+        "kalman_dev_pct": -0.378,
+        "sqz_ratio": 1.488,
+        "sqz_mom_pct": -8.083
       }
     },
     {
@@ -218,11 +248,11 @@
       "entryZone": "SWEET_SPOT",
       "currClose": 7040,
       "avgVal20dEok": 127.83,
-      "actionScore": 77.7,
+      "actionScore": 78.7,
       "similarityScore": 71.0,
       "flowTrendSimScore": 69.1,
-      "aiWinProbPct": 43.3,
-      "aiRankScore": 63.9,
+      "aiWinProbPct": 38.4,
+      "aiRankScore": 62.6,
       "aiPass": false,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 9.2,
@@ -237,7 +267,10 @@
         "pre60_rs_pct": -2.14,
         "pre20_dual_int": -0.62,
         "pre10_dual_pos_rate": 40.0,
-        "delta_dual_int": 0.42
+        "delta_dual_int": 0.42,
+        "kalman_dev_pct": -0.161,
+        "sqz_ratio": 1.319,
+        "sqz_mom_pct": -6.077
       }
     },
     {
@@ -248,11 +281,11 @@
       "entryZone": "SWEET_SPOT",
       "currClose": 72100,
       "avgVal20dEok": 82.28,
-      "actionScore": 77.3,
+      "actionScore": 78.3,
       "similarityScore": 46.3,
       "flowTrendSimScore": 46.0,
-      "aiWinProbPct": 34.1,
-      "aiRankScore": 60.0,
+      "aiWinProbPct": 31.2,
+      "aiRankScore": 59.5,
       "aiPass": false,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 14.59,
@@ -267,37 +300,10 @@
         "pre60_rs_pct": 9.29,
         "pre20_dual_int": 4.52,
         "pre10_dual_pos_rate": 70.0,
-        "delta_dual_int": 6.39
-      }
-    },
-    {
-      "code": "031210",
-      "name": "서울보증보험",
-      "market": "KOSPI",
-      "tier": "A_DOUBLE_PASS",
-      "entryZone": "SWEET_SPOT",
-      "currClose": 37800,
-      "avgVal20dEok": 48.0,
-      "actionScore": 66.6,
-      "similarityScore": 46.7,
-      "flowTrendSimScore": 43.5,
-      "aiWinProbPct": 46.7,
-      "aiRankScore": 58.6,
-      "aiPass": false,
-      "safetyGrade": "SAFE",
-      "recent5dDualIntensity": 6.72,
-      "deltaDualIntensity": 24.46,
-      "entryFeatures": {
-        "pre60_avg_range_pct": 3.135,
-        "pre20_avg_range_pct": 3.633,
-        "pre20_vol_ratio_vs60": 1.727,
-        "pre10_vol_ratio_vs60": 2.557,
-        "pre10_ret_pct": -9.72,
-        "pre20_ret_pct": -13.84,
-        "pre60_rs_pct": 7.15,
-        "pre20_dual_int": -17.74,
-        "pre10_dual_pos_rate": 20.0,
-        "delta_dual_int": 24.46
+        "delta_dual_int": 6.39,
+        "kalman_dev_pct": -0.108,
+        "sqz_ratio": 2.274,
+        "sqz_mom_pct": -10.37
       }
     },
     {
@@ -311,8 +317,8 @@
       "actionScore": 75.5,
       "similarityScore": 53.9,
       "flowTrendSimScore": 54.2,
-      "aiWinProbPct": 29.3,
-      "aiRankScore": 57.0,
+      "aiWinProbPct": 31.9,
+      "aiRankScore": 58.1,
       "aiPass": false,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 19.97,
@@ -327,7 +333,43 @@
         "pre60_rs_pct": -16.68,
         "pre20_dual_int": 3.95,
         "pre10_dual_pos_rate": 80.0,
-        "delta_dual_int": 3.66
+        "delta_dual_int": 3.66,
+        "kalman_dev_pct": -1.921,
+        "sqz_ratio": 2.519,
+        "sqz_mom_pct": -20.765
+      }
+    },
+    {
+      "code": "031210",
+      "name": "서울보증보험",
+      "market": "KOSPI",
+      "tier": "A_DOUBLE_PASS",
+      "entryZone": "SWEET_SPOT",
+      "currClose": 37800,
+      "avgVal20dEok": 48.0,
+      "actionScore": 67.6,
+      "similarityScore": 46.7,
+      "flowTrendSimScore": 43.5,
+      "aiWinProbPct": 42.7,
+      "aiRankScore": 57.6,
+      "aiPass": false,
+      "safetyGrade": "SAFE",
+      "recent5dDualIntensity": 6.72,
+      "deltaDualIntensity": 24.46,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 3.135,
+        "pre20_avg_range_pct": 3.633,
+        "pre20_vol_ratio_vs60": 1.727,
+        "pre10_vol_ratio_vs60": 2.557,
+        "pre10_ret_pct": -9.72,
+        "pre20_ret_pct": -13.84,
+        "pre60_rs_pct": 7.15,
+        "pre20_dual_int": -17.74,
+        "pre10_dual_pos_rate": 20.0,
+        "delta_dual_int": 24.46,
+        "kalman_dev_pct": -0.338,
+        "sqz_ratio": 1.274,
+        "sqz_mom_pct": -0.968
       }
     },
     {
@@ -341,8 +383,8 @@
       "actionScore": 69.0,
       "similarityScore": 44.0,
       "flowTrendSimScore": 39.9,
-      "aiWinProbPct": 26.7,
-      "aiRankScore": 52.1,
+      "aiWinProbPct": 26.0,
+      "aiRankScore": 51.8,
       "aiPass": false,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 5.42,
@@ -357,7 +399,10 @@
         "pre60_rs_pct": 12.4,
         "pre20_dual_int": 13.5,
         "pre10_dual_pos_rate": 80.0,
-        "delta_dual_int": 8.26
+        "delta_dual_int": 8.26,
+        "kalman_dev_pct": -0.016,
+        "sqz_ratio": 0.722,
+        "sqz_mom_pct": 0.12
       }
     },
     {
@@ -371,8 +416,8 @@
       "actionScore": 65.1,
       "similarityScore": 44.7,
       "flowTrendSimScore": 33.9,
-      "aiWinProbPct": 27.7,
-      "aiRankScore": 50.1,
+      "aiWinProbPct": 26.7,
+      "aiRankScore": 49.7,
       "aiPass": false,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 10.58,
@@ -387,37 +432,10 @@
         "pre60_rs_pct": 11.41,
         "pre20_dual_int": 6.42,
         "pre10_dual_pos_rate": 70.0,
-        "delta_dual_int": 13.8
-      }
-    },
-    {
-      "code": "029780",
-      "name": "삼성카드",
-      "market": "KOSPI",
-      "tier": "B_PRICE_READY",
-      "entryZone": "SWEET_SPOT",
-      "currClose": 44500,
-      "avgVal20dEok": 54.51,
-      "actionScore": 72.0,
-      "similarityScore": 59.1,
-      "flowTrendSimScore": 65.2,
-      "aiWinProbPct": 47.3,
-      "aiRankScore": 62.1,
-      "aiPass": false,
-      "safetyGrade": "SAFE",
-      "recent5dDualIntensity": 27.13,
-      "deltaDualIntensity": -0.4,
-      "entryFeatures": {
-        "pre60_avg_range_pct": 2.316,
-        "pre20_avg_range_pct": 2.676,
-        "pre20_vol_ratio_vs60": 0.918,
-        "pre10_vol_ratio_vs60": 0.8,
-        "pre10_ret_pct": -2.67,
-        "pre20_ret_pct": -2.08,
-        "pre60_rs_pct": 12.25,
-        "pre20_dual_int": 0.62,
-        "pre10_dual_pos_rate": 40.0,
-        "delta_dual_int": -0.4
+        "delta_dual_int": 13.8,
+        "kalman_dev_pct": -0.841,
+        "sqz_ratio": 0.856,
+        "sqz_mom_pct": -5.544
       }
     },
     {
@@ -431,8 +449,8 @@
       "actionScore": 70.5,
       "similarityScore": 60.3,
       "flowTrendSimScore": 51.3,
-      "aiWinProbPct": 47.9,
-      "aiRankScore": 61.5,
+      "aiWinProbPct": 45.2,
+      "aiRankScore": 60.4,
       "aiPass": false,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 1.89,
@@ -447,7 +465,43 @@
         "pre60_rs_pct": -4.29,
         "pre20_dual_int": -15.28,
         "pre10_dual_pos_rate": 20.0,
-        "delta_dual_int": 9.18
+        "delta_dual_int": 9.18,
+        "kalman_dev_pct": -0.359,
+        "sqz_ratio": 1.64,
+        "sqz_mom_pct": -6.318
+      }
+    },
+    {
+      "code": "029780",
+      "name": "삼성카드",
+      "market": "KOSPI",
+      "tier": "B_PRICE_READY",
+      "entryZone": "SWEET_SPOT",
+      "currClose": 44500,
+      "avgVal20dEok": 54.51,
+      "actionScore": 73.0,
+      "similarityScore": 59.1,
+      "flowTrendSimScore": 65.2,
+      "aiWinProbPct": 37.3,
+      "aiRankScore": 58.7,
+      "aiPass": false,
+      "safetyGrade": "SAFE",
+      "recent5dDualIntensity": 27.13,
+      "deltaDualIntensity": -0.4,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 2.316,
+        "pre20_avg_range_pct": 2.676,
+        "pre20_vol_ratio_vs60": 0.918,
+        "pre10_vol_ratio_vs60": 0.8,
+        "pre10_ret_pct": -2.67,
+        "pre20_ret_pct": -2.08,
+        "pre60_rs_pct": 12.25,
+        "pre20_dual_int": 0.62,
+        "pre10_dual_pos_rate": 40.0,
+        "delta_dual_int": -0.4,
+        "kalman_dev_pct": -0.034,
+        "sqz_ratio": 0.663,
+        "sqz_mom_pct": -0.738
       }
     },
     {
@@ -461,8 +515,8 @@
       "actionScore": 63.9,
       "similarityScore": 48.3,
       "flowTrendSimScore": 29.3,
-      "aiWinProbPct": 31.2,
-      "aiRankScore": 50.8,
+      "aiWinProbPct": 25.2,
+      "aiRankScore": 48.4,
       "aiPass": false,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 7.5,
@@ -477,7 +531,10 @@
         "pre60_rs_pct": 13.67,
         "pre20_dual_int": 15.18,
         "pre10_dual_pos_rate": 70.0,
-        "delta_dual_int": -5.3
+        "delta_dual_int": -5.3,
+        "kalman_dev_pct": -0.243,
+        "sqz_ratio": 0.924,
+        "sqz_mom_pct": -2.432
       }
     },
     {
@@ -488,11 +545,11 @@
       "entryZone": "SWEET_SPOT",
       "currClose": 30850,
       "avgVal20dEok": 441.07,
-      "actionScore": 58.0,
+      "actionScore": 59.0,
       "similarityScore": 62.9,
       "flowTrendSimScore": 46.8,
-      "aiWinProbPct": 25.6,
-      "aiRankScore": 45.0,
+      "aiWinProbPct": 25.3,
+      "aiRankScore": 45.5,
       "aiPass": false,
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 6.57,
@@ -507,7 +564,10 @@
         "pre60_rs_pct": -12.58,
         "pre20_dual_int": 3.96,
         "pre10_dual_pos_rate": 80.0,
-        "delta_dual_int": -6.13
+        "delta_dual_int": -6.13,
+        "kalman_dev_pct": -0.223,
+        "sqz_ratio": 1.674,
+        "sqz_mom_pct": -7.391
       }
     }
   ],
@@ -614,6 +674,14 @@
       "bootstrapSamples": 167,
       "realClosedSamples": 6,
       "ensembleAuc": 0.6713,
+      "promoted": true
+    },
+    {
+      "date": "2026-12-25",
+      "generation": 14,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 6,
+      "ensembleAuc": 0.6844,
       "promoted": true
     }
   ]

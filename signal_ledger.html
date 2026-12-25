@@ -239,7 +239,8 @@
             <option value="HOLD">🟢 HOLD</option>
           </select>
           <select id="radar-src-filter">
-            <option value="ALL">내 보유 + 오픈 포지션</option>
+            <option value="ALL">내 보유 + 한투 계좌 + 오픈 포지션</option>
+            <option value="KIS_PAPER">🤖 한투 모의계좌 보유</option>
             <option value="MY_HOLDING">📌 내 보유 종목만</option>
             <option value="CHALLENGER_HYBRID">CHALLENGER_HYBRID (Track A)</option>
             <option value="CHAMPION_SIM">CHAMPION_SIM</option>
@@ -530,6 +531,7 @@
     };
 
     let t0Positions = [];
+    let kisRadarPositions = [];
     let deepTrades = [];
     let marketCatalog = {};   // code -> { code, name, market, price, ma20Dist, t0Close, dual5, fStreak, iStreak, pStreak, safetyGrade, sparkline }
     let nameToCode = {};
@@ -698,11 +700,13 @@
     function buildRadarItems() {
       const openLedger = t0Positions
         .filter(p => String(p.status || "").toUpperCase() === "OPEN")
-        .map(p => ({ ...p, _isLocalMy: false }));
+        .map(p => ({ ...p, _isLocalMy: false, _isKisLive: false }));
       const myItems = loadMyHoldings().map(calcMyHoldingRadar);
-      const all = [...myItems, ...openLedger];
+      const all = [...myItems, ...kisRadarPositions, ...openLedger];
       all.sort((a, b) => {
-        if (a._isLocalMy !== b._isLocalMy) return a._isLocalMy ? -1 : 1;
+        const pa = a._isLocalMy ? 0 : (a._isKisLive ? 1 : 2);
+        const pb = b._isLocalMy ? 0 : (b._isKisLive ? 1 : 2);
+        if (pa !== pb) return pa - pb;
         const sa = SIG_ORDER[a.exitSignal] ?? 9, sb = SIG_ORDER[b.exitSignal] ?? 9;
         if (sa !== sb) return sa - sb;
         return Number(b.exitScore || 0) - Number(a.exitScore || 0);
@@ -760,9 +764,18 @@
         const tags = (r.exitSignals || []).map(t => {
           const cls = t.includes("위험공시") || t.includes("이탈") || t.includes("DROP")
             ? "tag tag-danger"
-            : (t.includes("과열") || t.includes("다이버전스") || t.includes("매도") ? "tag tag-warn" : "tag");
+            : (t.includes("과열") || t.includes("다이버전스") || t.includes("매도") || t.includes("횡보") ? "tag tag-warn" : "tag");
           return `<span class="${cls}">${esc(t)}</span>`;
         });
+        if (r.waveletRegime === "TREND" && r.waveletRatio != null) {
+          tags.unshift(`<span class="tag tag-good" title="Wavelet 추세 우세">🌊추세 W${Number(r.waveletRatio).toFixed(2)}</span>`);
+        } else if (r.waveletRegime === "CHOPPY" && r.waveletRatio != null) {
+          tags.unshift(`<span class="tag tag-warn" title="Wavelet 횡보/노이즈 우세">〰횡보 W${Number(r.waveletRatio).toFixed(2)}</span>`);
+        }
+        if (r.priceZ20 != null && Math.abs(Number(r.priceZ20)) >= 1.8) {
+          const z = Number(r.priceZ20);
+          tags.unshift(`<span class="tag ${z >= 2.1 ? "tag-warn" : ""}" title="20일 가격 통계 Z-Score">Z${z > 0 ? "+" : ""}${z.toFixed(1)}</span>`);
+        }
         if (r.winnerRiding) tags.unshift('<span class="tag tag-good">20일 연장보유</span>');
         if (r.breakevenLocked || r.partial1Taken) tags.unshift('<span class="tag tag-good">본전잠금</span>');
 
@@ -772,13 +785,15 @@
 
         const trackBadge = r.track === "MY_HOLDING"
           ? '<span class="badge badge-my">📌 내 보유</span>'
-          : `<span class="badge">${esc(r.track || "-")}</span>`;
+          : (r.track === "KIS_PAPER"
+            ? `<span class="badge badge-open">🤖 한투 보유</span><span class="code-sub">${fmtInt(r.qty)}주</span>`
+            : `<span class="badge">${esc(r.track || "-")}</span>`);
 
         const actionBtns = r._isLocalMy
           ? `<button class="btn-mini ${r.partial1Taken ? "done" : ""}" data-my-p1="${esc(r._myId)}">${r.partial1Taken ? "1차익절됨" : "1차익절"}</button> <button class="btn-mini del" data-my-del="${esc(r._myId)}">삭제</button>`
           : `<span class="code-sub">${esc(r.holdDays ?? 0)}td</span>`;
 
-        const rowCls = [meta.row, r._isLocalMy ? "row-my" : ""].filter(Boolean).join(" ");
+        const rowCls = [meta.row, (r._isLocalMy || r._isKisLive) ? "row-my" : ""].filter(Boolean).join(" ");
         return `
           <tr class="${rowCls}">
             <td>${sigPillHtml(sig)}</td>
@@ -1062,6 +1077,42 @@
         const cCnt = (kis.closedTrades || []).length;
         document.getElementById("kis-kpi-pos").textContent = `보유 ${hCnt}종목 / 청산 ${cCnt}건`;
         document.getElementById("kis-kpi-guard").textContent = `종목당 ${Math.round((gr.perStockBudgetKrw || 1500000) / 10000)}만 · 일 최대 ${gr.maxNewBuysPerDay || 2}종목 · 총 ${gr.maxOpenHoldings || 6}종목`;
+
+        const posMap = kis.positions || {};
+        kisRadarPositions = (kis.holdingsRadar || []).map(h => {
+          const m = posMap[h.code] || {};
+          return {
+            code: h.code,
+            name: h.name || m.name || h.code,
+            track: "KIS_PAPER",
+            entryDate: h.entryDate || m.entryDate || "-",
+            holdDays: h.holdDays ?? 0,
+            qty: h.qty,
+            entryPrice: h.avgPrice,
+            lastPrice: h.currPrice,
+            netRetPct: h.pnlPct,
+            remainingWeight: h.remainingWeight ?? m.remainingWeight ?? 1.0,
+            partial1Taken: Boolean(h.partial1Taken ?? m.partial1Taken),
+            breakevenLocked: Boolean(h.breakevenLocked ?? m.breakevenLocked),
+            exitSignal: h.exitSignal || m.exitSignal || "HOLD",
+            exitScore: h.exitScore ?? m.exitScore ?? 0,
+            exitSignals: h.exitSignals || [],
+            effectiveStopPrice: h.effectiveStopPrice ?? m.effectiveStopPrice ?? 0,
+            effectiveStopLabel: h.effectiveStopLabel || m.effectiveStopLabel || "-",
+            ma20DistPct: h.ma20DistPct ?? null,
+            atr20Pct: h.atr20Pct ?? null,
+            latestDual5d: h.latestDual5d ?? null,
+            consecDualSellDays: h.consecDualSellDays ?? 0,
+            indivBuyStreak: h.indivBuyStreak ?? 0,
+            winnerRiding: Boolean(h.winnerRiding),
+            waveletRatio: h.waveletRatio ?? m.waveletRatio ?? null,
+            waveletRegime: h.waveletRegime || m.waveletRegime || "UNKNOWN",
+            priceZ20: h.priceZ20 ?? m.priceZ20 ?? null,
+            exitActionGuide: h.guide || m.exitActionGuide || "-",
+            _isLocalMy: false,
+            _isKisLive: true,
+          };
+        });
 
         const mergedOrders = [...(kis.lastPlannedOrders || []), ...(kis.orders || [])].slice(0, 40);
         document.getElementById("tab-cnt-kis").textContent = `(${hCnt})`;

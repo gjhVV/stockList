@@ -3,11 +3,15 @@ import json
 import math
 import os
 import re
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import requests
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quant_indicators import compute_watchdog_indicators  # noqa: E402
 
 KST = timezone(timedelta(hours=9))
 
@@ -302,6 +306,7 @@ def calc_atr_and_tech(rows, end_idx):
     upper_wick_pct = round(((float(curr["h"]) - max(float(curr["o"]), close_p)) / day_rng) * 100.0, 1) if day_rng > 0 else 0.0
     is_bearish = close_p < float(curr["o"])
 
+    wd = compute_watchdog_indicators(rows, end_idx=end_idx)
     return {
         "ma20": round(ma20, 1),
         "ma20DistPct": ma20_dist,
@@ -310,6 +315,21 @@ def calc_atr_and_tech(rows, end_idx):
         "volRatio20": vol_ratio20,
         "upperWickPct": upper_wick_pct,
         "isBearish": is_bearish,
+        "waveletRatio": wd.get("waveletRatio"),
+        "waveletRegime": wd.get("waveletRegime", "UNKNOWN"),
+        "sqzState": wd.get("sqzState", "UNKNOWN"),
+        "sqzMomPct": wd.get("sqzMomPct"),
+        "sqzMomRising": bool(wd.get("sqzMomRising")),
+        "kalmanPrice": wd.get("kalmanPrice"),
+        "kalmanDevPct": wd.get("kalmanDevPct"),
+        "kalmanSlope5Pct": wd.get("kalmanSlope5Pct"),
+        "box2Period": wd.get("box2Period"),
+        "box2Upper": wd.get("box2Upper"),
+        "box2Lower": wd.get("box2Lower"),
+        "box2PosPct": wd.get("box2PosPct"),
+        "box2BreakDown": bool(wd.get("box2BreakDown")),
+        "priceZ20": wd.get("priceZ20"),
+        "volZ20": wd.get("volZ20"),
     }
 
 
@@ -326,7 +346,7 @@ def compute_blended_ret(pos, current_net_ret):
 
 def evaluate_exit_radar(pos, curr_price, gross_ret, max_close, hold_td, tech, live_flow, dp):
     """
-    예술적 매도 시그널 엔진:
+    예술적 매도 시그널 엔진 (Watchdog 동적ATR박스·웨이브렛·칼만·Z-Score 통합):
     - Exit Score (0~100)
     - 4단계 신호등: EXIT_NOW / HEAT_WARN / TAKE_1ST / HOLD
     - 동적 유효 방어선(effectiveStopPrice)
@@ -341,11 +361,21 @@ def evaluate_exit_radar(pos, curr_price, gross_ret, max_close, hold_td, tech, li
     upper_wick_pct = float(tech.get("upperWickPct") or 0.0)
     is_bearish = bool(tech.get("isBearish"))
 
+    wav_ratio = tech.get("waveletRatio")
+    wav_regime = str(tech.get("waveletRegime") or "UNKNOWN")
+    sqz_state = str(tech.get("sqzState") or "UNKNOWN")
+    kal_px = float(tech.get("kalmanPrice") or 0.0)
+    kal_slope = tech.get("kalmanSlope5Pct")
+    box2_p = tech.get("box2Period")
+    box2_lo = float(tech.get("box2Lower") or 0.0)
+    box2_break = bool(tech.get("box2BreakDown"))
+    price_z20 = tech.get("priceZ20")
+
     atr_trail_pct = round(clamp(ATR_TRAIL_MULT * atr20_pct, ATR_TRAIL_MIN_PCT, ATR_TRAIL_MAX_PCT), 2)
     max_close_ret = ((max_close - entry_price) / entry_price * 100.0) if entry_price > 0 else 0.0
     pullback_from_peak = ((curr_price - max_close) / max_close * 100.0) if max_close > 0 else 0.0
 
-    # 동적 방어선 산출
+    # 동적 방어선 산출 (수익 구간 진입 시 Watchdog 동적 ATR 박스 하단선 연동)
     hard_stop_px = entry_price * (1.0 + STOP_LOSS_PCT / 100.0)
     struct_stop_px = 0.0
     if track == "TRACK_B_PULLBACK":
@@ -357,12 +387,14 @@ def evaluate_exit_radar(pos, curr_price, gross_ret, max_close, hold_td, tech, li
     breakeven_px = entry_price * (1.0 + BREAKEVEN_LOCK_PCT / 100.0) if breakeven_locked else 0.0
     atr_trail_active = max_close_ret >= ATR_TRAIL_ACTIVATE_PCT
     atr_trail_px = max_close * (1.0 - atr_trail_pct / 100.0) if atr_trail_active else 0.0
+    box2_stop_px = box2_lo if (atr_trail_active and box2_lo > entry_price * 1.005) else 0.0
 
     stop_candidates = [
         ("손절(-7%)", hard_stop_px),
         ("구조이탈(T0/MA60)", struct_stop_px),
         ("본전잠금(+0.5%)", breakeven_px),
         (f"ATR트레일(-{atr_trail_pct}%)", atr_trail_px),
+        (f"동적박스({box2_p or 20}d)", box2_stop_px),
     ]
     eff_stop_label, eff_stop_px = max(stop_candidates, key=lambda x: x[1])
 
@@ -389,7 +421,7 @@ def evaluate_exit_radar(pos, curr_price, gross_ret, max_close, hold_td, tech, li
     score = 0.0
     reasons = []
 
-    # (A) 단기 과열 / 클라이맥스 (최대 30)
+    # (A) 단기 과열 / 클라이맥스 / 통계적 Z-Score 극단치 (최대 30)
     heat_pts = 0.0
     if ma20_dist >= 20.0:
         heat_pts += 18.0
@@ -399,6 +431,13 @@ def evaluate_exit_radar(pos, curr_price, gross_ret, max_close, hold_td, tech, li
         reasons.append(f"20일선 이격주의(+{ma20_dist:.1f}%)")
     elif ma20_dist >= 10.0:
         heat_pts += 5.0
+    if price_z20 is not None:
+        if price_z20 >= 2.5:
+            heat_pts += 12.0
+            reasons.append(f"통계과열(Z{price_z20:+.1f})")
+        elif price_z20 >= 2.1:
+            heat_pts += 7.0
+            reasons.append(f"통계과열주의(Z{price_z20:+.1f})")
     if climax_candle:
         heat_pts += 12.0
         reasons.append(f"거래량폭발({vol_ratio20:.1f}x) 윗꼬리/음봉")
@@ -422,7 +461,7 @@ def evaluate_exit_radar(pos, curr_price, gross_ret, max_close, hold_td, tech, li
         reasons.append(f"세력매도·개인쏠림({indiv_streak}일) 다이버전스")
     score += min(30.0, flow_pts)
 
-    # (C) 추세 / ATR 트레일링 약화 (최대 25)
+    # (C) 추세 / ATR 트레일링 / 칼만·동적박스·웨이브렛 약화 (최대 25)
     trend_pts = 0.0
     if ma20 > 0 and curr_price < ma20:
         if is_bearish and vol_ratio20 >= 1.3:
@@ -431,6 +470,15 @@ def evaluate_exit_radar(pos, curr_price, gross_ret, max_close, hold_td, tech, li
         else:
             trend_pts += 11.0
             reasons.append("20일선 하회")
+    if kal_px > 0 and curr_price < kal_px and kal_slope is not None and kal_slope < -0.5:
+        trend_pts += 7.0
+        reasons.append("칼만추세 하향이탈")
+    if atr_trail_active and box2_break and box2_stop_px > 0:
+        trend_pts += 8.0
+        reasons.append(f"동적박스({box2_p or 20}d) 하단이탈")
+    if gross_ret >= 10.0 and wav_regime == "CHOPPY" and sqz_state == "FADE":
+        trend_pts += 7.0
+        reasons.append(f"횡보전환·모멘텀둔화(W{wav_ratio:.2f})")
     if atr_trail_active and atr_trail_pct > 0:
         used_ratio = abs(min(0.0, pullback_from_peak)) / atr_trail_pct
         if used_ratio >= 1.0:
@@ -482,6 +530,8 @@ def evaluate_exit_radar(pos, curr_price, gross_ret, max_close, hold_td, tech, li
         hard_exit_reason = f"BREAKEVEN_STOP(+{BREAKEVEN_LOCK_PCT}%)"
     elif atr_trail_active and curr_price <= atr_trail_px:
         hard_exit_reason = f"ATR_TRAIL(-{atr_trail_pct}%)"
+    elif box2_stop_px > 0 and curr_price < box2_stop_px and (is_bearish or (dual5 is not None and dual5 < 0)):
+        hard_exit_reason = f"BOX2_TRAIL({box2_p or 20}d)"
     elif consec_sell >= 3 and dual5 is not None and dual5 <= -5.0 and ma20 > 0 and curr_price < ma20:
         hard_exit_reason = "FLOW_THESIS_BREAK"
     elif hold_td >= HARD_MAX_HOLD_DAYS:
@@ -510,7 +560,8 @@ def evaluate_exit_radar(pos, curr_price, gross_ret, max_close, hold_td, tech, li
     else:
         exit_signal = "HOLD"
         if winner_riding:
-            guide = f"추세·수급 건강(20일 연장보유) · ATR 방어선 {eff_stop_int:,}원 추적"
+            w_tag = " · 웨이브렛 추세유지" if wav_regime == "TREND" else ""
+            guide = f"추세·수급 건강(20일 연장보유{w_tag}) · {eff_stop_label} {eff_stop_int:,}원 추적"
         elif partial1_done:
             guide = f"1차 익절·본전잠금 완료 · 잔여 {int(round(float(pos.get('remainingWeight', 0.65))*100))}% 방어선 {eff_stop_int:,}원 유지"
         else:
@@ -537,6 +588,13 @@ def evaluate_exit_radar(pos, curr_price, gross_ret, max_close, hold_td, tech, li
         "flowDivergence": flow_divergence,
         "dangerDisclosures": danger_discs,
         "winnerRiding": winner_riding,
+        "waveletRatio": wav_ratio,
+        "waveletRegime": wav_regime,
+        "sqzState": sqz_state,
+        "priceZ20": price_z20,
+        "box2Lower": int(round(box2_lo)) if box2_lo > 0 else None,
+        "box2Period": box2_p,
+        "kalmanPrice": int(round(kal_px)) if kal_px > 0 else None,
     }
 
 
@@ -983,6 +1041,12 @@ def main():
             pos["flowDivergence"] = radar["flowDivergence"]
             pos["dangerDisclosures"] = radar["dangerDisclosures"]
             pos["winnerRiding"] = radar["winnerRiding"]
+            pos["waveletRatio"] = radar.get("waveletRatio")
+            pos["waveletRegime"] = radar.get("waveletRegime")
+            pos["sqzState"] = radar.get("sqzState")
+            pos["priceZ20"] = radar.get("priceZ20")
+            pos["box2Lower"] = radar.get("box2Lower")
+            pos["kalmanPrice"] = radar.get("kalmanPrice")
 
             if radar["dangerDisclosures"] or radar["flowDivergence"]:
                 pos["riskReviewFlag"] = True

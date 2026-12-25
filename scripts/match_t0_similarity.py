@@ -4,11 +4,19 @@ import json
 import math
 import os
 import re
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import requests
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quant_indicators import (  # noqa: E402
+    calc_kalman_trend,
+    calc_squeeze_momentum,
+    compute_watchdog_indicators,
+)
 
 RAW_52W_GZ = "data/raw_52w_daily.json.gz"
 BLUEPRINT_JSON = "data/blueprint_52w_report.json"
@@ -829,6 +837,9 @@ def calc_window_features(rows, end_idx, idx_map=None, market="KOSPI"):
     if c_end <= 0 or c_10 <= 0 or c_20 <= 0:
         return None
 
+    kal = calc_kalman_trend(rows, end_idx=end_idx)
+    sqz = calc_squeeze_momentum(rows, end_idx=end_idx)
+
     return {
         "pre60_avg_range_pct": round(avg_range_pct(s60), 3),
         "pre20_avg_range_pct": round(avg_range_pct(s20), 3),
@@ -837,7 +848,33 @@ def calc_window_features(rows, end_idx, idx_map=None, market="KOSPI"):
         "pre10_ret_pct": round((c_end - c_10) / c_10 * 100.0, 2),
         "pre20_ret_pct": round((c_end - c_20) / c_20 * 100.0, 2),
         "pre60_rs_pct": calc_rs_pct(rows, end_idx, idx_map or {}, market),
+        "kalman_dev_pct": kal.get("kalmanDevPct"),
+        "sqz_ratio": sqz.get("sqzRatio"),
+        "sqz_mom_pct": sqz.get("sqzMomPct"),
     }
+
+
+def calc_watchdog_bonus(wd, ret5d_pct):
+    """Watchdog 시계열 신호(스퀴즈 폭발·동적박스 돌파·웨이브렛 추세·Z과열) 기반 보정 (-2.5 ~ +5.0)"""
+    if not wd:
+        return 0.0
+    bonus = 0.0
+    sqz_state = wd.get("sqzState")
+    if sqz_state == "RELEASE_UP":
+        bonus += 3.0
+    elif sqz_state == "EXPAND_UP" and wd.get("kalmanAbove"):
+        bonus += 1.5
+    elif sqz_state == "COILING" and wd.get("kalmanAbove"):
+        bonus += 1.0
+
+    if wd.get("box2BreakoutUp"):
+        bonus += 2.0
+    if wd.get("waveletRegime") == "TREND" and ret5d_pct > 0:
+        bonus += 1.0
+    pz = wd.get("priceZ20")
+    if pz is not None and pz >= 2.2:
+        bonus -= 2.5
+    return round(max(-2.5, min(5.0, bonus)), 1)
 
 
 def collect_candidates(flow_map, latest_flow_map):
@@ -1338,7 +1375,9 @@ def main():
 
         flow_eff = flow_score if flow_score is not None else 35.0
         status_bonus = 5.0 if cand["watchlistStatus"] == "SIGNAL" else (2.0 if cand["watchlistStatus"].startswith("WATCH") else 0.0)
-        action_score = round(max(0.0, min(100.0, price_sim * 0.25 + rebound_score * 0.35 + flow_eff * 0.40 + status_bonus)), 1)
+        watchdog_live = compute_watchdog_indicators(rows)
+        watchdog_bonus = calc_watchdog_bonus(watchdog_live, ret5d_pct)
+        action_score = round(max(0.0, min(100.0, price_sim * 0.25 + rebound_score * 0.35 + flow_eff * 0.40 + status_bonus + watchdog_bonus)), 1)
 
         best_peer = None
         best_peer_sim = -1.0
@@ -1383,6 +1422,8 @@ def main():
             "flowScore": flow_score,
             "flow": flow,
             "t0FlowFeatures": None,
+            "watchdog": watchdog_live,
+            "watchdogBonus": watchdog_bonus,
             "volReboundRatio": vol_rebound_ratio,
             "volRecent5Ratio": vol_recent5_ratio,
             "volReboundMean": vol_rebound_mean,
@@ -1492,7 +1533,7 @@ def main():
         rec["tier"] = tier
         rec["doublePass"] = double_pass
         rec["actionScore"] = round(
-            max(0.0, min(100.0, rec["similarityScore"] * 0.25 + rec["reboundScore"] * 0.35 + flow_eff * 0.40 + rec["_statusBonus"])),
+            max(0.0, min(100.0, rec["similarityScore"] * 0.25 + rec["reboundScore"] * 0.35 + flow_eff * 0.40 + rec["_statusBonus"] + rec.get("watchdogBonus", 0.0))),
             1,
         )
         return code

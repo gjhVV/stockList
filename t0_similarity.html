@@ -641,17 +641,25 @@
           ? ` title="단발 급등 후 식음: 평균 ${esc(r.volReboundMean ?? "-")}x → 최근5일 중앙 ${esc(r.volRecent5Ratio ?? "-")}x"`
           : "";
         const flowSimTxt = r.flowTrendSimScore != null ? ` · 수급유사 ${Number(r.flowTrendSimScore).toFixed(0)}` : "";
+        const aiProbTxt = r.aiWinProbPct != null ? ` · AI ${Number(r.aiWinProbPct).toFixed(0)}%` : "";
         const rangeTxt = r.rangePosPct != null ? `<div class="code-sub">52주위치 ${Number(r.rangePosPct).toFixed(0)}%</div>` : "";
         const peer = r.nearestPeer
           ? `${esc(r.nearestPeer.name)}<div class="code-sub">${esc(r.nearestPeer.peerSim)}% · ${esc(r.nearestPeer.maxRallyPct ?? "")}%</div>`
           : "-";
         const pen = Number(r.overheatPenalty || 0) > 0 ? `<span class="code-sub down">과열 -${esc(r.overheatPenalty)}</span>` : "";
         const fade = r.volSpikeFade ? `<span class="pill pill-warn"${volTip}>급등식음</span>` : "";
+        const wd = r.watchdog || {};
+        const wdPills = [];
+        if (wd.sqzState === "RELEASE_UP") wdPills.push('<span class="pill pill-good" title="변동성 압축 후 상향 폭발 (Squeeze Release)">⚡스퀴즈돌파</span>');
+        else if (wd.sqzState === "COILING") wdPills.push('<span class="pill pill-mid" title="볼린저밴드 켈트너채널 내부 압축 중">🔋에너지압축</span>');
+        if (wd.box2BreakoutUp) wdPills.push(`<span class="pill pill-good" title="동적 ATR 박스(${esc(wd.box2Period || 20)}일) 상단 돌파">📦박스돌파</span>`);
+        if (wd.waveletRegime === "TREND" && wd.waveletRatio != null) wdPills.push(`<span class="pill pill-mid" title="Wavelet 추세 우세 (W=${esc(wd.waveletRatio)})">🌊추세장</span>`);
+        if (wd.priceZ20 != null && Number(wd.priceZ20) >= 2.2) wdPills.push(`<span class="pill pill-warn" title="20일 통계 Z-Score 과열 (${esc(wd.priceZ20)})">🔥Z과열</span>`);
         const trCls = r.tier === "A_DOUBLE_PASS" ? "row-a" : (r.tier === "RISK_BLOCK" ? "row-risk" : "");
         return `
           <tr class="${trCls}">
-            <td><span class="${scoreClass(r.actionScore)}">${Number(r.actionScore || 0).toFixed(1)}</span><div class="code-sub">유사 ${Number(r.similarityScore || 0).toFixed(1)}${flowSimTxt}</div></td>
-            <td>${tierPill(r.tier)}<div class="tag-row">${zonePill(r.entryZone)}${fade}${pen}</div></td>
+            <td><span class="${scoreClass(r.actionScore)}">${Number(r.actionScore || 0).toFixed(1)}</span><div class="code-sub">유사 ${Number(r.similarityScore || 0).toFixed(1)}${flowSimTxt}${aiProbTxt}</div></td>
+            <td>${tierPill(r.tier)}<div class="tag-row">${zonePill(r.entryZone)}${wdPills.join("")}${fade}${pen}</div></td>
             <td class="ellipsis">
               <a class="stock-link" target="_blank" rel="noopener noreferrer" href="https://m.stock.naver.com/domestic/stock/${encodeURIComponent(r.code)}/total">${esc(r.name)}</a>
               <div class="code-sub">${esc(r.code)} · ${esc(r.market)} · ${esc(r.avgVal20dEok)}억${r.liqPass10Eok ? "" : " (저유동)"}</div>
