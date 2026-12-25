@@ -53,13 +53,6 @@ jobs:
           python scripts/build_low52_json.py
           python scripts/build_high52_json.py
 
-      - name: Update quant snapshots & AI momentum picks
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
-        continue-on-error: true
-        run: |
-          python scripts/update_quant_snapshots.py
-          python scripts/ai_momentum_finder.py
-
       # ── 2단계: 가설 검증 · 정밀 수급 크롤러 · 기존 수급 원장 ──
       - name: Run low52 hypothesis lab
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}

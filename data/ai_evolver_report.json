@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-25 11:26:16 KST",
-  "generation": 14,
+  "updatedAt": "2026-12-25 12:04:48 KST",
+  "generation": 16,
   "status": "ACTIVE_BOOTSTRAP",
-  "promotionNote": "세대 승격 (OOS AUC 0.6713 → 0.6844, Δ+0.0131)",
+  "promotionNote": "세대 승격 (OOS AUC 0.6844 → 0.6844, Δ+0.0000)",
   "samples": {
     "bootstrapTotal": 167,
     "bootstrapSuccess": 88,
@@ -679,6 +679,22 @@
     {
       "date": "2026-12-25",
       "generation": 14,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 6,
+      "ensembleAuc": 0.6844,
+      "promoted": true
+    },
+    {
+      "date": "2026-12-25",
+      "generation": 15,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 6,
+      "ensembleAuc": 0.6844,
+      "promoted": true
+    },
+    {
+      "date": "2026-12-25",
+      "generation": 16,
       "bootstrapSamples": 167,
       "realClosedSamples": 6,
       "ensembleAuc": 0.6844,

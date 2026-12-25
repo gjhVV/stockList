@@ -641,12 +641,22 @@ def check_safety_ondemand(code, now_kst):
                 if tag in txt and f"시장경보:{tag}" not in hard_reasons:
                     hard_reasons.append(f"시장경보:{tag}")
 
+    fin_ratios = {}
     annual = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/finance/annual", referer=ref)
     if isinstance(annual, dict):
         op_a = extract_finance_values(annual, "영업이익")
+        opm_a = extract_finance_values(annual, "영업이익률")
         debt_a = extract_finance_values(annual, "부채비율")
         roe_a = extract_finance_values(annual, "ROE")
         pbr_a = extract_finance_values(annual, "PBR")
+        if roe_a:
+            fin_ratios["roe"] = round(roe_a[-1], 2)
+        if opm_a:
+            fin_ratios["opMargin"] = round(opm_a[-1], 2)
+        if debt_a:
+            fin_ratios["debtRatio"] = round(debt_a[-1], 1)
+        if pbr_a:
+            fin_ratios["pbrAnnual"] = round(pbr_a[-1], 2)
         if len(op_a) >= 3 and all(x < 0 for x in op_a[-3:]):
             hard_reasons.append("3년연속영업적자")
         if debt_a:
@@ -711,7 +721,84 @@ def check_safety_ondemand(code, now_kst):
         "hardReasons": hard_reasons,
         "softWarnings": soft_warnings,
         "penalty": penalty,
+        "finRatios": fin_ratios,
     }
+
+
+def fetch_industry_name_map():
+    """네이버 업종 코드 -> 한글 업종명 전체 79개 매핑표 (pageSize=60 페이징, 원시 업종#코드 노출 방지)"""
+    out = {}
+    for page in range(1, 4):
+        data = fetch_json_api(f"https://m.stock.naver.com/api/stocks/industry?page={page}&pageSize=60")
+        if not isinstance(data, dict):
+            break
+        grps = data.get("groups") or []
+        for g in grps:
+            if isinstance(g, dict) and g.get("no") is not None and g.get("name"):
+                out[str(g["no"]).strip()] = str(g["name"]).strip()
+        if len(grps) < 60:
+            break
+    return out
+
+
+def _parse_num_suffix(raw):
+    if raw is None:
+        return None
+    s = str(raw).replace(",", "").replace("배", "").replace("%", "").replace("원", "").strip()
+    return to_float(s)
+
+
+def fetch_valuation_and_sector(code, industry_map, latest_flow_map, stock_ret20_pct, fin_ratios=None):
+    """종목별 PER/PBR/외인소진율/한글업종명 + 업종 시총 1위 대장주 대비 키맞추기 갭 산출"""
+    ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
+    integ = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/integration", referer=ref)
+    out = dict(fin_ratios or {})
+    if not isinstance(integ, dict):
+        return out
+
+    info_map = {}
+    for x in (integ.get("totalInfos") or []):
+        if isinstance(x, dict) and x.get("code"):
+            info_map[str(x["code"])] = x.get("value")
+
+    per_v = _parse_num_suffix(info_map.get("per"))
+    pbr_v = _parse_num_suffix(info_map.get("pbr"))
+    cns_per = _parse_num_suffix(info_map.get("cnsPer"))
+    frgn_v = _parse_num_suffix(info_map.get("foreignRate"))
+    if per_v is not None:
+        out["per"] = round(per_v, 2)
+    if pbr_v is not None:
+        out["pbr"] = round(pbr_v, 2)
+    elif out.get("pbrAnnual") is not None:
+        out["pbr"] = out["pbrAnnual"]
+    if cns_per is not None:
+        out["cnsPer"] = round(cns_per, 2)
+    if frgn_v is not None:
+        out["foreignRate"] = round(frgn_v, 2)
+    if info_map.get("marketValue"):
+        out["marketCapText"] = str(info_map["marketValue"]).strip()
+
+    ind_code = str(integ.get("industryCode") or "").strip()
+    if ind_code and ind_code in industry_map:
+        out["sectorName"] = industry_map[ind_code]
+
+    # 업종 대장주(시총 최상위 비교종목) 대비 1개월(20거래일) 키맞추기 갭
+    peers = [p for p in (integ.get("industryCompareInfo") or []) if isinstance(p, dict) and p.get("itemCode")]
+    peers.sort(key=lambda p: _parse_num_suffix(p.get("marketValue")) or 0.0, reverse=True)
+    leader = None
+    for p in peers:
+        p_code = norm_code(p.get("itemCode"))
+        if p_code and p_code != code:
+            leader = (p_code, str(p.get("stockName") or p_code).strip())
+            break
+    if leader:
+        l_code, l_name = leader
+        l_rec = latest_flow_map.get(l_code)
+        l_ret1m = l_rec.get("ret1m") if l_rec else None
+        out["sectorLeader"] = {"code": l_code, "name": l_name, "ret1m": l_ret1m}
+        if l_ret1m is not None and stock_ret20_pct is not None:
+            out["sectorCatchupGapPct"] = round(float(stock_ret20_pct) - float(l_ret1m), 1)
+    return out
 
 
 def summarize_flow_slice(rows):
@@ -1478,6 +1565,8 @@ def main():
     ))
     enrich_targets = enrich_targets[:MAX_ONDEMAND_DEEP_ENRICH]
 
+    industry_map = fetch_industry_name_map()
+
     def enrich_pass2(rec):
         code = rec["code"]
         rows = rec["_rows"]
@@ -1494,6 +1583,17 @@ def main():
         latest_rec = latest_flow_map.get(code)
         upgraded_flow, t0_flow_feats = build_ondemand_deep_flow(
             existing_flow, trend_map, rows, t0_idx, safety_info, latest_rec
+        )
+
+        # 업종 대장주 키맞추기 갭 & PER/PBR/ROE/외인소진율 보강
+        stock_ret20 = None
+        if len(rows) >= 21 and rows[-21]["c"] > 0:
+            stock_ret20 = round((rows[-1]["c"] - rows[-21]["c"]) / rows[-21]["c"] * 100.0, 2)
+        elif latest_rec and latest_rec.get("ret1m") is not None:
+            stock_ret20 = latest_rec["ret1m"]
+        fin_ratios = (safety_info or {}).get("finRatios") or {}
+        rec["fundamentals"] = fetch_valuation_and_sector(
+            code, industry_map, latest_flow_map, stock_ret20, fin_ratios=fin_ratios
         )
 
         flow_trend_sim = None

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 11:25:16 KST",
+  "updatedAt": "2026-12-25 12:03:46 KST",
   "chartWindowDays": 60,
   "lookback52wDays": 240,
   "maxDaysFromT0": 45,
@@ -300,6 +300,23 @@
         "sqz_ratio": 0.843,
         "sqz_mom_pct": -3.487
       },
+      "fundamentals": {
+        "roe": 15.31,
+        "opMargin": 13.24,
+        "debtRatio": 35.6,
+        "pbrAnnual": 4.0,
+        "per": 23.11,
+        "pbr": 2.84,
+        "foreignRate": 6.56,
+        "marketCapText": "4,238억",
+        "sectorName": "우주항공과국방",
+        "sectorLeader": {
+          "code": "012450",
+          "name": "한화에어로스페이스",
+          "ret1m": 11.2
+        },
+        "sectorCatchupGapPct": -7.4
+      },
       "aiWinProbPct": 47.2,
       "aiRankScore": 71.5,
       "aiPass": false
@@ -498,6 +515,24 @@
         "kalman_dev_pct": -0.378,
         "sqz_ratio": 1.488,
         "sqz_mom_pct": -8.083
+      },
+      "fundamentals": {
+        "roe": 6.97,
+        "opMargin": 10.19,
+        "debtRatio": 25.5,
+        "pbrAnnual": 0.81,
+        "per": 10.99,
+        "pbr": 0.62,
+        "cnsPer": 8.13,
+        "foreignRate": 11.01,
+        "marketCapText": "6,388억",
+        "sectorName": "자동차부품",
+        "sectorLeader": {
+          "code": "012330",
+          "name": "현대모비스",
+          "ret1m": 35.59
+        },
+        "sectorCatchupGapPct": -27.7
       },
       "aiWinProbPct": 39.3,
       "aiRankScore": 66.8,
@@ -698,6 +733,22 @@
         "sqz_ratio": 1.035,
         "sqz_mom_pct": -4.483
       },
+      "fundamentals": {
+        "roe": 6.77,
+        "opMargin": 5.82,
+        "debtRatio": 28.6,
+        "pbrAnnual": 0.81,
+        "pbr": 0.55,
+        "foreignRate": 9.16,
+        "marketCapText": "4,677억",
+        "sectorName": "화학",
+        "sectorLeader": {
+          "code": "051910",
+          "name": "LG화학",
+          "ret1m": 19.63
+        },
+        "sectorCatchupGapPct": -15.8
+      },
       "aiWinProbPct": 42.0,
       "aiRankScore": 67.1,
       "aiPass": false
@@ -896,6 +947,23 @@
         "kalman_dev_pct": -0.161,
         "sqz_ratio": 1.319,
         "sqz_mom_pct": -6.077
+      },
+      "fundamentals": {
+        "roe": 3.44,
+        "opMargin": 2.0,
+        "debtRatio": 243.4,
+        "pbrAnnual": 0.89,
+        "pbr": 0.57,
+        "cnsPer": -38.26,
+        "foreignRate": 24.14,
+        "marketCapText": "3조 5,200억",
+        "sectorName": "디스플레이패널",
+        "sectorLeader": {
+          "code": "121800",
+          "name": "비덴트",
+          "ret1m": 0.0
+        },
+        "sectorCatchupGapPct": 8.8
       },
       "aiWinProbPct": 38.4,
       "aiRankScore": 62.6,
@@ -1096,6 +1164,24 @@
         "sqz_ratio": 2.135,
         "sqz_mom_pct": -10.458
       },
+      "fundamentals": {
+        "roe": 10.22,
+        "opMargin": 8.74,
+        "debtRatio": 120.7,
+        "pbrAnnual": 0.72,
+        "per": 9.79,
+        "pbr": 0.61,
+        "cnsPer": 8.65,
+        "foreignRate": 97.98,
+        "marketCapText": "11조 9,962억",
+        "sectorName": "다각화된통신서비스",
+        "sectorLeader": {
+          "code": "036630",
+          "name": "세종텔레콤",
+          "ret1m": 6.15
+        },
+        "sectorCatchupGapPct": -2.3
+      },
       "aiWinProbPct": 51.5,
       "aiRankScore": 67.6,
       "aiPass": false
@@ -1294,6 +1380,23 @@
         "kalman_dev_pct": -0.108,
         "sqz_ratio": 2.274,
         "sqz_mom_pct": -10.37
+      },
+      "fundamentals": {
+        "roe": 1.27,
+        "opMargin": 1.11,
+        "debtRatio": 144.6,
+        "pbrAnnual": 0.2,
+        "pbr": 0.17,
+        "cnsPer": -18.27,
+        "foreignRate": 22.72,
+        "marketCapText": "1조 9,480억",
+        "sectorName": "백화점과일반상점",
+        "sectorLeader": {
+          "code": "004170",
+          "name": "신세계",
+          "ret1m": 9.3
+        },
+        "sectorCatchupGapPct": 3.7
       },
       "aiWinProbPct": 31.2,
       "aiRankScore": 59.5,
@@ -1494,6 +1597,24 @@
         "sqz_ratio": 2.519,
         "sqz_mom_pct": -20.765
       },
+      "fundamentals": {
+        "roe": 4.96,
+        "opMargin": 6.16,
+        "debtRatio": 41.0,
+        "pbrAnnual": 1.55,
+        "per": 12.89,
+        "pbr": 0.72,
+        "cnsPer": 15.3,
+        "foreignRate": 4.59,
+        "marketCapText": "6,135억",
+        "sectorName": "에너지장비및서비스",
+        "sectorLeader": {
+          "code": "009830",
+          "name": "한화솔루션",
+          "ret1m": 7.71
+        },
+        "sectorCatchupGapPct": -1.2
+      },
       "aiWinProbPct": 31.9,
       "aiRankScore": 58.1,
       "aiPass": false
@@ -1692,6 +1813,24 @@
         "kalman_dev_pct": -0.016,
         "sqz_ratio": 0.722,
         "sqz_mom_pct": 0.12
+      },
+      "fundamentals": {
+        "roe": 3.13,
+        "opMargin": 4.21,
+        "debtRatio": 167.7,
+        "pbrAnnual": 0.92,
+        "per": 22.45,
+        "pbr": 0.66,
+        "cnsPer": 11.8,
+        "foreignRate": 17.48,
+        "marketCapText": "9,557억",
+        "sectorName": "음료",
+        "sectorLeader": {
+          "code": "000080",
+          "name": "하이트진로",
+          "ret1m": -1.05
+        },
+        "sectorCatchupGapPct": -0.4
       },
       "aiWinProbPct": 26.0,
       "aiRankScore": 51.8,
@@ -1892,6 +2031,23 @@
         "sqz_ratio": 1.274,
         "sqz_mom_pct": -0.968
       },
+      "fundamentals": {
+        "roe": 5.18,
+        "opMargin": 13.62,
+        "debtRatio": 81.1,
+        "pbrAnnual": 0.67,
+        "per": 9.29,
+        "pbr": 0.53,
+        "foreignRate": 6.95,
+        "marketCapText": "2조 6,393억",
+        "sectorName": "손해보험",
+        "sectorLeader": {
+          "code": "000810",
+          "name": "삼성화재",
+          "ret1m": 14.31
+        },
+        "sectorCatchupGapPct": -10.5
+      },
       "aiWinProbPct": 42.7,
       "aiRankScore": 57.6,
       "aiPass": false
@@ -2088,6 +2244,19 @@
         "kalman_dev_pct": -0.841,
         "sqz_ratio": 0.856,
         "sqz_mom_pct": -5.544
+      },
+      "fundamentals": {
+        "per": 25.58,
+        "pbr": 1.68,
+        "foreignRate": 7.27,
+        "marketCapText": "4,208억",
+        "sectorName": "제약",
+        "sectorLeader": {
+          "code": "207940",
+          "name": "삼성바이오로직스",
+          "ret1m": 5.86
+        },
+        "sectorCatchupGapPct": 3.2
       },
       "aiWinProbPct": 26.7,
       "aiRankScore": 49.7,
@@ -2288,6 +2457,18 @@
         "sqz_ratio": 0.663,
         "sqz_mom_pct": -0.738
       },
+      "fundamentals": {
+        "roe": 7.45,
+        "opMargin": 19.48,
+        "debtRatio": 263.0,
+        "pbrAnnual": 0.67,
+        "per": 8.61,
+        "pbr": 0.52,
+        "cnsPer": 8.98,
+        "foreignRate": 5.06,
+        "marketCapText": "5조 1,557억",
+        "sectorName": "카드"
+      },
       "aiWinProbPct": 37.3,
       "aiRankScore": 58.7,
       "aiPass": false
@@ -2486,6 +2667,24 @@
         "kalman_dev_pct": -0.359,
         "sqz_ratio": 1.64,
         "sqz_mom_pct": -6.318
+      },
+      "fundamentals": {
+        "roe": 4.42,
+        "opMargin": 4.24,
+        "debtRatio": 12.8,
+        "pbrAnnual": 0.47,
+        "per": 4.43,
+        "pbr": 0.33,
+        "cnsPer": 4.57,
+        "foreignRate": 23.07,
+        "marketCapText": "8,682억",
+        "sectorName": "화학",
+        "sectorLeader": {
+          "code": "051910",
+          "name": "LG화학",
+          "ret1m": 19.63
+        },
+        "sectorCatchupGapPct": -10.9
       },
       "aiWinProbPct": 45.2,
       "aiRankScore": 60.4,
@@ -2686,6 +2885,24 @@
         "sqz_ratio": 0.924,
         "sqz_mom_pct": -2.432
       },
+      "fundamentals": {
+        "roe": 8.17,
+        "opMargin": 4.76,
+        "debtRatio": 78.9,
+        "pbrAnnual": 1.09,
+        "per": 11.31,
+        "pbr": 0.82,
+        "cnsPer": 14.04,
+        "foreignRate": 15.49,
+        "marketCapText": "8,848억",
+        "sectorName": "제약",
+        "sectorLeader": {
+          "code": "207940",
+          "name": "삼성바이오로직스",
+          "ret1m": 5.86
+        },
+        "sectorCatchupGapPct": 6.8
+      },
       "aiWinProbPct": 25.2,
       "aiRankScore": 48.4,
       "aiPass": false
@@ -2882,6 +3099,20 @@
         "kalman_dev_pct": -0.223,
         "sqz_ratio": 1.674,
         "sqz_mom_pct": -7.391
+      },
+      "fundamentals": {
+        "per": 35.87,
+        "pbr": 1.15,
+        "cnsPer": 26.57,
+        "foreignRate": 28.48,
+        "marketCapText": "13조 6,666억",
+        "sectorName": "양방향미디어와서비스",
+        "sectorLeader": {
+          "code": "035420",
+          "name": "NAVER",
+          "ret1m": -3.17
+        },
+        "sectorCatchupGapPct": 5.5
       },
       "aiWinProbPct": 25.3,
       "aiRankScore": 45.5,
@@ -4370,6 +4601,24 @@
         "sqz_ratio": 0.942,
         "sqz_mom_pct": -0.938
       },
+      "fundamentals": {
+        "roe": 8.24,
+        "opMargin": 5.77,
+        "debtRatio": 155.4,
+        "pbrAnnual": 0.69,
+        "per": 5.03,
+        "pbr": 0.48,
+        "cnsPer": 4.91,
+        "foreignRate": 5.76,
+        "marketCapText": "1조 9,234억",
+        "sectorName": "가스유틸리티",
+        "sectorLeader": {
+          "code": "036460",
+          "name": "한국가스공사",
+          "ret1m": 5.48
+        },
+        "sectorCatchupGapPct": -9.2
+      },
       "aiWinProbPct": 26.9,
       "aiRankScore": 57.1,
       "aiPass": false
@@ -4751,6 +5000,20 @@
         "sqz_ratio": 0.968,
         "sqz_mom_pct": -1.759
       },
+      "fundamentals": {
+        "per": 9.21,
+        "pbr": 1.35,
+        "cnsPer": 8.99,
+        "foreignRate": 6.29,
+        "marketCapText": "9조 3,943억",
+        "sectorName": "무역회사와판매업체",
+        "sectorLeader": {
+          "code": "001120",
+          "name": "LX인터내셔널",
+          "ret1m": 3.51
+        },
+        "sectorCatchupGapPct": 11.1
+      },
       "aiWinProbPct": 23.9,
       "aiRankScore": 54.5,
       "aiPass": false
@@ -4949,6 +5212,24 @@
         "kalman_dev_pct": -0.094,
         "sqz_ratio": 0.745,
         "sqz_mom_pct": -1.125
+      },
+      "fundamentals": {
+        "roe": 7.23,
+        "opMargin": 21.04,
+        "debtRatio": 1032.0,
+        "pbrAnnual": 1.52,
+        "per": 18.09,
+        "pbr": 1.54,
+        "cnsPer": 17.23,
+        "foreignRate": 17.65,
+        "marketCapText": "10조 3,953억",
+        "sectorName": "은행",
+        "sectorLeader": {
+          "code": "105560",
+          "name": "KB금융",
+          "ret1m": -1.24
+        },
+        "sectorCatchupGapPct": 0.1
       },
       "aiWinProbPct": 31.3,
       "aiRankScore": 57.1,
@@ -5151,6 +5432,24 @@
         "sqz_ratio": 1.106,
         "sqz_mom_pct": -0.694
       },
+      "fundamentals": {
+        "roe": 12.66,
+        "opMargin": 12.66,
+        "debtRatio": 39.2,
+        "pbrAnnual": 0.85,
+        "per": 6.57,
+        "pbr": 0.75,
+        "cnsPer": 6.52,
+        "foreignRate": 28.26,
+        "marketCapText": "3조 1,554억",
+        "sectorName": "섬유,의류,신발,호화품",
+        "sectorLeader": {
+          "code": "383220",
+          "name": "F&F",
+          "ret1m": 1.99
+        },
+        "sectorCatchupGapPct": 0.3
+      },
       "aiWinProbPct": 31.3,
       "aiRankScore": 55.7,
       "aiPass": false
@@ -5351,6 +5650,24 @@
         "kalman_dev_pct": -0.661,
         "sqz_ratio": 1.787,
         "sqz_mom_pct": -10.109
+      },
+      "fundamentals": {
+        "roe": 4.74,
+        "opMargin": 3.93,
+        "debtRatio": 35.7,
+        "pbrAnnual": 0.49,
+        "per": 7.94,
+        "pbr": 0.4,
+        "cnsPer": 7.18,
+        "foreignRate": 28.06,
+        "marketCapText": "2조 6,041억",
+        "sectorName": "화학",
+        "sectorLeader": {
+          "code": "051910",
+          "name": "LG화학",
+          "ret1m": 19.63
+        },
+        "sectorCatchupGapPct": -5.8
       },
       "aiWinProbPct": 43.2,
       "aiRankScore": 59.6,
@@ -5914,6 +6231,24 @@
         "kalman_dev_pct": -0.151,
         "sqz_ratio": 0.706,
         "sqz_mom_pct": -1.625
+      },
+      "fundamentals": {
+        "roe": 5.71,
+        "opMargin": 7.8,
+        "debtRatio": 70.8,
+        "pbrAnnual": 0.77,
+        "per": 9.13,
+        "pbr": 0.66,
+        "cnsPer": 8.62,
+        "foreignRate": 37.91,
+        "marketCapText": "4조 6,586억",
+        "sectorName": "기계",
+        "sectorLeader": {
+          "code": "034020",
+          "name": "두산에너빌리티",
+          "ret1m": 24.72
+        },
+        "sectorCatchupGapPct": -23.7
       },
       "aiWinProbPct": 45.8,
       "aiRankScore": 60.2,
@@ -7024,6 +7359,22 @@
         "sqz_ratio": 1.117,
         "sqz_mom_pct": 0.1
       },
+      "fundamentals": {
+        "roe": -24.41,
+        "opMargin": 3.85,
+        "debtRatio": 217.2,
+        "pbrAnnual": 0.71,
+        "pbr": 0.57,
+        "foreignRate": 16.75,
+        "marketCapText": "5,807억",
+        "sectorName": "식품",
+        "sectorLeader": {
+          "code": "003230",
+          "name": "삼양식품",
+          "ret1m": -16.13
+        },
+        "sectorCatchupGapPct": 19.1
+      },
       "aiWinProbPct": 52.6,
       "aiRankScore": 60.1,
       "aiPass": true
@@ -7220,6 +7571,20 @@
         "kalman_dev_pct": -0.097,
         "sqz_ratio": 1.14,
         "sqz_mom_pct": -0.251
+      },
+      "fundamentals": {
+        "per": 5.65,
+        "pbr": 0.4,
+        "cnsPer": 5.4,
+        "foreignRate": 13.03,
+        "marketCapText": "15조 395억",
+        "sectorName": "은행",
+        "sectorLeader": {
+          "code": "105560",
+          "name": "KB금융",
+          "ret1m": -1.24
+        },
+        "sectorCatchupGapPct": 2.0
       },
       "aiWinProbPct": 28.3,
       "aiRankScore": 50.0,
@@ -7419,6 +7784,24 @@
         "kalman_dev_pct": -1.663,
         "sqz_ratio": 1.386,
         "sqz_mom_pct": -6.894
+      },
+      "fundamentals": {
+        "roe": 13.73,
+        "opMargin": 8.1,
+        "debtRatio": 265.1,
+        "pbrAnnual": 4.96,
+        "per": 15.65,
+        "pbr": 3.25,
+        "cnsPer": 12.75,
+        "foreignRate": 28.64,
+        "marketCapText": "13조 9,920억",
+        "sectorName": "조선",
+        "sectorLeader": {
+          "code": "329180",
+          "name": "HD현대중공업",
+          "ret1m": 11.0
+        },
+        "sectorCatchupGapPct": 2.7
       },
       "aiWinProbPct": 61.4,
       "aiRankScore": 62.1,
@@ -8347,6 +8730,24 @@
         "sqz_ratio": 1.955,
         "sqz_mom_pct": -13.523
       },
+      "fundamentals": {
+        "roe": 4.64,
+        "opMargin": 8.93,
+        "debtRatio": 78.3,
+        "pbrAnnual": 0.42,
+        "per": 7.64,
+        "pbr": 0.37,
+        "cnsPer": 6.68,
+        "foreignRate": 25.78,
+        "marketCapText": "1조 7,429억",
+        "sectorName": "백화점과일반상점",
+        "sectorLeader": {
+          "code": "004170",
+          "name": "신세계",
+          "ret1m": 9.3
+        },
+        "sectorCatchupGapPct": -18.4
+      },
       "aiWinProbPct": 48.3,
       "aiRankScore": 55.3,
       "aiPass": false
@@ -8912,6 +9313,24 @@
         "sqz_ratio": 1.036,
         "sqz_mom_pct": -2.139
       },
+      "fundamentals": {
+        "roe": 24.08,
+        "opMargin": 26.76,
+        "debtRatio": 75.8,
+        "pbrAnnual": 1.55,
+        "per": 5.97,
+        "pbr": 0.81,
+        "cnsPer": 7.44,
+        "foreignRate": 30.06,
+        "marketCapText": "4,017억",
+        "sectorName": "양방향미디어와서비스",
+        "sectorLeader": {
+          "code": "035420",
+          "name": "NAVER",
+          "ret1m": -3.17
+        },
+        "sectorCatchupGapPct": 11.3
+      },
       "aiWinProbPct": 43.7,
       "aiRankScore": 53.1,
       "aiPass": false
@@ -9112,6 +9531,22 @@
         "kalman_dev_pct": -0.434,
         "sqz_ratio": 0.913,
         "sqz_mom_pct": -1.583
+      },
+      "fundamentals": {
+        "roe": 3.35,
+        "opMargin": 6.07,
+        "debtRatio": 30.2,
+        "pbrAnnual": 2.67,
+        "pbr": 1.62,
+        "foreignRate": 5.14,
+        "marketCapText": "4,262억",
+        "sectorName": "제약",
+        "sectorLeader": {
+          "code": "207940",
+          "name": "삼성바이오로직스",
+          "ret1m": 5.86
+        },
+        "sectorCatchupGapPct": 3.4
       },
       "aiWinProbPct": 45.0,
       "aiRankScore": 53.3,
@@ -9855,6 +10290,19 @@
         "kalman_dev_pct": -1.546,
         "sqz_ratio": 1.673,
         "sqz_mom_pct": -10.287
+      },
+      "fundamentals": {
+        "per": 11.62,
+        "pbr": 0.37,
+        "foreignRate": 5.19,
+        "marketCapText": "1조 53억",
+        "sectorName": "증권",
+        "sectorLeader": {
+          "code": "138040",
+          "name": "메리츠금융지주",
+          "ret1m": 6.12
+        },
+        "sectorCatchupGapPct": 5.8
       },
       "aiWinProbPct": 50.5,
       "aiRankScore": 55.2,
@@ -10605,6 +11053,23 @@
         "sqz_ratio": 1.357,
         "sqz_mom_pct": 4.411
       },
+      "fundamentals": {
+        "roe": 6.81,
+        "opMargin": 8.41,
+        "debtRatio": 56.6,
+        "pbrAnnual": 1.14,
+        "per": 8.09,
+        "pbr": 0.79,
+        "foreignRate": 5.05,
+        "marketCapText": "1,556억",
+        "sectorName": "제약",
+        "sectorLeader": {
+          "code": "207940",
+          "name": "삼성바이오로직스",
+          "ret1m": 5.86
+        },
+        "sectorCatchupGapPct": -7.8
+      },
       "aiWinProbPct": 87.2,
       "aiRankScore": 69.5,
       "aiPass": true
@@ -11350,6 +11815,24 @@
         "sqz_ratio": 1.203,
         "sqz_mom_pct": -6.07
       },
+      "fundamentals": {
+        "roe": 4.15,
+        "opMargin": 12.43,
+        "debtRatio": 47.4,
+        "pbrAnnual": 0.73,
+        "per": 7.0,
+        "pbr": 0.47,
+        "cnsPer": 5.79,
+        "foreignRate": 14.81,
+        "marketCapText": "2조 5,826억",
+        "sectorName": "게임엔터테인먼트",
+        "sectorLeader": {
+          "code": "259960",
+          "name": "크래프톤",
+          "ret1m": -6.1
+        },
+        "sectorCatchupGapPct": 4.7
+      },
       "aiWinProbPct": 33.6,
       "aiRankScore": 47.5,
       "aiPass": false
@@ -11914,6 +12397,24 @@
         "kalman_dev_pct": -0.265,
         "sqz_ratio": 1.657,
         "sqz_mom_pct": -6.274
+      },
+      "fundamentals": {
+        "roe": -14.46,
+        "opMargin": 0.33,
+        "debtRatio": 220.1,
+        "pbrAnnual": 1.53,
+        "per": 29.41,
+        "pbr": 1.2,
+        "cnsPer": 15.5,
+        "foreignRate": 18.44,
+        "marketCapText": "1조 4,208억",
+        "sectorName": "백화점과일반상점",
+        "sectorLeader": {
+          "code": "004170",
+          "name": "신세계",
+          "ret1m": 9.3
+        },
+        "sectorCatchupGapPct": -16.6
       },
       "aiWinProbPct": 40.7,
       "aiRankScore": 50.1,
@@ -12661,6 +13162,23 @@
         "kalman_dev_pct": -0.289,
         "sqz_ratio": 0.934,
         "sqz_mom_pct": -1.342
+      },
+      "fundamentals": {
+        "roe": 9.3,
+        "opMargin": 10.46,
+        "debtRatio": 74.2,
+        "pbrAnnual": 5.89,
+        "per": 37.14,
+        "pbr": 3.88,
+        "foreignRate": 4.9,
+        "marketCapText": "1조 8,205억",
+        "sectorName": "제약",
+        "sectorLeader": {
+          "code": "207940",
+          "name": "삼성바이오로직스",
+          "ret1m": 5.86
+        },
+        "sectorCatchupGapPct": -6.7
       },
       "aiWinProbPct": 31.4,
       "aiRankScore": 45.9,
@@ -17235,6 +17753,24 @@
         "sqz_ratio": 1.514,
         "sqz_mom_pct": -2.535
       },
+      "fundamentals": {
+        "roe": 5.98,
+        "opMargin": 4.14,
+        "debtRatio": 132.9,
+        "pbrAnnual": 0.46,
+        "per": 7.96,
+        "pbr": 0.35,
+        "cnsPer": 8.76,
+        "foreignRate": 16.36,
+        "marketCapText": "1조 6,379억",
+        "sectorName": "항공화물운송과물류",
+        "sectorLeader": {
+          "code": "086280",
+          "name": "현대글로비스",
+          "ret1m": 16.38
+        },
+        "sectorCatchupGapPct": -13.7
+      },
       "aiWinProbPct": 20.9,
       "aiRankScore": 39.2,
       "aiPass": false
@@ -18710,6 +19246,24 @@
         "sqz_ratio": 2.311,
         "sqz_mom_pct": -14.898
       },
+      "fundamentals": {
+        "roe": 5.22,
+        "opMargin": 1.75,
+        "debtRatio": 163.8,
+        "pbrAnnual": 0.42,
+        "per": 8.56,
+        "pbr": 0.44,
+        "cnsPer": 4.64,
+        "foreignRate": 25.71,
+        "marketCapText": "1조 3,159억",
+        "sectorName": "무역회사와판매업체",
+        "sectorLeader": {
+          "code": "047050",
+          "name": "포스코인터내셔널",
+          "ret1m": 11.6
+        },
+        "sectorCatchupGapPct": -4.8
+      },
       "aiWinProbPct": 49.8,
       "aiRankScore": 49.9,
       "aiPass": false
@@ -18908,6 +19462,23 @@
         "kalman_dev_pct": -0.509,
         "sqz_ratio": 2.115,
         "sqz_mom_pct": -9.153
+      },
+      "fundamentals": {
+        "roe": 6.73,
+        "opMargin": 4.72,
+        "debtRatio": 50.9,
+        "pbrAnnual": 0.25,
+        "per": 2.31,
+        "pbr": 0.2,
+        "foreignRate": 8.1,
+        "marketCapText": "4,465억",
+        "sectorName": "철강",
+        "sectorLeader": {
+          "code": "005490",
+          "name": "POSCO홀딩스",
+          "ret1m": 8.14
+        },
+        "sectorCatchupGapPct": 0.5
       },
       "aiWinProbPct": 57.1,
       "aiRankScore": 52.7,
@@ -21851,6 +22422,22 @@
         "sqz_ratio": 1.056,
         "sqz_mom_pct": -9.261
       },
+      "fundamentals": {
+        "roe": -1.6,
+        "opMargin": -1.74,
+        "debtRatio": 48.5,
+        "pbrAnnual": 4.88,
+        "pbr": 1.7,
+        "foreignRate": 17.39,
+        "marketCapText": "2,457억",
+        "sectorName": "반도체와반도체장비",
+        "sectorLeader": {
+          "code": "005930",
+          "name": "삼성전자",
+          "ret1m": 2.45
+        },
+        "sectorCatchupGapPct": 10.6
+      },
       "aiWinProbPct": 90.9,
       "aiRankScore": 64.0,
       "aiPass": true
@@ -22415,6 +23002,22 @@
         "kalman_dev_pct": -0.447,
         "sqz_ratio": 1.008,
         "sqz_mom_pct": -7.571
+      },
+      "fundamentals": {
+        "roe": -21.22,
+        "opMargin": 1.03,
+        "debtRatio": 141.2,
+        "pbrAnnual": 1.79,
+        "pbr": 1.11,
+        "foreignRate": 3.76,
+        "marketCapText": "3,007억",
+        "sectorName": "IT서비스",
+        "sectorLeader": {
+          "code": "018260",
+          "name": "삼성에스디에스",
+          "ret1m": 51.99
+        },
+        "sectorCatchupGapPct": -37.3
       },
       "aiWinProbPct": 35.1,
       "aiRankScore": 41.0,
@@ -22983,6 +23586,24 @@
         "sqz_ratio": 1.078,
         "sqz_mom_pct": -4.924
       },
+      "fundamentals": {
+        "roe": 12.36,
+        "opMargin": 20.57,
+        "debtRatio": 1084.2,
+        "pbrAnnual": 0.81,
+        "per": 6.29,
+        "pbr": 0.73,
+        "cnsPer": 6.15,
+        "foreignRate": 34.21,
+        "marketCapText": "4조 5,232억",
+        "sectorName": "은행",
+        "sectorLeader": {
+          "code": "105560",
+          "name": "KB금융",
+          "ret1m": -1.24
+        },
+        "sectorCatchupGapPct": 0.4
+      },
       "aiWinProbPct": 50.1,
       "aiRankScore": 46.4,
       "aiPass": false
@@ -23181,6 +23802,24 @@
         "kalman_dev_pct": -0.693,
         "sqz_ratio": 1.271,
         "sqz_mom_pct": -8.453
+      },
+      "fundamentals": {
+        "roe": 18.82,
+        "opMargin": 11.59,
+        "debtRatio": 180.1,
+        "pbrAnnual": 5.72,
+        "per": 11.63,
+        "pbr": 2.85,
+        "cnsPer": 10.46,
+        "foreignRate": 13.27,
+        "marketCapText": "29조 1,267억",
+        "sectorName": "조선",
+        "sectorLeader": {
+          "code": "009540",
+          "name": "HD한국조선해양",
+          "ret1m": 17.53
+        },
+        "sectorCatchupGapPct": -1.9
       },
       "aiWinProbPct": 35.2,
       "aiRankScore": 40.2,
@@ -48161,6 +48800,24 @@
         "sqz_ratio": 2.019,
         "sqz_mom_pct": -12.683
       },
+      "fundamentals": {
+        "roe": 19.3,
+        "opMargin": 14.41,
+        "debtRatio": 79.8,
+        "pbrAnnual": 2.59,
+        "per": 6.87,
+        "pbr": 1.04,
+        "cnsPer": 6.63,
+        "foreignRate": 13.19,
+        "marketCapText": "7,095억",
+        "sectorName": "조선",
+        "sectorLeader": {
+          "code": "329180",
+          "name": "HD현대중공업",
+          "ret1m": 11.0
+        },
+        "sectorCatchupGapPct": 0.5
+      },
       "aiWinProbPct": 68.4,
       "aiRankScore": 53.5,
       "aiPass": true
@@ -52546,6 +53203,24 @@
         "sqz_ratio": 1.312,
         "sqz_mom_pct": -9.971
       },
+      "fundamentals": {
+        "roe": 1.01,
+        "opMargin": 2.23,
+        "debtRatio": 89.0,
+        "pbrAnnual": 0.35,
+        "per": 8.92,
+        "pbr": 0.29,
+        "cnsPer": 6.82,
+        "foreignRate": 22.68,
+        "marketCapText": "1조 1,230억",
+        "sectorName": "화학",
+        "sectorLeader": {
+          "code": "051910",
+          "name": "LG화학",
+          "ret1m": 19.63
+        },
+        "sectorCatchupGapPct": -9.3
+      },
       "aiWinProbPct": 45.9,
       "aiRankScore": 41.2,
       "aiPass": false
@@ -53290,6 +53965,24 @@
         "kalman_dev_pct": -0.021,
         "sqz_ratio": 1.265,
         "sqz_mom_pct": -4.555
+      },
+      "fundamentals": {
+        "roe": 10.6,
+        "opMargin": 31.7,
+        "debtRatio": 31.3,
+        "pbrAnnual": 1.56,
+        "per": 22.88,
+        "pbr": 1.24,
+        "cnsPer": 17.11,
+        "foreignRate": 42.89,
+        "marketCapText": "8조 9,692억",
+        "sectorName": "게임엔터테인먼트",
+        "sectorLeader": {
+          "code": "036570",
+          "name": "NC",
+          "ret1m": -3.06
+        },
+        "sectorCatchupGapPct": -2.8
       },
       "aiWinProbPct": 30.8,
       "aiRankScore": 34.5,
@@ -57862,6 +58555,24 @@
         "sqz_ratio": 1.073,
         "sqz_mom_pct": -0.084
       },
+      "fundamentals": {
+        "roe": 7.36,
+        "opMargin": 18.35,
+        "debtRatio": 41.9,
+        "pbrAnnual": 1.32,
+        "per": 14.61,
+        "pbr": 0.86,
+        "cnsPer": 13.78,
+        "foreignRate": 34.81,
+        "marketCapText": "25조 1,996억",
+        "sectorName": "양방향미디어와서비스",
+        "sectorLeader": {
+          "code": "035720",
+          "name": "카카오",
+          "ret1m": -1.44
+        },
+        "sectorCatchupGapPct": 0.4
+      },
       "aiWinProbPct": 47.8,
       "aiRankScore": 62.2,
       "aiPass": false
@@ -58062,6 +58773,24 @@
         "kalman_dev_pct": -2.244,
         "sqz_ratio": 1.575,
         "sqz_mom_pct": -7.452
+      },
+      "fundamentals": {
+        "roe": 10.79,
+        "opMargin": 1.07,
+        "debtRatio": 28.6,
+        "pbrAnnual": 1.16,
+        "per": 13.79,
+        "pbr": 1.05,
+        "cnsPer": 9.59,
+        "foreignRate": 39.67,
+        "marketCapText": "3조 9,555억",
+        "sectorName": "게임엔터테인먼트",
+        "sectorLeader": {
+          "code": "259960",
+          "name": "크래프톤",
+          "ret1m": -6.1
+        },
+        "sectorCatchupGapPct": 4.6
       },
       "aiWinProbPct": 59.6,
       "aiRankScore": 64.5,
@@ -58264,6 +58993,23 @@
         "sqz_ratio": 1.766,
         "sqz_mom_pct": -14.696
       },
+      "fundamentals": {
+        "roe": -5.19,
+        "opMargin": 5.69,
+        "debtRatio": 129.0,
+        "pbrAnnual": 4.27,
+        "pbr": 4.2,
+        "cnsPer": -68.49,
+        "foreignRate": 5.45,
+        "marketCapText": "79조 920억",
+        "sectorName": "전기제품",
+        "sectorLeader": {
+          "code": "006400",
+          "name": "삼성SDI",
+          "ret1m": -5.64
+        },
+        "sectorCatchupGapPct": 16.8
+      },
       "aiWinProbPct": 60.4,
       "aiRankScore": 64.8,
       "aiPass": true
@@ -58465,11 +59211,28 @@
         "sqz_ratio": 1.619,
         "sqz_mom_pct": -8.222
       },
+      "fundamentals": {
+        "roe": 3.71,
+        "opMargin": 1.67,
+        "debtRatio": 98.5,
+        "pbrAnnual": 3.29,
+        "per": 16.08,
+        "pbr": 2.97,
+        "foreignRate": 3.68,
+        "marketCapText": "3,250억",
+        "sectorName": "전기유틸리티",
+        "sectorLeader": {
+          "code": "015760",
+          "name": "한국전력",
+          "ret1m": 4.59
+        },
+        "sectorCatchupGapPct": 11.2
+      },
       "aiWinProbPct": 32.2,
       "aiRankScore": 39.2,
       "aiPass": false
     }
   ],
-  "aiModelGeneration": 14,
+  "aiModelGeneration": 16,
   "aiModelOosAuc": 0.6844
 }
