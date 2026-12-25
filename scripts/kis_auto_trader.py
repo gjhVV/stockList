@@ -21,6 +21,7 @@ from evolve_quant_loop import (  # noqa: E402
     fetch_ohlcv,
     infer_t0_price,
 )
+from quant_indicators import calc_return_correlation  # noqa: E402
 
 KST = timezone(timedelta(hours=9))
 
@@ -36,6 +37,10 @@ REAL_BASE_URL = "https://openapi.koreainvestment.com:9443"
 COOLDOWN_DAYS = 10
 MAX_CASH_ALLOC_RATIO = 0.25  # 1종목당 가용 현금의 25% 초과 금지
 MAX_PER_SECTOR = 2           # 동일 업종 최대 동시 보유 2종목 (업종 쏠림 방지)
+MAX_PORTFOLIO_CORR = 0.72    # 기존 보유종목과 60일 수익률 상관계수 0.72 이상 시 중복 진입 차단
+CORR_HAIRCUT_TH = 0.55       # 상관계수 0.55~0.72 구간은 HRP 분산 감량(0.80x)
+MAX_MARKET_SPREAD_PCT = 0.80 # 호가 스프레드 0.80% 초과 시 시장가 대신 매도1호가 지정가 전환
+MAX_LIMIT_SPREAD_PCT = 1.80  # 호가 스프레드 1.80% 초과 시 유동성 공백으로 매수 보류
 ATR_TARGET_PCT = 3.0         # 변동성 역가중(1R 리스크패리티) 기준 ATR%
 VOL_SIZE_MIN_MULT = 0.60     # 고변동성 종목 최소 예산 배수
 VOL_SIZE_MAX_MULT = 1.35     # 저변동성 종목 최대 예산 배수
@@ -181,9 +186,10 @@ def build_telegram_report(
             icon = "🔵" if o.get("side") == "buy" else "🔴"
             st = o.get("status", "")
             est = f" (~{format_krw_short(o['estAmount'])})" if o.get("estAmount") else ""
+            drv = f"\n   AI근거: {o['aiDriversTxt']}" if o.get("aiDriversTxt") else ""
             extra = f"\n   응답: {o['msg']}" if o.get("msg") else ""
             lines.append(
-                f"{icon} [{st}] {o['action']} {o['name']}({o['code']}) {o['qty']}주 @~{o['refPrice']:,}원{est}\n   사유: {o['reason']}{extra}"
+                f"{icon} [{st}] {o['action']} {o['name']}({o['code']}) {o['qty']}주 @~{o['refPrice']:,}원{est}\n   사유: {o['reason']}{drv}{extra}"
             )
     elif planned_orders:
         tag = "시뮬 예정 주문 (DRY-RUN)" if dry_run else "예정 주문 (장외/보류)"
@@ -191,8 +197,9 @@ def build_telegram_report(
         for o in planned_orders:
             icon = "🔵" if o.get("side") == "buy" else "🔴"
             est = f" (~{format_krw_short(o['estAmount'])})" if o.get("estAmount") else ""
+            drv = f"\n   AI근거: {o['aiDriversTxt']}" if o.get("aiDriversTxt") else ""
             lines.append(
-                f"{icon} {o['action']} {o['name']}({o['code']}) {o['qty']}주 @~{o['refPrice']:,}원{est}\n   사유: {o['reason']}"
+                f"{icon} {o['action']} {o['name']}({o['code']}) {o['qty']}주 @~{o['refPrice']:,}원{est}\n   사유: {o['reason']}{drv}"
             )
     else:
         lines.append("\n📭 이번 회차 신규 매수·매도 주문 없음")
@@ -232,9 +239,11 @@ class KISClient:
         table = {
             "balance": ("VTTC8434R", "TTTC8434R"),
             "psbl_order": ("VTTC8908R", "TTTC8908R"),
+            "daily_ccld": ("VTTC8001R", "TTTC8001R"),
             "buy": ("VTTC0802U", "TTTC0802U"),
             "sell": ("VTTC0801U", "TTTC0801U"),
             "price": ("FHKST01010100", "FHKST01010100"),
+            "asking_price": ("FHKST01010200", "FHKST01010200"),
         }
         vts_id, real_id = table[action]
         return real_id if self.env == "REAL" else vts_id
@@ -379,6 +388,76 @@ class KISClient:
         except Exception:
             return None
 
+    def inquire_asking_price(self, code):
+        """한투 공식 호가/예상체결 조회(FHKST01010200): 매도1·매수1 스프레드(%) 및 잔량 불균형 점검"""
+        url = f"{self.base_url}/uapi/domestic-stock/v1/quotations/inquire-asking-price-exp-ccn"
+        params = {"FID_COND_MRKT_DIV_CODE": "J", "FID_INPUT_ISCD": code}
+        try:
+            res = self.sess.get(url, headers=self._headers(self._tr_id("asking_price")), params=params, timeout=10)
+            if not res.ok:
+                return None
+            data = res.json()
+            if data.get("rt_cd") != "0":
+                return None
+            out1 = data.get("output1") or {}
+            ask1 = int(to_float(out1.get("askp1"), 0.0))
+            bid1 = int(to_float(out1.get("bidp1"), 0.0))
+            tot_ask = int(to_float(out1.get("total_askp_rsqn"), 0.0))
+            tot_bid = int(to_float(out1.get("total_bidp_rsqn"), 0.0))
+            if ask1 <= 0 or bid1 <= 0:
+                return None
+            spread_pct = round(((ask1 - bid1) / bid1) * 100.0, 3)
+            bid_ask_ratio = round(tot_bid / max(1, tot_ask), 2)
+            return {
+                "ask1": ask1,
+                "bid1": bid1,
+                "spreadPct": spread_pct,
+                "bidAskVolRatio": bid_ask_ratio,
+            }
+        except Exception:
+            return None
+
+    def inquire_daily_ccld(self, date_yyyymmdd):
+        """한투 공식 주식일별주문체결조회(VTTC8001R/TTTC8001R): 실체결가·체결수량 정산"""
+        url = f"{self.base_url}/uapi/domestic-stock/v1/trading/inquire-daily-ccld"
+        params = {
+            "CANO": self.cano,
+            "ACNT_PRDT_CD": self.acnt_prdt_cd,
+            "INQR_STRT_DT": date_yyyymmdd,
+            "INQR_END_DT": date_yyyymmdd,
+            "SLL_BUY_DVSN_CD": "00",
+            "INQR_DVSN": "00",
+            "PDNO": "",
+            "CCLD_DVSN": "01",
+            "ORD_GNO_BRNO": "",
+            "ODNO": "",
+            "INQR_DVSN_3": "00",
+            "INQR_DVSN_1": "",
+            "CTX_AREA_FK100": "",
+            "CTX_AREA_NK100": "",
+        }
+        try:
+            res = self.sess.get(url, headers=self._headers(self._tr_id("daily_ccld")), params=params, timeout=10)
+            if not res.ok:
+                return {}
+            data = res.json()
+            if data.get("rt_cd") != "0":
+                return {}
+            fills = {}
+            for row in (data.get("output1") or []):
+                odno = str(row.get("odno") or "").strip()
+                qty = int(to_float(row.get("tot_ccld_qty"), 0.0))
+                avg_px = int(round(to_float(row.get("avg_prvs"), 0.0)))
+                if odno and qty > 0 and avg_px > 0:
+                    fills[odno] = {
+                        "filledQty": qty,
+                        "avgFillPrice": avg_px,
+                        "code": str(row.get("pdno") or "").zfill(6),
+                    }
+            return fills
+        except Exception:
+            return {}
+
     def place_cash_order(self, side, code, qty, order_type="01", price=0):
         """side: 'buy' or 'sell', order_type: '01'=시장가, '00'=지정가"""
         url = f"{self.base_url}/uapi/domestic-stock/v1/trading/order-cash"
@@ -425,8 +504,32 @@ class KISClient:
             }
 
 
+def check_portfolio_correlation(cand_code, held_codes, ohlcv_cache):
+    """기존 보유 종목들과의 60일 수익률 상관계수 최댓값 계산 (PyPortfolioOpt 분산 원리)"""
+    if not held_codes:
+        return 0.0, None
+    if cand_code not in ohlcv_cache:
+        ohlcv_cache[cand_code] = fetch_ohlcv(cand_code, count=70)
+    cand_rows = ohlcv_cache.get(cand_code) or []
+    if len(cand_rows) < 20:
+        return 0.0, None
+    max_corr = 0.0
+    max_peer = None
+    for h_code in held_codes:
+        if h_code == cand_code:
+            continue
+        if h_code not in ohlcv_cache:
+            ohlcv_cache[h_code] = fetch_ohlcv(h_code, count=70)
+        h_rows = ohlcv_cache.get(h_code) or []
+        c_val = calc_return_correlation(cand_rows, h_rows, window=60)
+        if c_val is not None and c_val > max_corr:
+            max_corr = c_val
+            max_peer = h_code
+    return round(max_corr, 3), max_peer
+
+
 def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, cooldown_codes, max_picks, sector_counts=None):
-    """A_DOUBLE_PASS 최우선 + AI OOS 예측승률 + 업종 집중도(최대 2종목) + 시장 레짐 게이트 선별"""
+    """A_DOUBLE_PASS 최우선 + AI OOS 예측승률 + 업종 집중도(최대 2종목) + 가치함정 차단 + 시장 레짐 게이트 선별"""
     regime_gate = (evo_report.get("regimeGate") or {})
     evolved_params = (ai_report.get("evolvedParams") or {})
     min_ai_prob = float(evolved_params.get("minAiWinProbPct") or 52.0)
@@ -439,7 +542,12 @@ def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, coold
         code = str(it.get("code") or "")
         if not code or code in existing_codes or code in cooldown_codes:
             continue
-        if it.get("riskBlocked") or not it.get("liqPass10Eok"):
+        if (
+            it.get("riskBlocked")
+            or it.get("valueTrapBlocked")
+            or (it.get("bullBear") or {}).get("valueTrapBlocked")
+            or not it.get("liqPass10Eok")
+        ):
             continue
         if it.get("tier") != "A_DOUBLE_PASS":
             continue
@@ -773,18 +881,38 @@ def main():
     remaining_buys = max(0, max_new_buys - buys_today)
     pick_limit = 0 if cb_state == "HALT_NEW_BUYS" else min(remaining_slots, remaining_buys)
 
+    corr_ohlcv_cache = {}
+    corr_blocked = []
+    spread_blocked = []
+    held_for_corr = list(live_codes)
+
     if run_mode in ("full", "buy_only") and pick_limit > 0:
+        # 상관계수/호가 차단 여유분까지 넉넉히 후보 추출
         buy_cands = select_buy_candidates(
-            sim_data, ai_report, evo_report, live_codes, cooldown_codes, pick_limit, sector_counts=sector_counts
+            sim_data, ai_report, evo_report, live_codes, cooldown_codes, pick_limit + 4, sector_counts=sector_counts
         )
         avail_cash = int(account_summary.get("cashAvailable") or 0)
+        selected_buy_cnt = 0
 
         for ai_rank, ai_prob, it, ai_rec in buy_cands:
+            if selected_buy_cnt >= pick_limit:
+                break
             code = it["code"]
             if (code, "BUY") in done_today:
                 continue
 
+            # 60일 수익률 상관계수 분산 가드 (PyPortfolioOpt 원리)
+            max_corr, corr_peer = check_portfolio_correlation(code, held_for_corr, corr_ohlcv_cache)
+            if max_corr >= MAX_PORTFOLIO_CORR:
+                corr_blocked.append({"code": code, "name": it.get("name") or code, "maxCorr": max_corr, "peer": corr_peer})
+                continue
+            corr_mult = 0.80 if max_corr >= CORR_HAIRCUT_TH else 1.0
+
             ref_px = int(it.get("currClose") or 0)
+            order_type = "01"  # 기본 시장가
+            order_px = 0
+            spread_pct = None
+            bid_ask_ratio = None
             if client and has_creds:
                 try:
                     q = client.get_current_price(code)
@@ -792,24 +920,41 @@ def main():
                         ref_px = q["price"]
                 except Exception:
                     pass
+                # 한투 공식 호가 스프레드 점검 (얇은 호가 시장가 슬리피지 방어)
+                ob = client.inquire_asking_price(code)
+                if ob:
+                    spread_pct = ob["spreadPct"]
+                    bid_ask_ratio = ob["bidAskVolRatio"]
+                    if spread_pct > MAX_LIMIT_SPREAD_PCT:
+                        spread_blocked.append({"code": code, "name": it.get("name") or code, "spreadPct": spread_pct})
+                        continue
+                    if spread_pct > MAX_MARKET_SPREAD_PCT and ob["ask1"] > 0:
+                        order_type = "00"  # 지정가 전환 (매도1호가)
+                        order_px = ob["ask1"]
+                        ref_px = ob["ask1"]
             if ref_px <= 0:
                 continue
 
-            # ATR(20일 변동폭) 기반 변동성 역가중 포지션 사이징 (1R 리스크 균등화)
+            # ATR(20일 변동폭) 역가중 + 상관계수 HRP 감량 + 낙폭 서킷브레이커 반영
             est_atr = to_float((it.get("features") or {}).get("pre20_avg_range_pct"), ATR_TARGET_PCT)
-            vol_budget, vol_mult = calc_vol_targeted_budget(per_stock_budget, est_atr, dd_scale=dd_scale)
+            vol_budget, vol_mult = calc_vol_targeted_budget(per_stock_budget, est_atr, dd_scale=dd_scale * corr_mult)
             alloc_cap = min(vol_budget, int(avail_cash * MAX_CASH_ALLOC_RATIO))
             qty = alloc_cap // ref_px
 
-            # 한투 공식 매수가능조회(VTTC8908R, 시장가 미수없는 수량)로 증거금 초과 방지
+            # 한투 공식 매수가능조회(VTTC8908R, 미수없는 수량)로 증거금 초과 방지
             if client and has_creds and qty > 0:
-                psbl = client.inquire_psbl_order(code, order_type="01")
+                psbl = client.inquire_psbl_order(code, price=order_px, order_type=order_type)
                 if psbl and psbl["nrcvbBuyQty"] >= 0:
                     qty = min(qty, psbl["nrcvbBuyQty"])
             if qty <= 0:
                 continue
 
             sec_name = str(((it.get("fundamentals") or {}).get("sectorName")) or "").strip()
+            drv_list = it.get("aiDrivers") or ai_rec.get("aiDrivers") or []
+            drv_txt = ", ".join(
+                f"{d['label']}({d['impactPct']:+.1f}%p)" for d in drv_list[:2] if d.get("label")
+            )
+            ord_tag = f"지정가({order_px:,})" if order_type == "00" else "시장가"
             order_rec = {
                 "time": now_str,
                 "date": today_str,
@@ -821,17 +966,24 @@ def main():
                 "sectorName": sec_name,
                 "qty": int(qty),
                 "refPrice": ref_px,
+                "orderType": order_type,
+                "orderPrice": order_px,
+                "spreadPct": spread_pct,
+                "bidAskVolRatio": bid_ask_ratio,
+                "maxCorr60d": max_corr,
                 "estAmount": int(qty * ref_px),
                 "volSizeMult": vol_mult,
-                "reason": f"A_DOUBLE_PASS(AI {ai_prob:.1f}%, 종합 {ai_rank:.1f}, ATR비중 {vol_mult:.2f}x)",
+                "aiDriversTxt": drv_txt,
+                "reason": f"A_DOUBLE_PASS(AI {ai_prob:.1f}%, 종합 {ai_rank:.1f}, ATR {vol_mult:.2f}x, {ord_tag})",
                 "aiWinProbPct": ai_prob,
                 "actionScore": it.get("actionScore"),
                 "status": "DRY_RUN",
             }
             planned_orders.append(order_rec)
+            selected_buy_cnt += 1
 
             if can_send_live and client:
-                res = client.place_cash_order("buy", code, qty, order_type="01")
+                res = client.place_cash_order("buy", code, qty, order_type=order_type, price=order_px)
                 order_rec["status"] = "SENT" if res["ok"] else "FAILED"
                 order_rec["orderNo"] = res["orderNo"]
                 order_rec["msg"] = res["msg"]
@@ -839,6 +991,7 @@ def main():
                 order_log.append(order_rec)
                 done_today.add((code, "BUY"))
                 if res["ok"]:
+                    held_for_corr.append(code)
                     avail_cash = max(0, avail_cash - int(qty * ref_px))
                     pos_meta_map[code] = {
                         "code": code,
@@ -862,6 +1015,31 @@ def main():
                         "entryFeatures": ai_rec.get("entryFeatures") or {},
                     }
                 time.sleep(0.6)
+
+    # ── 4) 당일 실체결가·슬리피지 정산 (inquire-daily-ccld) ──
+    if client and has_creds:
+        fills_today = client.inquire_daily_ccld(now_kst.strftime("%Y%m%d"))
+        if fills_today:
+            for o in order_log[-40:]:
+                odno = str(o.get("orderNo") or "").strip()
+                if odno and odno in fills_today:
+                    f_info = fills_today[odno]
+                    o["filledQty"] = f_info["filledQty"]
+                    o["avgFillPrice"] = f_info["avgFillPrice"]
+                    ref_p = to_float(o.get("refPrice"), 0.0)
+                    if ref_p > 0:
+                        raw_bp = ((f_info["avgFillPrice"] - ref_p) / ref_p) * 10000.0
+                        # 매수는 높게 살수록(+bp) 불리, 매도는 낮게 팔수록(+bp) 불리
+                        o["slippageBp"] = round(raw_bp if o.get("side") == "buy" else -raw_bp, 1)
+
+    slip_vals = [to_float(o.get("slippageBp"), None) for o in order_log if o.get("slippageBp") is not None]
+    slip_vals = [x for x in slip_vals if x is not None]
+    exec_quality = {
+        "filledOrdersSynced": len(slip_vals),
+        "avgSlippageBp": round(sum(slip_vals) / len(slip_vals), 1) if slip_vals else None,
+        "corrBlockedCount": len(corr_blocked),
+        "spreadBlockedCount": len(spread_blocked),
+    }
 
     has_radar_alert = any(
         r.get("exitSignal") in ("EXIT_NOW", "TAKE_1ST", "HEAT_WARN")
@@ -907,7 +1085,11 @@ def main():
             "maxPerSector": MAX_PER_SECTOR,
             "sectorCounts": sector_counts,
             "atrTargetPct": ATR_TARGET_PCT,
+            "maxPortfolioCorr": MAX_PORTFOLIO_CORR,
+            "corrBlocked": corr_blocked,
+            "spreadBlocked": spread_blocked,
         },
+        "executionQuality": exec_quality,
         "guardrails": {
             "perStockBudgetKrw": per_stock_budget,
             "maxOpenHoldings": max_open_holdings,
@@ -915,6 +1097,8 @@ def main():
             "maxCashAllocRatio": MAX_CASH_ALLOC_RATIO,
             "cooldownDays": COOLDOWN_DAYS,
             "maxPerSector": MAX_PER_SECTOR,
+            "maxPortfolioCorr": MAX_PORTFOLIO_CORR,
+            "spreadGuard": f"≤{MAX_MARKET_SPREAD_PCT}% 시장가 / ≤{MAX_LIMIT_SPREAD_PCT}% 지정가",
             "volTargetedSizing": f"{VOL_SIZE_MIN_MULT}x~{VOL_SIZE_MAX_MULT}x (ATR {ATR_TARGET_PCT}%)",
             "ddCircuitBreaker": f"{PORTFOLIO_DD_REDUCE_PCT}% (50%) / {PORTFOLIO_DD_HALT_PCT}% (HALT)",
         },

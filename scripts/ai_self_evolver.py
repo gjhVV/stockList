@@ -11,12 +11,12 @@ from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, roc_auc_score
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from quant_indicators import calc_kalman_trend, calc_squeeze_momentum  # noqa: E402
+from quant_indicators import build_bull_bear_verdict, calc_kalman_trend, calc_squeeze_momentum  # noqa: E402
 
 KST = timezone(timedelta(hours=9))
 
@@ -105,7 +105,7 @@ def summarize_flow(rows):
 def extract_bootstrap_dataset():
     """raw_52w_daily.json.gz(52주 성공군 vs 비교군)에서 부트스트랩 학습 표본 추출"""
     if not os.path.exists(RAW_52W_GZ):
-        return [], [], []
+        return [], [], [], []
     with gzip.open(RAW_52W_GZ, "rt", encoding="utf-8") as f:
         raw = json.load(f)
 
@@ -114,7 +114,7 @@ def extract_bootstrap_dataset():
         ser = (raw.get("indexSeries") or {}).get(mkt) or []
         idx_maps[mkt] = {r["d"]: float(r["c"]) for r in ser if r.get("d") and r.get("c")}
 
-    X_rows, y_rows, w_rows = [], [], []
+    X_rows, y_rows, w_rows, d_rows = [], [], [], []
     for st in (raw.get("stocks") or []):
         rows = st.get("rows") or []
         t0 = int(st.get("t0Pos", 65))
@@ -177,8 +177,9 @@ def extract_bootstrap_dataset():
         X_rows.append(vec)
         y_rows.append(1 if int(st.get("label", 0)) == 1 else 0)
         w_rows.append(1.0)
+        d_rows.append(str(rows[t0].get("d") or ""))
 
-    return X_rows, y_rows, w_rows
+    return X_rows, y_rows, w_rows, d_rows
 
 
 def collect_closed_trade_feedback():
@@ -278,8 +279,8 @@ def build_candidate_vector(item):
     ]
 
 
-def evaluate_ensemble_cv(X, y, sample_w):
-    """5-Fold Stratified OOS CV로 LR + RF + GBT 앙상블의 과적합 없는 일반화 AUC 측정"""
+def evaluate_ensemble_cv(X, y, sample_w, dates=None):
+    """5-Fold Stratified OOS CV + 시간순 Purged Embargo Block CV"""
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     oof_lr = np.zeros(len(y), dtype=float)
     oof_rf = np.zeros(len(y), dtype=float)
@@ -319,6 +320,52 @@ def evaluate_ensemble_cv(X, y, sample_w):
     top_hit = float(np.mean(y[top_idx])) * 100.0
     base_hit = float(np.mean(y)) * 100.0
     top_lift = round(top_hit / max(1e-6, base_hit), 2)
+
+    # Date-Grouped Purged 5-Fold CV (StratifiedGroupKFold by bi-weekly calendar bucket)
+    # Prevents stocks sharing the same market regime/date window from leaking across train & validation
+    n_samples = len(y)
+    purged_auc = None
+    purged_brier = None
+    if dates is not None and len(dates) == n_samples:
+        def _date_bucket(ds):
+            s = str(ds or "").replace(".", "-")
+            parts = s.split("-")
+            if len(parts) == 3 and parts[2].isdigit():
+                return f"{parts[0]}-{parts[1]}-{'H1' if int(parts[2]) <= 15 else 'H2'}"
+            return s or "UNK"
+
+        groups = np.array([_date_bucket(d) for d in dates])
+        n_groups = len(set(groups))
+        if n_groups >= 5:
+            sgkf = StratifiedGroupKFold(n_splits=5)
+            oof_purged = np.full(n_samples, np.nan, dtype=float)
+            fold_aucs = []
+            for tr_idx, va_idx in sgkf.split(X, y, groups):
+                if len(tr_idx) < 20 or len(set(y[tr_idx])) < 2:
+                    continue
+                imp_p = SimpleImputer(strategy="median")
+                X_tr_p = imp_p.fit_transform(X[tr_idx])
+                X_va_p = imp_p.transform(X[va_idx])
+                lr_p = Pipeline([("sc", StandardScaler()), ("clf", make_logistic_clf())])
+                lr_p.fit(X_tr_p, y[tr_idx], clf__sample_weight=sample_w[tr_idx])
+                rf_p = RandomForestClassifier(n_estimators=160, max_depth=4, min_samples_leaf=5, random_state=42)
+                rf_p.fit(X_tr_p, y[tr_idx], sample_weight=sample_w[tr_idx])
+                gb_p = GradientBoostingClassifier(n_estimators=70, max_depth=2, learning_rate=0.05, subsample=0.8, random_state=42)
+                gb_p.fit(X_tr_p, y[tr_idx], sample_weight=sample_w[tr_idx])
+                p_va = (
+                    0.40 * lr_p.predict_proba(X_va_p)[:, 1]
+                    + 0.35 * rf_p.predict_proba(X_va_p)[:, 1]
+                    + 0.25 * gb_p.predict_proba(X_va_p)[:, 1]
+                )
+                oof_purged[va_idx] = p_va
+                if len(set(y[va_idx])) >= 2:
+                    fold_aucs.append(float(roc_auc_score(y[va_idx], p_va)))
+            valid_p = ~np.isnan(oof_purged)
+            if fold_aucs:
+                purged_auc = round(float(np.mean(fold_aucs)), 4)
+            if int(np.sum(valid_p)) >= 20:
+                purged_brier = round(float(brier_score_loss(y[valid_p], oof_purged[valid_p])), 4)
+
     return {
         "ensembleAuc": round(float(roc_auc_score(y, oof_ens)), 4),
         "lrAuc": round(float(roc_auc_score(y, oof_lr)), 4),
@@ -328,6 +375,8 @@ def evaluate_ensemble_cv(X, y, sample_w):
         "top30HitRatePct": round(top_hit, 1),
         "baseHitRatePct": round(base_hit, 1),
         "top30Lift": top_lift,
+        "purgedAuc": purged_auc,
+        "purgedBrier": purged_brier,
     }
 
 
@@ -369,6 +418,44 @@ def fit_final_ensemble(X, y, sample_w):
         })
     importances.sort(key=lambda x: -x["importancePct"])
     return imp, lr, rf, gb, importances
+
+
+def compute_per_stock_shap_drivers(imp, lr, rf, gb, X_cand_i, p_ens_pct, top_k=3):
+    """Per-stock SHAP-style marginal probability attribution across the LR+RF+GB ensemble.
+    Replaces each feature with training median in a single vectorized batch and measures
+    exact ensemble win-probability delta (%p) for each candidate stock.
+    """
+    n_rows, n_feats = X_cand_i.shape
+    if n_rows == 0:
+        return []
+    medians = imp.statistics_
+    batch = np.repeat(X_cand_i, n_feats, axis=0)
+    for j in range(n_feats):
+        batch[j::n_feats, j] = medians[j]
+
+    p_lr_b = lr.predict_proba(batch)[:, 1]
+    p_rf_b = rf.predict_proba(batch)[:, 1]
+    p_gb_b = gb.predict_proba(batch)[:, 1]
+    p_pert = ((0.40 * p_lr_b + 0.35 * p_rf_b + 0.25 * p_gb_b) * 100.0).reshape(n_rows, n_feats)
+
+    all_drivers = []
+    for i in range(n_rows):
+        deltas = p_ens_pct[i] - p_pert[i]
+        order = np.argsort(-np.abs(deltas))
+        drivers = []
+        for j in order[:top_k]:
+            imp_pct = round(float(deltas[j]), 1)
+            if abs(imp_pct) < 0.2:
+                continue
+            key, label = MODEL_FEATURES[int(j)]
+            drivers.append({
+                "feature": key,
+                "label": label,
+                "impactPct": imp_pct,
+                "value": round(float(X_cand_i[i, j]), 2),
+            })
+        all_drivers.append(drivers)
+    return all_drivers
 
 
 def evolve_risk_params(closed_records, prev_params):
@@ -428,7 +515,7 @@ def main():
     prev_gen = int(prev_report.get("generation") or 0)
     prev_auc = to_float((prev_report.get("cvMetrics") or {}).get("ensembleAuc"))
 
-    X_boot, y_boot, w_boot = extract_bootstrap_dataset()
+    X_boot, y_boot, w_boot, d_boot = extract_bootstrap_dataset()
     closed_records = collect_closed_trade_feedback()
 
     if len(X_boot) < 20 or len(set(y_boot)) < 2:
@@ -439,6 +526,7 @@ def main():
     X_all = list(X_boot)
     y_all = list(y_boot)
     w_all = list(w_boot)
+    d_all = list(d_boot)
     real_used = 0
     if len(closed_records) >= REAL_MIN_CLOSED_FOR_BLEND:
         real_scale = min(3.0, 1.0 + len(closed_records) / 25.0)
@@ -451,13 +539,14 @@ def main():
             X_all.append(vec)
             y_all.append(label)
             w_all.append(float(rec["weight"]) * real_scale)
+            d_all.append(str(rec.get("entryDate") or now_kst.strftime("%Y-%m-%d")))
             real_used += 1
 
     X_np = np.array(X_all, dtype=float)
     y_np = np.array(y_all, dtype=int)
     w_np = np.array(w_all, dtype=float)
 
-    cv_metrics = evaluate_ensemble_cv(X_np, y_np, w_np)
+    cv_metrics = evaluate_ensemble_cv(X_np, y_np, w_np, dates=d_all)
     imp, lr, rf, gb, importances = fit_final_ensemble(X_np, y_np, w_np)
 
     # 승격 판단 (첫 세대이거나 OOS CV AUC가 개선·유지되면 승격)
@@ -488,17 +577,29 @@ def main():
         p_rf = rf.predict_proba(X_cand_i)[:, 1]
         p_gb = gb.predict_proba(X_cand_i)[:, 1]
         p_ens = (0.40 * p_lr + 0.35 * p_rf + 0.25 * p_gb) * 100.0
+        shap_drivers_list = compute_per_stock_shap_drivers(imp, lr, rf, gb, X_cand_i, p_ens, top_k=3)
 
         for idx, it in enumerate(sim_items):
             ai_prob = round(float(p_ens[idx]), 1)
             act = float(it.get("actionScore") or 0.0)
             # 종합 AI 매수 점수 = 기존 ActionScore 60% + AI OOS 예측승률 40%
             ai_rank_score = round(act * 0.60 + ai_prob * 0.40, 1)
+            drivers = shap_drivers_list[idx] if idx < len(shap_drivers_list) else []
             it["aiWinProbPct"] = ai_prob
             it["aiRankScore"] = ai_rank_score
             it["aiPass"] = bool(ai_prob >= min_prob)
+            it["aiDrivers"] = drivers
+            bb = build_bull_bear_verdict(it)
+            it["bullBear"] = bb
+            if bb.get("valueTrapBlocked"):
+                it["valueTrapBlocked"] = True
 
-            if it.get("tier") in ("A_DOUBLE_PASS", "B_PRICE_READY") and it.get("liqPass10Eok") and not it.get("riskBlocked"):
+            if (
+                it.get("tier") in ("A_DOUBLE_PASS", "B_PRICE_READY")
+                and it.get("liqPass10Eok")
+                and not it.get("riskBlocked")
+                and not bb.get("valueTrapBlocked")
+            ):
                 fl = it.get("flow") or {}
                 scored_picks.append({
                     "code": it["code"],
@@ -514,6 +615,9 @@ def main():
                     "aiWinProbPct": ai_prob,
                     "aiRankScore": ai_rank_score,
                     "aiPass": bool(ai_prob >= min_prob),
+                    "aiDrivers": drivers,
+                    "bullBearVerdict": bb.get("verdict"),
+                    "bullBearSummary": bb.get("summary"),
                     "safetyGrade": fl.get("safetyGrade"),
                     "recent5dDualIntensity": fl.get("recent5dDualIntensity"),
                     "deltaDualIntensity": fl.get("deltaDualIntensity"),

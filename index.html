@@ -854,7 +854,37 @@
               <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Math.max(0, v))}%;background:${col}"></div></div>
             </div>
           `).join("")}
+          ${Array.isArray(r.aiDrivers) && r.aiDrivers.length ? `
+            <div style="margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:5px;font-weight:600;">🧠 AI 승률(${Number(r.aiWinProbPct || 0).toFixed(1)}%) 핵심 기여 요인 (SHAP)</div>
+              <div class="pill-row">
+                ${r.aiDrivers.map(d => `<span class="pill ${Number(d.impactPct) >= 0 ? "pill-a" : "pill-danger"}">${esc(d.label)} ${Number(d.impactPct) >= 0 ? "+" : ""}${Number(d.impactPct).toFixed(1)}%p</span>`).join("")}
+              </div>
+            </div>
+          ` : ""}
         </div>
+
+        ${r.bullBear ? (() => {
+          const bb = r.bullBear;
+          const vCls = bb.verdict === "STRONG_BUY" ? "pill-a" : (bb.verdict === "AVOID_TRAP" ? "pill-danger" : (bb.verdict === "BUY" ? "pill-b" : ""));
+          const vLbl = bb.verdict === "STRONG_BUY" ? "적극 매수" : (bb.verdict === "BUY" ? "분할 매수" : (bb.verdict === "AVOID_TRAP" ? "가치함정 차단" : "관망 확인"));
+          return `
+            <div class="detail-sec">
+              <div class="detail-sec-title"><span>⚖️ Bull vs Bear 찬반 리포트</span><span class="pill ${vCls}">${vLbl}</span></div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:7px;">${esc(bb.summary || "")}</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px;">
+                <div style="background:var(--good-bg);border:1px solid #abefc6;border-radius:9px;padding:7px 9px;">
+                  <div style="font-weight:700;color:var(--good);margin-bottom:4px;">🟢 Bull 강세 근거</div>
+                  ${(bb.bulls || []).length ? bb.bulls.map(x => `<div style="margin-bottom:2px;">• ${esc(x)}</div>`).join("") : '<div class="flat">특이 강세 요인 없음</div>'}
+                </div>
+                <div style="background:#fef3f2;border:1px solid #fecdca;border-radius:9px;padding:7px 9px;">
+                  <div style="font-weight:700;color:#b42318;margin-bottom:4px;">🔴 Bear 경계·리스크</div>
+                  ${(bb.bears || []).length ? bb.bears.map(x => `<div style="margin-bottom:2px;">• ${esc(x)}</div>`).join("") : '<div class="flat">특이 위험 요인 없음</div>'}
+                </div>
+              </div>
+            </div>
+          `;
+        })() : ""}
 
         <div class="detail-sec">
           <div class="detail-sec-title"><span>Watchdog 시계열 신호</span><span>보정 ${Number(r.watchdogBonus || 0) >= 0 ? "+" : ""}${Number(r.watchdogBonus || 0).toFixed(1)}</span></div>
@@ -1310,28 +1340,33 @@
           };
         });
         const pr = kis.portfolioRisk || {};
+        const eq = kis.executionQuality || {};
         const cbTxt = pr.circuitBreaker && pr.circuitBreaker !== "NORMAL" ? ` · 🚨${pr.circuitBreaker}` : "";
+        const slipTxt = eq.avgSlippageBp != null ? ` · 평균슬리피지 ${eq.avgSlippageBp > 0 ? "+" : ""}${eq.avgSlippageBp}bp` : "";
         document.getElementById("cnt-kis").textContent = hCnt;
         document.getElementById("hdr-kis").textContent = `한투 ${kis.env || "VTS"} · 보유 ${hCnt} · ${fmtInt(acc.totalEvalAmt)}원`;
         document.getElementById("kis-env-tag").textContent = `${kis.env || "VTS"} ${kis.dryRun ? "DRY" : "LIVE"}${cbTxt}`;
         document.getElementById("kis-eval").textContent = `${fmtInt(acc.totalEvalAmt)}원`;
         document.getElementById("kis-cash").textContent = `가용현금 ${fmtInt(acc.cashAvailable)}원 · DD ${pr.drawdownPct != null ? pr.drawdownPct.toFixed(1) + "%" : "0.0%"}`;
         document.getElementById("kis-pos").textContent = `보유 ${hCnt} / 청산 ${cCnt}`;
-        document.getElementById("kis-guard").textContent = `ATR 역가중(${gr.volTargetedSizing || "0.6~1.35x"}) · 업종최대 ${gr.maxPerSector || 2} · 서킷 -4/-7%`;
-        document.getElementById("kis-conn-meta").textContent = `${kis.connectionStatus || "-"} · ${kis.updatedAt || ""}`;
+        document.getElementById("kis-guard").textContent = `ATR 역가중 · 호가스프레드 가드 · 상관<${gr.maxPortfolioCorr || 0.72} · 업종≤${gr.maxPerSector || 2} · 서킷 -4/-7%`;
+        document.getElementById("kis-conn-meta").textContent = `${kis.connectionStatus || "-"}${slipTxt} · ${kis.updatedAt || ""}`;
 
         const ords = [...(kis.orders || [])].reverse().slice(0, 25);
         const ordList = ords.length ? ords : (kis.lastPlannedOrders || []);
         if (ordList.length) {
-          document.getElementById("kis-orders-tbody").innerHTML = ordList.map(o => `
+          document.getElementById("kis-orders-tbody").innerHTML = ordList.map(o => {
+            const fillSub = o.avgFillPrice ? `체결 ${fmtInt(o.avgFillPrice)}원 (${o.slippageBp != null ? (o.slippageBp > 0 ? "+" : "") + o.slippageBp + "bp" : "-"})` : `${fmtInt(o.refPrice)}원`;
+            const drvSub = o.aiDriversTxt ? `<span class="sub">🧠 ${esc(o.aiDriversTxt)}</span>` : "";
+            return `
             <tr>
               <td>${esc((o.time || o.date || "-").slice(5, 16))}</td>
               <td><span class="pill ${o.status === "SENT" ? "pill-a" : (o.status === "FAILED" ? "pill-danger" : "")}">${esc(o.status)}</span></td>
               <td><a class="stock-link" target="_blank" rel="noopener noreferrer" href="${naverUrl(o.code)}">${esc(o.name)}</a><span class="sub">${esc(o.action)}</span></td>
-              <td class="num">${fmtInt(o.qty)}주<span class="sub">${fmtInt(o.refPrice)}원</span></td>
-              <td>${esc(o.reason || "-")}${o.msg ? `<span class="sub">${esc(o.msg)}</span>` : ""}</td>
-            </tr>
-          `).join("");
+              <td class="num">${fmtInt(o.qty)}주<span class="sub">${fillSub}</span></td>
+              <td>${esc(o.reason || "-")}${drvSub}${o.msg ? `<span class="sub">${esc(o.msg)}</span>` : ""}</td>
+            </tr>`;
+          }).join("");
         }
       }
 
@@ -1340,12 +1375,13 @@
         const cv = ai.cvMetrics || {};
         const ep = ai.evolvedParams || {};
         const smp = ai.samples || {};
+        const purgedTxt = cv.purgedAuc != null ? ` · Purged ${Number(cv.purgedAuc).toFixed(3)}` : "";
         const brierTxt = cv.brierScore != null ? ` · Brier ${Number(cv.brierScore).toFixed(3)}` : "";
         const liftTxt = cv.top30HitRatePct != null ? ` · Top30% 적중 ${cv.top30HitRatePct}% (${cv.top30Lift}x)` : "";
         document.getElementById("hdr-ai").textContent = `AI Gen ${ai.generation || 1} · AUC ${Number(cv.ensembleAuc || 0).toFixed(3)}`;
         document.getElementById("ai-status-tag").textContent = ai.status || "-";
         document.getElementById("ai-gen").textContent = `Gen ${ai.generation || 1}`;
-        document.getElementById("ai-auc").textContent = `OOS AUC ${Number(cv.ensembleAuc || 0).toFixed(4)} (LR ${Number(cv.lrAuc || 0).toFixed(3)})${brierTxt}`;
+        document.getElementById("ai-auc").textContent = `OOS AUC ${Number(cv.ensembleAuc || 0).toFixed(4)}${purgedTxt}${brierTxt}`;
         document.getElementById("ai-blend").textContent = `${smp.realClosedTotal || 0} / ${smp.realBlendThreshold || 15}건`;
         document.getElementById("ai-params").textContent = `손절 ${ep.stopLossPct ?? -7}% · 1차익절 +${ep.partial1ActivatePct ?? 12}% · AI문턱 ${ep.minAiWinProbPct ?? 52}%`;
         document.getElementById("ai-cv-meta").textContent = `부트스트랩 ${smp.bootstrapTotal || 0}건${liftTxt}`;
@@ -1360,26 +1396,35 @@
           </tr>
         `).join("");
 
-        document.getElementById("ai-picks-tbody").innerHTML = (ai.aiTopPicks || []).map(p => `
+        document.getElementById("ai-picks-tbody").innerHTML = (ai.aiTopPicks || []).map(p => {
+          const drv = (p.aiDrivers || []).slice(0, 2).map(d => `${d.label}(${Number(d.impactPct) >= 0 ? "+" : ""}${Number(d.impactPct).toFixed(1)}%p)`).join(" · ");
+          return `
           <tr>
             <td>${tierPill(p.tier)}</td>
-            <td><a class="stock-link" target="_blank" rel="noopener noreferrer" href="${naverUrl(p.code)}">${esc(p.name)}</a><span class="sub">${esc(p.code)} · ${esc(p.market)}</span></td>
+            <td><a class="stock-link" target="_blank" rel="noopener noreferrer" href="${naverUrl(p.code)}">${esc(p.name)}</a><span class="sub">${esc(p.code)} · ${esc(p.market)}${drv ? ` · ${esc(drv)}` : ""}</span></td>
             <td class="num">${fmtInt(p.currClose)}원</td>
             <td class="num"><strong>${Number(p.actionScore || 0).toFixed(1)}</strong></td>
             <td class="num">${Number(p.similarityScore || 0).toFixed(1)} / ${p.flowTrendSimScore != null ? Number(p.flowTrendSimScore).toFixed(1) : "-"}</td>
             <td class="num ${p.aiPass ? "good" : "flat"}"><strong>${Number(p.aiWinProbPct || 0).toFixed(1)}%</strong></td>
             <td class="num"><strong>${Number(p.aiRankScore || 0).toFixed(1)}</strong></td>
             <td>${p.aiPass ? '<span class="pill pill-a">✅ AI 통과</span>' : '<span class="pill">보류</span>'}</td>
-          </tr>
-        `).join("");
+          </tr>`;
+        }).join("");
       }
 
       // 6) Evolution & T0 Ledger (Exit Radar)
       if (evo) {
         const reg = evo.regimeGate || {};
+        const rd = evo.regimeDetail || {};
         const rl = evo.rules || {};
-        document.getElementById("hdr-regime").textContent = `KOSPI ${reg.KOSPI || "-"} · KOSDAQ ${reg.KOSDAQ || "-"}`;
-        document.getElementById("ex-rules").textContent = `손절 ${rl.stopLossPct ?? -7}% · 1차익절 +${rl.partial1ActivatePct ?? 12}% · ATR×${rl.atrTrailMult ?? 2.5} · 동적박스(box2) · 연장 ${rl.zombieCheckDays ?? 20}→${rl.maxHoldTradingDays ?? 60}일`;
+        const qs = evo.quantStats || {};
+        const kHmm = rd.KOSPI && rd.KOSPI.hmmState ? ` (HMM ${rd.KOSPI.hmmState === "BULL_TREND" ? "상승" : (rd.KOSPI.hmmState === "CRASH_STRESS" ? "위기" : "횡보")} ${rd.KOSPI.hmmState === "CRASH_STRESS" ? rd.KOSPI.crashProbPct : rd.KOSPI.bullProbPct}%)` : "";
+        const qHmm = rd.KOSDAQ && rd.KOSDAQ.hmmState ? ` (${rd.KOSDAQ.hmmState === "CRASH_STRESS" ? "위기 " + rd.KOSDAQ.crashProbPct + "%" : (rd.KOSDAQ.hmmState === "BULL_TREND" ? "상승 " + rd.KOSDAQ.bullProbPct + "%" : "횡보")})` : "";
+        document.getElementById("hdr-regime").textContent = `KOSPI ${reg.KOSPI || "-"}${kHmm} · KOSDAQ ${reg.KOSDAQ || "-"}${qHmm}`;
+        const qsTxt = qs.trades > 0
+          ? ` | QuantStats(${qs.trades}건): PF ${qs.profitFactor ?? "-"} · Sharpe ${qs.sharpeRatio ?? "-"} · Sortino ${qs.sortinoRatio ?? "-"} · Half-Kelly ${qs.halfKellyPct ?? 0}% · MDD ${qs.maxDrawdownPct ?? 0}%`
+          : "";
+        document.getElementById("ex-rules").textContent = `손절 ${rl.stopLossPct ?? -7}% · 1차익절 +${rl.partial1ActivatePct ?? 12}% · ATR×${rl.atrTrailMult ?? 2.5} · 동적박스(box2)${qsTxt}`;
       }
       if (t0Led && Array.isArray(t0Led.positions)) {
         state.t0Positions = t0Led.positions;

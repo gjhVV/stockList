@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 11:26:07 KST",
+  "updatedAt": "2026-12-25 12:43:36 KST",
   "latestMarketDate": "2026-12-24",
   "ledgerFile": "data/t0_sim_ledger.json",
   "migratedFromLegacy": false,
@@ -42,6 +42,12 @@
       "close": 5246.43,
       "ma20": 5208.87,
       "distMa20Pct": 0.72,
+      "hmmState": "BULL_TREND",
+      "bullProbPct": 98.7,
+      "baseProbPct": 0.3,
+      "crashProbPct": 1.0,
+      "vol10dPct": 37.58,
+      "hmmOverride": false,
       "source": "fchart_live"
     },
     "KOSDAQ": {
@@ -50,6 +56,12 @@
       "close": 737.23,
       "ma20": 732.94,
       "distMa20Pct": 0.58,
+      "hmmState": "SIDEWAYS_BASE",
+      "bullProbPct": 0.0,
+      "baseProbPct": 99.2,
+      "crashProbPct": 0.8,
+      "vol10dPct": 30.77,
+      "hmmOverride": false,
       "source": "fchart_live"
     }
   },
@@ -105,7 +117,13 @@
     "avgHoldDays": 1.7,
     "avgMfePct": 0.71,
     "avgMaePct": -4.87,
-    "maxDrawdownPct": -13.03
+    "maxDrawdownPct": -13.03,
+    "profitFactor": 0.0,
+    "sharpeRatio": -11.37,
+    "sortinoRatio": -6.3,
+    "calmarRatio": -1.0,
+    "halfKellyPct": 0.0,
+    "maxConsecutiveLosses": 3
   },
   "challengerStats": {
     "closed": 3,
@@ -119,7 +137,13 @@
     "avgHoldDays": 1.0,
     "avgMfePct": 0.64,
     "avgMaePct": -4.67,
-    "maxDrawdownPct": -10.46
+    "maxDrawdownPct": -10.46,
+    "profitFactor": 0.0,
+    "sharpeRatio": -7.07,
+    "sortinoRatio": -5.48,
+    "calmarRatio": -1.0,
+    "halfKellyPct": 0.0,
+    "maxConsecutiveLosses": 3
   },
   "trackBStats": {
     "closed": 0,
@@ -133,7 +157,26 @@
     "avgHoldDays": 0.0,
     "avgMfePct": 0.0,
     "avgMaePct": 0.0,
-    "maxDrawdownPct": 0.0
+    "maxDrawdownPct": 0.0,
+    "profitFactor": null,
+    "sharpeRatio": null,
+    "sortinoRatio": null,
+    "calmarRatio": null,
+    "halfKellyPct": 0.0,
+    "maxConsecutiveLosses": 0
+  },
+  "quantStats": {
+    "trades": 6,
+    "totalCompoundedRetPct": -22.13,
+    "profitFactor": 0.0,
+    "sharpeRatio": -9.79,
+    "sortinoRatio": -5.9,
+    "calmarRatio": -1.0,
+    "halfKellyPct": 0.0,
+    "tailRatio": -0.17,
+    "maxConsecutiveWins": 0,
+    "maxConsecutiveLosses": 6,
+    "maxDrawdownPct": -22.13
   },
   "openPositions": 24,
   "featureComparison": {

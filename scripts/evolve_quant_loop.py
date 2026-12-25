@@ -11,7 +11,11 @@ from datetime import datetime, timedelta, timezone
 import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from quant_indicators import compute_watchdog_indicators  # noqa: E402
+from quant_indicators import (  # noqa: E402
+    compute_quantstats_tearsheet,
+    compute_watchdog_indicators,
+    fit_hmm_market_regime,
+)
 
 KST = timezone(timedelta(hours=9))
 
@@ -605,7 +609,7 @@ def check_market_regime():
     idx_maps = {}
 
     for mkt in ("KOSPI", "KOSDAQ"):
-        rows = fetch_ohlcv(mkt, count=80)
+        rows = fetch_ohlcv(mkt, count=120)
         source = "fchart_live"
 
         if len(rows) < 20 and os.path.exists(RAW_52W_GZ):
@@ -639,6 +643,13 @@ def check_market_regime():
         else:
             state = "NEUTRAL"
 
+        # 3-State HMM 시장 국면 확률 분석 (급락 위기 확률 >= 65% 시 강제 RISK_OFF 방어)
+        hmm = fit_hmm_market_regime(closes, n_states=3)
+        hmm_override = False
+        if hmm.get("crashProbPct", 0.0) >= 65.0 and state != "RISK_OFF":
+            state = "RISK_OFF"
+            hmm_override = True
+
         regime[mkt] = state
         detail[mkt] = {
             "state": state,
@@ -646,6 +657,12 @@ def check_market_regime():
             "close": round(last_c, 2),
             "ma20": round(ma20, 2),
             "distMa20Pct": dist_pct,
+            "hmmState": hmm.get("hmmState"),
+            "bullProbPct": hmm.get("bullProbPct"),
+            "baseProbPct": hmm.get("baseProbPct"),
+            "crashProbPct": hmm.get("crashProbPct"),
+            "vol10dPct": hmm.get("vol10dPct"),
+            "hmmOverride": hmm_override,
             "source": source,
         }
 
@@ -665,6 +682,7 @@ def lookup_idx_close(idx_map, target_date):
 
 def calc_group_stats(records):
     closed = [r for r in records if r.get("status") == "CLOSED"]
+    qs = compute_quantstats_tearsheet(closed)
     if not closed:
         return {
             "closed": 0,
@@ -679,6 +697,12 @@ def calc_group_stats(records):
             "avgMfePct": 0.0,
             "avgMaePct": 0.0,
             "maxDrawdownPct": 0.0,
+            "profitFactor": None,
+            "sharpeRatio": None,
+            "sortinoRatio": None,
+            "calmarRatio": None,
+            "halfKellyPct": 0.0,
+            "maxConsecutiveLosses": 0,
         }
 
     closed_sorted = sorted(closed, key=lambda x: str(x.get("exitDate") or ""))
@@ -691,17 +715,6 @@ def calc_group_stats(records):
     win_prob = len(wins) / len(closed_sorted)
     payoff = round(avg_win / abs(avg_loss), 2) if (wins and losses and avg_loss < 0) else None
     expectancy = round(win_prob * avg_win + (1.0 - win_prob) * avg_loss, 2)
-
-    eq = 100.0
-    peak = 100.0
-    mdd = 0.0
-    for r in rets:
-        eq *= (1.0 + r / 100.0)
-        if eq > peak:
-            peak = eq
-        dd = (eq - peak) / peak * 100.0
-        if dd < mdd:
-            mdd = dd
 
     holds = [int(r.get("holdDays") or 0) for r in closed_sorted]
     mfes = [float(r.get("mfePct") or 0.0) for r in closed_sorted]
@@ -718,7 +731,13 @@ def calc_group_stats(records):
         "avgHoldDays": round(sum(holds) / len(holds), 1),
         "avgMfePct": round(sum(mfes) / len(mfes), 2),
         "avgMaePct": round(sum(maes) / len(maes), 2),
-        "maxDrawdownPct": round(mdd, 2),
+        "maxDrawdownPct": qs["maxDrawdownPct"],
+        "profitFactor": qs["profitFactor"],
+        "sharpeRatio": qs["sharpeRatio"],
+        "sortinoRatio": qs["sortinoRatio"],
+        "calmarRatio": qs["calmarRatio"],
+        "halfKellyPct": qs["halfKellyPct"],
+        "maxConsecutiveLosses": qs["maxConsecutiveLosses"],
     }
 
 
@@ -1320,6 +1339,7 @@ def main():
         "championStats": stats_by_track["CHAMPION_SIM"],
         "challengerStats": stats_by_track["CHALLENGER_HYBRID"],
         "trackBStats": stats_by_track["TRACK_B_PULLBACK"],
+        "quantStats": compute_quantstats_tearsheet(closed_all),
         "openPositions": len(open_positions),
         "featureComparison": feature_comparison,
         "promotionAdvice": advice,

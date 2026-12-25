@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-25 12:20:30 KST",
-  "generation": 17,
+  "updatedAt": "2026-12-25 12:46:23 KST",
+  "generation": 20,
   "status": "ACTIVE_BOOTSTRAP",
   "promotionNote": "세대 승격 (OOS AUC 0.6844 → 0.6844, Δ+0.0000)",
   "samples": {
@@ -19,7 +19,9 @@
     "brierScore": 0.2199,
     "top30HitRatePct": 78.0,
     "baseHitRatePct": 52.7,
-    "top30Lift": 1.48
+    "top30Lift": 1.48,
+    "purgedAuc": 0.6494,
+    "purgedBrier": 0.245
   },
   "featureImportances": [
     {
@@ -126,6 +128,28 @@
       "aiWinProbPct": 47.2,
       "aiRankScore": 71.5,
       "aiPass": false,
+      "aiDrivers": [
+        {
+          "feature": "pre20_avg_range_pct",
+          "label": "20일 변동폭(%)",
+          "impactPct": 12.8,
+          "value": 7.69
+        },
+        {
+          "feature": "pre10_vol_ratio_vs60",
+          "label": "거래량 10/60비",
+          "impactPct": -12.0,
+          "value": 2.2
+        },
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": -5.6,
+          "value": 0.84
+        }
+      ],
+      "bullBearVerdict": "BUY",
+      "bullBearSummary": "강세 2 vs 경계 2 · 분할 진입 적합",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 10.47,
       "deltaDualIntensity": 19.01,
@@ -159,6 +183,28 @@
       "aiWinProbPct": 51.5,
       "aiRankScore": 67.6,
       "aiPass": false,
+      "aiDrivers": [
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": 10.9,
+          "value": 2.13
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": 8.9,
+          "value": 20.0
+        },
+        {
+          "feature": "pre10_vol_ratio_vs60",
+          "label": "거래량 10/60비",
+          "impactPct": -8.2,
+          "value": 1.33
+        }
+      ],
+      "bullBearVerdict": "BUY",
+      "bullBearSummary": "강세 4 vs 경계 0 · 분할 진입 적합",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 7.22,
       "deltaDualIntensity": 4.45,
@@ -192,6 +238,28 @@
       "aiWinProbPct": 42.0,
       "aiRankScore": 67.1,
       "aiPass": false,
+      "aiDrivers": [
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": 11.0,
+          "value": 20.0
+        },
+        {
+          "feature": "pre10_vol_ratio_vs60",
+          "label": "거래량 10/60비",
+          "impactPct": -10.5,
+          "value": 1.83
+        },
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": -4.2,
+          "value": 1.03
+        }
+      ],
+      "bullBearVerdict": "BUY",
+      "bullBearSummary": "강세 3 vs 경계 2 · 분할 진입 적합",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 16.86,
       "deltaDualIntensity": 27.37,
@@ -225,6 +293,28 @@
       "aiWinProbPct": 39.3,
       "aiRankScore": 66.8,
       "aiPass": false,
+      "aiDrivers": [
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": 6.9,
+          "value": 30.0
+        },
+        {
+          "feature": "pre10_vol_ratio_vs60",
+          "label": "거래량 10/60비",
+          "impactPct": -6.2,
+          "value": 0.91
+        },
+        {
+          "feature": "pre60_rs_pct",
+          "label": "60일 상대강도(%)",
+          "impactPct": -2.7,
+          "value": -6.58
+        }
+      ],
+      "bullBearVerdict": "BUY",
+      "bullBearSummary": "강세 4 vs 경계 2 · 분할 진입 적합",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 4.15,
       "deltaDualIntensity": 9.99,
@@ -258,6 +348,28 @@
       "aiWinProbPct": 38.4,
       "aiRankScore": 62.6,
       "aiPass": false,
+      "aiDrivers": [
+        {
+          "feature": "kalman_dev_pct",
+          "label": "칼만필터 괴리율(%)",
+          "impactPct": -1.6,
+          "value": -0.16
+        },
+        {
+          "feature": "pre60_rs_pct",
+          "label": "60일 상대강도(%)",
+          "impactPct": -1.4,
+          "value": -2.14
+        },
+        {
+          "feature": "pre10_vol_ratio_vs60",
+          "label": "거래량 10/60비",
+          "impactPct": 1.1,
+          "value": 0.6
+        }
+      ],
+      "bullBearVerdict": "BUY",
+      "bullBearSummary": "강세 3 vs 경계 1 · 분할 진입 적합",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 9.2,
       "deltaDualIntensity": 0.42,
@@ -291,6 +403,28 @@
       "aiWinProbPct": 31.2,
       "aiRankScore": 59.5,
       "aiPass": false,
+      "aiDrivers": [
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": -11.3,
+          "value": 70.0
+        },
+        {
+          "feature": "pre10_vol_ratio_vs60",
+          "label": "거래량 10/60비",
+          "impactPct": -8.1,
+          "value": 1.73
+        },
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": 7.0,
+          "value": 2.27
+        }
+      ],
+      "bullBearVerdict": "BUY",
+      "bullBearSummary": "강세 2 vs 경계 1 · 분할 진입 적합",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 14.59,
       "deltaDualIntensity": 6.39,
@@ -324,6 +458,28 @@
       "aiWinProbPct": 31.9,
       "aiRankScore": 58.1,
       "aiPass": false,
+      "aiDrivers": [
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": -18.1,
+          "value": 80.0
+        },
+        {
+          "feature": "sqz_mom_pct",
+          "label": "스퀴즈 모멘텀(%)",
+          "impactPct": -14.6,
+          "value": -20.77
+        },
+        {
+          "feature": "kalman_dev_pct",
+          "label": "칼만필터 괴리율(%)",
+          "impactPct": 5.3,
+          "value": -1.92
+        }
+      ],
+      "bullBearVerdict": "HOLD_WATCH",
+      "bullBearSummary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 19.97,
       "deltaDualIntensity": 3.66,
@@ -357,6 +513,28 @@
       "aiWinProbPct": 42.7,
       "aiRankScore": 57.6,
       "aiPass": false,
+      "aiDrivers": [
+        {
+          "feature": "pre10_vol_ratio_vs60",
+          "label": "거래량 10/60비",
+          "impactPct": -14.1,
+          "value": 2.56
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": 9.7,
+          "value": 20.0
+        },
+        {
+          "feature": "sqz_mom_pct",
+          "label": "스퀴즈 모멘텀(%)",
+          "impactPct": 5.4,
+          "value": -0.97
+        }
+      ],
+      "bullBearVerdict": "BUY",
+      "bullBearSummary": "강세 3 vs 경계 1 · 분할 진입 적합",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 6.72,
       "deltaDualIntensity": 24.46,
@@ -390,6 +568,28 @@
       "aiWinProbPct": 26.0,
       "aiRankScore": 51.8,
       "aiPass": false,
+      "aiDrivers": [
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": -14.4,
+          "value": 80.0
+        },
+        {
+          "feature": "sqz_mom_pct",
+          "label": "스퀴즈 모멘텀(%)",
+          "impactPct": 6.3,
+          "value": 0.12
+        },
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": -5.2,
+          "value": 0.72
+        }
+      ],
+      "bullBearVerdict": "HOLD_WATCH",
+      "bullBearSummary": "경계 요인 3건 우세 · 추세/수급 추가 확인 필요",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 5.42,
       "deltaDualIntensity": 8.26,
@@ -423,6 +623,28 @@
       "aiWinProbPct": 26.7,
       "aiRankScore": 49.7,
       "aiPass": false,
+      "aiDrivers": [
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": -12.4,
+          "value": 70.0
+        },
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": -6.5,
+          "value": 0.86
+        },
+        {
+          "feature": "pre20_avg_range_pct",
+          "label": "20일 변동폭(%)",
+          "impactPct": 3.5,
+          "value": 5.43
+        }
+      ],
+      "bullBearVerdict": "HOLD_WATCH",
+      "bullBearSummary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 10.58,
       "deltaDualIntensity": 24.39,
@@ -456,6 +678,28 @@
       "aiWinProbPct": 45.2,
       "aiRankScore": 60.4,
       "aiPass": false,
+      "aiDrivers": [
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": 10.2,
+          "value": 20.0
+        },
+        {
+          "feature": "pre10_vol_ratio_vs60",
+          "label": "거래량 10/60비",
+          "impactPct": -7.1,
+          "value": 0.92
+        },
+        {
+          "feature": "pre20_dual_int",
+          "label": "저점전20일 수급강도(%)",
+          "impactPct": -2.8,
+          "value": -15.28
+        }
+      ],
+      "bullBearVerdict": "HOLD_WATCH",
+      "bullBearSummary": "경계 요인 3건 우세 · 추세/수급 추가 확인 필요",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 1.89,
       "deltaDualIntensity": 9.18,
@@ -489,6 +733,28 @@
       "aiWinProbPct": 37.3,
       "aiRankScore": 58.7,
       "aiPass": false,
+      "aiDrivers": [
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": -8.1,
+          "value": 0.66
+        },
+        {
+          "feature": "pre10_ret_pct",
+          "label": "10일 등락(%)",
+          "impactPct": 6.0,
+          "value": -2.67
+        },
+        {
+          "feature": "sqz_mom_pct",
+          "label": "스퀴즈 모멘텀(%)",
+          "impactPct": 4.1,
+          "value": -0.74
+        }
+      ],
+      "bullBearVerdict": "BUY",
+      "bullBearSummary": "강세 2 vs 경계 2 · 분할 진입 적합",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 27.13,
       "deltaDualIntensity": -0.4,
@@ -522,6 +788,28 @@
       "aiWinProbPct": 25.2,
       "aiRankScore": 48.4,
       "aiPass": false,
+      "aiDrivers": [
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": -11.5,
+          "value": 70.0
+        },
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": -5.7,
+          "value": 0.92
+        },
+        {
+          "feature": "pre20_dual_int",
+          "label": "저점전20일 수급강도(%)",
+          "impactPct": 4.2,
+          "value": 15.18
+        }
+      ],
+      "bullBearVerdict": "BUY",
+      "bullBearSummary": "강세 2 vs 경계 2 · 분할 진입 적합",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 7.5,
       "deltaDualIntensity": -5.3,
@@ -555,6 +843,28 @@
       "aiWinProbPct": 25.3,
       "aiRankScore": 45.5,
       "aiPass": false,
+      "aiDrivers": [
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": -16.1,
+          "value": 80.0
+        },
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": 1.5,
+          "value": 1.67
+        },
+        {
+          "feature": "kalman_dev_pct",
+          "label": "칼만필터 괴리율(%)",
+          "impactPct": -1.4,
+          "value": -0.22
+        }
+      ],
+      "bullBearVerdict": "BUY",
+      "bullBearSummary": "강세 2 vs 경계 2 · 분할 진입 적합",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 6.57,
       "deltaDualIntensity": -1.83,
@@ -707,6 +1017,30 @@
     {
       "date": "2026-12-25",
       "generation": 17,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 6,
+      "ensembleAuc": 0.6844,
+      "promoted": true
+    },
+    {
+      "date": "2026-12-25",
+      "generation": 18,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 6,
+      "ensembleAuc": 0.6844,
+      "promoted": true
+    },
+    {
+      "date": "2026-12-25",
+      "generation": 19,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 6,
+      "ensembleAuc": 0.6844,
+      "promoted": true
+    },
+    {
+      "date": "2026-12-25",
+      "generation": 20,
       "bootstrapSamples": 167,
       "realClosedSamples": 6,
       "ensembleAuc": 0.6844,
