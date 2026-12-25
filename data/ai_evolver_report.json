@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-25 21:36:22 KST",
-  "generation": 25,
+  "updatedAt": "2026-12-25 23:12:08 KST",
+  "generation": 26,
   "status": "ACTIVE_BOOTSTRAP",
   "promotionNote": "세대 승격 (OOS AUC 0.7018 → 0.7018, Δ+0.0000)",
   "samples": {
@@ -152,8 +152,8 @@
           "value": 1.5
         }
       ],
-      "bullBearVerdict": "BUY",
-      "bullBearSummary": "강세 2 vs 경계 2 · 분할 진입 적합",
+      "bullBearVerdict": "HOLD_WATCH",
+      "bullBearSummary": "경계 요인 3건 우세 · 추세/수급 추가 확인 필요",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 10.47,
       "deltaDualIntensity": 19.01,
@@ -211,7 +211,7 @@
         }
       ],
       "bullBearVerdict": "BUY",
-      "bullBearSummary": "강세 3 vs 경계 1 · 분할 진입 적합",
+      "bullBearSummary": "강세 3 vs 경계 2 · 분할 진입 적합",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 16.86,
       "deltaDualIntensity": 27.37,
@@ -501,7 +501,7 @@
         }
       ],
       "bullBearVerdict": "HOLD_WATCH",
-      "bullBearSummary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
+      "bullBearSummary": "경계 요인 3건 우세 · 추세/수급 추가 확인 필요",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 19.97,
       "deltaDualIntensity": 3.66,
@@ -617,7 +617,7 @@
         }
       ],
       "bullBearVerdict": "HOLD_WATCH",
-      "bullBearSummary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
+      "bullBearSummary": "경계 요인 3건 우세 · 추세/수급 추가 확인 필요",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 10.58,
       "deltaDualIntensity": 24.39,
@@ -1124,6 +1124,14 @@
     {
       "date": "2026-12-25",
       "generation": 25,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 6,
+      "ensembleAuc": 0.7018,
+      "promoted": true
+    },
+    {
+      "date": "2026-12-25",
+      "generation": 26,
       "bootstrapSamples": 167,
       "realClosedSamples": 6,
       "ensembleAuc": 0.7018,

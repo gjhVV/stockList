@@ -563,15 +563,208 @@ def calc_return_correlation(closes_a, closes_b, window=60):
     return round(raw_corr * shrink, 3)
 
 
+def compute_stock_risk_metrics(closes_or_rows, bench_rows=None, per_year=252):
+    """Institutional single-asset risk metrics ported from TauricResearch/TradingAgents (src/compute/risk.ts).
+    Returns historical 1-day 95% VaR, 95% Expected Shortfall (CVaR), 20d/annual vol,
+    max drawdown + recovery flag, unadjusted split-like drop guard (-45%), and optional beta vs benchmark.
+    """
+    if not closes_or_rows:
+        return {}
+    if isinstance(closes_or_rows[0], dict):
+        dated = [(str(r.get("d")), float(r.get("c") or 0.0)) for r in closes_or_rows if r.get("d") and float(r.get("c") or 0.0) > 0]
+        closes = [c for _, c in dated]
+    else:
+        dated = []
+        closes = [float(x) for x in closes_or_rows if x is not None and float(x) > 0]
+
+    if len(closes) < 10:
+        return {}
+
+    c = np.array(closes, dtype=float)
+    daily = np.diff(c) / c[:-1]
+    n = len(daily)
+    split_like = bool(np.any(daily <= -0.45))
+
+    vol_ann = round(float(np.std(daily, ddof=1) * math.sqrt(per_year) * 100.0), 2) if n >= 20 else None
+    vol_20d = round(float(np.std(daily[-20:], ddof=1) * math.sqrt(per_year) * 100.0), 2) if n >= 20 else None
+
+    # Historical 1-day 95% VaR & Expected Shortfall (CVaR), stated as positive loss %
+    sorted_r = np.sort(daily)
+    k = max(1, int(math.ceil(0.05 * n)))
+    var_95 = round(max(0.0, float(-sorted_r[k - 1]) * 100.0), 2)
+    cvar_95 = round(max(0.0, float(-np.mean(sorted_r[:k])) * 100.0), 2)
+
+    # Max drawdown & recovery state
+    peak = c[0]
+    mdd = 0.0
+    trough_idx = 0
+    peak_val_at_mdd = c[0]
+    for i, px in enumerate(c):
+        if px > peak:
+            peak = px
+        dd = (px - peak) / peak
+        if dd < mdd:
+            mdd = dd
+            trough_idx = i
+            peak_val_at_mdd = peak
+    recovered = bool(np.any(c[trough_idx + 1:] >= peak_val_at_mdd)) if trough_idx < len(c) - 1 else (mdd == 0.0)
+
+    out = {
+        "returns": int(n),
+        "var95Pct": var_95,
+        "cvar95Pct": cvar_95,
+        "vol20dPct": vol_20d,
+        "volAnnualPct": vol_ann,
+        "mddPct": round(float(mdd * 100.0), 2),
+        "recovered": recovered,
+        "splitLikeDrop": split_like,
+    }
+
+    # Optional Beta & R^2 against benchmark on shared dates
+    if dated and bench_rows:
+        bm = {str(r.get("d")): float(r.get("c") or 0.0) for r in bench_rows if r.get("d") and float(r.get("c") or 0.0) > 0}
+        am = dict(dated)
+        shared = sorted(set(am.keys()) & set(bm.keys()))
+        if len(shared) >= 21:
+            ac = np.array([am[d] for d in shared], dtype=float)
+            bc = np.array([bm[d] for d in shared], dtype=float)
+            ar = np.diff(ac) / ac[:-1]
+            br = np.diff(bc) / bc[:-1]
+            bvar = float(np.var(br, ddof=1))
+            if bvar > 1e-12:
+                cov_ab = float(np.cov(ar, br, ddof=1)[0, 1])
+                beta = cov_ab / bvar
+                corr = float(np.corrcoef(ar, br)[0, 1]) if float(np.std(ar, ddof=1)) > 1e-12 else 0.0
+                out["beta"] = round(float(beta), 2)
+                out["rSquared"] = round(float(corr * corr), 3) if math.isfinite(corr) else 0.0
+
+    return out
+
+
+def compute_portfolio_risk_summary(holdings, ohlcv_map, bench_rows=None, per_year=252):
+    """Portfolio variance-share & effective-holdings engine ported from TradingAgents (src/compute/portfolio.ts).
+    Computes each holding's risk contribution w_i (Sigma w)_i / (w' Sigma w),
+    effective number of holdings by weight (1/sum w_i^2) and by risk (1/sum s_i^2),
+    plus portfolio 1-day 95% VaR, CVaR, annualized volatility, and benchmark beta.
+    """
+    valid = []
+    for h in (holdings or []):
+        code = str(h.get("code") or "").strip()
+        w_raw = float(h.get("evalAmt") or h.get("weight") or 0.0)
+        if not code or w_raw <= 0:
+            continue
+        rows = (ohlcv_map or {}).get(code) or []
+        dm = {str(r.get("d")): float(r.get("c") or 0.0) for r in rows if r.get("d") and float(r.get("c") or 0.0) > 0}
+        if len(dm) >= 21:
+            valid.append({"code": code, "name": str(h.get("name") or code), "raw": w_raw, "dm": dm})
+
+    if not valid:
+        return None
+
+    tot = sum(x["raw"] for x in valid)
+    weights = np.array([x["raw"] / tot for x in valid], dtype=float)
+    eff_by_weight = round(float(1.0 / np.sum(weights ** 2)), 2)
+
+    # Align shared trading dates across all valid holdings
+    common = set(valid[0]["dm"].keys())
+    for x in valid[1:]:
+        common &= set(x["dm"].keys())
+    dates = sorted(common)
+    if len(dates) < 21:
+        return {
+            "holdingsCount": len(valid),
+            "sharedSessions": max(0, len(dates) - 1),
+            "effHoldingsByWeight": eff_by_weight,
+            "effHoldingsByRisk": None,
+            "portVolAnnualPct": None,
+            "var95Pct": None,
+            "cvar95Pct": None,
+            "holdings": [
+                {"code": x["code"], "name": x["name"], "weightPct": round(float(weights[i] * 100.0), 1), "varianceSharePct": None}
+                for i, x in enumerate(valid)
+            ],
+        }
+
+    # Matrix of daily simple returns: shape (M_holdings, T_returns)
+    ret_mat = np.array([
+        np.diff(np.array([x["dm"][d] for d in dates], dtype=float))
+        / np.array([x["dm"][d] for d in dates[:-1]], dtype=float)
+        for x in valid
+    ], dtype=float)
+
+    # Portfolio daily return series & covariance variance shares
+    port_daily = weights @ ret_mat
+    n = len(port_daily)
+    port_vol_ann = round(float(np.std(port_daily, ddof=1) * math.sqrt(per_year) * 100.0), 2)
+    sorted_p = np.sort(port_daily)
+    k = max(1, int(math.ceil(0.05 * n)))
+    var_95 = round(max(0.0, float(-sorted_p[k - 1]) * 100.0), 2)
+    cvar_95 = round(max(0.0, float(-np.mean(sorted_p[:k])) * 100.0), 2)
+
+    if len(valid) == 1:
+        shares = np.array([1.0], dtype=float)
+    else:
+        sigma = np.cov(ret_mat, ddof=1)
+        marginal = sigma @ weights
+        port_var = float(weights @ marginal)
+        if port_var > 1e-14:
+            shares = (weights * marginal) / port_var
+        else:
+            shares = weights.copy()
+
+    eff_by_risk = round(float(1.0 / np.sum(shares ** 2)), 2) if float(np.sum(shares ** 2)) > 1e-12 else eff_by_weight
+
+    # Optional portfolio beta against benchmark
+    port_beta = None
+    if bench_rows:
+        bm = {str(r.get("d")): float(r.get("c") or 0.0) for r in bench_rows if r.get("d") and float(r.get("c") or 0.0) > 0}
+        b_shared = sorted(set(dates) & set(bm.keys()))
+        if len(b_shared) >= 21:
+            sub_ret = np.array([
+                np.diff(np.array([x["dm"][d] for d in b_shared], dtype=float))
+                / np.array([x["dm"][d] for d in b_shared[:-1]], dtype=float)
+                for x in valid
+            ], dtype=float)
+            pr = weights @ sub_ret
+            bc = np.array([bm[d] for d in b_shared], dtype=float)
+            br = np.diff(bc) / bc[:-1]
+            bvar = float(np.var(br, ddof=1))
+            if bvar > 1e-12 and len(pr) == len(br):
+                port_beta = round(float(np.cov(pr, br, ddof=1)[0, 1] / bvar), 2)
+
+    h_rows = []
+    for i, x in enumerate(valid):
+        h_rows.append({
+            "code": x["code"],
+            "name": x["name"],
+            "weightPct": round(float(weights[i] * 100.0), 1),
+            "varianceSharePct": round(float(shares[i] * 100.0), 1),
+        })
+    h_rows.sort(key=lambda r: -(r["varianceSharePct"] or 0.0))
+
+    return {
+        "holdingsCount": len(valid),
+        "sharedSessions": int(n),
+        "effHoldingsByWeight": eff_by_weight,
+        "effHoldingsByRisk": eff_by_risk,
+        "portVolAnnualPct": port_vol_ann,
+        "var95Pct": var_95,
+        "cvar95Pct": cvar_95,
+        "portBeta": port_beta,
+        "topRiskDriver": h_rows[0] if h_rows else None,
+        "holdings": h_rows,
+    }
+
+
 def build_bull_bear_verdict(item):
-    """Multi-perspective Bull vs Bear + Value-Trap Kill Switch briefing
-    (inspired by TradingAgents, ai-hedge-fund, and OpenDartReader risk rules).
-    Pure deterministic synthesis over flow, valuation, disclosures, Watchdog & AI signals.
+    """Multi-perspective Bull vs Bear + Value-Trap Kill Switch + Pre-Mortem briefing
+    (inspired by TradingAgents thesis-review/risk-assessment, ai-hedge-fund, and OpenDartReader risk rules).
+    Pure deterministic synthesis over flow, valuation, disclosures, Watchdog, Tail Risk & AI signals.
     """
     fl = item.get("flow") or {}
     fn = item.get("fundamentals") or {}
     wd = item.get("watchdog") or {}
-    feats = item.get("features") or {}
+    tail_risk = compute_stock_risk_metrics(item.get("spark60") or [])
 
     bulls = []
     bears = []
@@ -626,6 +819,10 @@ def build_bull_bear_verdict(item):
     # ── Bear Arguments ──
     bears.extend(trap_flags)
     bears.extend(trap_caution)
+    if tail_risk.get("splitLikeDrop"):
+        bears.append("비정상 단기 급락/분할 이력 감지(-45%↓)")
+    elif (tail_risk.get("cvar95Pct") or 0) >= 7.0:
+        bears.append(f"꼬리위험 높음(1일 95% CVaR -{tail_risk['cvar95Pct']:.1f}%)")
     pz = wd.get("priceZ20")
     if pz is not None and float(pz) >= 2.0:
         bears.append(f"단기 통계 과열(Z {float(pz):+.2f})")
@@ -640,6 +837,25 @@ def build_bull_bear_verdict(item):
         bears.append(f"거래대금 얇음(일평균 {avg_val:.1f}억 · 슬리피지 주의)")
     if ai_p is not None and float(ai_p) < 48.0:
         bears.append(f"AI 예측승률 기준 미달({float(ai_p):.1f}%)")
+
+    # ── TradingAgents Pre-Mortem & Early Thesis Breakers ──
+    thesis_breakers = []
+    box2_lo = wd.get("box2Lower")
+    if box2_lo and float(box2_lo) > 0:
+        thesis_breakers.append(f"동적 Box2 하단({int(round(float(box2_lo))):,}원) 종가 이탈")
+    if dual5 is not None:
+        thesis_breakers.append("외인·기관 5일 합산 수급 음전환(-2% 이하)")
+    if tail_risk.get("var95Pct"):
+        thesis_breakers.append(f"1일 95% VaR(-{tail_risk['var95Pct']:.1f}%) 초과 장대음봉")
+
+    if trap_flags:
+        pre_mortem = f"사전부검: {trap_flags[0]}로 인한 구조적 하락 지속(가치함정)"
+    elif bears:
+        pre_mortem = f"사전부검: {bears[0]}이(가) 현실화되며 바닥 반등 실패"
+    elif (tail_risk.get("cvar95Pct") or 0) >= 4.5:
+        pre_mortem = f"사전부검: 변동성 확대(CVaR -{tail_risk['cvar95Pct']:.1f}%) 구간에서 수급 이탈 동반 급락"
+    else:
+        pre_mortem = "사전부검: 업종 모멘텀 둔화로 20일선 재이탈 및 장기 횡보(기회비용)"
 
     # ── Risk Judge Verdict ──
     value_trap_blocked = len(trap_flags) > 0
@@ -668,5 +884,15 @@ def build_bull_bear_verdict(item):
         "valueTrapFlags": trap_flags,
         "bulls": bulls[:3],
         "bears": bears[:3],
+        "preMortem": pre_mortem,
+        "thesisBreakers": thesis_breakers[:2],
+        "tailRisk": {
+            "var95Pct": tail_risk.get("var95Pct"),
+            "cvar95Pct": tail_risk.get("cvar95Pct"),
+            "vol20dPct": tail_risk.get("vol20dPct"),
+            "mddPct": tail_risk.get("mddPct"),
+            "splitLikeDrop": bool(tail_risk.get("splitLikeDrop", False)),
+        } if tail_risk else None,
     }
+
 

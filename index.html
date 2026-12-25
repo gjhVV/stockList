@@ -1158,6 +1158,20 @@
                   ${(bb.bears || []).length ? bb.bears.map(x => `<div style="margin-bottom:2px;">• ${esc(x)}</div>`).join("") : '<div class="flat">특이 위험 요인 없음</div>'}
                 </div>
               </div>
+              ${bb.tailRisk ? `
+                <div class="pill-row" style="margin-top:7px;">
+                  <span class="pill" title="과거 60일 1일 95% Value at Risk">VaR95 -${Number(bb.tailRisk.var95Pct || 0).toFixed(1)}%</span>
+                  <span class="pill ${Number(bb.tailRisk.cvar95Pct || 0) >= 7 ? "pill-danger" : ""}" title="최악 5% 평균손실 Expected Shortfall">CVaR -${Number(bb.tailRisk.cvar95Pct || 0).toFixed(1)}%</span>
+                  ${bb.tailRisk.vol20dPct != null ? `<span class="pill">20일 연변동 ${Number(bb.tailRisk.vol20dPct).toFixed(0)}%</span>` : ""}
+                  ${bb.tailRisk.mddPct != null ? `<span class="pill">60일 MDD ${Number(bb.tailRisk.mddPct).toFixed(1)}%</span>` : ""}
+                </div>
+              ` : ""}
+              ${bb.preMortem ? `
+                <div style="margin-top:7px;padding:7px 9px;border-radius:8px;background:var(--bg);border:1px dashed var(--line);font-size:11.5px;line-height:1.4;">
+                  <div style="font-weight:700;color:var(--ink);">🧪 ${esc(bb.preMortem)}</div>
+                  ${(bb.thesisBreakers || []).length ? `<div class="sub" style="margin-top:3px;">무효화 트리거: ${bb.thesisBreakers.map(t => esc(t)).join(" · ")}</div>` : ""}
+                </div>
+              ` : ""}
             </div>
           `;
         })() : ""}
@@ -1689,7 +1703,11 @@
         document.getElementById("kis-eval").textContent = `${fmtInt(acc.totalEvalAmt)}원`;
         document.getElementById("kis-cash").textContent = `가용현금 ${fmtInt(acc.cashAvailable)}원 · DD ${pr.drawdownPct != null ? pr.drawdownPct.toFixed(1) + "%" : "0.0%"}`;
         document.getElementById("kis-pos").textContent = `보유 ${hCnt} / 청산 ${cCnt}`;
-        document.getElementById("kis-guard").textContent = `피라미딩(60/40) · 연속손절가드 · 미체결자동취소 · 시가갭/스프레드 · 상관<${gr.maxPortfolioCorr || 0.72} · 업종≤${gr.maxPerSector || 2} · 서킷 -4/-7%`;
+        const ra = pr.riskAnalytics || null;
+        const raTxt = ra && ra.var95Pct != null
+          ? ` · 🛡️ VaR95 -${Number(ra.var95Pct).toFixed(1)}% / CVaR -${Number(ra.cvar95Pct).toFixed(1)}% · 분산효율 N_eff ${ra.effHoldingsByRisk ?? "-"}/${ra.effHoldingsByWeight ?? "-"}${ra.topRiskDriver ? ` (최대기여 ${ra.topRiskDriver.name} ${ra.topRiskDriver.varianceSharePct}%)` : ""}`
+          : "";
+        document.getElementById("kis-guard").textContent = `피라미딩(60/40) · 연속손절가드 · 미체결자동취소 · 시가갭/스프레드 · 상관<${gr.maxPortfolioCorr || 0.72} · 업종≤${gr.maxPerSector || 2} · 서킷 -4/-7%${raTxt}`;
         document.getElementById("kis-conn-meta").textContent = `${kis.connectionStatus || "-"}${slipTxt} · ${kis.updatedAt || ""}`;
 
         const ords = [...(kis.orders || [])].reverse().slice(0, 25);

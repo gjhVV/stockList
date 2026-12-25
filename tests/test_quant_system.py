@@ -325,6 +325,98 @@ class TestAiDuoBridge(unittest.TestCase):
         self.assertEqual(cands[1][0], 65.0)
 
 
+class TestTradingAgentsRisk(unittest.TestCase):
+    def test_stock_risk_var_cvar_beta_and_split_guard(self):
+        dates = [f"2026-{(i // 28) + 1:02d}-{(i % 28) + 1:02d}" for i in range(60)]
+        bench = [{"d": d, "c": 2500.0 * (1.0 + 0.01 * math.sin(i * 0.4) + 0.001 * i)} for i, d in enumerate(dates)]
+        stock = [{"d": d, "c": 10000.0 * (1.0 + 0.02 * math.sin(i * 0.4) + 0.0015 * i)} for i, d in enumerate(dates)]
+        rm = qi.compute_stock_risk_metrics(stock, bench_rows=bench)
+        self.assertGreaterEqual(rm["cvar95Pct"], rm["var95Pct"])
+        self.assertGreater(rm["vol20dPct"], 0.0)
+        self.assertLessEqual(rm["mddPct"], 0.0)
+        self.assertFalse(rm["splitLikeDrop"])
+        self.assertGreater(rm["beta"], 1.2)
+
+        # Unadjusted split-like -50% drop must trip splitLikeDrop guard
+        split_series = [10000.0] * 15 + [4800.0] * 10
+        rm_split = qi.compute_stock_risk_metrics(split_series)
+        self.assertTrue(rm_split["splitLikeDrop"])
+
+    def test_portfolio_variance_shares_and_effective_holdings(self):
+        dates = [f"2026-{(i // 28) + 1:02d}-{(i % 28) + 1:02d}" for i in range(50)]
+        # Stock A has 4x volatility of B & C -> must dominate variance share even at equal weights
+        ohlcv = {
+            "A": [{"d": d, "c": 10000.0 * (1.0 + 0.08 * math.sin(i * 0.7))} for i, d in enumerate(dates)],
+            "B": [{"d": d, "c": 10000.0 * (1.0 + 0.015 * math.cos(i * 0.5))} for i, d in enumerate(dates)],
+            "C": [{"d": d, "c": 10000.0 * (1.0 + 0.015 * math.sin(i * 1.1))} for i, d in enumerate(dates)],
+        }
+        holdings = [
+            {"code": "A", "name": "고변동주", "evalAmt": 1_000_000},
+            {"code": "B", "name": "안정주1", "evalAmt": 1_000_000},
+            {"code": "C", "name": "안정주2", "evalAmt": 1_000_000},
+        ]
+        pr = qi.compute_portfolio_risk_summary(holdings, ohlcv)
+        self.assertIsNotNone(pr)
+        self.assertAlmostEqual(pr["effHoldingsByWeight"], 3.0, places=1)
+        self.assertLess(pr["effHoldingsByRisk"], pr["effHoldingsByWeight"])
+        total_share = sum(h["varianceSharePct"] for h in pr["holdings"])
+        self.assertAlmostEqual(total_share, 100.0, delta=0.5)
+        self.assertEqual(pr["topRiskDriver"]["code"], "A")
+        self.assertGreater(pr["topRiskDriver"]["varianceSharePct"], 75.0)
+        self.assertGreaterEqual(pr["cvar95Pct"], pr["var95Pct"])
+
+    def test_pre_mortem_and_thesis_breakers_in_verdict(self):
+        spark = [10000 * (1.0 + 0.025 * math.sin(i * 0.5)) for i in range(45)]
+        item = {
+            "tier": "A_DOUBLE_PASS", "aiWinProbPct": 64.0, "spark60": spark,
+            "flow": {"safetyGrade": "SAFE", "recent5dDualIntensity": 4.2},
+            "fundamentals": {"per": 10.5, "roe": 12.0, "debtRatio": 65.0},
+            "watchdog": {"sqzState": "RELEASE_UP", "box2Lower": 9400},
+        }
+        bb = qi.build_bull_bear_verdict(item)
+        self.assertIn("사전부검:", bb["preMortem"])
+        self.assertGreaterEqual(len(bb["thesisBreakers"]), 1)
+        self.assertIsNotNone(bb["tailRisk"])
+        self.assertGreater(bb["tailRisk"]["var95Pct"], 0.0)
+
+
+class TestProjectConstraints(unittest.TestCase):
+    """Mechanical quality & safety gates enforcing CONSTRAINTS.md."""
+
+    def test_governance_docs_exist(self):
+        self.assertTrue(os.path.exists(os.path.join(ROOT_DIR, "CONSTRAINTS.md")))
+        self.assertTrue(os.path.exists(os.path.join(ROOT_DIR, ".agents", "rules", "ponytail.md")))
+
+    def test_kis_trader_safe_defaults_and_telegram_risk_line(self):
+        import kis_auto_trader as kt
+
+        with open(os.path.join(ROOT_DIR, "scripts", "kis_auto_trader.py"), encoding="utf-8") as f:
+            src = f.read()
+        self.assertIn('os.environ.get("KIS_ENV", "VTS")', src)
+        self.assertIn('parse_bool(os.environ.get("KIS_DRY_RUN"), default=True)', src)
+
+        msg = kt.build_telegram_report(
+            kis_env="VTS", dry_run=True, market_open_now=False, connection_status="OK",
+            now_str="2026-12-25 15:00:00 KST",
+            account_summary={"totalEvalAmt": 10_000_000, "cashAvailable": 5_000_000},
+            live_holdings=[{"code": "005930", "name": "삼성전자", "qty": 10, "pnlPct": 2.5}],
+            radar_snapshot=[], planned_orders=[], executed_orders=[], ai_report={"generation": 3},
+            port_risk_analytics={
+                "var95Pct": 2.4, "cvar95Pct": 3.5, "effHoldingsByRisk": 2.1, "effHoldingsByWeight": 3.0,
+                "topRiskDriver": {"name": "삼성전자", "varianceSharePct": 58.2},
+            },
+        )
+        self.assertIn("VaR95 -2.4%", msg)
+        self.assertIn("N_eff 2.1/3.0", msg)
+
+    def test_no_legacy_naver_links_in_dashboard(self):
+        with open(os.path.join(ROOT_DIR, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertNotIn("finance.naver.com/item/main.naver", html)
+        self.assertIn("m.stock.naver.com/domestic/stock/", html)
+
+
 if __name__ == "__main__":
     unittest.main()
+
 

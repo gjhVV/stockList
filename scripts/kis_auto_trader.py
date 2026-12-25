@@ -27,7 +27,7 @@ from quant_execution_core import (  # noqa: E402
     check_intraday_entry_timing,
     evaluate_stoploss_guard,
 )
-from quant_indicators import calc_return_correlation  # noqa: E402
+from quant_indicators import calc_return_correlation, compute_portfolio_risk_summary  # noqa: E402
 
 KST = timezone(timedelta(hours=9))
 
@@ -163,6 +163,7 @@ def build_telegram_report(
     ai_report,
     circuit_breaker="NORMAL",
     stoploss_guard=None,
+    port_risk_analytics=None,
 ):
     """매매 체결·예정 주문·매도 레이더 경보·계좌 요약을 읽기 쉬운 텔레그램 메시지로 구성"""
     if executed_orders:
@@ -190,6 +191,13 @@ def build_telegram_report(
     lines.append(
         f"💰 총평가 {format_krw_short(total_eval)} | 가용현금 {format_krw_short(avail_cash)} | 보유 {len(live_holdings)}종목 | AI {ai_tag}"
     )
+    if isinstance(port_risk_analytics, dict) and port_risk_analytics.get("var95Pct") is not None:
+        top_drv = port_risk_analytics.get("topRiskDriver") or {}
+        drv_txt = f" | 최대리스크 {top_drv.get('name')}({top_drv.get('varianceSharePct')}%)" if top_drv.get("name") else ""
+        lines.append(
+            f"🛡️ VaR95 -{port_risk_analytics['var95Pct']:.1f}% · CVaR -{port_risk_analytics['cvar95Pct']:.1f}% | "
+            f"분산효율 N_eff {port_risk_analytics.get('effHoldingsByRisk')}/{port_risk_analytics.get('effHoldingsByWeight')}{drv_txt}"
+        )
 
     if executed_orders:
         lines.append("\n✅ 체결(전송) 주문:")
@@ -1297,6 +1305,14 @@ def main():
         "staleCanceledCount": len(stale_canceled),
     }
 
+    port_risk_analytics = None
+    if live_holdings:
+        for h in live_holdings:
+            hc = str(h.get("code") or "")
+            if hc and hc not in corr_ohlcv_cache:
+                corr_ohlcv_cache[hc] = fetch_ohlcv(hc, count=90)
+        port_risk_analytics = compute_portfolio_risk_summary(live_holdings, corr_ohlcv_cache)
+
     has_radar_alert = any(
         r.get("exitSignal") in ("EXIT_NOW", "TAKE_1ST", "HEAT_WARN")
         for r in radar_snapshot
@@ -1323,6 +1339,7 @@ def main():
             ai_report=ai_report,
             circuit_breaker=cb_state,
             stoploss_guard=stoploss_guard,
+            port_risk_analytics=port_risk_analytics,
         )
         sent_ok = send_telegram(msg)
 
@@ -1350,6 +1367,7 @@ def main():
             "spreadBlocked": spread_blocked,
             "intradayBlocked": intraday_blocked,
             "staleCanceled": stale_canceled,
+            "riskAnalytics": port_risk_analytics,
         },
         "executionQuality": exec_quality,
         "guardrails": {
