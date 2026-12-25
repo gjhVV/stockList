@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-25 15:58:13 KST",
-  "generation": 22,
+  "updatedAt": "2026-12-25 17:10:58 KST",
+  "generation": 23,
   "status": "ACTIVE_BOOTSTRAP",
-  "promotionNote": "세대 승격 (OOS AUC 0.6851 → 0.6851, Δ+0.0000)",
+  "promotionNote": "세대 승격 (OOS AUC 0.6851 → 0.7018, Δ+0.0167)",
   "samples": {
     "bootstrapTotal": 167,
     "bootstrapSuccess": 88,
@@ -12,94 +12,95 @@
     "realBlendThreshold": 15
   },
   "cvMetrics": {
-    "ensembleAuc": 0.6851,
-    "lrAuc": 0.7024,
-    "rfAuc": 0.6512,
-    "gbAuc": 0.6529,
-    "brierScore": 0.2197,
+    "modelFamily": "RobustLR + ExtraTrees + CalibSVC",
+    "ensembleAuc": 0.7018,
+    "lrAuc": 0.7099,
+    "etAuc": 0.6886,
+    "svcAuc": 0.647,
+    "brierScore": 0.218,
     "top30HitRatePct": 78.0,
     "baseHitRatePct": 52.7,
     "top30Lift": 1.48,
-    "purgedAuc": 0.6465,
-    "purgedBrier": 0.2448
+    "purgedAuc": 0.6657,
+    "purgedBrier": 0.2412
   },
   "featureImportances": [
     {
       "feature": "kalman_dev_pct",
       "label": "칼만필터 괴리율(%)",
-      "importancePct": 17.2,
+      "importancePct": 20.6,
       "direction": "lower"
-    },
-    {
-      "feature": "sqz_ratio",
-      "label": "변동성 스퀴즈비(BB/KC)",
-      "importancePct": 10.9,
-      "direction": "higher"
     },
     {
       "feature": "pre10_dual_pos_rate",
       "label": "저점전10일 쌍매수비율(%)",
-      "importancePct": 10.2,
+      "importancePct": 14.9,
       "direction": "lower"
-    },
-    {
-      "feature": "sqz_mom_pct",
-      "label": "스퀴즈 모멘텀(%)",
-      "importancePct": 9.6,
-      "direction": "higher"
     },
     {
       "feature": "pre20_avg_range_pct",
       "label": "20일 변동폭(%)",
-      "importancePct": 9.1,
+      "importancePct": 11.1,
       "direction": "higher"
     },
     {
-      "feature": "pre10_vol_ratio_vs60",
-      "label": "거래량 10/60비",
-      "importancePct": 8.3,
-      "direction": "lower"
-    },
-    {
-      "feature": "pre60_rs_pct",
-      "label": "60일 상대강도(%)",
-      "importancePct": 6.8,
-      "direction": "lower"
-    },
-    {
-      "feature": "pre10_ret_pct",
-      "label": "10일 등락(%)",
-      "importancePct": 6.0,
+      "feature": "sqz_ratio",
+      "label": "변동성 스퀴즈비(BB/KC)",
+      "importancePct": 9.2,
       "direction": "higher"
     },
     {
-      "feature": "pre20_ret_pct",
-      "label": "20일 등락(%)",
-      "importancePct": 6.0,
-      "direction": "lower"
-    },
-    {
-      "feature": "pre20_vol_ratio_vs60",
-      "label": "거래량 20/60비",
-      "importancePct": 4.4,
-      "direction": "higher"
-    },
-    {
-      "feature": "pre20_dual_int",
-      "label": "저점전20일 수급강도(%)",
-      "importancePct": 4.4,
+      "feature": "sqz_mom_pct",
+      "label": "스퀴즈 모멘텀(%)",
+      "importancePct": 8.9,
       "direction": "higher"
     },
     {
       "feature": "pre60_avg_range_pct",
       "label": "60일 변동폭(%)",
-      "importancePct": 4.2,
+      "importancePct": 6.9,
       "direction": "higher"
+    },
+    {
+      "feature": "pre60_rs_pct",
+      "label": "60일 상대강도(%)",
+      "importancePct": 5.3,
+      "direction": "lower"
+    },
+    {
+      "feature": "pre10_ret_pct",
+      "label": "10일 등락(%)",
+      "importancePct": 4.9,
+      "direction": "higher"
+    },
+    {
+      "feature": "pre20_dual_int",
+      "label": "저점전20일 수급강도(%)",
+      "importancePct": 4.3,
+      "direction": "higher"
+    },
+    {
+      "feature": "pre20_ret_pct",
+      "label": "20일 등락(%)",
+      "importancePct": 4.1,
+      "direction": "higher"
+    },
+    {
+      "feature": "pre20_vol_ratio_vs60",
+      "label": "거래량 20/60비",
+      "importancePct": 3.9,
+      "direction": "higher"
+    },
+    {
+      "feature": "pre10_vol_ratio_vs60",
+      "label": "거래량 10/60비",
+      "importancePct": 3.2,
+      "direction": "lower"
     },
     {
       "feature": "delta_dual_int",
       "label": "저점전후 수급전환(Δ%p)",
-      "importancePct": 3.1,
+      "importancePct": 2.8,
       "direction": "lower"
     }
   ],
@@ -125,27 +126,30 @@
       "actionScore": 87.7,
       "similarityScore": 50.5,
       "flowTrendSimScore": 60.6,
-      "aiWinProbPct": 47.2,
-      "aiRankScore": 71.5,
+      "aiWinProbPct": 47.9,
+      "aiRankScore": 71.8,
       "aiPass": false,
+      "aiConfidence": "MED",
+      "aiUncertaintyPct": 6.7,
+      "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 12.8,
+          "impactPct": 5.7,
           "value": 7.69
         },
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -11.9,
+          "impactPct": -5.5,
           "value": 2.2
         },
         {
-          "feature": "sqz_ratio",
-          "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": -5.6,
-          "value": 0.84
+          "feature": "pre20_vol_ratio_vs60",
+          "label": "거래량 20/60비",
+          "impactPct": 3.8,
+          "value": 1.5
         }
       ],
       "bullBearVerdict": "BUY",
@@ -170,61 +174,6 @@
       }
     },
     {
-      "code": "030200",
-      "name": "KT",
-      "market": "KOSPI",
-      "tier": "A_DOUBLE_PASS",
-      "entryZone": "SWEET_SPOT",
-      "currClose": 47600,
-      "avgVal20dEok": 232.62,
-      "actionScore": 78.4,
-      "similarityScore": 53.2,
-      "flowTrendSimScore": 59.9,
-      "aiWinProbPct": 51.5,
-      "aiRankScore": 67.6,
-      "aiPass": false,
-      "aiDrivers": [
-        {
-          "feature": "sqz_ratio",
-          "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": 10.9,
-          "value": 2.13
-        },
-        {
-          "feature": "pre10_dual_pos_rate",
-          "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": 8.9,
-          "value": 20.0
-        },
-        {
-          "feature": "pre10_vol_ratio_vs60",
-          "label": "거래량 10/60비",
-          "impactPct": -8.2,
-          "value": 1.33
-        }
-      ],
-      "bullBearVerdict": "BUY",
-      "bullBearSummary": "강세 4 vs 경계 0 · 분할 진입 적합",
-      "safetyGrade": "SAFE",
-      "recent5dDualIntensity": 7.22,
-      "deltaDualIntensity": 4.45,
-      "entryFeatures": {
-        "pre60_avg_range_pct": 2.761,
-        "pre20_avg_range_pct": 3.698,
-        "pre20_vol_ratio_vs60": 1.344,
-        "pre10_vol_ratio_vs60": 1.335,
-        "pre10_ret_pct": -13.85,
-        "pre20_ret_pct": -7.68,
-        "pre60_rs_pct": 0.98,
-        "pre20_dual_int": -0.24,
-        "pre10_dual_pos_rate": 20.0,
-        "delta_dual_int": 4.45,
-        "kalman_dev_pct": -0.15,
-        "sqz_ratio": 2.135,
-        "sqz_mom_pct": -10.458
-      }
-    },
-    {
       "code": "069260",
       "name": "TKG휴켐스",
       "market": "KOSPI",
@@ -235,31 +184,34 @@
       "actionScore": 83.9,
       "similarityScore": 43.6,
       "flowTrendSimScore": 30.9,
-      "aiWinProbPct": 42.3,
-      "aiRankScore": 67.3,
+      "aiWinProbPct": 50.3,
+      "aiRankScore": 70.5,
       "aiPass": false,
+      "aiConfidence": "HIGH",
+      "aiUncertaintyPct": 3.0,
+      "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre10_dual_pos_rate",
           "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": 11.0,
+          "impactPct": 8.6,
           "value": 20.0
         },
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -10.6,
+          "impactPct": -4.6,
           "value": 1.83
         },
         {
-          "feature": "sqz_ratio",
-          "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": -4.2,
-          "value": 1.03
+          "feature": "pre20_dual_int",
+          "label": "저점전20일 수급강도(%)",
+          "impactPct": -3.4,
+          "value": -16.88
         }
       ],
       "bullBearVerdict": "BUY",
-      "bullBearSummary": "강세 3 vs 경계 2 · 분할 진입 적합",
+      "bullBearSummary": "강세 3 vs 경계 1 · 분할 진입 적합",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 16.86,
       "deltaDualIntensity": 27.37,
@@ -290,26 +242,29 @@
       "actionScore": 85.1,
       "similarityScore": 70.0,
       "flowTrendSimScore": 66.6,
-      "aiWinProbPct": 39.3,
-      "aiRankScore": 66.8,
+      "aiWinProbPct": 47.9,
+      "aiRankScore": 70.2,
       "aiPass": false,
+      "aiConfidence": "HIGH",
+      "aiUncertaintyPct": 1.8,
+      "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre10_dual_pos_rate",
           "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": 6.9,
+          "impactPct": 4.5,
           "value": 30.0
         },
         {
-          "feature": "pre10_vol_ratio_vs60",
-          "label": "거래량 10/60비",
-          "impactPct": -6.1,
-          "value": 0.91
+          "feature": "sqz_mom_pct",
+          "label": "스퀴즈 모멘텀(%)",
+          "impactPct": -1.7,
+          "value": -8.08
         },
         {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": -2.7,
+          "impactPct": -0.9,
           "value": -6.58
         }
       ],
@@ -335,6 +290,64 @@
       }
     },
     {
+      "code": "030200",
+      "name": "KT",
+      "market": "KOSPI",
+      "tier": "A_DOUBLE_PASS",
+      "entryZone": "SWEET_SPOT",
+      "currClose": 47600,
+      "avgVal20dEok": 232.62,
+      "actionScore": 78.4,
+      "similarityScore": 53.2,
+      "flowTrendSimScore": 59.9,
+      "aiWinProbPct": 55.5,
+      "aiRankScore": 69.2,
+      "aiPass": true,
+      "aiConfidence": "HIGH",
+      "aiUncertaintyPct": 3.3,
+      "aiOodFlag": false,
+      "aiDrivers": [
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": 7.9,
+          "value": 20.0
+        },
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": 5.7,
+          "value": 2.13
+        },
+        {
+          "feature": "sqz_mom_pct",
+          "label": "스퀴즈 모멘텀(%)",
+          "impactPct": -3.3,
+          "value": -10.46
+        }
+      ],
+      "bullBearVerdict": "BUY",
+      "bullBearSummary": "강세 4 vs 경계 0 · 분할 진입 적합",
+      "safetyGrade": "SAFE",
+      "recent5dDualIntensity": 7.22,
+      "deltaDualIntensity": 4.45,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 2.761,
+        "pre20_avg_range_pct": 3.698,
+        "pre20_vol_ratio_vs60": 1.344,
+        "pre10_vol_ratio_vs60": 1.335,
+        "pre10_ret_pct": -13.85,
+        "pre20_ret_pct": -7.68,
+        "pre60_rs_pct": 0.98,
+        "pre20_dual_int": -0.24,
+        "pre10_dual_pos_rate": 20.0,
+        "delta_dual_int": 4.45,
+        "kalman_dev_pct": -0.15,
+        "sqz_ratio": 2.135,
+        "sqz_mom_pct": -10.458
+      }
+    },
+    {
       "code": "034220",
       "name": "LG디스플레이",
       "market": "KOSPI",
@@ -345,27 +358,30 @@
       "actionScore": 78.7,
       "similarityScore": 71.0,
       "flowTrendSimScore": 69.1,
-      "aiWinProbPct": 38.4,
-      "aiRankScore": 62.6,
+      "aiWinProbPct": 43.8,
+      "aiRankScore": 64.7,
       "aiPass": false,
+      "aiConfidence": "HIGH",
+      "aiUncertaintyPct": 2.7,
+      "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": -1.6,
+          "impactPct": -2.0,
           "value": -0.16
+        },
+        {
+          "feature": "pre20_vol_ratio_vs60",
+          "label": "거래량 20/60비",
+          "impactPct": -1.3,
+          "value": 0.64
         },
         {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": -1.4,
+          "impactPct": -1.0,
           "value": -2.14
-        },
-        {
-          "feature": "pre10_vol_ratio_vs60",
-          "label": "거래량 10/60비",
-          "impactPct": 1.1,
-          "value": 0.6
         }
       ],
       "bullBearVerdict": "BUY",
@@ -400,27 +416,30 @@
       "actionScore": 78.3,
       "similarityScore": 46.3,
       "flowTrendSimScore": 46.0,
-      "aiWinProbPct": 31.2,
-      "aiRankScore": 59.5,
+      "aiWinProbPct": 37.1,
+      "aiRankScore": 61.8,
       "aiPass": false,
+      "aiConfidence": "MED",
+      "aiUncertaintyPct": 12.4,
+      "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre10_dual_pos_rate",
           "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": -11.3,
+          "impactPct": -10.4,
           "value": 70.0
-        },
-        {
-          "feature": "pre10_vol_ratio_vs60",
-          "label": "거래량 10/60비",
-          "impactPct": -8.0,
-          "value": 1.73
         },
         {
           "feature": "sqz_ratio",
           "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": 7.0,
+          "impactPct": 4.5,
           "value": 2.27
+        },
+        {
+          "feature": "pre10_vol_ratio_vs60",
+          "label": "거래량 10/60비",
+          "impactPct": -2.8,
+          "value": 1.73
         }
       ],
       "bullBearVerdict": "BUY",
@@ -455,26 +474,29 @@
       "actionScore": 75.5,
       "similarityScore": 53.9,
       "flowTrendSimScore": 54.2,
-      "aiWinProbPct": 31.9,
-      "aiRankScore": 58.1,
+      "aiWinProbPct": 39.7,
+      "aiRankScore": 61.2,
       "aiPass": false,
+      "aiConfidence": "MED",
+      "aiUncertaintyPct": 8.9,
+      "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre10_dual_pos_rate",
           "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": -18.1,
+          "impactPct": -17.0,
           "value": 80.0
         },
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": -14.6,
+          "impactPct": -10.7,
           "value": -20.77
         },
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 5.3,
+          "impactPct": 7.2,
           "value": -1.92
         }
       ],
@@ -510,27 +532,30 @@
       "actionScore": 67.6,
       "similarityScore": 46.7,
       "flowTrendSimScore": 43.5,
-      "aiWinProbPct": 43.0,
-      "aiRankScore": 57.8,
+      "aiWinProbPct": 47.7,
+      "aiRankScore": 59.6,
       "aiPass": false,
+      "aiConfidence": "HIGH",
+      "aiUncertaintyPct": 1.6,
+      "aiOodFlag": false,
       "aiDrivers": [
-        {
-          "feature": "pre10_vol_ratio_vs60",
-          "label": "거래량 10/60비",
-          "impactPct": -14.1,
-          "value": 2.56
-        },
         {
           "feature": "pre10_dual_pos_rate",
           "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": 9.8,
+          "impactPct": 7.9,
           "value": 20.0
         },
         {
-          "feature": "sqz_mom_pct",
-          "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 5.4,
-          "value": -0.97
+          "feature": "pre10_vol_ratio_vs60",
+          "label": "거래량 10/60비",
+          "impactPct": -7.2,
+          "value": 2.56
+        },
+        {
+          "feature": "pre20_vol_ratio_vs60",
+          "label": "거래량 20/60비",
+          "impactPct": 4.9,
+          "value": 1.73
         }
       ],
       "bullBearVerdict": "BUY",
@@ -555,61 +580,6 @@
       }
     },
     {
-      "code": "005300",
-      "name": "롯데칠성",
-      "market": "KOSPI",
-      "tier": "A_DOUBLE_PASS",
-      "entryZone": "SWEET_SPOT",
-      "currClose": 103000,
-      "avgVal20dEok": 13.17,
-      "actionScore": 69.0,
-      "similarityScore": 44.0,
-      "flowTrendSimScore": 39.9,
-      "aiWinProbPct": 25.4,
-      "aiRankScore": 51.6,
-      "aiPass": false,
-      "aiDrivers": [
-        {
-          "feature": "pre10_dual_pos_rate",
-          "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": -15.0,
-          "value": 80.0
-        },
-        {
-          "feature": "sqz_mom_pct",
-          "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 5.7,
-          "value": 0.12
-        },
-        {
-          "feature": "sqz_ratio",
-          "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": -5.2,
-          "value": 0.72
-        }
-      ],
-      "bullBearVerdict": "HOLD_WATCH",
-      "bullBearSummary": "경계 요인 3건 우세 · 추세/수급 추가 확인 필요",
-      "safetyGrade": "SAFE",
-      "recent5dDualIntensity": 5.42,
-      "deltaDualIntensity": 8.26,
-      "entryFeatures": {
-        "pre60_avg_range_pct": 2.261,
-        "pre20_avg_range_pct": 2.157,
-        "pre20_vol_ratio_vs60": 0.84,
-        "pre10_vol_ratio_vs60": 0.937,
-        "pre10_ret_pct": -0.84,
-        "pre20_ret_pct": -0.53,
-        "pre60_rs_pct": 12.4,
-        "pre20_dual_int": 13.5,
-        "pre10_dual_pos_rate": 80.0,
-        "delta_dual_int": 8.26,
-        "kalman_dev_pct": -0.016,
-        "sqz_ratio": 0.722,
-        "sqz_mom_pct": 0.12
-      }
-    },
-    {
       "code": "249420",
       "name": "일동제약",
       "market": "KOSPI",
@@ -620,27 +590,30 @@
       "actionScore": 65.1,
       "similarityScore": 44.7,
       "flowTrendSimScore": 33.9,
-      "aiWinProbPct": 26.7,
-      "aiRankScore": 49.7,
+      "aiWinProbPct": 37.8,
+      "aiRankScore": 54.2,
       "aiPass": false,
+      "aiConfidence": "HIGH",
+      "aiUncertaintyPct": 6.2,
+      "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre10_dual_pos_rate",
           "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": -12.4,
+          "impactPct": -11.7,
           "value": 70.0
         },
         {
           "feature": "sqz_ratio",
           "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": -6.5,
+          "impactPct": -3.5,
           "value": 0.86
         },
         {
-          "feature": "pre20_avg_range_pct",
-          "label": "20일 변동폭(%)",
-          "impactPct": 3.5,
-          "value": 5.43
+          "feature": "kalman_dev_pct",
+          "label": "칼만필터 괴리율(%)",
+          "impactPct": 2.2,
+          "value": -0.84
         }
       ],
       "bullBearVerdict": "HOLD_WATCH",
@@ -665,6 +638,64 @@
       }
     },
     {
+      "code": "005300",
+      "name": "롯데칠성",
+      "market": "KOSPI",
+      "tier": "A_DOUBLE_PASS",
+      "entryZone": "SWEET_SPOT",
+      "currClose": 103000,
+      "avgVal20dEok": 13.17,
+      "actionScore": 69.0,
+      "similarityScore": 44.0,
+      "flowTrendSimScore": 39.9,
+      "aiWinProbPct": 30.6,
+      "aiRankScore": 53.6,
+      "aiPass": false,
+      "aiConfidence": "MED",
+      "aiUncertaintyPct": 11.0,
+      "aiOodFlag": false,
+      "aiDrivers": [
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": -13.8,
+          "value": 80.0
+        },
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": -3.3,
+          "value": 0.72
+        },
+        {
+          "feature": "sqz_mom_pct",
+          "label": "스퀴즈 모멘텀(%)",
+          "impactPct": 2.2,
+          "value": 0.12
+        }
+      ],
+      "bullBearVerdict": "HOLD_WATCH",
+      "bullBearSummary": "경계 요인 3건 우세 · 추세/수급 추가 확인 필요",
+      "safetyGrade": "SAFE",
+      "recent5dDualIntensity": 5.42,
+      "deltaDualIntensity": 8.26,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 2.261,
+        "pre20_avg_range_pct": 2.157,
+        "pre20_vol_ratio_vs60": 0.84,
+        "pre10_vol_ratio_vs60": 0.937,
+        "pre10_ret_pct": -0.84,
+        "pre20_ret_pct": -0.53,
+        "pre60_rs_pct": 12.4,
+        "pre20_dual_int": 13.5,
+        "pre10_dual_pos_rate": 80.0,
+        "delta_dual_int": 8.26,
+        "kalman_dev_pct": -0.016,
+        "sqz_ratio": 0.722,
+        "sqz_mom_pct": 0.12
+      }
+    },
+    {
       "code": "004000",
       "name": "롯데정밀화학",
       "market": "KOSPI",
@@ -675,31 +706,34 @@
       "actionScore": 70.5,
       "similarityScore": 60.3,
       "flowTrendSimScore": 51.3,
-      "aiWinProbPct": 45.2,
-      "aiRankScore": 60.4,
-      "aiPass": false,
+      "aiWinProbPct": 52.5,
+      "aiRankScore": 63.3,
+      "aiPass": true,
+      "aiConfidence": "HIGH",
+      "aiUncertaintyPct": 3.5,
+      "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre10_dual_pos_rate",
           "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": 10.2,
+          "impactPct": 8.8,
           "value": 20.0
-        },
-        {
-          "feature": "pre10_vol_ratio_vs60",
-          "label": "거래량 10/60비",
-          "impactPct": -7.1,
-          "value": 0.92
         },
         {
           "feature": "pre20_dual_int",
           "label": "저점전20일 수급강도(%)",
-          "impactPct": -2.8,
+          "impactPct": -3.0,
           "value": -15.28
+        },
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": 1.7,
+          "value": 1.64
         }
       ],
       "bullBearVerdict": "HOLD_WATCH",
-      "bullBearSummary": "경계 요인 3건 우세 · 추세/수급 추가 확인 필요",
+      "bullBearSummary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 1.89,
       "deltaDualIntensity": 9.18,
@@ -730,27 +764,30 @@
       "actionScore": 73.0,
       "similarityScore": 59.1,
       "flowTrendSimScore": 65.2,
-      "aiWinProbPct": 37.3,
-      "aiRankScore": 58.7,
+      "aiWinProbPct": 42.4,
+      "aiRankScore": 60.8,
       "aiPass": false,
+      "aiConfidence": "HIGH",
+      "aiUncertaintyPct": 2.2,
+      "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "sqz_ratio",
           "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": -8.1,
+          "impactPct": -5.1,
           "value": 0.66
-        },
-        {
-          "feature": "pre10_ret_pct",
-          "label": "10일 등락(%)",
-          "impactPct": 6.0,
-          "value": -2.67
         },
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 4.1,
+          "impactPct": 3.1,
           "value": -0.74
+        },
+        {
+          "feature": "kalman_dev_pct",
+          "label": "칼만필터 괴리율(%)",
+          "impactPct": -2.9,
+          "value": -0.03
         }
       ],
       "bullBearVerdict": "BUY",
@@ -785,9 +822,12 @@
       "actionScore": 63.9,
       "similarityScore": 48.3,
       "flowTrendSimScore": 29.3,
-      "aiWinProbPct": 25.2,
-      "aiRankScore": 48.4,
+      "aiWinProbPct": 36.0,
+      "aiRankScore": 52.7,
       "aiPass": false,
+      "aiConfidence": "MED",
+      "aiUncertaintyPct": 7.6,
+      "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre10_dual_pos_rate",
@@ -796,16 +836,16 @@
           "value": 70.0
         },
         {
-          "feature": "sqz_ratio",
-          "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": -5.7,
-          "value": 0.92
-        },
-        {
           "feature": "pre20_dual_int",
           "label": "저점전20일 수급강도(%)",
-          "impactPct": 4.2,
+          "impactPct": 3.2,
           "value": 15.18
+        },
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": -3.0,
+          "value": 0.92
         }
       ],
       "bullBearVerdict": "BUY",
@@ -840,14 +880,17 @@
       "actionScore": 59.0,
       "similarityScore": 62.9,
       "flowTrendSimScore": 46.8,
-      "aiWinProbPct": 25.3,
-      "aiRankScore": 45.5,
+      "aiWinProbPct": 32.9,
+      "aiRankScore": 48.6,
       "aiPass": false,
+      "aiConfidence": "MED",
+      "aiUncertaintyPct": 10.7,
+      "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre10_dual_pos_rate",
           "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": -16.1,
+          "impactPct": -15.4,
           "value": 80.0
         },
         {
@@ -859,7 +902,7 @@
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": -1.4,
+          "impactPct": -1.2,
           "value": -0.22
         }
       ],
@@ -1060,6 +1103,14 @@
       "bootstrapSamples": 167,
       "realClosedSamples": 6,
       "ensembleAuc": 0.6851,
+      "promoted": true
+    },
+    {
+      "date": "2026-12-25",
+      "generation": 23,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 6,
+      "ensembleAuc": 0.7018,
       "promoted": true
     }
   ]

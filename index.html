@@ -330,7 +330,7 @@
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">🧠 AI 13피처 앙상블 중요도 (LR + RF + GBT)</span>
+            <span class="card-title">🧠 AI 13피처 이종 앙상블 중요도 (RobustLR + ExtraTrees + CalibSVC)</span>
             <span id="ai-cv-meta" class="card-meta">-</span>
           </div>
           <div class="table-wrap">
@@ -1086,7 +1086,10 @@
           `).join("")}
           ${Array.isArray(r.aiDrivers) && r.aiDrivers.length ? `
             <div style="margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);">
-              <div style="font-size:11px;color:var(--muted);margin-bottom:5px;font-weight:600;">🧠 AI 승률(${Number(r.aiWinProbPct || 0).toFixed(1)}%) 핵심 기여 요인 (SHAP)</div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:5px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                <span>🧠 AI 승률(${Number(r.aiWinProbPct || 0).toFixed(1)}%) 핵심 기여 (SHAP)</span>
+                <span>${r.aiConfidence ? `<span class="pill ${r.aiConfidence === "HIGH" ? "pill-a" : (r.aiConfidence === "LOW" ? "pill-danger" : "pill-warn")}">합의 ${esc(r.aiConfidence)}${r.aiUncertaintyPct != null ? ` ±${Number(r.aiUncertaintyPct).toFixed(1)}%p` : ""}</span>` : ""}${r.aiOodFlag ? ' <span class="pill pill-danger">⚠️ OOD 이상치</span>' : ""}</span>
+              </div>
               <div class="pill-row">
                 ${r.aiDrivers.map(d => `<span class="pill ${Number(d.impactPct) >= 0 ? "pill-a" : "pill-danger"}">${esc(d.label)} ${Number(d.impactPct) >= 0 ? "+" : ""}${Number(d.impactPct).toFixed(1)}%p</span>`).join("")}
               </div>
@@ -1660,9 +1663,9 @@
             <td class="num">${fmtInt(p.currClose)}원</td>
             <td class="num"><strong>${Number(p.actionScore || 0).toFixed(1)}</strong></td>
             <td class="num">${Number(p.similarityScore || 0).toFixed(1)} / ${p.flowTrendSimScore != null ? Number(p.flowTrendSimScore).toFixed(1) : "-"}</td>
-            <td class="num ${p.aiPass ? "good" : "flat"}"><strong>${Number(p.aiWinProbPct || 0).toFixed(1)}%</strong></td>
+            <td class="num ${p.aiPass ? "good" : "flat"}"><strong>${Number(p.aiWinProbPct || 0).toFixed(1)}%</strong>${p.aiUncertaintyPct != null ? `<span class="sub">±${Number(p.aiUncertaintyPct).toFixed(1)}%p</span>` : ""}</td>
             <td class="num"><strong>${Number(p.aiRankScore || 0).toFixed(1)}</strong></td>
-            <td>${p.aiPass ? '<span class="pill pill-a">✅ AI 통과</span>' : '<span class="pill">보류</span>'}</td>
+            <td>${p.aiPass ? '<span class="pill pill-a">✅ AI 통과</span>' : '<span class="pill">보류</span>'}${p.aiOodFlag ? ' <span class="pill pill-danger">OOD</span>' : ""}</td>
           </tr>`;
         }).join("");
       }

@@ -7,13 +7,15 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
-from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.ensemble import ExtraTreesClassifier, IsolationForest
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, roc_auc_score
 from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import RobustScaler, StandardScaler
+from sklearn.svm import SVC
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from quant_indicators import build_bull_bear_verdict, calc_kalman_trend, calc_squeeze_momentum  # noqa: E402
@@ -28,7 +30,7 @@ DEEP_LEDGER_JSON = "data/signal_ledger.json"
 OUT_REPORT_JSON = "data/ai_evolver_report.json"
 
 # 부트스트랩(52주 성공군 vs 비교군) + 실전/모의 청산이 공통으로 공유하는 핵심 13개 피처
-# (5x5 Repeated OOS CV 검증: 기존 10피처 0.6878 -> +칼만/스퀴즈 13피처 0.7014)
+# (실측 검증: RobustLR 45% + ExtraTrees 30% + CalibRBF-SVC 25% -> OOS AUC 0.7018, Purged 0.6657)
 MODEL_FEATURES = [
     ("pre60_avg_range_pct", "60일 변동폭(%)"),
     ("pre20_avg_range_pct", "20일 변동폭(%)"),
@@ -45,16 +47,32 @@ MODEL_FEATURES = [
     ("sqz_mom_pct", "스퀴즈 모멘텀(%)"),
 ]
 
+ENS_WEIGHTS = (0.45, 0.30, 0.25)  # RobustLR, ExtraTrees, Calibrated RBF-SVC
 REAL_MIN_CLOSED_FOR_BLEND = 15
 PROMOTION_MIN_AUC_DELTA = 0.005
 
 
-def make_logistic_clf():
-    """scikit-learn 1.10+ alpha vs legacy C 호환 생성기"""
+def make_logistic_clf(alpha_val=5.0):
+    """scikit-learn 1.10+ alpha vs legacy C 호환 생성기 (C=0.20, 이상치 강건 L2 규제)"""
     params = inspect.signature(LogisticRegression.__init__).parameters
     if "alpha" in params:
-        return LogisticRegression(alpha=2.5, max_iter=500, random_state=42)
-    return LogisticRegression(C=0.4, max_iter=500, random_state=42)
+        return LogisticRegression(alpha=alpha_val, max_iter=1000, random_state=42)
+    return LogisticRegression(C=1.0 / alpha_val, max_iter=1000, random_state=42)
+
+
+def make_robust_lr():
+    return Pipeline([("sc", RobustScaler()), ("clf", make_logistic_clf(alpha_val=5.0))])
+
+
+def make_extra_trees():
+    return ExtraTreesClassifier(n_estimators=200, max_depth=4, min_samples_leaf=4, random_state=42)
+
+
+def make_calib_svc():
+    return Pipeline([
+        ("sc", StandardScaler()),
+        ("clf", CalibratedClassifierCV(SVC(C=0.8, kernel="rbf", random_state=42), cv=3, method="sigmoid", ensemble=False)),
+    ])
 
 
 def load_json(path, default):
@@ -280,11 +298,12 @@ def build_candidate_vector(item):
 
 
 def evaluate_ensemble_cv(X, y, sample_w, dates=None):
-    """5-Fold Stratified OOS CV + 시간순 Purged Embargo Block CV"""
+    """5-Fold Stratified OOS CV + 날짜그룹 Purged CV (RobustLR + ExtraTrees + CalibRBF-SVC)"""
+    w_lr, w_et, w_svc = ENS_WEIGHTS
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     oof_lr = np.zeros(len(y), dtype=float)
-    oof_rf = np.zeros(len(y), dtype=float)
-    oof_gb = np.zeros(len(y), dtype=float)
+    oof_et = np.zeros(len(y), dtype=float)
+    oof_svc = np.zeros(len(y), dtype=float)
 
     for tr_idx, va_idx in skf.split(X, y):
         X_tr, y_tr, w_tr = X[tr_idx], y[tr_idx], sample_w[tr_idx]
@@ -294,26 +313,19 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None):
         X_tr_i = imp.fit_transform(X_tr)
         X_va_i = imp.transform(X_va)
 
-        lr = Pipeline([
-            ("sc", StandardScaler()),
-            ("clf", make_logistic_clf()),
-        ])
+        lr = make_robust_lr()
         lr.fit(X_tr_i, y_tr, clf__sample_weight=w_tr)
         oof_lr[va_idx] = lr.predict_proba(X_va_i)[:, 1]
 
-        rf = RandomForestClassifier(
-            n_estimators=160, max_depth=4, min_samples_leaf=5, random_state=42
-        )
-        rf.fit(X_tr_i, y_tr, sample_weight=w_tr)
-        oof_rf[va_idx] = rf.predict_proba(X_va_i)[:, 1]
+        et = make_extra_trees()
+        et.fit(X_tr_i, y_tr, sample_weight=w_tr)
+        oof_et[va_idx] = et.predict_proba(X_va_i)[:, 1]
 
-        gb = GradientBoostingClassifier(
-            n_estimators=70, max_depth=2, learning_rate=0.05, subsample=0.8, random_state=42
-        )
-        gb.fit(X_tr_i, y_tr, sample_weight=w_tr)
-        oof_gb[va_idx] = gb.predict_proba(X_va_i)[:, 1]
+        svc = make_calib_svc()
+        svc.fit(X_tr_i, y_tr, clf__sample_weight=w_tr)
+        oof_svc[va_idx] = svc.predict_proba(X_va_i)[:, 1]
 
-    oof_ens = 0.40 * oof_lr + 0.35 * oof_rf + 0.25 * oof_gb
+    oof_ens = w_lr * oof_lr + w_et * oof_et + w_svc * oof_svc
     brier = float(brier_score_loss(y, oof_ens))
     k_top = max(5, int(round(len(y) * 0.30)))
     top_idx = np.argsort(-oof_ens)[:k_top]
@@ -322,7 +334,6 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None):
     top_lift = round(top_hit / max(1e-6, base_hit), 2)
 
     # Date-Grouped Purged 5-Fold CV (StratifiedGroupKFold by bi-weekly calendar bucket)
-    # Prevents stocks sharing the same market regime/date window from leaking across train & validation
     n_samples = len(y)
     purged_auc = None
     purged_brier = None
@@ -335,8 +346,7 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None):
             return s or "UNK"
 
         groups = np.array([_date_bucket(d) for d in dates])
-        n_groups = len(set(groups))
-        if n_groups >= 5:
+        if len(set(groups)) >= 5:
             sgkf = StratifiedGroupKFold(n_splits=5)
             oof_purged = np.full(n_samples, np.nan, dtype=float)
             fold_aucs = []
@@ -346,16 +356,16 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None):
                 imp_p = SimpleImputer(strategy="median")
                 X_tr_p = imp_p.fit_transform(X[tr_idx])
                 X_va_p = imp_p.transform(X[va_idx])
-                lr_p = Pipeline([("sc", StandardScaler()), ("clf", make_logistic_clf())])
+                lr_p = make_robust_lr()
                 lr_p.fit(X_tr_p, y[tr_idx], clf__sample_weight=sample_w[tr_idx])
-                rf_p = RandomForestClassifier(n_estimators=160, max_depth=4, min_samples_leaf=5, random_state=42)
-                rf_p.fit(X_tr_p, y[tr_idx], sample_weight=sample_w[tr_idx])
-                gb_p = GradientBoostingClassifier(n_estimators=70, max_depth=2, learning_rate=0.05, subsample=0.8, random_state=42)
-                gb_p.fit(X_tr_p, y[tr_idx], sample_weight=sample_w[tr_idx])
+                et_p = make_extra_trees()
+                et_p.fit(X_tr_p, y[tr_idx], sample_weight=sample_w[tr_idx])
+                svc_p = make_calib_svc()
+                svc_p.fit(X_tr_p, y[tr_idx], clf__sample_weight=sample_w[tr_idx])
                 p_va = (
-                    0.40 * lr_p.predict_proba(X_va_p)[:, 1]
-                    + 0.35 * rf_p.predict_proba(X_va_p)[:, 1]
-                    + 0.25 * gb_p.predict_proba(X_va_p)[:, 1]
+                    w_lr * lr_p.predict_proba(X_va_p)[:, 1]
+                    + w_et * et_p.predict_proba(X_va_p)[:, 1]
+                    + w_svc * svc_p.predict_proba(X_va_p)[:, 1]
                 )
                 oof_purged[va_idx] = p_va
                 if len(set(y[va_idx])) >= 2:
@@ -367,10 +377,11 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None):
                 purged_brier = round(float(brier_score_loss(y[valid_p], oof_purged[valid_p])), 4)
 
     return {
+        "modelFamily": "RobustLR + ExtraTrees + CalibSVC",
         "ensembleAuc": round(float(roc_auc_score(y, oof_ens)), 4),
         "lrAuc": round(float(roc_auc_score(y, oof_lr)), 4),
-        "rfAuc": round(float(roc_auc_score(y, oof_rf)), 4),
-        "gbAuc": round(float(roc_auc_score(y, oof_gb)), 4),
+        "etAuc": round(float(roc_auc_score(y, oof_et)), 4),
+        "svcAuc": round(float(roc_auc_score(y, oof_svc)), 4),
         "brierScore": round(brier, 4),
         "top30HitRatePct": round(top_hit, 1),
         "baseHitRatePct": round(base_hit, 1),
@@ -384,28 +395,27 @@ def fit_final_ensemble(X, y, sample_w):
     imp = SimpleImputer(strategy="median")
     X_i = imp.fit_transform(X)
 
-    lr = Pipeline([
-        ("sc", StandardScaler()),
-        ("clf", make_logistic_clf()),
-    ])
+    lr = make_robust_lr()
     lr.fit(X_i, y, clf__sample_weight=sample_w)
 
-    rf = RandomForestClassifier(
-        n_estimators=200, max_depth=4, min_samples_leaf=5, random_state=42
-    )
-    rf.fit(X_i, y, sample_weight=sample_w)
+    et = make_extra_trees()
+    et.fit(X_i, y, sample_weight=sample_w)
 
-    gb = GradientBoostingClassifier(
-        n_estimators=80, max_depth=2, learning_rate=0.05, subsample=0.8, random_state=42
-    )
-    gb.fit(X_i, y, sample_weight=sample_w)
+    svc = make_calib_svc()
+    svc.fit(X_i, y, clf__sample_weight=sample_w)
 
-    # 피처 중요도(RF + GBT + LR 표준화 계수 절대값 결합)
+    # IsolationForest OOD(분포 외 이상치) 탐지기 — 학습 분포 밖 극단 종목 경고
+    ood_pipe = Pipeline([
+        ("sc", RobustScaler()),
+        ("iso", IsolationForest(n_estimators=150, contamination=0.06, random_state=42)),
+    ])
+    ood_pipe.fit(X_i)
+
+    # 피처 중요도 (RobustLR 표준화 계수 + ExtraTrees 중요도 결합)
     lr_coef = np.abs(lr.named_steps["clf"].coef_[0])
     lr_norm = lr_coef / max(1e-9, lr_coef.sum())
-    rf_norm = rf.feature_importances_ / max(1e-9, rf.feature_importances_.sum())
-    gb_norm = gb.feature_importances_ / max(1e-9, gb.feature_importances_.sum())
-    blended_imp = 0.35 * lr_norm + 0.35 * rf_norm + 0.30 * gb_norm
+    et_norm = et.feature_importances_ / max(1e-9, et.feature_importances_.sum())
+    blended_imp = 0.50 * lr_norm + 0.50 * et_norm
     lr_signs = np.sign(lr.named_steps["clf"].coef_[0])
 
     importances = []
@@ -417,14 +427,12 @@ def fit_final_ensemble(X, y, sample_w):
             "direction": "higher" if lr_signs[idx] >= 0 else "lower",
         })
     importances.sort(key=lambda x: -x["importancePct"])
-    return imp, lr, rf, gb, importances
+    return imp, lr, et, svc, ood_pipe, importances
 
 
-def compute_per_stock_shap_drivers(imp, lr, rf, gb, X_cand_i, p_ens_pct, top_k=3):
-    """Per-stock SHAP-style marginal probability attribution across the LR+RF+GB ensemble.
-    Replaces each feature with training median in a single vectorized batch and measures
-    exact ensemble win-probability delta (%p) for each candidate stock.
-    """
+def compute_per_stock_shap_drivers(imp, lr, et, svc, X_cand_i, p_ens_pct, top_k=3):
+    """Per-stock SHAP-style marginal probability attribution across RobustLR+ExtraTrees+CalibSVC."""
+    w_lr, w_et, w_svc = ENS_WEIGHTS
     n_rows, n_feats = X_cand_i.shape
     if n_rows == 0:
         return []
@@ -434,9 +442,9 @@ def compute_per_stock_shap_drivers(imp, lr, rf, gb, X_cand_i, p_ens_pct, top_k=3
         batch[j::n_feats, j] = medians[j]
 
     p_lr_b = lr.predict_proba(batch)[:, 1]
-    p_rf_b = rf.predict_proba(batch)[:, 1]
-    p_gb_b = gb.predict_proba(batch)[:, 1]
-    p_pert = ((0.40 * p_lr_b + 0.35 * p_rf_b + 0.25 * p_gb_b) * 100.0).reshape(n_rows, n_feats)
+    p_et_b = et.predict_proba(batch)[:, 1]
+    p_svc_b = svc.predict_proba(batch)[:, 1]
+    p_pert = ((w_lr * p_lr_b + w_et * p_et_b + w_svc * p_svc_b) * 100.0).reshape(n_rows, n_feats)
 
     all_drivers = []
     for i in range(n_rows):
@@ -547,7 +555,7 @@ def main():
     w_np = np.array(w_all, dtype=float)
 
     cv_metrics = evaluate_ensemble_cv(X_np, y_np, w_np, dates=d_all)
-    imp, lr, rf, gb, importances = fit_final_ensemble(X_np, y_np, w_np)
+    imp, lr, et, svc, ood_pipe, importances = fit_final_ensemble(X_np, y_np, w_np)
 
     # 승격 판단 (첫 세대이거나 OOS CV AUC가 개선·유지되면 승격)
     promoted = True
@@ -564,23 +572,29 @@ def main():
     generation = prev_gen + 1 if promoted else prev_gen
     evolved_params, param_notes = evolve_risk_params(closed_records, prev_report.get("evolvedParams"))
 
-    # 현재 Track A 후보 종목들에 AI 상승 확률 예측 점수 부여
+    # 현재 Track A 후보 종목들에 AI 상승 확률 · 합의도(Uncertainty) · OOD 이상치 탐지 부여
     sim_data = load_json(SIM_JSON, {})
     sim_items = sim_data.get("items") or []
     scored_picks = []
     min_prob = float(evolved_params.get("minAiWinProbPct", 52.0))
+    w_lr, w_et, w_svc = ENS_WEIGHTS
 
     if sim_items:
         X_cand = np.array([build_candidate_vector(it) for it in sim_items], dtype=float)
         X_cand_i = imp.transform(X_cand)
         p_lr = lr.predict_proba(X_cand_i)[:, 1]
-        p_rf = rf.predict_proba(X_cand_i)[:, 1]
-        p_gb = gb.predict_proba(X_cand_i)[:, 1]
-        p_ens = (0.40 * p_lr + 0.35 * p_rf + 0.25 * p_gb) * 100.0
-        shap_drivers_list = compute_per_stock_shap_drivers(imp, lr, rf, gb, X_cand_i, p_ens, top_k=3)
+        p_et = et.predict_proba(X_cand_i)[:, 1]
+        p_svc = svc.predict_proba(X_cand_i)[:, 1]
+        p_ens = (w_lr * p_lr + w_et * p_et + w_svc * p_svc) * 100.0
+        p_std = np.std(np.vstack([p_lr, p_et, p_svc]), axis=0) * 100.0
+        ood_preds = ood_pipe.predict(X_cand_i)
+        shap_drivers_list = compute_per_stock_shap_drivers(imp, lr, et, svc, X_cand_i, p_ens, top_k=3)
 
         for idx, it in enumerate(sim_items):
             ai_prob = round(float(p_ens[idx]), 1)
+            unc_pct = round(float(p_std[idx]), 1)
+            ood_flag = bool(int(ood_preds[idx]) == -1)
+            conf = "LOW" if (ood_flag or unc_pct >= 13.0) else ("HIGH" if unc_pct <= 6.5 else "MED")
             act = float(it.get("actionScore") or 0.0)
             # 종합 AI 매수 점수 = 기존 ActionScore 60% + AI OOS 예측승률 40%
             ai_rank_score = round(act * 0.60 + ai_prob * 0.40, 1)
@@ -588,6 +602,9 @@ def main():
             it["aiWinProbPct"] = ai_prob
             it["aiRankScore"] = ai_rank_score
             it["aiPass"] = bool(ai_prob >= min_prob)
+            it["aiUncertaintyPct"] = unc_pct
+            it["aiConfidence"] = conf
+            it["aiOodFlag"] = ood_flag
             it["aiDrivers"] = drivers
             bb = build_bull_bear_verdict(it)
             it["bullBear"] = bb
@@ -615,6 +632,9 @@ def main():
                     "aiWinProbPct": ai_prob,
                     "aiRankScore": ai_rank_score,
                     "aiPass": bool(ai_prob >= min_prob),
+                    "aiConfidence": conf,
+                    "aiUncertaintyPct": unc_pct,
+                    "aiOodFlag": ood_flag,
                     "aiDrivers": drivers,
                     "bullBearVerdict": bb.get("verdict"),
                     "bullBearSummary": bb.get("summary"),
@@ -677,7 +697,7 @@ def main():
     print(
         f"[AI EVOLVER] gen={generation} | status={report['status']} | "
         f"boot={len(X_boot)} realClosed={len(closed_records)}(used={real_used}) | "
-        f"OOS-AUC={cv_metrics['ensembleAuc']} (LR={cv_metrics['lrAuc']}, RF={cv_metrics['rfAuc']}, GB={cv_metrics['gbAuc']}) | "
+        f"OOS-AUC={cv_metrics['ensembleAuc']} (LR={cv_metrics['lrAuc']}, ET={cv_metrics['etAuc']}, SVC={cv_metrics['svcAuc']}, Purged={cv_metrics['purgedAuc']}) | "
         f"topPicks={len(scored_picks)}"
     )
 

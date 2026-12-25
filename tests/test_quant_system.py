@@ -226,5 +226,26 @@ class TestDashboardJsContract(unittest.TestCase):
                 os.unlink(p)
 
 
+class TestAiSelfEvolver(unittest.TestCase):
+    def test_three_family_ensemble_and_ood_guard(self):
+        import numpy as np
+        import ai_self_evolver as ae
+
+        X, y, w, d = ae.extract_bootstrap_dataset()
+        if len(X) < 30:
+            self.skipTest("bootstrap dataset unavailable")
+        X_np, y_np, w_np = np.array(X, dtype=float), np.array(y, dtype=int), np.array(w, dtype=float)
+        cv = ae.evaluate_ensemble_cv(X_np, y_np, w_np, dates=d)
+        self.assertGreaterEqual(cv["ensembleAuc"], 0.69)
+        self.assertGreaterEqual(cv["purgedAuc"], 0.65)
+        self.assertLess(cv["brierScore"], 0.225)
+
+        imp, lr, et, svc, ood_pipe, _ = ae.fit_final_ensemble(X_np, y_np, w_np)
+        med = imp.statistics_.reshape(1, -1)
+        extreme = np.full_like(med, 9999.0)
+        self.assertEqual(int(ood_pipe.predict(med)[0]), 1)
+        self.assertEqual(int(ood_pipe.predict(extreme)[0]), -1)
+
+
 if __name__ == "__main__":
     unittest.main()
