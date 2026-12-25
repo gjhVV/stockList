@@ -1,34 +1,46 @@
 {
-  "updatedAt": "2026-12-25 15:58:05 KST",
+  "updatedAt": "2026-12-25 21:12:53 KST",
+  "unifiedCore": "quant_execution_core",
   "env": "VTS",
   "dryRun": false,
   "runMode": "full",
   "marketOpenNow": false,
   "isKrxHoliday": true,
-  "connectionStatus": "CONNECTED_VTS_DRY_OR_CLOSED",
+  "connectionStatus": "API_ERROR: HTTPSConnectionPool(host='openapivts.koreainvestment.com', port=29443): Max retries exceeded with url: /oauth2/tokenP (C",
   "lastNotifiedSlot": "2026-12-25_PM",
   "portfolioRisk": {
     "peakEquity": 10013390,
     "drawdownPct": 0.0,
     "circuitBreaker": "NORMAL",
     "ddScale": 1.0,
+    "stoplossGuard": {
+      "triggered": false,
+      "lookbackDays": 7,
+      "maxStopsThreshold": 2,
+      "recentStopCount": 0,
+      "recentStops": [],
+      "lockUntilDate": null,
+      "summary": "정상 (최근 7일 손절 0/2회)"
+    },
     "maxPerSector": 2,
     "sectorCounts": {
-      "우주항공과국방": 1,
-      "다각화된통신서비스": 1
+      "다각화된통신서비스": 1,
+      "우주항공과국방": 1
     },
     "atrTargetPct": 3.0,
     "maxPortfolioCorr": 0.72,
     "corrBlocked": [],
     "spreadBlocked": [],
-    "intradayBlocked": []
+    "intradayBlocked": [],
+    "staleCanceled": []
   },
   "executionQuality": {
     "filledOrdersSynced": 0,
     "avgSlippageBp": null,
     "corrBlockedCount": 0,
     "spreadBlockedCount": 0,
-    "intradayBlockedCount": 0
+    "intradayBlockedCount": 0,
+    "staleCanceledCount": 0
   },
   "guardrails": {
     "perStockBudgetKrw": 1500000,
@@ -41,6 +53,8 @@
     "spreadGuard": "≤0.8% 시장가 / ≤1.8% 지정가",
     "intradayEntryGuard": "갭<5.0% · 급등<7.0% · 시가대비>-3.0%",
     "pyramiding": "1차 60% → +3~9.5% 안착 시 2차 40%",
+    "stoplossGuard": "7일 내 손절 2회 시 매수 자동휴식",
+    "unfilledOrderCleanup": "미체결 지정가 다음 회차 자동취소(VTTC8036R/VTTC0803U)",
     "volTargetedSizing": "0.6x~1.35x (ATR 3.0%)",
     "ddCircuitBreaker": "-4.0% (50%) / -7.0% (HALT)"
   },
@@ -107,6 +121,7 @@
       "consecDualSellDays": 0,
       "indivBuyStreak": 0,
       "winnerRiding": false,
+      "aiDuoPeakWarning": null,
       "flowDivergence": false,
       "dangerDisclosures": [],
       "pyramidStage": 0,
@@ -139,6 +154,7 @@
       "consecDualSellDays": 0,
       "indivBuyStreak": 0,
       "winnerRiding": false,
+      "aiDuoPeakWarning": null,
       "flowDivergence": false,
       "dangerDisclosures": [],
       "pyramidStage": 0,
@@ -171,6 +187,7 @@
       "consecDualSellDays": 1,
       "indivBuyStreak": 1,
       "winnerRiding": false,
+      "aiDuoPeakWarning": null,
       "flowDivergence": false,
       "dangerDisclosures": [],
       "pyramidStage": 0,
