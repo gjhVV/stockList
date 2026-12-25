@@ -330,7 +330,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -12.0,
+          "impactPct": -11.9,
           "value": 2.2
         },
         {
@@ -581,7 +581,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -6.2,
+          "impactPct": -6.1,
           "value": 0.91
         },
         {
@@ -818,8 +818,8 @@
         },
         "sectorCatchupGapPct": -15.8
       },
-      "aiWinProbPct": 42.0,
-      "aiRankScore": 67.1,
+      "aiWinProbPct": 42.3,
+      "aiRankScore": 67.3,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -831,7 +831,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -10.5,
+          "impactPct": -10.6,
           "value": 1.83
         },
         {
@@ -853,7 +853,7 @@
         ],
         "bears": [
           "거래대금 얇음(일평균 16.5억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(42.0%)"
+          "AI 예측승률 기준 미달(42.3%)"
         ]
       }
     },
@@ -1581,7 +1581,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -8.1,
+          "impactPct": -8.0,
           "value": 1.73
         },
         {
@@ -2068,20 +2068,20 @@
         },
         "sectorCatchupGapPct": -0.4
       },
-      "aiWinProbPct": 26.0,
-      "aiRankScore": 51.8,
+      "aiWinProbPct": 25.4,
+      "aiRankScore": 51.6,
       "aiPass": false,
       "aiDrivers": [
         {
           "feature": "pre10_dual_pos_rate",
           "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": -14.4,
+          "impactPct": -15.0,
           "value": 80.0
         },
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 6.3,
+          "impactPct": 5.7,
           "value": 0.12
         },
         {
@@ -2102,7 +2102,7 @@
         "bears": [
           "웨이브렛 횡보 노이즈(W 1.696)",
           "거래대금 얇음(일평균 13.2억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(26.0%)"
+          "AI 예측승률 기준 미달(25.4%)"
         ]
       }
     },
@@ -2318,8 +2318,8 @@
         },
         "sectorCatchupGapPct": -10.5
       },
-      "aiWinProbPct": 42.7,
-      "aiRankScore": 57.6,
+      "aiWinProbPct": 43.0,
+      "aiRankScore": 57.8,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -2331,7 +2331,7 @@
         {
           "feature": "pre10_dual_pos_rate",
           "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": 9.7,
+          "impactPct": 9.8,
           "value": 20.0
         },
         {
@@ -2352,7 +2352,7 @@
           "업종 대장주 대비 키맞추기 갭(-10.5%)"
         ],
         "bears": [
-          "AI 예측승률 기준 미달(42.7%)"
+          "AI 예측승률 기준 미달(43.0%)"
         ]
       }
     },
@@ -3991,8 +3991,8 @@
         "sqz_ratio": 1.123,
         "sqz_mom_pct": -2.632
       },
-      "aiWinProbPct": 39.2,
-      "aiRankScore": 62.7,
+      "aiWinProbPct": 39.6,
+      "aiRankScore": 62.8,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -4027,7 +4027,7 @@
         "bears": [
           "T0 대비 단기 급등 과열 구간",
           "거래대금 얇음(일평균 13.6억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(39.2%)"
+          "AI 예측승률 기준 미달(39.6%)"
         ]
       }
     },
@@ -4430,8 +4430,8 @@
         "sqz_ratio": 3.441,
         "sqz_mom_pct": -27.251
       },
-      "aiWinProbPct": 40.9,
-      "aiRankScore": 56.4,
+      "aiWinProbPct": 41.3,
+      "aiRankScore": 56.5,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -4464,7 +4464,7 @@
         "bears": [
           "T0 대비 단기 급등 과열 구간",
           "거래대금 얇음(일평균 13.8억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(40.9%)"
+          "AI 예측승률 기준 미달(41.3%)"
         ]
       }
     },
@@ -5083,7 +5083,7 @@
         "sqz_ratio": 0.569,
         "sqz_mom_pct": -0.482
       },
-      "aiWinProbPct": 33.8,
+      "aiWinProbPct": 33.7,
       "aiRankScore": 60.6,
       "aiPass": false,
       "aiDrivers": [
@@ -5102,7 +5102,7 @@
         {
           "feature": "delta_dual_int",
           "label": "저점전후 수급전환(Δ%p)",
-          "impactPct": -1.9,
+          "impactPct": -2.0,
           "value": 38.67
         }
       ],
@@ -5118,7 +5118,7 @@
         ],
         "bears": [
           "T0 대비 단기 급등 과열 구간",
-          "AI 예측승률 기준 미달(33.8%)"
+          "AI 예측승률 기준 미달(33.7%)"
         ]
       }
     },
@@ -5342,7 +5342,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -5.7,
+          "impactPct": -5.6,
           "value": 1.09
         },
         {
@@ -6769,7 +6769,7 @@
         "sqz_ratio": 2.239,
         "sqz_mom_pct": -13.214
       },
-      "aiWinProbPct": 62.3,
+      "aiWinProbPct": 62.4,
       "aiRankScore": 67.1,
       "aiPass": true,
       "aiDrivers": [
@@ -6799,7 +6799,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+8.7%)",
-          "AI OOS 상승확률 우세(62.3%)",
+          "AI OOS 상승확률 우세(62.4%)",
           "과거 52주 신고가 T0 패턴 고유사도(91.6)"
         ],
         "bears": [
@@ -7473,7 +7473,7 @@
         {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": -5.7,
+          "impactPct": -5.8,
           "value": 19.56
         }
       ],
@@ -8565,7 +8565,7 @@
         },
         "sectorCatchupGapPct": 19.1
       },
-      "aiWinProbPct": 52.6,
+      "aiWinProbPct": 52.7,
       "aiRankScore": 60.1,
       "aiPass": true,
       "aiDrivers": [
@@ -8809,26 +8809,26 @@
         },
         "sectorCatchupGapPct": 2.0
       },
-      "aiWinProbPct": 28.3,
-      "aiRankScore": 50.0,
+      "aiWinProbPct": 29.2,
+      "aiRankScore": 50.3,
       "aiPass": false,
       "aiDrivers": [
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 6.7,
+          "impactPct": 7.4,
           "value": -0.25
         },
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -5.8,
+          "impactPct": -6.0,
           "value": 1.53
         },
         {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": -3.9,
+          "impactPct": -4.0,
           "value": 11.21
         }
       ],
@@ -8842,7 +8842,7 @@
           "칼만 추세선 상향 돌파(+6.8%)"
         ],
         "bears": [
-          "AI 예측승률 기준 미달(28.3%)"
+          "AI 예측승률 기준 미달(29.2%)"
         ]
       }
     },
@@ -9274,8 +9274,8 @@
         "sqz_ratio": 1.714,
         "sqz_mom_pct": -13.154
       },
-      "aiWinProbPct": 71.9,
-      "aiRankScore": 65.5,
+      "aiWinProbPct": 72.0,
+      "aiRankScore": 65.6,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -9287,7 +9287,7 @@
         {
           "feature": "pre20_ret_pct",
           "label": "20일 등락(%)",
-          "impactPct": 6.8,
+          "impactPct": 6.7,
           "value": -23.48
         },
         {
@@ -9304,7 +9304,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+6.3%)",
-          "AI OOS 상승확률 우세(71.9%)",
+          "AI OOS 상승확률 우세(72.0%)",
           "과거 52주 신고가 T0 패턴 고유사도(84.7)"
         ],
         "bears": [
@@ -10169,8 +10169,8 @@
         },
         "sectorCatchupGapPct": -18.4
       },
-      "aiWinProbPct": 48.3,
-      "aiRankScore": 55.3,
+      "aiWinProbPct": 48.2,
+      "aiRankScore": 55.2,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -10385,8 +10385,8 @@
         "sqz_ratio": 2.013,
         "sqz_mom_pct": -22.788
       },
-      "aiWinProbPct": 43.1,
-      "aiRankScore": 53.1,
+      "aiWinProbPct": 43.3,
+      "aiRankScore": 53.2,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -10404,7 +10404,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -6.0,
+          "impactPct": -5.9,
           "value": 0.11
         }
       ],
@@ -10419,7 +10419,7 @@
         "bears": [
           "웨이브렛 횡보 노이즈(W 1.383)",
           "거래대금 얇음(일평균 19.5억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(43.1%)"
+          "AI 예측승률 기준 미달(43.3%)"
         ]
       }
     },
@@ -11102,7 +11102,7 @@
         },
         "sectorCatchupGapPct": 3.4
       },
-      "aiWinProbPct": 45.0,
+      "aiWinProbPct": 44.8,
       "aiRankScore": 53.3,
       "aiPass": false,
       "aiDrivers": [
@@ -11136,7 +11136,7 @@
         "bears": [
           "공시/재무 주의(최근분기적자)",
           "거래대금 얇음(일평균 11.1억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(45.0%)"
+          "AI 예측승률 기준 미달(44.8%)"
         ]
       }
     },
@@ -12205,8 +12205,8 @@
         "sqz_ratio": 2.197,
         "sqz_mom_pct": -17.426
       },
-      "aiWinProbPct": 48.5,
-      "aiRankScore": 54.4,
+      "aiWinProbPct": 48.7,
+      "aiRankScore": 54.5,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -13106,7 +13106,7 @@
         "sqz_ratio": 1.667,
         "sqz_mom_pct": -17.25
       },
-      "aiWinProbPct": 64.1,
+      "aiWinProbPct": 64.3,
       "aiRankScore": 60.3,
       "aiPass": true,
       "aiDrivers": [
@@ -13119,7 +13119,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 10.1,
+          "impactPct": 10.5,
           "value": 7.66
         },
         {
@@ -13135,7 +13135,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(64.1%)"
+          "AI OOS 상승확률 우세(64.3%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-3.8%)",
@@ -13321,20 +13321,20 @@
         "sqz_ratio": 1.554,
         "sqz_mom_pct": -10.536
       },
-      "aiWinProbPct": 89.5,
-      "aiRankScore": 69.9,
+      "aiWinProbPct": 89.6,
+      "aiRankScore": 70.0,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 34.7,
+          "impactPct": 34.6,
           "value": -29.44
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 6.0,
+          "impactPct": 6.3,
           "value": 9.71
         },
         {
@@ -13351,7 +13351,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+8.2%)",
-          "AI OOS 상승확률 우세(89.5%)"
+          "AI OOS 상승확률 우세(89.6%)"
         ],
         "bears": [
           "웨이브렛 횡보 노이즈(W 1.812)",
@@ -13538,20 +13538,20 @@
         "sqz_ratio": 1.943,
         "sqz_mom_pct": -33.262
       },
-      "aiWinProbPct": 75.5,
+      "aiWinProbPct": 75.6,
       "aiRankScore": 64.3,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 26.3,
+          "impactPct": 26.2,
           "value": -4.2
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 15.7,
+          "impactPct": 16.0,
           "value": 10.39
         },
         {
@@ -13568,7 +13568,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+3.4%)",
-          "AI OOS 상승확률 우세(75.5%)",
+          "AI OOS 상승확률 우세(75.6%)",
           "칼만 추세선 상향 돌파(+0.7%)"
         ],
         "bears": [
@@ -14473,14 +14473,14 @@
         },
         "sectorCatchupGapPct": -16.6
       },
-      "aiWinProbPct": 40.7,
-      "aiRankScore": 50.1,
+      "aiWinProbPct": 41.6,
+      "aiRankScore": 50.5,
       "aiPass": false,
       "aiDrivers": [
         {
           "feature": "pre10_dual_pos_rate",
           "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": 7.8,
+          "impactPct": 7.9,
           "value": 30.0
         },
         {
@@ -14506,7 +14506,7 @@
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-8.2%)",
-          "AI 예측승률 기준 미달(40.7%)"
+          "AI 예측승률 기준 미달(41.6%)"
         ]
       }
     },
@@ -14688,14 +14688,14 @@
         "sqz_ratio": 1.126,
         "sqz_mom_pct": -5.482
       },
-      "aiWinProbPct": 83.6,
-      "aiRankScore": 67.0,
+      "aiWinProbPct": 83.8,
+      "aiRankScore": 67.1,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 29.3,
+          "impactPct": 29.2,
           "value": -6.16
         },
         {
@@ -14707,7 +14707,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 4.3,
+          "impactPct": 4.6,
           "value": 6.44
         }
       ],
@@ -14718,7 +14718,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+4.7%)",
-          "AI OOS 상승확률 우세(83.6%)",
+          "AI OOS 상승확률 우세(83.8%)",
           "칼만 추세선 상향 돌파(+2.0%)"
         ],
         "bears": [
@@ -15370,8 +15370,8 @@
         },
         "sectorCatchupGapPct": -6.7
       },
-      "aiWinProbPct": 31.4,
-      "aiRankScore": 45.9,
+      "aiWinProbPct": 31.7,
+      "aiRankScore": 46.0,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -15401,7 +15401,7 @@
         "bulls": [],
         "bears": [
           "최근 5일 세력 수급 이탈(-0.5%)",
-          "AI 예측승률 기준 미달(31.4%)"
+          "AI 예측승률 기준 미달(31.7%)"
         ]
       }
     },
@@ -15583,20 +15583,20 @@
         "sqz_ratio": 1.091,
         "sqz_mom_pct": 2.057
       },
-      "aiWinProbPct": 52.1,
-      "aiRankScore": 54.0,
+      "aiWinProbPct": 53.0,
+      "aiRankScore": 54.4,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 16.5,
+          "impactPct": 17.4,
           "value": 2.06
         },
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -5.2,
+          "impactPct": -5.1,
           "value": 1.47
         },
         {
@@ -16446,7 +16446,7 @@
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": -9.7,
+          "impactPct": -9.6,
           "value": -16.83
         },
         {
@@ -17300,20 +17300,20 @@
         "sqz_ratio": 1.764,
         "sqz_mom_pct": -22.78
       },
-      "aiWinProbPct": 70.0,
-      "aiRankScore": 60.3,
+      "aiWinProbPct": 70.7,
+      "aiRankScore": 60.6,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 20.3,
+          "impactPct": 20.1,
           "value": -2.46
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 17.2,
+          "impactPct": 17.9,
           "value": 8.53
         },
         {
@@ -17330,7 +17330,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+4.1%)",
-          "AI OOS 상승확률 우세(70.0%)"
+          "AI OOS 상승확률 우세(70.7%)"
         ],
         "bears": [
           "T0 대비 단기 급등 과열 구간"
@@ -17950,14 +17950,14 @@
         "sqz_ratio": 1.226,
         "sqz_mom_pct": -2.127
       },
-      "aiWinProbPct": 26.9,
+      "aiWinProbPct": 26.8,
       "aiRankScore": 42.9,
       "aiPass": false,
       "aiDrivers": [
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -7.5,
+          "impactPct": -7.4,
           "value": 1.68
         },
         {
@@ -17981,7 +17981,7 @@
         "bulls": [],
         "bears": [
           "최근 5일 세력 수급 이탈(-4.7%)",
-          "AI 예측승률 기준 미달(26.9%)"
+          "AI 예측승률 기준 미달(26.8%)"
         ]
       }
     },
@@ -18808,7 +18808,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -9.5,
+          "impactPct": -9.4,
           "value": 1.22
         },
         {
@@ -19015,8 +19015,8 @@
         "sqz_ratio": 3.882,
         "sqz_mom_pct": -42.5
       },
-      "aiWinProbPct": 58.4,
-      "aiRankScore": 54.9,
+      "aiWinProbPct": 58.6,
+      "aiRankScore": 55.0,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -19446,27 +19446,27 @@
         "sqz_ratio": 1.439,
         "sqz_mom_pct": 0.446
       },
-      "aiWinProbPct": 71.6,
-      "aiRankScore": 60.1,
+      "aiWinProbPct": 72.3,
+      "aiRankScore": 60.4,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 15.9,
+          "impactPct": 15.8,
           "value": -2.31
-        },
-        {
-          "feature": "pre20_avg_range_pct",
-          "label": "20일 변동폭(%)",
-          "impactPct": 8.7,
-          "value": 6.35
         },
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 8.0,
+          "impactPct": 8.7,
           "value": 0.45
+        },
+        {
+          "feature": "pre20_avg_range_pct",
+          "label": "20일 변동폭(%)",
+          "impactPct": 8.6,
+          "value": 6.35
         }
       ],
       "bullBear": {
@@ -19475,7 +19475,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(71.6%)"
+          "AI OOS 상승확률 우세(72.3%)"
         ],
         "bears": [
           "웨이브렛 횡보 노이즈(W 1.391)",
@@ -19878,8 +19878,8 @@
         "sqz_ratio": 1.287,
         "sqz_mom_pct": -13.988
       },
-      "aiWinProbPct": 73.4,
-      "aiRankScore": 60.7,
+      "aiWinProbPct": 73.6,
+      "aiRankScore": 60.8,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -19891,13 +19891,13 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 11.5,
+          "impactPct": 11.9,
           "value": 8.46
         },
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -5.8,
+          "impactPct": -5.7,
           "value": 1.14
         }
       ],
@@ -19907,7 +19907,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(73.4%)"
+          "AI OOS 상승확률 우세(73.6%)"
         ],
         "bears": [
           "웨이브렛 횡보 노이즈(W 1.503)"
@@ -20773,8 +20773,8 @@
         },
         "sectorCatchupGapPct": -13.7
       },
-      "aiWinProbPct": 20.9,
-      "aiRankScore": 39.2,
+      "aiWinProbPct": 21.2,
+      "aiRankScore": 39.3,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -20786,7 +20786,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -6.2,
+          "impactPct": -6.3,
           "value": 1.1
         },
         {
@@ -20807,7 +20807,7 @@
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-20.8%)",
-          "AI 예측승률 기준 미달(20.9%)"
+          "AI 예측승률 기준 미달(21.2%)"
         ]
       }
     },
@@ -21205,26 +21205,26 @@
         "sqz_ratio": 1.901,
         "sqz_mom_pct": -12.065
       },
-      "aiWinProbPct": 83.4,
+      "aiWinProbPct": 83.6,
       "aiRankScore": 64.0,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 25.2,
+          "impactPct": 25.1,
           "value": -4.05
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 12.1,
+          "impactPct": 12.3,
           "value": 9.52
         },
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -8.3,
+          "impactPct": -8.2,
           "value": 3.58
         }
       ],
@@ -21235,7 +21235,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+4.1%)",
-          "AI OOS 상승확률 우세(83.4%)"
+          "AI OOS 상승확률 우세(83.6%)"
         ],
         "bears": [
           "거래대금 얇음(일평균 11.9억 · 슬리피지 주의)"
@@ -21420,20 +21420,20 @@
         "sqz_ratio": 1.918,
         "sqz_mom_pct": -20.158
       },
-      "aiWinProbPct": 79.8,
-      "aiRankScore": 62.2,
+      "aiWinProbPct": 79.9,
+      "aiRankScore": 62.3,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 25.4,
+          "impactPct": 25.3,
           "value": -4.0
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 13.3,
+          "impactPct": 13.6,
           "value": 9.25
         },
         {
@@ -21449,7 +21449,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(79.8%)"
+          "AI OOS 상승확률 우세(79.9%)"
         ],
         "bears": [
           "T0 대비 단기 급등 과열 구간"
@@ -22062,20 +22062,20 @@
         "sqz_ratio": 1.962,
         "sqz_mom_pct": -20.323
       },
-      "aiWinProbPct": 75.7,
-      "aiRankScore": 60.3,
+      "aiWinProbPct": 75.8,
+      "aiRankScore": 60.4,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 18.5,
+          "impactPct": 18.4,
           "value": -3.09
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 7.1,
+          "impactPct": 7.4,
           "value": 7.08
         },
         {
@@ -22092,7 +22092,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+15.8%)",
-          "AI OOS 상승확률 우세(75.7%)"
+          "AI OOS 상승확률 우세(75.8%)"
         ],
         "bears": []
       }
@@ -22275,26 +22275,26 @@
         "sqz_ratio": 1.146,
         "sqz_mom_pct": -4.207
       },
-      "aiWinProbPct": 74.8,
+      "aiWinProbPct": 74.9,
       "aiRankScore": 59.9,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 9.1,
+          "impactPct": 9.0,
           "value": -1.35
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 7.0,
+          "impactPct": 7.3,
           "value": 6.48
         },
         {
           "feature": "pre20_ret_pct",
           "label": "20일 등락(%)",
-          "impactPct": 4.4,
+          "impactPct": 4.3,
           "value": -15.36
         }
       ],
@@ -22304,7 +22304,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(74.8%)",
+          "AI OOS 상승확률 우세(74.9%)",
           "과거 52주 신고가 T0 패턴 고유사도(68.6)"
         ],
         "bears": [
@@ -22986,20 +22986,20 @@
         "sqz_ratio": 1.185,
         "sqz_mom_pct": -11.256
       },
-      "aiWinProbPct": 85.5,
-      "aiRankScore": 64.0,
+      "aiWinProbPct": 85.6,
+      "aiRankScore": 64.1,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 31.1,
+          "impactPct": 31.0,
           "value": -5.22
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 10.0,
+          "impactPct": 10.3,
           "value": 8.59
         },
         {
@@ -23016,7 +23016,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+4.3%)",
-          "AI OOS 상승확률 우세(85.5%)"
+          "AI OOS 상승확률 우세(85.6%)"
         ],
         "bears": [
           "웨이브렛 횡보 노이즈(W 2.16)",
@@ -23633,8 +23633,8 @@
         "sqz_ratio": 1.421,
         "sqz_mom_pct": -3.816
       },
-      "aiWinProbPct": 85.3,
-      "aiRankScore": 63.6,
+      "aiWinProbPct": 85.4,
+      "aiRankScore": 63.7,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -23646,7 +23646,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 9.9,
+          "impactPct": 10.2,
           "value": 8.95
         },
         {
@@ -23662,7 +23662,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(85.3%)",
+          "AI OOS 상승확률 우세(85.4%)",
           "스퀴즈 모멘텀 상방(EXPAND_UP)",
           "칼만 추세선 상향 돌파(+29.0%)"
         ],
@@ -23854,20 +23854,20 @@
         "sqz_ratio": 1.087,
         "sqz_mom_pct": -2.701
       },
-      "aiWinProbPct": 24.6,
-      "aiRankScore": 39.2,
+      "aiWinProbPct": 25.1,
+      "aiRankScore": 39.4,
       "aiPass": false,
       "aiDrivers": [
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -6.3,
+          "impactPct": -6.5,
           "value": 1.81
         },
         {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": -5.0,
+          "impactPct": -5.2,
           "value": 14.92
         },
         {
@@ -23887,7 +23887,7 @@
           "칼만 추세선 상향 돌파(+2.4%)"
         ],
         "bears": [
-          "AI 예측승률 기준 미달(24.6%)"
+          "AI 예측승률 기준 미달(25.1%)"
         ]
       }
     },
@@ -24069,26 +24069,26 @@
         "sqz_ratio": 1.465,
         "sqz_mom_pct": 1.14
       },
-      "aiWinProbPct": 92.0,
-      "aiRankScore": 66.0,
+      "aiWinProbPct": 92.3,
+      "aiRankScore": 66.1,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 15.6,
+          "impactPct": 15.2,
           "value": -4.59
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 7.2,
+          "impactPct": 7.0,
           "value": 10.11
         },
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 3.9,
+          "impactPct": 4.2,
           "value": 1.14
         }
       ],
@@ -24099,7 +24099,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+3.7%)",
-          "AI OOS 상승확률 우세(92.0%)"
+          "AI OOS 상승확률 우세(92.3%)"
         ],
         "bears": [
           "T0 대비 단기 급등 과열 구간"
@@ -25141,8 +25141,8 @@
         "sqz_ratio": 3.309,
         "sqz_mom_pct": -57.081
       },
-      "aiWinProbPct": 80.6,
-      "aiRankScore": 61.0,
+      "aiWinProbPct": 80.8,
+      "aiRankScore": 61.1,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -25154,7 +25154,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 7.4,
+          "impactPct": 7.8,
           "value": 10.13
         },
         {
@@ -25171,7 +25171,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+10.5%)",
-          "AI OOS 상승확률 우세(80.6%)"
+          "AI OOS 상승확률 우세(80.8%)"
         ],
         "bears": []
       }
@@ -25359,8 +25359,8 @@
         "sqz_ratio": 1.195,
         "sqz_mom_pct": -7.132
       },
-      "aiWinProbPct": 47.8,
-      "aiRankScore": 47.6,
+      "aiWinProbPct": 48.2,
+      "aiRankScore": 47.8,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -25384,14 +25384,13 @@
       ],
       "bullBear": {
         "verdict": "HOLD_WATCH",
-        "summary": "경계 요인 3건 우세 · 추세/수급 추가 확인 필요",
+        "summary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [],
         "bears": [
           "최근 5일 세력 수급 이탈(-7.2%)",
-          "거래대금 얇음(일평균 19.2억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(47.8%)"
+          "거래대금 얇음(일평균 19.2억 · 슬리피지 주의)"
         ]
       }
     },
@@ -25789,20 +25788,20 @@
         "sqz_ratio": 1.285,
         "sqz_mom_pct": -12.215
       },
-      "aiWinProbPct": 70.0,
+      "aiWinProbPct": 70.1,
       "aiRankScore": 56.3,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 9.9,
+          "impactPct": 9.8,
           "value": -1.53
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 8.8,
+          "impactPct": 9.1,
           "value": 6.8
         },
         {
@@ -25818,7 +25817,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(70.0%)"
+          "AI OOS 상승확률 우세(70.1%)"
         ],
         "bears": [
           "웨이브렛 횡보 노이즈(W 1.417)",
@@ -26692,13 +26691,13 @@
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 39.4,
+          "impactPct": 39.3,
           "value": -9.51
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 8.2,
+          "impactPct": 8.4,
           "value": 10.31
         },
         {
@@ -28298,26 +28297,26 @@
         "sqz_ratio": 1.637,
         "sqz_mom_pct": -25.655
       },
-      "aiWinProbPct": 89.0,
+      "aiWinProbPct": 89.1,
       "aiRankScore": 60.8,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 33.9,
+          "impactPct": 33.8,
           "value": -6.13
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 11.1,
+          "impactPct": 11.2,
           "value": 9.1
         },
         {
           "feature": "pre20_ret_pct",
           "label": "20일 등락(%)",
-          "impactPct": 5.5,
+          "impactPct": 5.4,
           "value": -42.98
         }
       ],
@@ -28327,7 +28326,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(89.0%)"
+          "AI OOS 상승확률 우세(89.1%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-3.3%)",
@@ -28513,8 +28512,8 @@
         "sqz_ratio": 2.834,
         "sqz_mom_pct": -24.167
       },
-      "aiWinProbPct": 54.2,
-      "aiRankScore": 46.5,
+      "aiWinProbPct": 54.4,
+      "aiRankScore": 46.6,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -28940,7 +28939,7 @@
         "sqz_ratio": 1.535,
         "sqz_mom_pct": -19.554
       },
-      "aiWinProbPct": 90.7,
+      "aiWinProbPct": 90.8,
       "aiRankScore": 59.8,
       "aiPass": true,
       "aiDrivers": [
@@ -28953,13 +28952,13 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 6.6,
+          "impactPct": 6.8,
           "value": 14.76
         },
         {
           "feature": "pre20_ret_pct",
           "label": "20일 등락(%)",
-          "impactPct": 4.5,
+          "impactPct": 4.4,
           "value": -25.69
         }
       ],
@@ -28969,7 +28968,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(90.7%)"
+          "AI OOS 상승확률 우세(90.8%)"
         ],
         "bears": [
           "웨이브렛 횡보 노이즈(W 1.758)",
@@ -29155,26 +29154,26 @@
         "sqz_ratio": 1.93,
         "sqz_mom_pct": 6.062
       },
-      "aiWinProbPct": 92.9,
-      "aiRankScore": 60.7,
+      "aiWinProbPct": 93.2,
+      "aiRankScore": 60.8,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 10.7,
+          "impactPct": 10.4,
           "value": -17.65
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 4.7,
+          "impactPct": 4.8,
           "value": 12.76
         },
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 2.3,
+          "impactPct": 2.6,
           "value": 6.06
         }
       ],
@@ -29184,7 +29183,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(92.9%)"
+          "AI OOS 상승확률 우세(93.2%)"
         ],
         "bears": [
           "T0 대비 단기 급등 과열 구간"
@@ -29369,26 +29368,26 @@
         "sqz_ratio": 1.734,
         "sqz_mom_pct": -15.829
       },
-      "aiWinProbPct": 88.6,
+      "aiWinProbPct": 88.7,
       "aiRankScore": 58.3,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 38.7,
+          "impactPct": 38.6,
           "value": -11.98
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 5.6,
+          "impactPct": 5.9,
           "value": 6.91
         },
         {
           "feature": "pre20_ret_pct",
           "label": "20일 등락(%)",
-          "impactPct": 4.9,
+          "impactPct": 4.8,
           "value": -37.65
         }
       ],
@@ -29398,7 +29397,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(88.6%)"
+          "AI OOS 상승확률 우세(88.7%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-1.5%)"
@@ -29585,7 +29584,7 @@
         "sqz_ratio": 2.777,
         "sqz_mom_pct": -40.888
       },
-      "aiWinProbPct": 83.4,
+      "aiWinProbPct": 83.5,
       "aiRankScore": 54.8,
       "aiPass": true,
       "aiDrivers": [
@@ -29598,13 +29597,13 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 6.3,
+          "impactPct": 6.6,
           "value": 7.4
         },
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -3.4,
+          "impactPct": -3.3,
           "value": 1.27
         }
       ],
@@ -29615,7 +29614,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+18.3%)",
-          "AI OOS 상승확률 우세(83.4%)"
+          "AI OOS 상승확률 우세(83.5%)"
         ],
         "bears": [
           "T0 대비 단기 급등 과열 구간"
@@ -30016,20 +30015,20 @@
         "sqz_ratio": 1.625,
         "sqz_mom_pct": -21.308
       },
-      "aiWinProbPct": 86.5,
+      "aiWinProbPct": 86.6,
       "aiRankScore": 54.8,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 35.8,
+          "impactPct": 34.8,
           "value": -5.77
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 11.1,
+          "impactPct": 12.1,
           "value": 8.5
         },
         {
@@ -30046,7 +30045,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+3.4%)",
-          "AI OOS 상승확률 우세(86.5%)"
+          "AI OOS 상승확률 우세(86.6%)"
         ],
         "bears": [
           "웨이브렛 횡보 노이즈(W 1.398)",
@@ -31110,7 +31109,7 @@
         {
           "feature": "sqz_ratio",
           "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": -7.9,
+          "impactPct": -8.0,
           "value": 0.92
         },
         {
@@ -31320,7 +31319,7 @@
         "sqz_ratio": 2.217,
         "sqz_mom_pct": -14.601
       },
-      "aiWinProbPct": 39.7,
+      "aiWinProbPct": 39.8,
       "aiRankScore": 62.2,
       "aiPass": false,
       "aiDrivers": [
@@ -31354,7 +31353,7 @@
         ],
         "bears": [
           "거래대금 얇음(일평균 7.4억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(39.7%)"
+          "AI 예측승률 기준 미달(39.8%)"
         ]
       }
     },
@@ -32402,8 +32401,8 @@
         "sqz_ratio": 0.726,
         "sqz_mom_pct": -7.882
       },
-      "aiWinProbPct": 20.7,
-      "aiRankScore": 51.1,
+      "aiWinProbPct": 20.8,
+      "aiRankScore": 51.2,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -32437,7 +32436,7 @@
         "bears": [
           "T0 대비 단기 급등 과열 구간",
           "거래대금 얇음(일평균 3.7억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(20.7%)"
+          "AI 예측승률 기준 미달(20.8%)"
         ]
       }
     },
@@ -33060,7 +33059,7 @@
         {
           "feature": "pre10_ret_pct",
           "label": "10일 등락(%)",
-          "impactPct": 4.1,
+          "impactPct": 4.2,
           "value": -2.98
         },
         {
@@ -35220,14 +35219,14 @@
         "sqz_ratio": 1.12,
         "sqz_mom_pct": -0.315
       },
-      "aiWinProbPct": 40.5,
-      "aiRankScore": 56.5,
+      "aiWinProbPct": 41.4,
+      "aiRankScore": 56.8,
       "aiPass": false,
       "aiDrivers": [
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 8.0,
+          "impactPct": 8.9,
           "value": -0.32
         },
         {
@@ -35254,7 +35253,7 @@
         ],
         "bears": [
           "거래대금 얇음(일평균 4.5억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(40.5%)"
+          "AI 예측승률 기준 미달(41.4%)"
         ]
       }
     },
@@ -35436,8 +35435,8 @@
         "sqz_ratio": 1.649,
         "sqz_mom_pct": -6.564
       },
-      "aiWinProbPct": 45.4,
-      "aiRankScore": 58.2,
+      "aiWinProbPct": 45.3,
+      "aiRankScore": 58.1,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -35472,7 +35471,7 @@
         "bears": [
           "T0 대비 단기 급등 과열 구간",
           "거래대금 얇음(일평균 5.5억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(45.4%)"
+          "AI 예측승률 기준 미달(45.3%)"
         ]
       }
     },
@@ -35884,7 +35883,7 @@
         {
           "feature": "pre10_ret_pct",
           "label": "10일 등락(%)",
-          "impactPct": 7.7,
+          "impactPct": 7.8,
           "value": -0.53
         },
         {
@@ -36088,14 +36087,14 @@
         "sqz_ratio": 0.556,
         "sqz_mom_pct": -0.179
       },
-      "aiWinProbPct": 41.1,
-      "aiRankScore": 55.9,
+      "aiWinProbPct": 42.0,
+      "aiRankScore": 56.2,
       "aiPass": false,
       "aiDrivers": [
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 9.5,
+          "impactPct": 10.4,
           "value": -0.18
         },
         {
@@ -36107,7 +36106,7 @@
         {
           "feature": "pre10_ret_pct",
           "label": "10일 등락(%)",
-          "impactPct": 6.4,
+          "impactPct": 6.6,
           "value": -2.8
         }
       ],
@@ -36123,7 +36122,7 @@
         "bears": [
           "단기 통계 과열(Z +2.08)",
           "거래대금 얇음(일평균 3.5억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(41.1%)"
+          "AI 예측승률 기준 미달(42.0%)"
         ]
       }
     },
@@ -36307,8 +36306,8 @@
         "sqz_ratio": 1.927,
         "sqz_mom_pct": -8.375
       },
-      "aiWinProbPct": 30.0,
-      "aiRankScore": 51.4,
+      "aiWinProbPct": 29.8,
+      "aiRankScore": 51.3,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -36320,13 +36319,13 @@
         {
           "feature": "sqz_ratio",
           "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": 7.9,
+          "impactPct": 7.8,
           "value": 1.93
         },
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -5.8,
+          "impactPct": -5.7,
           "value": 0.92
         }
       ],
@@ -36340,7 +36339,7 @@
         ],
         "bears": [
           "거래대금 얇음(일평균 5.9억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(30.0%)"
+          "AI 예측승률 기준 미달(29.8%)"
         ]
       }
     },
@@ -37191,7 +37190,7 @@
         {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": -3.2,
+          "impactPct": -3.3,
           "value": 3.86
         }
       ],
@@ -39560,7 +39559,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -10.7,
+          "impactPct": -10.6,
           "value": 1.85
         },
         {
@@ -39996,10 +39995,10 @@
           "value": -18.19
         },
         {
-          "feature": "pre20_vol_ratio_vs60",
-          "label": "거래량 20/60비",
-          "impactPct": 2.8,
-          "value": 1.34
+          "feature": "pre60_rs_pct",
+          "label": "60일 상대강도(%)",
+          "impactPct": -2.8,
+          "value": 1.58
         }
       ],
       "bullBear": {
@@ -40194,14 +40193,14 @@
         "sqz_ratio": 0.725,
         "sqz_mom_pct": -0.222
       },
-      "aiWinProbPct": 35.0,
-      "aiRankScore": 51.0,
+      "aiWinProbPct": 35.9,
+      "aiRankScore": 51.4,
       "aiPass": false,
       "aiDrivers": [
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 8.2,
+          "impactPct": 8.3,
           "value": -0.22
         },
         {
@@ -40213,7 +40212,7 @@
         {
           "feature": "pre10_ret_pct",
           "label": "10일 등락(%)",
-          "impactPct": 6.4,
+          "impactPct": 6.6,
           "value": -2.48
         }
       ],
@@ -40228,7 +40227,7 @@
         ],
         "bears": [
           "거래대금 얇음(일평균 4.4억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(35.0%)"
+          "AI 예측승률 기준 미달(35.9%)"
         ]
       }
     },
@@ -41276,7 +41275,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -18.5,
+          "impactPct": -18.4,
           "value": 4.47
         },
         {
@@ -42129,8 +42128,8 @@
         "sqz_ratio": 3.24,
         "sqz_mom_pct": -24.692
       },
-      "aiWinProbPct": 40.0,
-      "aiRankScore": 51.6,
+      "aiWinProbPct": 39.9,
+      "aiRankScore": 51.5,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -42163,7 +42162,7 @@
         "bears": [
           "최근 5일 세력 수급 이탈(-2.9%)",
           "거래대금 얇음(일평균 6.7억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(40.0%)"
+          "AI 예측승률 기준 미달(39.9%)"
         ]
       }
     },
@@ -42994,14 +42993,14 @@
         "sqz_ratio": 0.658,
         "sqz_mom_pct": 0.214
       },
-      "aiWinProbPct": 48.5,
-      "aiRankScore": 54.4,
+      "aiWinProbPct": 49.4,
+      "aiRankScore": 54.7,
       "aiPass": false,
       "aiDrivers": [
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 8.8,
+          "impactPct": 9.7,
           "value": 0.21
         },
         {
@@ -43013,7 +43012,7 @@
         {
           "feature": "pre10_ret_pct",
           "label": "10일 등락(%)",
-          "impactPct": 7.4,
+          "impactPct": 7.5,
           "value": -1.39
         }
       ],
@@ -43640,26 +43639,26 @@
         "sqz_ratio": 0.944,
         "sqz_mom_pct": 0.517
       },
-      "aiWinProbPct": 42.2,
-      "aiRankScore": 51.1,
+      "aiWinProbPct": 43.0,
+      "aiRankScore": 51.5,
       "aiPass": false,
       "aiDrivers": [
         {
-          "feature": "sqz_ratio",
-          "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": -7.3,
-          "value": 0.94
-        },
-        {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 7.2,
+          "impactPct": 7.8,
           "value": 0.52
+        },
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": -7.4,
+          "value": 0.94
         },
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -4.0,
+          "impactPct": -4.3,
           "value": 0.29
         }
       ],
@@ -43675,7 +43674,7 @@
         "bears": [
           "웨이브렛 횡보 노이즈(W 1.711)",
           "거래대금 얇음(일평균 4.0억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(42.2%)"
+          "AI 예측승률 기준 미달(43.0%)"
         ]
       }
     },
@@ -44512,19 +44511,19 @@
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 22.8,
+          "impactPct": 22.3,
           "value": -3.45
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 12.8,
+          "impactPct": 13.5,
           "value": 8.06
         },
         {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": -6.9,
+          "impactPct": -7.0,
           "value": 18.67
         }
       ],
@@ -45800,8 +45799,8 @@
         "sqz_ratio": 0.925,
         "sqz_mom_pct": -2.456
       },
-      "aiWinProbPct": 44.8,
-      "aiRankScore": 51.4,
+      "aiWinProbPct": 45.0,
+      "aiRankScore": 51.5,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -45817,10 +45816,10 @@
           "value": -2.46
         },
         {
-          "feature": "kalman_dev_pct",
-          "label": "칼만필터 괴리율(%)",
-          "impactPct": 2.0,
-          "value": -0.79
+          "feature": "pre60_rs_pct",
+          "label": "60일 상대강도(%)",
+          "impactPct": 2.2,
+          "value": -37.85
         }
       ],
       "bullBear": {
@@ -45835,7 +45834,7 @@
         ],
         "bears": [
           "거래대금 얇음(일평균 6.8억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(44.8%)"
+          "AI 예측승률 기준 미달(45.0%)"
         ]
       }
     },
@@ -46019,7 +46018,7 @@
         "sqz_ratio": 2.203,
         "sqz_mom_pct": -11.999
       },
-      "aiWinProbPct": 50.1,
+      "aiWinProbPct": 50.0,
       "aiRankScore": 53.4,
       "aiPass": false,
       "aiDrivers": [
@@ -47311,21 +47310,21 @@
         "sqz_ratio": 1.48,
         "sqz_mom_pct": -0.074
       },
-      "aiWinProbPct": 53.7,
-      "aiRankScore": 54.2,
+      "aiWinProbPct": 54.6,
+      "aiRankScore": 54.5,
       "aiPass": true,
       "aiDrivers": [
         {
-          "feature": "kalman_dev_pct",
-          "label": "칼만필터 괴리율(%)",
-          "impactPct": 10.1,
-          "value": -1.28
-        },
-        {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 10.0,
+          "impactPct": 10.9,
           "value": -0.07
+        },
+        {
+          "feature": "kalman_dev_pct",
+          "label": "칼만필터 괴리율(%)",
+          "impactPct": 10.3,
+          "value": -1.28
         },
         {
           "feature": "pre10_vol_ratio_vs60",
@@ -47739,26 +47738,26 @@
         "sqz_ratio": 0.758,
         "sqz_mom_pct": 17.697
       },
-      "aiWinProbPct": 86.4,
-      "aiRankScore": 67.1,
+      "aiWinProbPct": 86.8,
+      "aiRankScore": 67.2,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 16.1,
+          "impactPct": 15.7,
           "value": -6.75
         },
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 6.5,
+          "impactPct": 6.9,
           "value": 17.7
         },
         {
           "feature": "pre20_ret_pct",
           "label": "20일 등락(%)",
-          "impactPct": 3.3,
+          "impactPct": 3.1,
           "value": -27.59
         }
       ],
@@ -47769,7 +47768,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+5.2%)",
-          "AI OOS 상승확률 우세(86.4%)"
+          "AI OOS 상승확률 우세(86.8%)"
         ],
         "bears": [
           "거래대금 얇음(일평균 4.5억 · 슬리피지 주의)"
@@ -48601,26 +48600,26 @@
         "sqz_ratio": 1.275,
         "sqz_mom_pct": -9.755
       },
-      "aiWinProbPct": 92.7,
-      "aiRankScore": 68.8,
+      "aiWinProbPct": 92.8,
+      "aiRankScore": 68.9,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 28.9,
+          "impactPct": 28.8,
           "value": -6.86
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 5.7,
+          "impactPct": 5.9,
           "value": 6.55
         },
         {
           "feature": "pre20_ret_pct",
           "label": "20일 등락(%)",
-          "impactPct": 4.6,
+          "impactPct": 4.5,
           "value": -30.6
         }
       ],
@@ -48631,7 +48630,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+4.1%)",
-          "AI OOS 상승확률 우세(92.7%)"
+          "AI OOS 상승확률 우세(92.8%)"
         ],
         "bears": [
           "거래대금 얇음(일평균 6.9억 · 슬리피지 주의)"
@@ -49039,7 +49038,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -5.7,
+          "impactPct": -5.6,
           "value": 1.23
         },
         {
@@ -49255,7 +49254,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -5.5,
+          "impactPct": -5.4,
           "value": 0.99
         },
         {
@@ -49464,8 +49463,8 @@
         "sqz_ratio": 1.402,
         "sqz_mom_pct": -7.785
       },
-      "aiWinProbPct": 47.7,
-      "aiRankScore": 50.0,
+      "aiWinProbPct": 47.9,
+      "aiRankScore": 50.1,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -49498,7 +49497,7 @@
         "bears": [
           "T0 대비 단기 급등 과열 구간",
           "거래대금 얇음(일평균 4.0억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(47.7%)"
+          "AI 예측승률 기준 미달(47.9%)"
         ]
       }
     },
@@ -49680,8 +49679,8 @@
         "sqz_ratio": 1.799,
         "sqz_mom_pct": -4.632
       },
-      "aiWinProbPct": 39.9,
-      "aiRankScore": 46.8,
+      "aiWinProbPct": 40.7,
+      "aiRankScore": 47.1,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -49693,13 +49692,13 @@
         {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": -4.2,
+          "impactPct": -3.3,
           "value": 6.64
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": -2.7,
+          "impactPct": -1.8,
           "value": 2.3
         }
       ],
@@ -49712,7 +49711,7 @@
         "bears": [
           "최근 5일 세력 수급 이탈(-12.9%)",
           "거래대금 얇음(일평균 14.7억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(39.9%)"
+          "AI 예측승률 기준 미달(40.7%)"
         ]
       }
     },
@@ -51397,14 +51396,14 @@
         "sqz_ratio": 0.586,
         "sqz_mom_pct": -10.652
       },
-      "aiWinProbPct": 68.2,
+      "aiWinProbPct": 68.3,
       "aiRankScore": 57.2,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 13.2,
+          "impactPct": 13.5,
           "value": 9.02
         },
         {
@@ -51427,7 +51426,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+8.7%)",
-          "AI OOS 상승확률 우세(68.2%)"
+          "AI OOS 상승확률 우세(68.3%)"
         ],
         "bears": [
           "거래대금 얇음(일평균 3.7억 · 슬리피지 주의)"
@@ -52040,7 +52039,7 @@
         "sqz_ratio": 2.499,
         "sqz_mom_pct": -28.256
       },
-      "aiWinProbPct": 48.8,
+      "aiWinProbPct": 48.9,
       "aiRankScore": 49.1,
       "aiPass": false,
       "aiDrivers": [
@@ -52472,8 +52471,8 @@
         "sqz_ratio": 0.844,
         "sqz_mom_pct": -3.057
       },
-      "aiWinProbPct": 41.6,
-      "aiRankScore": 45.9,
+      "aiWinProbPct": 41.8,
+      "aiRankScore": 46.0,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -52504,7 +52503,7 @@
         "bears": [
           "최근 5일 세력 수급 이탈(-1.1%)",
           "거래대금 얇음(일평균 4.1억 · 슬리피지 주의)",
-          "AI 예측승률 기준 미달(41.6%)"
+          "AI 예측승률 기준 미달(41.8%)"
         ]
       }
     },
@@ -53116,8 +53115,8 @@
         "sqz_ratio": 1.94,
         "sqz_mom_pct": -17.921
       },
-      "aiWinProbPct": 53.0,
-      "aiRankScore": 50.0,
+      "aiWinProbPct": 53.2,
+      "aiRankScore": 50.1,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -54186,14 +54185,14 @@
         "sqz_ratio": 1.247,
         "sqz_mom_pct": -14.071
       },
-      "aiWinProbPct": 65.4,
-      "aiRankScore": 54.4,
+      "aiWinProbPct": 65.5,
+      "aiRankScore": 54.5,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 9.7,
+          "impactPct": 10.0,
           "value": 7.51
         },
         {
@@ -54215,7 +54214,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(65.4%)"
+          "AI OOS 상승확률 우세(65.5%)"
         ],
         "bears": [
           "웨이브렛 횡보 노이즈(W 1.474)",
@@ -54401,20 +54400,20 @@
         "sqz_ratio": 1.769,
         "sqz_mom_pct": -35.431
       },
-      "aiWinProbPct": 77.2,
-      "aiRankScore": 59.0,
+      "aiWinProbPct": 77.3,
+      "aiRankScore": 59.1,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 32.8,
+          "impactPct": 32.7,
           "value": -5.38
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 19.0,
+          "impactPct": 19.3,
           "value": 12.72
         },
         {
@@ -54430,7 +54429,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(77.2%)"
+          "AI OOS 상승확률 우세(77.3%)"
         ],
         "bears": [
           "거래대금 얇음(일평균 5.7억 · 슬리피지 주의)"
@@ -55692,7 +55691,7 @@
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 18.1,
+          "impactPct": 18.2,
           "value": -2.3
         },
         {
@@ -55898,20 +55897,20 @@
         "sqz_ratio": 1.878,
         "sqz_mom_pct": -29.192
       },
-      "aiWinProbPct": 92.0,
+      "aiWinProbPct": 92.1,
       "aiRankScore": 63.7,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 36.7,
+          "impactPct": 36.6,
           "value": -8.61
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 8.4,
+          "impactPct": 8.5,
           "value": 8.83
         },
         {
@@ -55927,7 +55926,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(92.0%)"
+          "AI OOS 상승확률 우세(92.1%)"
         ],
         "bears": [
           "웨이브렛 횡보 노이즈(W 1.351)",
@@ -56114,20 +56113,20 @@
         "sqz_ratio": 1.3,
         "sqz_mom_pct": -10.663
       },
-      "aiWinProbPct": 77.3,
+      "aiWinProbPct": 77.4,
       "aiRankScore": 57.6,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 19.0,
+          "impactPct": 18.9,
           "value": -2.47
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 9.3,
+          "impactPct": 9.6,
           "value": 6.81
         },
         {
@@ -56143,7 +56142,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(77.3%)"
+          "AI OOS 상승확률 우세(77.4%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-6.1%)",
@@ -56758,14 +56757,14 @@
         "sqz_ratio": 1.046,
         "sqz_mom_pct": -3.886
       },
-      "aiWinProbPct": 72.4,
-      "aiRankScore": 55.4,
+      "aiWinProbPct": 72.5,
+      "aiRankScore": 55.5,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 11.8,
+          "impactPct": 12.1,
           "value": 8.42
         },
         {
@@ -56787,7 +56786,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(72.4%)"
+          "AI OOS 상승확률 우세(72.5%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-3.2%)",
@@ -56973,20 +56972,20 @@
         "sqz_ratio": 2.132,
         "sqz_mom_pct": -39.529
       },
-      "aiWinProbPct": 82.6,
+      "aiWinProbPct": 82.7,
       "aiRankScore": 59.4,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 37.3,
+          "impactPct": 37.2,
           "value": -7.93
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 12.1,
+          "impactPct": 12.3,
           "value": 9.17
         },
         {
@@ -57002,7 +57001,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(82.6%)"
+          "AI OOS 상승확률 우세(82.7%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-8.2%)"
@@ -57187,8 +57186,8 @@
         "sqz_ratio": 1.387,
         "sqz_mom_pct": -12.348
       },
-      "aiWinProbPct": 56.6,
-      "aiRankScore": 48.9,
+      "aiWinProbPct": 56.7,
+      "aiRankScore": 49.0,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -57665,7 +57664,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 8.3,
+          "impactPct": 8.5,
           "value": 8.91
         },
         {
@@ -58511,8 +58510,8 @@
         "sqz_ratio": 1.82,
         "sqz_mom_pct": -15.594
       },
-      "aiWinProbPct": 56.0,
-      "aiRankScore": 47.9,
+      "aiWinProbPct": 56.2,
+      "aiRankScore": 48.0,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -58733,13 +58732,13 @@
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 27.9,
+          "impactPct": 27.8,
           "value": -4.85
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 11.2,
+          "impactPct": 11.4,
           "value": 8.96
         },
         {
@@ -59163,13 +59162,13 @@
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 33.8,
+          "impactPct": 33.7,
           "value": -6.51
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 10.3,
+          "impactPct": 10.5,
           "value": 8.89
         },
         {
@@ -60652,26 +60651,26 @@
         "sqz_ratio": 1.397,
         "sqz_mom_pct": -28.618
       },
-      "aiWinProbPct": 92.1,
+      "aiWinProbPct": 92.2,
       "aiRankScore": 60.7,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 37.8,
+          "impactPct": 37.7,
           "value": -8.64
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 10.2,
+          "impactPct": 10.4,
           "value": 12.05
         },
         {
           "feature": "pre20_ret_pct",
           "label": "20일 등락(%)",
-          "impactPct": 5.7,
+          "impactPct": 5.6,
           "value": -44.97
         }
       ],
@@ -60681,7 +60680,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(92.1%)"
+          "AI OOS 상승확률 우세(92.2%)"
         ],
         "bears": [
           "웨이브렛 횡보 노이즈(W 1.391)",
@@ -60868,8 +60867,8 @@
         "sqz_ratio": 2.228,
         "sqz_mom_pct": -49.046
       },
-      "aiWinProbPct": 65.7,
-      "aiRankScore": 50.0,
+      "aiWinProbPct": 65.8,
+      "aiRankScore": 50.1,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -60887,7 +60886,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 17.5,
+          "impactPct": 17.9,
           "value": 11.83
         }
       ],
@@ -60898,7 +60897,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+8.6%)",
-          "AI OOS 상승확률 우세(65.7%)",
+          "AI OOS 상승확률 우세(65.8%)",
           "칼만 추세선 상향 돌파(+1.1%)"
         ],
         "bears": [
@@ -61515,7 +61514,7 @@
         "sqz_ratio": 2.329,
         "sqz_mom_pct": -36.287
       },
-      "aiWinProbPct": 67.5,
+      "aiWinProbPct": 67.6,
       "aiRankScore": 50.5,
       "aiPass": true,
       "aiDrivers": [
@@ -61528,7 +61527,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 15.6,
+          "impactPct": 16.0,
           "value": 9.87
         },
         {
@@ -61544,7 +61543,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(67.5%)"
+          "AI OOS 상승확률 우세(67.6%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-0.0%)",
@@ -62635,7 +62634,7 @@
         {
           "feature": "pre20_ret_pct",
           "label": "20일 등락(%)",
-          "impactPct": 5.3,
+          "impactPct": 5.4,
           "value": -17.06
         },
         {
@@ -62838,20 +62837,20 @@
         "sqz_ratio": 1.709,
         "sqz_mom_pct": -13.763
       },
-      "aiWinProbPct": 64.5,
-      "aiRankScore": 48.5,
+      "aiWinProbPct": 64.7,
+      "aiRankScore": 48.6,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 11.9,
+          "impactPct": 11.8,
           "value": -1.62
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 8.2,
+          "impactPct": 8.5,
           "value": 6.81
         },
         {
@@ -62867,7 +62866,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(64.5%)"
+          "AI OOS 상승확률 우세(64.7%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-13.9%)"
@@ -63052,8 +63051,8 @@
         "sqz_ratio": 2.665,
         "sqz_mom_pct": -54.185
       },
-      "aiWinProbPct": 60.8,
-      "aiRankScore": 46.8,
+      "aiWinProbPct": 61.0,
+      "aiRankScore": 46.9,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -63065,13 +63064,13 @@
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 22.3,
+          "impactPct": 21.4,
           "value": -4.43
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 15.5,
+          "impactPct": 16.7,
           "value": 9.59
         }
       ],
@@ -63081,7 +63080,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(60.8%)"
+          "AI OOS 상승확률 우세(61.0%)"
         ],
         "bears": [
           "웨이브렛 횡보 노이즈(W 1.727)",
@@ -63732,7 +63731,7 @@
         "sqz_ratio": 1.51,
         "sqz_mom_pct": -22.641
       },
-      "aiWinProbPct": 89.8,
+      "aiWinProbPct": 89.9,
       "aiRankScore": 57.8,
       "aiPass": true,
       "aiDrivers": [
@@ -63745,7 +63744,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 6.2,
+          "impactPct": 6.5,
           "value": 15.71
         },
         {
@@ -63762,7 +63761,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+5.0%)",
-          "AI OOS 상승확률 우세(89.8%)"
+          "AI OOS 상승확률 우세(89.9%)"
         ],
         "bears": [
           "거래대금 얇음(일평균 4.2억 · 슬리피지 주의)"
@@ -63947,8 +63946,8 @@
         "sqz_ratio": 1.83,
         "sqz_mom_pct": -13.68
       },
-      "aiWinProbPct": 48.9,
-      "aiRankScore": 41.0,
+      "aiWinProbPct": 49.0,
+      "aiRankScore": 41.1,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -64376,20 +64375,20 @@
         "sqz_ratio": 1.554,
         "sqz_mom_pct": -11.897
       },
-      "aiWinProbPct": 88.9,
+      "aiWinProbPct": 89.0,
       "aiRankScore": 57.0,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 26.0,
+          "impactPct": 25.9,
           "value": -4.46
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 8.9,
+          "impactPct": 9.1,
           "value": 7.83
         },
         {
@@ -64405,7 +64404,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(88.9%)"
+          "AI OOS 상승확률 우세(89.0%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-11.2%)",
@@ -64591,7 +64590,7 @@
         "sqz_ratio": 2.218,
         "sqz_mom_pct": -40.788
       },
-      "aiWinProbPct": 56.8,
+      "aiWinProbPct": 57.0,
       "aiRankScore": 44.0,
       "aiPass": true,
       "aiDrivers": [
@@ -64604,7 +64603,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 14.1,
+          "impactPct": 14.5,
           "value": 10.29
         },
         {
@@ -65018,8 +65017,8 @@
         "sqz_ratio": 2.793,
         "sqz_mom_pct": -86.479
       },
-      "aiWinProbPct": 78.5,
-      "aiRankScore": 52.6,
+      "aiWinProbPct": 78.7,
+      "aiRankScore": 52.7,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -65031,7 +65030,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 14.9,
+          "impactPct": 15.3,
           "value": 13.23
         },
         {
@@ -65047,7 +65046,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(78.5%)"
+          "AI OOS 상승확률 우세(78.7%)"
         ],
         "bears": [
           "거래대금 얇음(일평균 7.6억 · 슬리피지 주의)"
@@ -65873,8 +65872,8 @@
         "sqz_ratio": 1.674,
         "sqz_mom_pct": -9.421
       },
-      "aiWinProbPct": 60.6,
-      "aiRankScore": 45.1,
+      "aiWinProbPct": 60.8,
+      "aiRankScore": 45.2,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -65892,7 +65891,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 4.8,
+          "impactPct": 5.2,
           "value": 6.3
         }
       ],
@@ -65902,7 +65901,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(60.6%)"
+          "AI OOS 상승확률 우세(60.8%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-54.1%)",
@@ -66088,7 +66087,7 @@
         "sqz_ratio": 2.42,
         "sqz_mom_pct": -67.719
       },
-      "aiWinProbPct": 80.2,
+      "aiWinProbPct": 80.4,
       "aiRankScore": 52.7,
       "aiPass": true,
       "aiDrivers": [
@@ -66101,13 +66100,13 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 14.5,
+          "impactPct": 14.9,
           "value": 13.92
         },
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -6.4,
+          "impactPct": -6.3,
           "value": 2.81
         }
       ],
@@ -66117,7 +66116,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(80.2%)"
+          "AI OOS 상승확률 우세(80.4%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-1.9%)",
@@ -66303,8 +66302,8 @@
         "sqz_ratio": 1.429,
         "sqz_mom_pct": -7.926
       },
-      "aiWinProbPct": 72.2,
-      "aiRankScore": 49.3,
+      "aiWinProbPct": 72.4,
+      "aiRankScore": 49.4,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -66322,7 +66321,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 2.8,
+          "impactPct": 3.1,
           "value": 5.75
         }
       ],
@@ -66332,7 +66331,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(72.2%)"
+          "AI OOS 상승확률 우세(72.4%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-20.3%)"
@@ -66517,26 +66516,26 @@
         "sqz_ratio": 1.169,
         "sqz_mom_pct": -11.331
       },
-      "aiWinProbPct": 68.9,
-      "aiRankScore": 47.8,
+      "aiWinProbPct": 69.1,
+      "aiRankScore": 47.9,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 13.9,
+          "impactPct": 14.2,
           "value": 9.9
         },
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 12.0,
+          "impactPct": 11.9,
           "value": -1.55
         },
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -9.0,
+          "impactPct": -8.9,
           "value": 2.05
         }
       ],
@@ -66547,7 +66546,7 @@
         "valueTrapFlags": [],
         "bulls": [
           "외인·기관 5일 수급 유입(+3.1%)",
-          "AI OOS 상승확률 우세(68.9%)"
+          "AI OOS 상승확률 우세(69.1%)"
         ],
         "bears": [
           "거래대금 얇음(일평균 3.6억 · 슬리피지 주의)"
@@ -66732,14 +66731,14 @@
         "sqz_ratio": 0.615,
         "sqz_mom_pct": -7.707
       },
-      "aiWinProbPct": 52.3,
-      "aiRankScore": 40.1,
+      "aiWinProbPct": 53.3,
+      "aiRankScore": 40.5,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 12.4,
+          "impactPct": 13.6,
           "value": 9.08
         },
         {
@@ -66751,7 +66750,7 @@
         {
           "feature": "sqz_ratio",
           "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": -7.2,
+          "impactPct": -7.3,
           "value": 0.61
         }
       ],
@@ -66957,7 +66956,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 6.9,
+          "impactPct": 7.1,
           "value": 8.47
         },
         {
@@ -67158,20 +67157,20 @@
         "sqz_ratio": 1.213,
         "sqz_mom_pct": -16.991
       },
-      "aiWinProbPct": 91.5,
-      "aiRankScore": 53.9,
+      "aiWinProbPct": 91.6,
+      "aiRankScore": 54.0,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 34.8,
+          "impactPct": 33.8,
           "value": -6.26
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 11.2,
+          "impactPct": 12.0,
           "value": 10.31
         },
         {
@@ -67187,7 +67186,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(91.5%)"
+          "AI OOS 상승확률 우세(91.6%)"
         ],
         "bears": [
           "웨이브렛 횡보 노이즈(W 1.768)",
@@ -67374,8 +67373,8 @@
         "sqz_ratio": 1.376,
         "sqz_mom_pct": -7.259
       },
-      "aiWinProbPct": 54.9,
-      "aiRankScore": 38.9,
+      "aiWinProbPct": 55.1,
+      "aiRankScore": 39.0,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -67393,7 +67392,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 5.5,
+          "impactPct": 5.9,
           "value": 6.4
         }
       ],
@@ -67801,20 +67800,20 @@
         "sqz_ratio": 1.926,
         "sqz_mom_pct": -2.689
       },
-      "aiWinProbPct": 90.3,
+      "aiWinProbPct": 90.4,
       "aiRankScore": 52.3,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 20.4,
+          "impactPct": 20.3,
           "value": -25.88
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 5.6,
+          "impactPct": 5.9,
           "value": 10.49
         },
         {
@@ -67830,7 +67829,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(90.3%)"
+          "AI OOS 상승확률 우세(90.4%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-25.6%)"
@@ -68229,26 +68228,26 @@
         "sqz_ratio": 1.929,
         "sqz_mom_pct": -27.691
       },
-      "aiWinProbPct": 89.7,
-      "aiRankScore": 51.4,
+      "aiWinProbPct": 89.3,
+      "aiRankScore": 51.3,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 41.8,
+          "impactPct": 41.4,
           "value": -9.74
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 9.3,
+          "impactPct": 9.7,
           "value": 7.63
         },
         {
           "feature": "pre20_ret_pct",
           "label": "20일 등락(%)",
-          "impactPct": 4.4,
+          "impactPct": 4.6,
           "value": -44.65
         }
       ],
@@ -68258,7 +68257,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(89.7%)"
+          "AI OOS 상승확률 우세(89.3%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-3.4%)",
@@ -68444,8 +68443,8 @@
         "sqz_ratio": 2.23,
         "sqz_mom_pct": -35.027
       },
-      "aiWinProbPct": 82.0,
-      "aiRankScore": 47.7,
+      "aiWinProbPct": 82.2,
+      "aiRankScore": 47.8,
       "aiPass": true,
       "aiDrivers": [
         {
@@ -68457,7 +68456,7 @@
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 8.0,
+          "impactPct": 8.4,
           "value": 8.71
         },
         {
@@ -68473,7 +68472,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(82.0%)"
+          "AI OOS 상승확률 우세(82.2%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-12.2%)"
@@ -68658,20 +68657,20 @@
         "sqz_ratio": 2.023,
         "sqz_mom_pct": -42.589
       },
-      "aiWinProbPct": 90.7,
+      "aiWinProbPct": 90.8,
       "aiRankScore": 48.5,
       "aiPass": true,
       "aiDrivers": [
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 46.4,
+          "impactPct": 45.5,
           "value": -11.81
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": 9.2,
+          "impactPct": 10.1,
           "value": 11.34
         },
         {
@@ -68687,7 +68686,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "AI OOS 상승확률 우세(90.7%)"
+          "AI OOS 상승확률 우세(90.8%)"
         ],
         "bears": [
           "최근 5일 세력 수급 이탈(-15.4%)",
@@ -68912,20 +68911,20 @@
         },
         "sectorCatchupGapPct": 0.4
       },
-      "aiWinProbPct": 47.8,
-      "aiRankScore": 62.2,
+      "aiWinProbPct": 48.7,
+      "aiRankScore": 62.6,
       "aiPass": false,
       "aiDrivers": [
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 9.2,
+          "impactPct": 10.1,
           "value": -0.08
         },
         {
           "feature": "kalman_dev_pct",
           "label": "칼만필터 괴리율(%)",
-          "impactPct": 7.6,
+          "impactPct": 7.7,
           "value": -1.11
         },
         {
@@ -68949,8 +68948,7 @@
         ],
         "bears": [
           "위험공시/경보(최근공시:유상증자(11.26))",
-          "공시/재무 주의(오버행주의:유상증자(11.06))",
-          "AI 예측승률 기준 미달(47.8%)"
+          "공시/재무 주의(오버행주의:유상증자(11.06))"
         ]
       },
       "valueTrapBlocked": true
@@ -69720,6 +69718,6 @@
       "valueTrapBlocked": true
     }
   ],
-  "aiModelGeneration": 20,
-  "aiModelOosAuc": 0.6844
+  "aiModelGeneration": 21,
+  "aiModelOosAuc": 0.6851
 }

@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-25 12:46:23 KST",
-  "generation": 20,
+  "updatedAt": "2026-12-25 14:59:38 KST",
+  "generation": 21,
   "status": "ACTIVE_BOOTSTRAP",
-  "promotionNote": "세대 승격 (OOS AUC 0.6844 → 0.6844, Δ+0.0000)",
+  "promotionNote": "세대 승격 (OOS AUC 0.6844 → 0.6851, Δ+0.0007)",
   "samples": {
     "bootstrapTotal": 167,
     "bootstrapSuccess": 88,
@@ -12,16 +12,16 @@
     "realBlendThreshold": 15
   },
   "cvMetrics": {
-    "ensembleAuc": 0.6844,
+    "ensembleAuc": 0.6851,
     "lrAuc": 0.7024,
     "rfAuc": 0.6512,
-    "gbAuc": 0.6483,
-    "brierScore": 0.2199,
+    "gbAuc": 0.6529,
+    "brierScore": 0.2197,
     "top30HitRatePct": 78.0,
     "baseHitRatePct": 52.7,
     "top30Lift": 1.48,
-    "purgedAuc": 0.6494,
-    "purgedBrier": 0.245
+    "purgedAuc": 0.6465,
+    "purgedBrier": 0.2448
   },
   "featureImportances": [
     {
@@ -39,7 +39,7 @@
     {
       "feature": "pre10_dual_pos_rate",
       "label": "저점전10일 쌍매수비율(%)",
-      "importancePct": 10.1,
+      "importancePct": 10.2,
       "direction": "lower"
     },
     {
@@ -63,8 +63,14 @@
     {
       "feature": "pre60_rs_pct",
       "label": "60일 상대강도(%)",
-      "importancePct": 6.9,
+      "importancePct": 6.8,
       "direction": "lower"
+    },
+    {
+      "feature": "pre10_ret_pct",
+      "label": "10일 등락(%)",
+      "importancePct": 6.0,
+      "direction": "higher"
     },
     {
       "feature": "pre20_ret_pct",
@@ -73,21 +79,15 @@
       "direction": "lower"
     },
     {
-      "feature": "pre10_ret_pct",
-      "label": "10일 등락(%)",
-      "importancePct": 5.9,
+      "feature": "pre20_vol_ratio_vs60",
+      "label": "거래량 20/60비",
+      "importancePct": 4.4,
       "direction": "higher"
     },
     {
       "feature": "pre20_dual_int",
       "label": "저점전20일 수급강도(%)",
       "importancePct": 4.4,
-      "direction": "higher"
-    },
-    {
-      "feature": "pre20_vol_ratio_vs60",
-      "label": "거래량 20/60비",
-      "importancePct": 4.3,
       "direction": "higher"
     },
     {
@@ -138,7 +138,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -12.0,
+          "impactPct": -11.9,
           "value": 2.2
         },
         {
@@ -235,8 +235,8 @@
       "actionScore": 83.9,
       "similarityScore": 43.6,
       "flowTrendSimScore": 30.9,
-      "aiWinProbPct": 42.0,
-      "aiRankScore": 67.1,
+      "aiWinProbPct": 42.3,
+      "aiRankScore": 67.3,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -248,7 +248,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -10.5,
+          "impactPct": -10.6,
           "value": 1.83
         },
         {
@@ -303,7 +303,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -6.2,
+          "impactPct": -6.1,
           "value": 0.91
         },
         {
@@ -413,7 +413,7 @@
         {
           "feature": "pre10_vol_ratio_vs60",
           "label": "거래량 10/60비",
-          "impactPct": -8.1,
+          "impactPct": -8.0,
           "value": 1.73
         },
         {
@@ -510,8 +510,8 @@
       "actionScore": 67.6,
       "similarityScore": 46.7,
       "flowTrendSimScore": 43.5,
-      "aiWinProbPct": 42.7,
-      "aiRankScore": 57.6,
+      "aiWinProbPct": 43.0,
+      "aiRankScore": 57.8,
       "aiPass": false,
       "aiDrivers": [
         {
@@ -523,7 +523,7 @@
         {
           "feature": "pre10_dual_pos_rate",
           "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": 9.7,
+          "impactPct": 9.8,
           "value": 20.0
         },
         {
@@ -565,20 +565,20 @@
       "actionScore": 69.0,
       "similarityScore": 44.0,
       "flowTrendSimScore": 39.9,
-      "aiWinProbPct": 26.0,
-      "aiRankScore": 51.8,
+      "aiWinProbPct": 25.4,
+      "aiRankScore": 51.6,
       "aiPass": false,
       "aiDrivers": [
         {
           "feature": "pre10_dual_pos_rate",
           "label": "저점전10일 쌍매수비율(%)",
-          "impactPct": -14.4,
+          "impactPct": -15.0,
           "value": 80.0
         },
         {
           "feature": "sqz_mom_pct",
           "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 6.3,
+          "impactPct": 5.7,
           "value": 0.12
         },
         {
@@ -1044,6 +1044,14 @@
       "bootstrapSamples": 167,
       "realClosedSamples": 6,
       "ensembleAuc": 0.6844,
+      "promoted": true
+    },
+    {
+      "date": "2026-12-25",
+      "generation": 21,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 6,
+      "ensembleAuc": 0.6851,
       "promoted": true
     }
   ]
