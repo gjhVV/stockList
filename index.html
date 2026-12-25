@@ -1349,7 +1349,7 @@
         document.getElementById("kis-eval").textContent = `${fmtInt(acc.totalEvalAmt)}원`;
         document.getElementById("kis-cash").textContent = `가용현금 ${fmtInt(acc.cashAvailable)}원 · DD ${pr.drawdownPct != null ? pr.drawdownPct.toFixed(1) + "%" : "0.0%"}`;
         document.getElementById("kis-pos").textContent = `보유 ${hCnt} / 청산 ${cCnt}`;
-        document.getElementById("kis-guard").textContent = `ATR 역가중 · 호가스프레드 가드 · 상관<${gr.maxPortfolioCorr || 0.72} · 업종≤${gr.maxPerSector || 2} · 서킷 -4/-7%`;
+        document.getElementById("kis-guard").textContent = `2분할 피라미딩(60/40%) · 시가갭/음봉필터 · 호가스프레드 · 상관<${gr.maxPortfolioCorr || 0.72} · 업종≤${gr.maxPerSector || 2} · 서킷 -4/-7%`;
         document.getElementById("kis-conn-meta").textContent = `${kis.connectionStatus || "-"}${slipTxt} · ${kis.updatedAt || ""}`;
 
         const ords = [...(kis.orders || [])].reverse().slice(0, 25);

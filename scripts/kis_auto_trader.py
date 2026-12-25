@@ -41,6 +41,13 @@ MAX_PORTFOLIO_CORR = 0.72    # 기존 보유종목과 60일 수익률 상관계�
 CORR_HAIRCUT_TH = 0.55       # 상관계수 0.55~0.72 구간은 HRP 분산 감량(0.80x)
 MAX_MARKET_SPREAD_PCT = 0.80 # 호가 스프레드 0.80% 초과 시 시장가 대신 매도1호가 지정가 전환
 MAX_LIMIT_SPREAD_PCT = 1.80  # 호가 스프레드 1.80% 초과 시 유동성 공백으로 매수 보류
+MAX_GAP_UP_PCT = 5.0         # 당일 시가가 전일 종가 대비 +5.0% 이상 갭상승 시 추격 매수 보류
+MAX_INTRADAY_SURGE_PCT = 7.0 # 당일 현재가가 전일 종가 대비 +7.0% 이상 급등 시 추격 매수 보류
+MIN_INTRADAY_VS_OPEN_PCT = -3.0  # 당일 현재가가 시가 대비 -3.0% 이하 장중 음봉 투매 시 보류
+PYRAMID_FIRST_RATIO = 0.60   # 1차 선발대 매수 비중 (목표 예산의 60%)
+PYRAMID_ADD_RATIO = 0.40     # 2차 상승확인 피라미딩 비중 (잔여 40%)
+PYRAMID_MIN_PROFIT_PCT = 3.0 # 2차 피라미딩 최소 수익 안착 기준 (+3.0%)
+PYRAMID_MAX_PROFIT_PCT = 9.5 # 2차 피라미딩 최대 수익 상한 (+9.5%, 과열 추격 방지)
 ATR_TARGET_PCT = 3.0         # 변동성 역가중(1R 리스크패리티) 기준 ATR%
 VOL_SIZE_MIN_MULT = 0.60     # 고변동성 종목 최소 예산 배수
 VOL_SIZE_MAX_MULT = 1.35     # 저변동성 종목 최대 예산 배수
@@ -111,6 +118,27 @@ def calc_vol_targeted_budget(base_budget, atr_pct, dd_scale=1.0):
         eff_atr = ATR_TARGET_PCT
     mult = max(VOL_SIZE_MIN_MULT, min(VOL_SIZE_MAX_MULT, ATR_TARGET_PCT / eff_atr))
     return int(round(base_budget * mult * dd_scale)), round(mult, 2)
+
+
+def check_intraday_entry_timing(price, open_price, prev_close, change_pct=None):
+    """장중 시가 갭상승 추격 및 장초반 음봉 투매 진입 방지 필터"""
+    p = to_float(price, 0.0)
+    op = to_float(open_price, 0.0)
+    pc = to_float(prev_close, 0.0)
+    gap_pct = round(((op - pc) / pc) * 100.0, 2) if (op > 0 and pc > 0) else None
+    vs_open_pct = round(((p - op) / op) * 100.0, 2) if (p > 0 and op > 0) else None
+    day_chg = to_float(change_pct, None) if change_pct is not None else (
+        round(((p - pc) / pc) * 100.0, 2) if (p > 0 and pc > 0) else None
+    )
+    info = {"gapPct": gap_pct, "vsOpenPct": vs_open_pct, "dayChangePct": day_chg}
+
+    if gap_pct is not None and gap_pct >= MAX_GAP_UP_PCT:
+        return False, f"GAP_UP(+{gap_pct:.1f}%)", info
+    if day_chg is not None and day_chg >= MAX_INTRADAY_SURGE_PCT:
+        return False, f"INTRADAY_SURGE(+{day_chg:.1f}%)", info
+    if vs_open_pct is not None and vs_open_pct <= MIN_INTRADAY_VS_OPEN_PCT:
+        return False, f"INTRADAY_DUMP(시가대비 {vs_open_pct:.1f}%)", info
+    return True, "OK", info
 
 
 def send_telegram(text):
@@ -303,6 +331,8 @@ class KISClient:
         out = data.get("output") or {}
         return {
             "price": int(to_float(out.get("stck_prpr"), 0.0)),
+            "openPrice": int(to_float(out.get("stck_oprc"), 0.0)),
+            "prevClose": int(to_float(out.get("stck_sdpr"), 0.0)),
             "changePct": to_float(out.get("prdy_ctrt"), 0.0),
             "volume": int(to_float(out.get("acml_vol"), 0.0)),
         }
@@ -762,6 +792,9 @@ def main():
             "consecDualSellDays": radar["consecDualSellDays"],
             "indivBuyStreak": radar["indivBuyStreak"],
             "winnerRiding": radar["winnerRiding"],
+            "flowDivergence": bool(radar.get("flowDivergence")),
+            "dangerDisclosures": radar.get("dangerDisclosures") or [],
+            "pyramidStage": int(meta.get("pyramidStage") or 0),
             "waveletRatio": radar.get("waveletRatio"),
             "waveletRegime": radar.get("waveletRegime"),
             "sqzState": radar.get("sqzState"),
@@ -884,14 +917,112 @@ def main():
     corr_ohlcv_cache = {}
     corr_blocked = []
     spread_blocked = []
+    intraday_blocked = []
     held_for_corr = list(live_codes)
+    avail_cash = int(account_summary.get("cashAvailable") or 0)
+
+    # ── 2.5) 상승 확인 2차 피라미딩(불타기 40% 추가 매수 — 하락 물타기 절대 금지) ──
+    if run_mode in ("full", "buy_only") and cb_state != "HALT_NEW_BUYS" and avail_cash > 0:
+        for r in radar_snapshot:
+            code = r["code"]
+            meta = pos_meta_map.get(code)
+            if not meta:
+                continue
+            if int(meta.get("pyramidStage") or 0) != 1 or meta.get("pyramidAddDone") or meta.get("partial1Taken"):
+                continue
+            if (code, "PYRAMID_ADD") in done_today or (code, "BUY") in done_today:
+                continue
+            g_ret = to_float(r.get("grossRetPct"), 0.0)
+            if not (PYRAMID_MIN_PROFIT_PCT <= g_ret <= PYRAMID_MAX_PROFIT_PCT):
+                continue
+            if r.get("exitSignal") != "HOLD" or to_float(r.get("exitScore"), 100.0) >= 35.0:
+                continue
+            if r.get("flowDivergence") or r.get("dangerDisclosures"):
+                continue
+
+            ref_px = int(r.get("currPrice") or 0)
+            order_type = "01"
+            order_px = 0
+            spread_pct = None
+            if client and has_creds:
+                try:
+                    q = client.get_current_price(code)
+                    if q["price"] > 0:
+                        ref_px = q["price"]
+                    ok_timing, t_reason, _ = check_intraday_entry_timing(
+                        q["price"], q.get("openPrice"), q.get("prevClose"), q.get("changePct")
+                    )
+                    if not ok_timing:
+                        intraday_blocked.append({"code": code, "name": r["name"], "stage": "PYRAMID_ADD", "reason": t_reason})
+                        continue
+                except Exception:
+                    pass
+                ob = client.inquire_asking_price(code)
+                if ob:
+                    spread_pct = ob["spreadPct"]
+                    if spread_pct > MAX_LIMIT_SPREAD_PCT:
+                        spread_blocked.append({"code": code, "name": r["name"], "spreadPct": spread_pct})
+                        continue
+                    if spread_pct > MAX_MARKET_SPREAD_PCT and ob["ask1"] > 0:
+                        order_type = "00"
+                        order_px = ob["ask1"]
+                        ref_px = ob["ask1"]
+            if ref_px <= 0:
+                continue
+
+            target_b = int(to_float(meta.get("targetBudgetKrw"), per_stock_budget))
+            add_budget = int(round(target_b * PYRAMID_ADD_RATIO * dd_scale))
+            alloc_cap = min(add_budget, int(avail_cash * MAX_CASH_ALLOC_RATIO))
+            add_qty = alloc_cap // ref_px
+            if client and has_creds and add_qty > 0:
+                psbl = client.inquire_psbl_order(code, price=order_px, order_type=order_type)
+                if psbl and psbl["nrcvbBuyQty"] >= 0:
+                    add_qty = min(add_qty, psbl["nrcvbBuyQty"])
+            if add_qty <= 0:
+                continue
+
+            ord_tag = f"지정가({order_px:,})" if order_type == "00" else "시장가"
+            add_rec = {
+                "time": now_str,
+                "date": today_str,
+                "env": kis_env,
+                "action": "PYRAMID_ADD",
+                "side": "buy",
+                "code": code,
+                "name": r["name"],
+                "sectorName": meta.get("sectorName") or "",
+                "qty": int(add_qty),
+                "refPrice": ref_px,
+                "orderType": order_type,
+                "orderPrice": order_px,
+                "spreadPct": spread_pct,
+                "estAmount": int(add_qty * ref_px),
+                "reason": f"상승확인 2차 피라미딩40% (수익 {g_ret:+.1f}%, Exit {r.get('exitScore', 0)}점, {ord_tag})",
+                "status": "DRY_RUN",
+            }
+            planned_orders.append(add_rec)
+
+            if can_send_live and client:
+                res = client.place_cash_order("buy", code, add_qty, order_type=order_type, price=order_px)
+                add_rec["status"] = "SENT" if res["ok"] else "FAILED"
+                add_rec["orderNo"] = res["orderNo"]
+                add_rec["msg"] = res["msg"]
+                executed_orders.append(add_rec)
+                order_log.append(add_rec)
+                done_today.add((code, "PYRAMID_ADD"))
+                if res["ok"]:
+                    avail_cash = max(0, avail_cash - int(add_qty * ref_px))
+                    meta["pyramidStage"] = 2
+                    meta["pyramidAddDone"] = True
+                    meta["pyramidAddDate"] = today_str
+                    meta["pyramidAddPrice"] = ref_px
+                time.sleep(0.6)
 
     if run_mode in ("full", "buy_only") and pick_limit > 0:
-        # 상관계수/호가 차단 여유분까지 넉넉히 후보 추출
+        # 상관계수/호가/장중타이밍 차단 여유분까지 넉넉히 후보 추출
         buy_cands = select_buy_candidates(
             sim_data, ai_report, evo_report, live_codes, cooldown_codes, pick_limit + 4, sector_counts=sector_counts
         )
-        avail_cash = int(account_summary.get("cashAvailable") or 0)
         selected_buy_cnt = 0
 
         for ai_rank, ai_prob, it, ai_rec in buy_cands:
@@ -918,6 +1049,13 @@ def main():
                     q = client.get_current_price(code)
                     if q["price"] > 0:
                         ref_px = q["price"]
+                    # 장중 시가 갭상승(+5%↑) / 급등(+7%↑) / 시가대비 음봉투매(-3%↓) 진입 차단
+                    ok_timing, t_reason, _ = check_intraday_entry_timing(
+                        q["price"], q.get("openPrice"), q.get("prevClose"), q.get("changePct")
+                    )
+                    if not ok_timing:
+                        intraday_blocked.append({"code": code, "name": it.get("name") or code, "stage": "BUY_1ST", "reason": t_reason})
+                        continue
                 except Exception:
                     pass
                 # 한투 공식 호가 스프레드 점검 (얇은 호가 시장가 슬리피지 방어)
@@ -935,10 +1073,11 @@ def main():
             if ref_px <= 0:
                 continue
 
-            # ATR(20일 변동폭) 역가중 + 상관계수 HRP 감량 + 낙폭 서킷브레이커 반영
+            # ATR(20일 변동폭) 역가중 + 상관계수 HRP 감량 + 낙폭 서킷브레이커 → 1차 선발대 60% 투입
             est_atr = to_float((it.get("features") or {}).get("pre20_avg_range_pct"), ATR_TARGET_PCT)
             vol_budget, vol_mult = calc_vol_targeted_budget(per_stock_budget, est_atr, dd_scale=dd_scale * corr_mult)
-            alloc_cap = min(vol_budget, int(avail_cash * MAX_CASH_ALLOC_RATIO))
+            first_budget = int(round(vol_budget * PYRAMID_FIRST_RATIO))
+            alloc_cap = min(first_budget, int(avail_cash * MAX_CASH_ALLOC_RATIO))
             qty = alloc_cap // ref_px
 
             # 한투 공식 매수가능조회(VTTC8908R, 미수없는 수량)로 증거금 초과 방지
@@ -973,8 +1112,9 @@ def main():
                 "maxCorr60d": max_corr,
                 "estAmount": int(qty * ref_px),
                 "volSizeMult": vol_mult,
+                "pyramidStage": 1,
                 "aiDriversTxt": drv_txt,
-                "reason": f"A_DOUBLE_PASS(AI {ai_prob:.1f}%, 종합 {ai_rank:.1f}, ATR {vol_mult:.2f}x, {ord_tag})",
+                "reason": f"A_DOUBLE_PASS 1차60%(AI {ai_prob:.1f}%, 종합 {ai_rank:.1f}, ATR {vol_mult:.2f}x, {ord_tag})",
                 "aiWinProbPct": ai_prob,
                 "actionScore": it.get("actionScore"),
                 "status": "DRY_RUN",
@@ -1002,6 +1142,9 @@ def main():
                         "entryDate": today_str,
                         "entryPrice": ref_px,
                         "entryT0Price": int(infer_t0_price(it)),
+                        "targetBudgetKrw": vol_budget,
+                        "pyramidStage": 1,
+                        "pyramidAddDone": False,
                         "maxClose": ref_px,
                         "mfePct": 0.0,
                         "maePct": 0.0,
@@ -1039,6 +1182,7 @@ def main():
         "avgSlippageBp": round(sum(slip_vals) / len(slip_vals), 1) if slip_vals else None,
         "corrBlockedCount": len(corr_blocked),
         "spreadBlockedCount": len(spread_blocked),
+        "intradayBlockedCount": len(intraday_blocked),
     }
 
     has_radar_alert = any(
@@ -1088,6 +1232,7 @@ def main():
             "maxPortfolioCorr": MAX_PORTFOLIO_CORR,
             "corrBlocked": corr_blocked,
             "spreadBlocked": spread_blocked,
+            "intradayBlocked": intraday_blocked,
         },
         "executionQuality": exec_quality,
         "guardrails": {
@@ -1099,6 +1244,8 @@ def main():
             "maxPerSector": MAX_PER_SECTOR,
             "maxPortfolioCorr": MAX_PORTFOLIO_CORR,
             "spreadGuard": f"≤{MAX_MARKET_SPREAD_PCT}% 시장가 / ≤{MAX_LIMIT_SPREAD_PCT}% 지정가",
+            "intradayEntryGuard": f"갭<{MAX_GAP_UP_PCT}% · 급등<{MAX_INTRADAY_SURGE_PCT}% · 시가대비>{MIN_INTRADAY_VS_OPEN_PCT}%",
+            "pyramiding": f"1차 {int(PYRAMID_FIRST_RATIO*100)}% → +{PYRAMID_MIN_PROFIT_PCT:.0f}~{PYRAMID_MAX_PROFIT_PCT:.1f}% 안착 시 2차 {int(PYRAMID_ADD_RATIO*100)}%",
             "volTargetedSizing": f"{VOL_SIZE_MIN_MULT}x~{VOL_SIZE_MAX_MULT}x (ATR {ATR_TARGET_PCT}%)",
             "ddCircuitBreaker": f"{PORTFOLIO_DD_REDUCE_PCT}% (50%) / {PORTFOLIO_DD_HALT_PCT}% (HALT)",
         },
