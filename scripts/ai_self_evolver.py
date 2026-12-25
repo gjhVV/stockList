@@ -10,7 +10,7 @@ import numpy as np
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import roc_auc_score
+from sklearn.metrics import brier_score_loss, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -313,11 +313,21 @@ def evaluate_ensemble_cv(X, y, sample_w):
         oof_gb[va_idx] = gb.predict_proba(X_va_i)[:, 1]
 
     oof_ens = 0.40 * oof_lr + 0.35 * oof_rf + 0.25 * oof_gb
+    brier = float(brier_score_loss(y, oof_ens))
+    k_top = max(5, int(round(len(y) * 0.30)))
+    top_idx = np.argsort(-oof_ens)[:k_top]
+    top_hit = float(np.mean(y[top_idx])) * 100.0
+    base_hit = float(np.mean(y)) * 100.0
+    top_lift = round(top_hit / max(1e-6, base_hit), 2)
     return {
         "ensembleAuc": round(float(roc_auc_score(y, oof_ens)), 4),
         "lrAuc": round(float(roc_auc_score(y, oof_lr)), 4),
         "rfAuc": round(float(roc_auc_score(y, oof_rf)), 4),
         "gbAuc": round(float(roc_auc_score(y, oof_gb)), 4),
+        "brierScore": round(brier, 4),
+        "top30HitRatePct": round(top_hit, 1),
+        "baseHitRatePct": round(base_hit, 1),
+        "top30Lift": top_lift,
     }
 
 

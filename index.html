@@ -1309,13 +1309,15 @@
             breakevenLocked: Boolean(h.breakevenLocked ?? m.breakevenLocked),
           };
         });
+        const pr = kis.portfolioRisk || {};
+        const cbTxt = pr.circuitBreaker && pr.circuitBreaker !== "NORMAL" ? ` · 🚨${pr.circuitBreaker}` : "";
         document.getElementById("cnt-kis").textContent = hCnt;
         document.getElementById("hdr-kis").textContent = `한투 ${kis.env || "VTS"} · 보유 ${hCnt} · ${fmtInt(acc.totalEvalAmt)}원`;
-        document.getElementById("kis-env-tag").textContent = `${kis.env || "VTS"} ${kis.dryRun ? "DRY" : "LIVE"}`;
+        document.getElementById("kis-env-tag").textContent = `${kis.env || "VTS"} ${kis.dryRun ? "DRY" : "LIVE"}${cbTxt}`;
         document.getElementById("kis-eval").textContent = `${fmtInt(acc.totalEvalAmt)}원`;
-        document.getElementById("kis-cash").textContent = `가용현금 ${fmtInt(acc.cashAvailable)}원`;
+        document.getElementById("kis-cash").textContent = `가용현금 ${fmtInt(acc.cashAvailable)}원 · DD ${pr.drawdownPct != null ? pr.drawdownPct.toFixed(1) + "%" : "0.0%"}`;
         document.getElementById("kis-pos").textContent = `보유 ${hCnt} / 청산 ${cCnt}`;
-        document.getElementById("kis-guard").textContent = `종목당 ${Math.round((gr.perStockBudgetKrw || 1500000) / 10000)}만 · 일 ${gr.maxNewBuysPerDay || 2}종목 · 총 ${gr.maxOpenHoldings || 6}종목`;
+        document.getElementById("kis-guard").textContent = `ATR 역가중(${gr.volTargetedSizing || "0.6~1.35x"}) · 업종최대 ${gr.maxPerSector || 2} · 서킷 -4/-7%`;
         document.getElementById("kis-conn-meta").textContent = `${kis.connectionStatus || "-"} · ${kis.updatedAt || ""}`;
 
         const ords = [...(kis.orders || [])].reverse().slice(0, 25);
@@ -1338,13 +1340,15 @@
         const cv = ai.cvMetrics || {};
         const ep = ai.evolvedParams || {};
         const smp = ai.samples || {};
+        const brierTxt = cv.brierScore != null ? ` · Brier ${Number(cv.brierScore).toFixed(3)}` : "";
+        const liftTxt = cv.top30HitRatePct != null ? ` · Top30% 적중 ${cv.top30HitRatePct}% (${cv.top30Lift}x)` : "";
         document.getElementById("hdr-ai").textContent = `AI Gen ${ai.generation || 1} · AUC ${Number(cv.ensembleAuc || 0).toFixed(3)}`;
         document.getElementById("ai-status-tag").textContent = ai.status || "-";
         document.getElementById("ai-gen").textContent = `Gen ${ai.generation || 1}`;
-        document.getElementById("ai-auc").textContent = `5-Fold OOS AUC ${Number(cv.ensembleAuc || 0).toFixed(4)} (LR ${Number(cv.lrAuc || 0).toFixed(3)})`;
+        document.getElementById("ai-auc").textContent = `OOS AUC ${Number(cv.ensembleAuc || 0).toFixed(4)} (LR ${Number(cv.lrAuc || 0).toFixed(3)})${brierTxt}`;
         document.getElementById("ai-blend").textContent = `${smp.realClosedTotal || 0} / ${smp.realBlendThreshold || 15}건`;
         document.getElementById("ai-params").textContent = `손절 ${ep.stopLossPct ?? -7}% · 1차익절 +${ep.partial1ActivatePct ?? 12}% · AI문턱 ${ep.minAiWinProbPct ?? 52}%`;
-        document.getElementById("ai-cv-meta").textContent = `부트스트랩 ${smp.bootstrapTotal || 0}건 (성공 ${smp.bootstrapSuccess || 0} vs 비교 ${smp.bootstrapControl || 0})`;
+        document.getElementById("ai-cv-meta").textContent = `부트스트랩 ${smp.bootstrapTotal || 0}건${liftTxt}`;
         document.getElementById("fn-ai-sub").textContent = `Gen ${ai.generation || 1} · OOS AUC ${Number(cv.ensembleAuc || 0).toFixed(3)}`;
 
         document.getElementById("ai-imp-tbody").innerHTML = (ai.featureImportances || []).map(im => `

@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-25 12:04:48 KST",
-  "generation": 16,
+  "updatedAt": "2026-12-25 12:20:30 KST",
+  "generation": 17,
   "status": "ACTIVE_BOOTSTRAP",
   "promotionNote": "세대 승격 (OOS AUC 0.6844 → 0.6844, Δ+0.0000)",
   "samples": {
@@ -15,7 +15,11 @@
     "ensembleAuc": 0.6844,
     "lrAuc": 0.7024,
     "rfAuc": 0.6512,
-    "gbAuc": 0.6483
+    "gbAuc": 0.6483,
+    "brierScore": 0.2199,
+    "top30HitRatePct": 78.0,
+    "baseHitRatePct": 52.7,
+    "top30Lift": 1.48
   },
   "featureImportances": [
     {
@@ -695,6 +699,14 @@
     {
       "date": "2026-12-25",
       "generation": 16,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 6,
+      "ensembleAuc": 0.6844,
+      "promoted": true
+    },
+    {
+      "date": "2026-12-25",
+      "generation": 17,
       "bootstrapSamples": 167,
       "realClosedSamples": 6,
       "ensembleAuc": 0.6844,

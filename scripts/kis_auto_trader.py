@@ -35,6 +35,22 @@ REAL_BASE_URL = "https://openapi.koreainvestment.com:9443"
 
 COOLDOWN_DAYS = 10
 MAX_CASH_ALLOC_RATIO = 0.25  # 1종목당 가용 현금의 25% 초과 금지
+MAX_PER_SECTOR = 2           # 동일 업종 최대 동시 보유 2종목 (업종 쏠림 방지)
+ATR_TARGET_PCT = 3.0         # 변동성 역가중(1R 리스크패리티) 기준 ATR%
+VOL_SIZE_MIN_MULT = 0.60     # 고변동성 종목 최소 예산 배수
+VOL_SIZE_MAX_MULT = 1.35     # 저변동성 종목 최대 예산 배수
+PORTFOLIO_DD_REDUCE_PCT = -4.0  # 계좌 고점 대비 -4% 시 신규 매수 50% 감량
+PORTFOLIO_DD_HALT_PCT = -7.0    # 계좌 고점 대비 -7% 시 신규 매수 일시 중지 (서킷브레이커)
+
+# KRX 공휴일·연말 휴장일 캘린더 (2026~2027)
+KRX_HOLIDAYS = {
+    "2026-01-01", "2026-02-16", "2026-02-17", "2026-02-18", "2026-03-02",
+    "2026-05-01", "2026-05-05", "2026-05-25", "2026-06-03", "2026-08-17",
+    "2026-09-24", "2026-09-25", "2026-10-05", "2026-10-09", "2026-12-25", "2026-12-31",
+    "2027-01-01", "2027-02-08", "2027-02-09", "2027-03-01", "2027-05-05",
+    "2027-05-13", "2027-06-07", "2027-08-16", "2027-09-14", "2027-09-15",
+    "2027-09-16", "2027-10-04", "2027-10-11", "2027-12-27", "2027-12-31",
+}
 
 
 def load_json(path, default):
@@ -71,12 +87,25 @@ def parse_account_no(raw):
     return "", ""
 
 
+def is_krx_holiday(now_kst):
+    return now_kst.strftime("%Y-%m-%d") in KRX_HOLIDAYS
+
+
 def is_krx_market_hours(now_kst):
-    """KRX 정규장 주문 허용 시간: 평일 09:05 ~ 15:18 KST"""
-    if now_kst.weekday() >= 5:
+    """KRX 정규장 주문 허용 시간: 평일(비공휴일) 09:05 ~ 15:18 KST"""
+    if now_kst.weekday() >= 5 or is_krx_holiday(now_kst):
         return False
     hm = now_kst.hour * 100 + now_kst.minute
     return 905 <= hm <= 1518
+
+
+def calc_vol_targeted_budget(base_budget, atr_pct, dd_scale=1.0):
+    """ATR 변동성 역가중(1R 리스크패리티) + 낙폭 서킷브레이커 반영 종목당 매수 예산"""
+    eff_atr = to_float(atr_pct, ATR_TARGET_PCT)
+    if eff_atr <= 0.5:
+        eff_atr = ATR_TARGET_PCT
+    mult = max(VOL_SIZE_MIN_MULT, min(VOL_SIZE_MAX_MULT, ATR_TARGET_PCT / eff_atr))
+    return int(round(base_budget * mult * dd_scale)), round(mult, 2)
 
 
 def send_telegram(text):
@@ -322,6 +351,34 @@ class KISClient:
             "holdings": holdings,
         }
 
+    def inquire_psbl_order(self, code, price=0, order_type="01"):
+        """한투 공식 매수가능조회(VTTC8908R/TTTC8908R): 시장가 증거금 반영 미수없는 매수가능수량 조회"""
+        url = f"{self.base_url}/uapi/domestic-stock/v1/trading/inquire-psbl-order"
+        params = {
+            "CANO": self.cano,
+            "ACNT_PRDT_CD": self.acnt_prdt_cd,
+            "PDNO": code,
+            "ORD_UNPR": "0" if order_type == "01" else str(int(price)),
+            "ORD_DVSN": order_type,
+            "CMA_EVLU_AMT_ICLD_YN": "N",
+            "OVRS_ICLD_YN": "N",
+        }
+        try:
+            res = self.sess.get(url, headers=self._headers(self._tr_id("psbl_order")), params=params, timeout=10)
+            if not res.ok:
+                return None
+            data = res.json()
+            if data.get("rt_cd") != "0":
+                return None
+            out = data.get("output") or {}
+            return {
+                "nrcvbBuyQty": int(to_float(out.get("nrcvb_buy_qty"), 0.0)),
+                "nrcvbBuyAmt": int(to_float(out.get("nrcvb_buy_amt"), 0.0)),
+                "ordPsblCash": int(to_float(out.get("ord_psbl_cash"), 0.0)),
+            }
+        except Exception:
+            return None
+
     def place_cash_order(self, side, code, qty, order_type="01", price=0):
         """side: 'buy' or 'sell', order_type: '01'=시장가, '00'=지정가"""
         url = f"{self.base_url}/uapi/domestic-stock/v1/trading/order-cash"
@@ -368,8 +425,8 @@ class KISClient:
             }
 
 
-def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, cooldown_codes, max_picks):
-    """A_DOUBLE_PASS 최우선 + AI OOS 예측승률 필터 + 시장 레짐 게이트 통과 종목 선별"""
+def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, cooldown_codes, max_picks, sector_counts=None):
+    """A_DOUBLE_PASS 최우선 + AI OOS 예측승률 + 업종 집중도(최대 2종목) + 시장 레짐 게이트 선별"""
     regime_gate = (evo_report.get("regimeGate") or {})
     evolved_params = (ai_report.get("evolvedParams") or {})
     min_ai_prob = float(evolved_params.get("minAiWinProbPct") or 52.0)
@@ -412,7 +469,21 @@ def select_buy_candidates(sim_data, ai_report, evo_report, existing_codes, coold
         eligible.append((ai_rank, ai_prob, it, ai_top_map.get(code) or {}))
 
     eligible.sort(key=lambda x: (-x[0], -x[1]))
-    return eligible[:max_picks]
+
+    # 동일 업종 최대 MAX_PER_SECTOR(2종목) 집중도 제한 적용
+    sec_cnt = dict(sector_counts or {})
+    selected = []
+    for tup in eligible:
+        if len(selected) >= max_picks:
+            break
+        it = tup[2]
+        sec = str(((it.get("fundamentals") or {}).get("sectorName")) or "").strip()
+        if sec and sec_cnt.get(sec, 0) >= MAX_PER_SECTOR:
+            continue
+        if sec:
+            sec_cnt[sec] = sec_cnt.get(sec, 0) + 1
+        selected.append(tup)
+    return selected
 
 
 def main():
@@ -671,7 +742,28 @@ def main():
                     pos_meta_map.pop(code, None)
             time.sleep(0.25)
 
-    # ── 2) A_DOUBLE_PASS + AI 승률 필터 통과 종목 자동 매수 ──
+    # ── 2) 포트폴리오 낙폭 서킷브레이커 & 업종 집중도 점검 ──
+    curr_eval = int(to_float(account_summary.get("totalEvalAmt"), 0.0))
+    prev_risk = ledger.get("portfolioRisk") if isinstance(ledger.get("portfolioRisk"), dict) else {}
+    prev_peak = int(to_float(prev_risk.get("peakEquity"), 0.0))
+    peak_equity = max(prev_peak, curr_eval) if curr_eval > 0 else prev_peak
+    dd_pct = round(((curr_eval - peak_equity) / peak_equity) * 100.0, 2) if peak_equity > 0 and curr_eval > 0 else 0.0
+    if dd_pct <= PORTFOLIO_DD_HALT_PCT:
+        cb_state, dd_scale = "HALT_NEW_BUYS", 0.0
+    elif dd_pct <= PORTFOLIO_DD_REDUCE_PCT:
+        cb_state, dd_scale = "REDUCED_50", 0.5
+    else:
+        cb_state, dd_scale = "NORMAL", 1.0
+
+    # 현재 보유 종목 업종별 카운트 (동일 업종 최대 MAX_PER_SECTOR=2 제한)
+    sector_counts = {}
+    for code in live_codes:
+        m = pos_meta_map.get(code) or {}
+        sec = str(m.get("sectorName") or ((sim_map.get(code) or {}).get("fundamentals") or {}).get("sectorName") or "").strip()
+        if sec:
+            sector_counts[sec] = sector_counts.get(sec, 0) + 1
+
+    # ── 3) A_DOUBLE_PASS + AI 승률 + 업종 분산 + 변동성 역가중 자동 매수 ──
     cooldown_cutoff = (now_kst.date() - timedelta(days=COOLDOWN_DAYS)).strftime("%Y-%m-%d")
     cooldown_codes = {
         str(t.get("code")) for t in closed_trades
@@ -679,10 +771,12 @@ def main():
     }
     remaining_slots = max(0, max_open_holdings - len(live_codes))
     remaining_buys = max(0, max_new_buys - buys_today)
-    pick_limit = min(remaining_slots, remaining_buys)
+    pick_limit = 0 if cb_state == "HALT_NEW_BUYS" else min(remaining_slots, remaining_buys)
 
     if run_mode in ("full", "buy_only") and pick_limit > 0:
-        buy_cands = select_buy_candidates(sim_data, ai_report, evo_report, live_codes, cooldown_codes, pick_limit)
+        buy_cands = select_buy_candidates(
+            sim_data, ai_report, evo_report, live_codes, cooldown_codes, pick_limit, sector_counts=sector_counts
+        )
         avail_cash = int(account_summary.get("cashAvailable") or 0)
 
         for ai_rank, ai_prob, it, ai_rec in buy_cands:
@@ -701,11 +795,21 @@ def main():
             if ref_px <= 0:
                 continue
 
-            alloc_cap = min(per_stock_budget, int(avail_cash * MAX_CASH_ALLOC_RATIO))
+            # ATR(20일 변동폭) 기반 변동성 역가중 포지션 사이징 (1R 리스크 균등화)
+            est_atr = to_float((it.get("features") or {}).get("pre20_avg_range_pct"), ATR_TARGET_PCT)
+            vol_budget, vol_mult = calc_vol_targeted_budget(per_stock_budget, est_atr, dd_scale=dd_scale)
+            alloc_cap = min(vol_budget, int(avail_cash * MAX_CASH_ALLOC_RATIO))
             qty = alloc_cap // ref_px
+
+            # 한투 공식 매수가능조회(VTTC8908R, 시장가 미수없는 수량)로 증거금 초과 방지
+            if client and has_creds and qty > 0:
+                psbl = client.inquire_psbl_order(code, order_type="01")
+                if psbl and psbl["nrcvbBuyQty"] >= 0:
+                    qty = min(qty, psbl["nrcvbBuyQty"])
             if qty <= 0:
                 continue
 
+            sec_name = str(((it.get("fundamentals") or {}).get("sectorName")) or "").strip()
             order_rec = {
                 "time": now_str,
                 "date": today_str,
@@ -714,10 +818,12 @@ def main():
                 "side": "buy",
                 "code": code,
                 "name": it.get("name") or code,
+                "sectorName": sec_name,
                 "qty": int(qty),
                 "refPrice": ref_px,
                 "estAmount": int(qty * ref_px),
-                "reason": f"A_DOUBLE_PASS(AI승률 {ai_prob:.1f}%, 종합 {ai_rank:.1f})",
+                "volSizeMult": vol_mult,
+                "reason": f"A_DOUBLE_PASS(AI {ai_prob:.1f}%, 종합 {ai_rank:.1f}, ATR비중 {vol_mult:.2f}x)",
                 "aiWinProbPct": ai_prob,
                 "actionScore": it.get("actionScore"),
                 "status": "DRY_RUN",
@@ -738,6 +844,7 @@ def main():
                         "code": code,
                         "name": it.get("name") or code,
                         "market": it.get("market", "KOSPI"),
+                        "sectorName": sec_name,
                         "track": "KIS_PAPER",
                         "entryDate": today_str,
                         "entryPrice": ref_px,
@@ -789,14 +896,27 @@ def main():
         "dryRun": dry_run,
         "runMode": run_mode,
         "marketOpenNow": market_open_now,
+        "isKrxHoliday": is_krx_holiday(now_kst),
         "connectionStatus": connection_status,
         "lastNotifiedSlot": current_slot if sent_ok else prev_slot,
+        "portfolioRisk": {
+            "peakEquity": peak_equity,
+            "drawdownPct": dd_pct,
+            "circuitBreaker": cb_state,
+            "ddScale": dd_scale,
+            "maxPerSector": MAX_PER_SECTOR,
+            "sectorCounts": sector_counts,
+            "atrTargetPct": ATR_TARGET_PCT,
+        },
         "guardrails": {
             "perStockBudgetKrw": per_stock_budget,
             "maxOpenHoldings": max_open_holdings,
             "maxNewBuysPerDay": max_new_buys,
             "maxCashAllocRatio": MAX_CASH_ALLOC_RATIO,
             "cooldownDays": COOLDOWN_DAYS,
+            "maxPerSector": MAX_PER_SECTOR,
+            "volTargetedSizing": f"{VOL_SIZE_MIN_MULT}x~{VOL_SIZE_MAX_MULT}x (ATR {ATR_TARGET_PCT}%)",
+            "ddCircuitBreaker": f"{PORTFOLIO_DD_REDUCE_PCT}% (50%) / {PORTFOLIO_DD_HALT_PCT}% (HALT)",
         },
         "accountSummary": account_summary,
         "liveHoldings": live_holdings,
