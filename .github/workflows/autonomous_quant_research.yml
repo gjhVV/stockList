@@ -1,0 +1,100 @@
+name: Autonomous Off-Hours Quant Research Lab
+
+on:
+  schedule:
+    # 평일 장 마감 후 자율 연구 (KST 16:17, 21:17)
+    - cron: "17 7 * * 1-5"
+    - cron: "17 12 * * 1-5"
+    # 토·일 주말 전일 자율 연구 (KST 09:23, 15:23, 21:23)
+    - cron: "23 0 * * 0,6"
+    - cron: "23 6 * * 0,6"
+    - cron: "23 12 * * 0,6"
+    # KRX 공휴일 주간 연구 자동 감지 (KST 10:23 — 평일 정규장에는 코드 가드가 즉시 차단)
+    - cron: "23 1 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: "Challenger hypotheses per domain (1-6)"
+        type: string
+        default: "3"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: autonomous-quant-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Check KRX Off-Hours Research Window Gate
+        id: window
+        run: |
+          python - <<'EOF'
+          import os, sys
+          sys.path.insert(0, "scripts")
+          from quant_execution_core import get_research_window_status
+          allowed, mode, note = get_research_window_status()
+          print(f"[RESEARCH GATE] allowed={allowed} mode={mode} | {note}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"allowed={'true' if allowed else 'false'}\n")
+              f.write(f"mode={mode}\n")
+          EOF
+
+      - name: Stop immediately during KRX trading hours (08:50~15:40 KST)
+        if: steps.window.outputs.allowed != 'true'
+        run: echo "🛑 정규장 매매 전용 시간대 — 자율 연구 자동 차단 완료 (매매 워크플로우만 실행)"
+
+      - name: Install dependencies
+        if: steps.window.outputs.allowed == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests numpy scikit-learn
+
+      - name: Run security & regression test gates
+        if: steps.window.outputs.allowed == 'true'
+        run: |
+          python scripts/security_audit_gate.py
+          python -m unittest discover -s tests -v
+
+      - name: Run Autonomous Quant Research & Strategy Verification Lab
+        if: steps.window.outputs.allowed == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/autonomous_research_lab.py --rounds "${{ github.event.inputs.rounds || '3' }}"
+
+      - name: Apply promoted model & refresh discovery signals
+        if: steps.window.outputs.allowed == 'true'
+        continue-on-error: true
+        run: |
+          python scripts/ai_self_evolver.py
+          python scripts/sync_ai_duo_consensus.py
+          python scripts/news_sentiment.py
+          python scripts/trade_reflection_memory.py
+
+      - name: Commit research lab state & next-training model artifacts
+        if: steps.window.outputs.allowed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/research_lab_state.json data/ai_evolver_report.json data/low52_t0_similarity.json data/ai_duo_bridge.json data/news_sentiment_snapshot.json data/trade_reflection_memory.json
+          if git diff --staged --quiet; then
+            echo "No research updates to commit."
+          else
+            git commit -m "chore(research): off-hours autonomous quant evolution (${{ steps.window.outputs.mode }})"
+            git pull --rebase --autostash origin HEAD
+            git push
+          fi

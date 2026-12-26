@@ -79,21 +79,19 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: python scripts/kis_auto_trader.py
 
-      - name: Re-train AI Self-Evolver & update Trade Reflection Memory
+      - name: Update episodic Trade Reflection Memory from KIS fills
         continue-on-error: true
-        run: |
-          python scripts/ai_self_evolver.py
-          python scripts/trade_reflection_memory.py
+        run: python scripts/trade_reflection_memory.py
 
-      - name: Commit updated KIS ledger and AI report
+      - name: Commit updated KIS ledger and memory
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/kis_trade_ledger.json data/ai_evolver_report.json data/low52_t0_similarity.json data/ai_duo_bridge.json data/news_sentiment_snapshot.json data/trade_reflection_memory.json
+          git add data/kis_trade_ledger.json data/low52_t0_similarity.json data/ai_duo_bridge.json data/news_sentiment_snapshot.json data/trade_reflection_memory.json
           if git diff --staged --quiet; then
-            echo "No KIS/AI changes to commit."
+            echo "No KIS trading changes to commit."
           else
-            git commit -m "Update KIS paper trade ledger and AI self-evolution report"
+            git commit -m "Update KIS paper trade ledger (trading-only slot)"
             git pull --rebase --autostash origin HEAD
             git push
           fi

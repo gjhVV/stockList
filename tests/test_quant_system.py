@@ -510,8 +510,57 @@ class TestNewsMemoryAndSecurity(unittest.TestCase):
         self.assertEqual(rep["severityCounts"]["HIGH"], 0)
 
 
+class TestAutonomousResearchLab(unittest.TestCase):
+    def test_research_window_blocks_intraday_and_allows_offhours_weekend_holiday(self):
+        from datetime import datetime, timedelta, timezone
+        import autonomous_research_lab as arl
+
+        kst = timezone(timedelta(hours=9))
+        # Regular trading Monday 10:30 KST -> HARD BLOCKED
+        intraday = datetime(2026, 12, 28, 10, 30, tzinfo=kst)
+        ok, mode, _ = qec.get_research_window_status(intraday)
+        self.assertFalse(ok)
+        self.assertEqual(mode, "MARKET_HOURS_BLOCKED")
+        blocked_res = arl.run_research_session(now_kst=intraday, rounds=1, save_state=False)
+        self.assertFalse(blocked_res["ran"])
+        self.assertEqual(blocked_res["windowMode"], "MARKET_HOURS_BLOCKED")
+
+        # Regular trading Monday 16:00 KST -> ALLOWED (AFTER_HOURS)
+        ok_ah, mode_ah, _ = qec.get_research_window_status(datetime(2026, 12, 28, 16, 0, tzinfo=kst))
+        self.assertTrue(ok_ah)
+        self.assertEqual(mode_ah, "AFTER_HOURS")
+
+        # Saturday 11:00 KST -> ALLOWED (WEEKEND)
+        ok_wk, mode_wk, _ = qec.get_research_window_status(datetime(2026, 12, 26, 11, 0, tzinfo=kst))
+        self.assertTrue(ok_wk)
+        self.assertEqual(mode_wk, "WEEKEND")
+
+        # Christmas KRX Holiday 11:00 KST -> ALLOWED (KRX_HOLIDAY)
+        ok_hol, mode_hol, _ = qec.get_research_window_status(datetime(2026, 12, 25, 11, 0, tzinfo=kst))
+        self.assertTrue(ok_hol)
+        self.assertEqual(mode_hol, "KRX_HOLIDAY")
+
+    def test_walkforward_exit_backtest_and_closed_loop_session(self):
+        from datetime import datetime, timedelta, timezone
+        import autonomous_research_lab as arl
+
+        stocks = arl.load_historical_stocks()
+        if len(stocks) < 30:
+            self.skipTest("historical 52w dataset unavailable")
+        tr, oos = arl.backtest_exit_policy_walkforward(stocks, arl.DEFAULT_EXIT_POLICY)
+        self.assertGreaterEqual(tr["trades"], 20)
+        self.assertGreaterEqual(oos["trades"], 20)
+
+        kst = timezone(timedelta(hours=9))
+        res = arl.run_research_session(now_kst=datetime(2026, 12, 26, 11, 0, tzinfo=kst), rounds=1, save_state=False)
+        self.assertTrue(res["ran"])
+        self.assertEqual(res["windowMode"], "WEEKEND")
+        self.assertGreaterEqual(res["state"]["stats"]["totalExperiments"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()
+
 
 
 

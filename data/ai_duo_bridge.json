@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26 04:09:04 KST",
+  "updatedAt": "2026-12-26 11:30:02 KST",
   "sourceBaseUrl": "https://gjhvv.github.io/ai-duo",
   "syncStatus": "OK",
   "counts": {
@@ -15,7 +15,7 @@
       "stockListTrack": "TRACK_A",
       "stockListTier": "A_DOUBLE_PASS",
       "stockListActionScore": 78.3,
-      "stockListAiWinProbPct": 37.1,
+      "stockListAiWinProbPct": 37.3,
       "aiDuoSources": [
         "AI_DUO_RADAR",
         "AI_DUO_T0"
@@ -32,7 +32,7 @@
       "stockListTrack": "TRACK_A",
       "stockListTier": "A_DOUBLE_PASS",
       "stockListActionScore": 65.1,
-      "stockListAiWinProbPct": 37.8,
+      "stockListAiWinProbPct": 37.9,
       "aiDuoSources": [
         "AI_DUO_RADAR",
         "AI_DUO_T0"
@@ -81,7 +81,7 @@
       "stockListTrack": "TRACK_A",
       "stockListTier": "B_PRICE_READY",
       "stockListActionScore": 63.9,
-      "stockListAiWinProbPct": 36.0,
+      "stockListAiWinProbPct": 35.8,
       "aiDuoSources": [
         "AI_DUO_T0"
       ],
@@ -97,7 +97,7 @@
       "stockListTrack": "TRACK_A",
       "stockListTier": "B_WAIT_PULLBACK",
       "stockListActionScore": 62.5,
-      "stockListAiWinProbPct": 75.8,
+      "stockListAiWinProbPct": 76.3,
       "aiDuoSources": [
         "AI_DUO_RADAR",
         "AI_DUO_T0"
@@ -162,7 +162,7 @@
       "stockListTrack": "TRACK_A",
       "stockListTier": "C_WATCH",
       "stockListActionScore": 58.5,
-      "stockListAiWinProbPct": 43.3,
+      "stockListAiWinProbPct": 43.1,
       "aiDuoSources": [
         "AI_DUO_RADAR"
       ],
@@ -178,7 +178,7 @@
       "stockListTrack": "TRACK_A",
       "stockListTier": "C_WATCH",
       "stockListActionScore": 58.5,
-      "stockListAiWinProbPct": 43.0,
+      "stockListAiWinProbPct": 42.9,
       "aiDuoSources": [
         "AI_DUO_RADAR",
         "AI_DUO_PULLBACK"
@@ -211,7 +211,7 @@
       "stockListTrack": "TRACK_A",
       "stockListTier": "C_WATCH",
       "stockListActionScore": 54.8,
-      "stockListAiWinProbPct": 46.7,
+      "stockListAiWinProbPct": 46.2,
       "aiDuoSources": [
         "AI_DUO_T0"
       ],
@@ -227,7 +227,7 @@
       "stockListTrack": "TRACK_A",
       "stockListTier": "C_WATCH",
       "stockListActionScore": 53.6,
-      "stockListAiWinProbPct": 36.7,
+      "stockListAiWinProbPct": 35.9,
       "aiDuoSources": [
         "AI_DUO_T0"
       ],
@@ -1195,10 +1195,10 @@
     "champion": {
       "name": "stockList (Champion · 실모의 자동매매)",
       "modelFamily": "RobustLR + ExtraTrees + CalibSVC",
-      "aiGeneration": 28,
-      "aiOosAuc": 0.7018,
-      "aiPurgedAuc": 0.6657,
-      "aiBrierScore": 0.218,
+      "aiGeneration": 29,
+      "aiOosAuc": 0.7079,
+      "aiPurgedAuc": 0.6697,
+      "aiBrierScore": 0.2172,
       "top30HitRatePct": 78.0,
       "top30Lift": 1.48,
       "kisLiveHoldings": 3,
@@ -1243,7 +1243,7 @@
     },
     {
       "date": "2026-12-26",
-      "champAuc": 0.7018,
+      "champAuc": 0.7079,
       "champEvalAmt": 10013390,
       "challengerAuc": 0.5634,
       "challengerLoggedPicks": 81,

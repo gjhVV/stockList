@@ -183,3 +183,57 @@ def calc_position_gauge(entry_price, curr_price, stop_price, target1_pct=None):
         "toTarget1Pct": round(((t1_px - cp) / cp) * 100.0, 2),
         "target1Price": int(round(t1_px)),
     }
+
+
+# ── KRX 공휴일·연말 휴장일 캘린더 (2026~2027) — 매매·연구 공통 단일 기준 ──
+KRX_HOLIDAYS = {
+    "2026-01-01", "2026-02-16", "2026-02-17", "2026-02-18", "2026-03-02",
+    "2026-05-01", "2026-05-05", "2026-05-25", "2026-06-03", "2026-08-17",
+    "2026-09-24", "2026-09-25", "2026-10-05", "2026-10-09", "2026-12-25", "2026-12-31",
+    "2027-01-01", "2027-02-08", "2027-02-09", "2027-03-01", "2027-05-05",
+    "2027-05-13", "2027-06-07", "2027-08-16", "2027-09-14", "2027-09-15",
+    "2027-09-16", "2027-10-04", "2027-10-11", "2027-12-27", "2027-12-31",
+}
+
+
+def _as_kst(dt):
+    if dt is None:
+        return datetime.now(KST)
+    return dt.astimezone(KST) if dt.tzinfo is not None else dt.replace(tzinfo=KST)
+
+
+def is_krx_holiday(now_kst):
+    return _as_kst(now_kst).strftime("%Y-%m-%d") in KRX_HOLIDAYS
+
+
+def is_krx_market_hours(now_kst):
+    """KRX 정규장 주문 허용 시간: 평일(비공휴일) 09:05 ~ 15:18 KST"""
+    dt = _as_kst(now_kst)
+    if dt.weekday() >= 5 or is_krx_holiday(dt):
+        return False
+    hm = dt.hour * 100 + dt.minute
+    return 905 <= hm <= 1518
+
+
+def get_research_window_status(now_kst=None):
+    """Strict off-hours research isolation gate.
+    - Trading weekdays 08:50 ~ 15:39 KST: HARD BLOCKED (trading-only window)
+    - Trading weekdays 15:40 ~ 08:49 KST: ALLOWED (AFTER_HOURS)
+    - Saturdays & Sundays (all day): ALLOWED (WEEKEND)
+    - KRX Holidays (all day): ALLOWED (KRX_HOLIDAY)
+    """
+    dt = _as_kst(now_kst)
+    if dt.weekday() >= 5:
+        return True, "WEEKEND", "주말 전일 자율 연구 가동"
+    if is_krx_holiday(dt):
+        return True, "KRX_HOLIDAY", "KRX 휴장일 전일 자율 연구 가동"
+    hm = dt.hour * 100 + dt.minute
+    if 850 <= hm < 1540:
+        return False, "MARKET_HOURS_BLOCKED", "정규장 매매 전용 시간(08:50~15:40 KST) — 연구 자동 차단"
+    return True, "AFTER_HOURS", "장 마감 후·야간 자율 연구 가동"
+
+
+def is_research_window(now_kst=None):
+    allowed, _, _ = get_research_window_status(now_kst)
+    return allowed
+

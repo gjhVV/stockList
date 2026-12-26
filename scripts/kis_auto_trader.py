@@ -23,9 +23,12 @@ from evolve_quant_loop import (  # noqa: E402
 )
 from quant_execution_core import (  # noqa: E402
     EXECUTION_POLICY,
+    KRX_HOLIDAYS,
     calc_vol_targeted_budget,
     check_intraday_entry_timing,
     evaluate_stoploss_guard,
+    is_krx_holiday,
+    is_krx_market_hours,
 )
 from quant_indicators import calc_return_correlation, compute_portfolio_risk_summary  # noqa: E402
 from trade_reflection_memory import recall_trade_lessons  # noqa: E402
@@ -65,16 +68,6 @@ VOL_SIZE_MAX_MULT = EXECUTION_POLICY["volSizeMaxMult"]
 PORTFOLIO_DD_REDUCE_PCT = EXECUTION_POLICY["portfolioDdReducePct"]
 PORTFOLIO_DD_HALT_PCT = EXECUTION_POLICY["portfolioDdHaltPct"]
 
-# KRX 공휴일·연말 휴장일 캘린더 (2026~2027)
-KRX_HOLIDAYS = {
-    "2026-01-01", "2026-02-16", "2026-02-17", "2026-02-18", "2026-03-02",
-    "2026-05-01", "2026-05-05", "2026-05-25", "2026-06-03", "2026-08-17",
-    "2026-09-24", "2026-09-25", "2026-10-05", "2026-10-09", "2026-12-25", "2026-12-31",
-    "2027-01-01", "2027-02-08", "2027-02-09", "2027-03-01", "2027-05-05",
-    "2027-05-13", "2027-06-07", "2027-08-16", "2027-09-14", "2027-09-15",
-    "2027-09-16", "2027-10-04", "2027-10-11", "2027-12-27", "2027-12-31",
-}
-
 
 def load_json(path, default):
     if not os.path.exists(path):
@@ -108,18 +101,6 @@ def parse_account_no(raw):
     if len(digits) == 8:
         return digits, "01"
     return "", ""
-
-
-def is_krx_holiday(now_kst):
-    return now_kst.strftime("%Y-%m-%d") in KRX_HOLIDAYS
-
-
-def is_krx_market_hours(now_kst):
-    """KRX 정규장 주문 허용 시간: 평일(비공휴일) 09:05 ~ 15:18 KST"""
-    if now_kst.weekday() >= 5 or is_krx_holiday(now_kst):
-        return False
-    hm = now_kst.hour * 100 + now_kst.minute
-    return 905 <= hm <= 1518
 
 
 def send_telegram(text):

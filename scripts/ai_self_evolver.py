@@ -27,6 +27,7 @@ SIM_JSON = "data/low52_t0_similarity.json"
 T0_LEDGER_JSON = "data/t0_sim_ledger.json"
 KIS_LEDGER_JSON = "data/kis_trade_ledger.json"
 DEEP_LEDGER_JSON = "data/signal_ledger.json"
+RESEARCH_STATE_JSON = "data/research_lab_state.json"
 OUT_REPORT_JSON = "data/ai_evolver_report.json"
 
 # 부트스트랩(52주 성공군 vs 비교군) + 실전/모의 청산이 공통으로 공유하는 핵심 13개 피처
@@ -48,30 +49,65 @@ MODEL_FEATURES = [
 ]
 
 ENS_WEIGHTS = (0.45, 0.30, 0.25)  # RobustLR, ExtraTrees, Calibrated RBF-SVC
+DEFAULT_MODEL_CFG = {
+    "weights": [0.45, 0.30, 0.25],
+    "lrAlpha": 5.0,
+    "etMaxDepth": 4,
+    "etMinLeaf": 4,
+    "svcC": 0.8,
+}
 REAL_MIN_CLOSED_FOR_BLEND = 15
 PROMOTION_MIN_AUC_DELTA = 0.005
 
 
+def normalize_model_cfg(raw_cfg=None):
+    cfg = dict(DEFAULT_MODEL_CFG)
+    if isinstance(raw_cfg, dict):
+        w = raw_cfg.get("weights")
+        if isinstance(w, (list, tuple)) and len(w) == 3:
+            wf = [max(0.05, float(x)) for x in w]
+            s = sum(wf)
+            if s > 0:
+                cfg["weights"] = [round(x / s, 4) for x in wf]
+        if raw_cfg.get("lrAlpha") is not None:
+            cfg["lrAlpha"] = max(0.5, min(30.0, float(raw_cfg["lrAlpha"])))
+        if raw_cfg.get("etMaxDepth") is not None:
+            cfg["etMaxDepth"] = max(2, min(8, int(raw_cfg["etMaxDepth"])))
+        if raw_cfg.get("etMinLeaf") is not None:
+            cfg["etMinLeaf"] = max(2, min(12, int(raw_cfg["etMinLeaf"])))
+        if raw_cfg.get("svcC") is not None:
+            cfg["svcC"] = max(0.1, min(5.0, float(raw_cfg["svcC"])))
+    return cfg
+
+
+def load_promoted_model_config():
+    state = load_json(RESEARCH_STATE_JSON, {})
+    champ = (state or {}).get("activeChampionModel")
+    return normalize_model_cfg(champ) if isinstance(champ, dict) else dict(DEFAULT_MODEL_CFG)
+
+
 def make_logistic_clf(alpha_val=5.0):
-    """scikit-learn 1.10+ alpha vs legacy C 호환 생성기 (C=0.20, 이상치 강건 L2 규제)"""
+    """scikit-learn 1.10+ alpha vs legacy C 호환 생성기 (이상치 강건 L2 규제)"""
     params = inspect.signature(LogisticRegression.__init__).parameters
     if "alpha" in params:
         return LogisticRegression(alpha=alpha_val, max_iter=1000, random_state=42)
     return LogisticRegression(C=1.0 / alpha_val, max_iter=1000, random_state=42)
 
 
-def make_robust_lr():
-    return Pipeline([("sc", RobustScaler()), ("clf", make_logistic_clf(alpha_val=5.0))])
+def make_robust_lr(alpha_val=5.0):
+    return Pipeline([("sc", RobustScaler()), ("clf", make_logistic_clf(alpha_val=alpha_val))])
 
 
-def make_extra_trees():
-    return ExtraTreesClassifier(n_estimators=200, max_depth=4, min_samples_leaf=4, random_state=42)
+def make_extra_trees(max_depth=4, min_samples_leaf=4):
+    return ExtraTreesClassifier(
+        n_estimators=200, max_depth=int(max_depth), min_samples_leaf=int(min_samples_leaf), random_state=42
+    )
 
 
-def make_calib_svc():
+def make_calib_svc(c_val=0.8):
     return Pipeline([
         ("sc", StandardScaler()),
-        ("clf", CalibratedClassifierCV(SVC(C=0.8, kernel="rbf", random_state=42), cv=3, method="sigmoid", ensemble=False)),
+        ("clf", CalibratedClassifierCV(SVC(C=float(c_val), kernel="rbf", random_state=42), cv=3, method="sigmoid", ensemble=False)),
     ])
 
 
@@ -297,9 +333,10 @@ def build_candidate_vector(item):
     ]
 
 
-def evaluate_ensemble_cv(X, y, sample_w, dates=None):
+def evaluate_ensemble_cv(X, y, sample_w, dates=None, model_cfg=None):
     """5-Fold Stratified OOS CV + 날짜그룹 Purged CV (RobustLR + ExtraTrees + CalibRBF-SVC)"""
-    w_lr, w_et, w_svc = ENS_WEIGHTS
+    cfg = normalize_model_cfg(model_cfg)
+    w_lr, w_et, w_svc = cfg["weights"]
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     oof_lr = np.zeros(len(y), dtype=float)
     oof_et = np.zeros(len(y), dtype=float)
@@ -313,15 +350,15 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None):
         X_tr_i = imp.fit_transform(X_tr)
         X_va_i = imp.transform(X_va)
 
-        lr = make_robust_lr()
+        lr = make_robust_lr(cfg["lrAlpha"])
         lr.fit(X_tr_i, y_tr, clf__sample_weight=w_tr)
         oof_lr[va_idx] = lr.predict_proba(X_va_i)[:, 1]
 
-        et = make_extra_trees()
+        et = make_extra_trees(cfg["etMaxDepth"], cfg["etMinLeaf"])
         et.fit(X_tr_i, y_tr, sample_weight=w_tr)
         oof_et[va_idx] = et.predict_proba(X_va_i)[:, 1]
 
-        svc = make_calib_svc()
+        svc = make_calib_svc(cfg["svcC"])
         svc.fit(X_tr_i, y_tr, clf__sample_weight=w_tr)
         oof_svc[va_idx] = svc.predict_proba(X_va_i)[:, 1]
 
@@ -356,11 +393,11 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None):
                 imp_p = SimpleImputer(strategy="median")
                 X_tr_p = imp_p.fit_transform(X[tr_idx])
                 X_va_p = imp_p.transform(X[va_idx])
-                lr_p = make_robust_lr()
+                lr_p = make_robust_lr(cfg["lrAlpha"])
                 lr_p.fit(X_tr_p, y[tr_idx], clf__sample_weight=sample_w[tr_idx])
-                et_p = make_extra_trees()
+                et_p = make_extra_trees(cfg["etMaxDepth"], cfg["etMinLeaf"])
                 et_p.fit(X_tr_p, y[tr_idx], sample_weight=sample_w[tr_idx])
-                svc_p = make_calib_svc()
+                svc_p = make_calib_svc(cfg["svcC"])
                 svc_p.fit(X_tr_p, y[tr_idx], clf__sample_weight=sample_w[tr_idx])
                 p_va = (
                     w_lr * lr_p.predict_proba(X_va_p)[:, 1]
@@ -391,17 +428,18 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None):
     }
 
 
-def fit_final_ensemble(X, y, sample_w):
+def fit_final_ensemble(X, y, sample_w, model_cfg=None):
+    cfg = normalize_model_cfg(model_cfg)
     imp = SimpleImputer(strategy="median")
     X_i = imp.fit_transform(X)
 
-    lr = make_robust_lr()
+    lr = make_robust_lr(cfg["lrAlpha"])
     lr.fit(X_i, y, clf__sample_weight=sample_w)
 
-    et = make_extra_trees()
+    et = make_extra_trees(cfg["etMaxDepth"], cfg["etMinLeaf"])
     et.fit(X_i, y, sample_weight=sample_w)
 
-    svc = make_calib_svc()
+    svc = make_calib_svc(cfg["svcC"])
     svc.fit(X_i, y, clf__sample_weight=sample_w)
 
     # IsolationForest OOD(분포 외 이상치) 탐지기 — 학습 분포 밖 극단 종목 경고
@@ -430,9 +468,9 @@ def fit_final_ensemble(X, y, sample_w):
     return imp, lr, et, svc, ood_pipe, importances
 
 
-def compute_per_stock_shap_drivers(imp, lr, et, svc, X_cand_i, p_ens_pct, top_k=3):
+def compute_per_stock_shap_drivers(imp, lr, et, svc, X_cand_i, p_ens_pct, top_k=3, weights=None):
     """Per-stock SHAP-style marginal probability attribution across RobustLR+ExtraTrees+CalibSVC."""
-    w_lr, w_et, w_svc = ENS_WEIGHTS
+    w_lr, w_et, w_svc = weights if weights is not None else ENS_WEIGHTS
     n_rows, n_feats = X_cand_i.shape
     if n_rows == 0:
         return []
@@ -554,8 +592,9 @@ def main():
     y_np = np.array(y_all, dtype=int)
     w_np = np.array(w_all, dtype=float)
 
-    cv_metrics = evaluate_ensemble_cv(X_np, y_np, w_np, dates=d_all)
-    imp, lr, et, svc, ood_pipe, importances = fit_final_ensemble(X_np, y_np, w_np)
+    model_cfg = load_promoted_model_config()
+    cv_metrics = evaluate_ensemble_cv(X_np, y_np, w_np, dates=d_all, model_cfg=model_cfg)
+    imp, lr, et, svc, ood_pipe, importances = fit_final_ensemble(X_np, y_np, w_np, model_cfg=model_cfg)
 
     # 승격 판단 (첫 세대이거나 OOS CV AUC가 개선·유지되면 승격)
     promoted = True
@@ -577,7 +616,7 @@ def main():
     sim_items = sim_data.get("items") or []
     scored_picks = []
     min_prob = float(evolved_params.get("minAiWinProbPct", 52.0))
-    w_lr, w_et, w_svc = ENS_WEIGHTS
+    w_lr, w_et, w_svc = model_cfg["weights"]
 
     if sim_items:
         X_cand = np.array([build_candidate_vector(it) for it in sim_items], dtype=float)
@@ -588,7 +627,7 @@ def main():
         p_ens = (w_lr * p_lr + w_et * p_et + w_svc * p_svc) * 100.0
         p_std = np.std(np.vstack([p_lr, p_et, p_svc]), axis=0) * 100.0
         ood_preds = ood_pipe.predict(X_cand_i)
-        shap_drivers_list = compute_per_stock_shap_drivers(imp, lr, et, svc, X_cand_i, p_ens, top_k=3)
+        shap_drivers_list = compute_per_stock_shap_drivers(imp, lr, et, svc, X_cand_i, p_ens, top_k=3, weights=model_cfg["weights"])
 
         for idx, it in enumerate(sim_items):
             ai_prob = round(float(p_ens[idx]), 1)
@@ -683,6 +722,7 @@ def main():
             "realBlendThreshold": REAL_MIN_CLOSED_FOR_BLEND,
         },
         "cvMetrics": cv_metrics,
+        "activeModelConfig": model_cfg,
         "featureImportances": importances,
         "evolvedParams": evolved_params,
         "paramEvolutionNotes": param_notes,

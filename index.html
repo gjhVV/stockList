@@ -406,6 +406,33 @@
           🧠 매매 회고 메모리 불러오는 중...
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">🔬 자율 퀀트 연구소 (장 마감 후 · 주말 · 휴장일 자가진화 · 장중 연구 자동 차단)</span>
+          <span id="rl-meta" class="card-meta">연구소 데이터 대기 중</span>
+        </div>
+        <div id="rl-summary" style="margin-bottom:10px;padding:9px 11px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:12px;line-height:1.5;">
+          자율 연구 상태 로딩 중...
+        </div>
+        <div id="rl-discovery" style="margin-bottom:10px;font-size:12px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cycle</th>
+                <th>연구 영역</th>
+                <th>검증 가설</th>
+                <th>OOS 검증 결과</th>
+                <th>판정</th>
+              </tr>
+            </thead>
+            <tbody id="rl-exp-tbody">
+              <tr><td colspan="5" class="flat">실험 기록 대기 중</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- ════════════ TAB 5: 전종목 즉시 진단 · 52주 설계도 ════════════ -->
@@ -1568,7 +1595,7 @@
         } catch { return null; }
       };
 
-      const [sim, pb, t0Led, kis, ai, evo, latest, bp, wl, duo, newsSnap, tradeMem] = await Promise.all([
+      const [sim, pb, t0Led, kis, ai, evo, latest, bp, wl, duo, newsSnap, tradeMem, researchLab] = await Promise.all([
         getJson("./data/low52_t0_similarity.json"),
         getJson("./data/high52_pullback.json"),
         getJson("./data/t0_sim_ledger.json"),
@@ -1581,10 +1608,42 @@
         getJson("./data/ai_duo_bridge.json"),
         getJson("./data/news_sentiment_snapshot.json"),
         getJson("./data/trade_reflection_memory.json"),
+        getJson("./data/research_lab_state.json"),
       ]);
       state.duoBridge = duo || null;
       state.newsSnap = newsSnap || null;
       state.tradeMemory = tradeMem || null;
+      if (researchLab) {
+        const st = researchLab.stats || {};
+        const mm = researchLab.championModelMetrics || {};
+        const cm = researchLab.activeChampionModel || {};
+        const ex = researchLab.activeChampionExitPolicy || {};
+        const exo = (researchLab.championExitMetrics || {}).oos || {};
+        document.getElementById("rl-meta").textContent =
+          `Cycle #${researchLab.cycleCount ?? 0} (${researchLab.windowMode || "-"}) · 누적 실험 ${st.totalExperiments ?? 0}건 · 승격 ${st.totalPromoted ?? 0}건 · ${researchLab.updatedAt || ""}`;
+        document.getElementById("rl-summary").innerHTML =
+          `<div><strong>🔒 장중 격리 규칙:</strong> ${esc(researchLab.tradingHoursBlocked || "08:50~15:40 KST")} 연구 자동 차단 (장중엔 매매 전용) · <strong>최근 가동:</strong> ${esc(researchLab.windowNote || "-")}</div>` +
+          `<div style="margin-top:4px;"><strong>🏆 ML 챔피언(다음 훈련 자동적용):</strong> OOS AUC <strong>${mm.ensembleAuc != null ? Number(mm.ensembleAuc).toFixed(4) : "-"}</strong> · Purged <strong>${mm.purgedAuc != null ? Number(mm.purgedAuc).toFixed(4) : "-"}</strong> · Brier ${mm.brierScore != null ? Number(mm.brierScore).toFixed(4) : "-"} <span class="sub">(α=${esc(cm.lrAlpha)}, d=${esc(cm.etMaxDepth)}/leaf=${esc(cm.etMinLeaf)}, C=${esc(cm.svcC)})</span></div>` +
+          `<div style="margin-top:3px;"><strong>🧪 매매법 OOS 검증 챔피언:</strong> 손절 ${esc(ex.stopLossPct)}% · 1차익절 +${esc(ex.partial1ActivatePct)}% · ATR×${esc(ex.atrTrailMult)} · 타임스탑 ${esc(ex.zombieCheckDays)}일 → OOS 승률 <strong>${exo.winRatePct != null ? exo.winRatePct + "%" : "-"}</strong> · 평균 <strong>${exo.avgRetPct != null ? fmtPct(exo.avgRetPct, 2) : "-"}</strong> · PF <strong>${exo.profitFactor ?? "-"}</strong> · MDD ${exo.mddPct != null ? exo.mddPct + "%" : "-"}</div>`;
+        const disc = Array.isArray(researchLab.discoveryBrief) ? researchLab.discoveryBrief : [];
+        if (disc.length) {
+          document.getElementById("rl-discovery").innerHTML =
+            `<div style="font-weight:700;margin-bottom:5px;">🧭 익일 장전 대비 자율 발굴 후보 (${disc.length}종목 · 다중 시그널 교차검증)</div><div class="pill-row">` +
+            disc.map(d => `<a class="pill ${d.tier === "A_DOUBLE_PASS" ? "pill-a" : "pill-b"}" style="text-decoration:none;" target="_blank" rel="noopener noreferrer" href="${naverUrl(d.code)}" title="${esc(d.preMortem || "")}">${esc(d.name)}(${esc(d.code)}) · 종합 ${esc(d.researchScore)} ${esc((d.badges || []).join(" "))}</a>`).join("") +
+            `</div>`;
+        }
+        const exps = [...(researchLab.experimentHistory || [])].reverse().slice(0, 8);
+        if (exps.length) {
+          document.getElementById("rl-exp-tbody").innerHTML = exps.map(e => `
+            <tr>
+              <td>#${esc(e.cycle)}<span class="sub">${esc((e.timestamp || "").slice(5, 16))}</span></td>
+              <td><span class="pill ${e.domain === "ML_MODEL" ? "pill-accent" : ""}">${e.domain === "ML_MODEL" ? "ML모델" : "매매전략"}</span></td>
+              <td>${esc(e.hypothesis)}</td>
+              <td class="sub" style="white-space:normal;line-height:1.35;">${esc(e.reason || "-")}</td>
+              <td><span class="pill ${e.verdict === "PROMOTED" ? "pill-a" : ""}">${e.verdict === "PROMOTED" ? "✅ 승격적용" : "기각(보존)"}</span></td>
+            </tr>`).join("");
+        }
+      }
       if (tradeMem && tradeMem.summary) {
         const ms = tradeMem.summary;
         const memBox = document.getElementById("trade-memory-box");
