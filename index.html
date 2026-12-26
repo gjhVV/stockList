@@ -30,6 +30,7 @@
         <button class="tab-btn" data-tab="pullback">🚀 신고가 눌림목 (Track B) <span id="cnt-pullback" class="tab-cnt">0</span></button>
         <button class="tab-btn" data-tab="exit">🛡️ 매도 레이더 (Exit) <span id="cnt-exit" class="tab-cnt">0</span></button>
         <button class="tab-btn" data-tab="autotrader">🤖 한투 자동매매 · AI 진화 <span id="cnt-kis" class="tab-cnt">0</span></button>
+        <button class="tab-btn" data-tab="research">🔬 자율 연구소 <span id="cnt-research" class="tab-cnt">-</span></button>
         <button class="tab-btn" data-tab="lookup">🔍 전종목 진단 · 52주 설계도 <span id="cnt-lookup" class="tab-cnt">0</span></button>
       </nav>
     </div>
@@ -406,16 +407,90 @@
           🧠 매매 회고 메모리 불러오는 중...
         </div>
       </div>
+    </section>
+
+    <!-- ════════════ TAB 5: 무한 자율 퀀트 연구소 (Self-Improving Lab) ════════════ -->
+    <section id="panel-research" class="tab-panel">
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-head" style="margin-bottom:6px;">
+          <span class="card-title">🔬 무한 자율 연구 · 자기학습 관제실 (장 마감 후 · 주말 · 휴장일 자동 가동)</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="rl-live-window" class="pill pill-accent">KST 시간 확인 중...</span>
+            <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="https://github.com/gjhVV/stockList/actions/workflows/autonomous_quant_research.yml">GitHub Actions 실행로그 ↗</a>
+          </div>
+        </div>
+        <div id="rl-meta" class="card-meta" style="margin-bottom:4px;">연구소 데이터 대기 중</div>
+        <div id="rl-summary" style="font-size:12px;color:var(--muted);line-height:1.5;">
+          평일 정규장(08:50~15:40 KST)에는 연구를 자동 차단하고 매매만 실행하며, 장 마감 후·토/일·KRX 공휴일에 가설 검증 → OOS 승격 → 다음 훈련 자동 적용을 반복합니다.
+        </div>
+      </div>
+
+      <div class="kpi-grid cols-4">
+        <div class="kpi-card accent-good">
+          <div class="kpi-label"><span>🔬 누적 연구 사이클</span><span id="rl-kpi-mode">-</span></div>
+          <div id="rl-kpi-cycle" class="kpi-val">-</div>
+          <div id="rl-kpi-exp" class="kpi-sub">실험 / 승격 집계 중</div>
+        </div>
+        <div class="kpi-card accent-down">
+          <div class="kpi-label"><span>🏆 ML 챔피언 (다음 훈련 적용)</span><span>3-Family</span></div>
+          <div id="rl-kpi-auc" class="kpi-val">-</div>
+          <div id="rl-kpi-auc-sub" class="kpi-sub">Purged AUC · Brier</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>🧪 매매법 OOS 챔피언</span><span>Walk-Forward</span></div>
+          <div id="rl-kpi-exit" class="kpi-val">-</div>
+          <div id="rl-kpi-exit-sub" class="kpi-sub">OOS 승률 · PF · MDD</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>🧠 AI 진화 세대 · 회고</span><span>Closed-Loop</span></div>
+          <div id="rl-kpi-gen" class="kpi-val">-</div>
+          <div id="rl-kpi-gen-sub" class="kpi-sub">청산 회고 메모리 연동</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:12px;">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-head">
+            <span class="card-title">📈 세대별 AI OOS AUC 자기학습 진화 곡선</span>
+            <span id="rl-chart-meta" class="card-meta">-</span>
+          </div>
+          <div id="rl-auc-chart" style="min-height:150px;display:flex;align-items:center;justify-content:center;" class="flat">진화 이력 로딩 중...</div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-head">
+            <span class="card-title">🧬 활성 챔피언 설정 & 다음 연구 예정 큐</span>
+            <span class="card-meta">중복 탐색 자동 제외</span>
+          </div>
+          <div id="rl-champ-detail" style="font-size:12px;line-height:1.55;">로딩 중...</div>
+        </div>
+      </div>
 
       <div class="card">
         <div class="card-head">
-          <span class="card-title">🔬 자율 퀀트 연구소 (장 마감 후 · 주말 · 휴장일 자가진화 · 장중 연구 자동 차단)</span>
-          <span id="rl-meta" class="card-meta">연구소 데이터 대기 중</span>
+          <span class="card-title">🧭 익일 장전 자율 발굴 후보 (다중 시그널 교차검증)</span>
+          <span class="card-meta">Track A · AI-Duo · 뉴스호재 · 회고메모리 종합</span>
         </div>
-        <div id="rl-summary" style="margin-bottom:10px;padding:9px 11px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:12px;line-height:1.5;">
-          자율 연구 상태 로딩 중...
+        <div id="rl-discovery" style="font-size:12px;">발굴 후보 집계 중...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">🧪 자율 연구 실험 채택 / 기각 원장</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <select id="rl-filter-domain">
+              <option value="ALL">전체 영역</option>
+              <option value="ML_MODEL">ML 모델</option>
+              <option value="EXIT_STRATEGY">매매 전략</option>
+            </select>
+            <select id="rl-filter-verdict">
+              <option value="ALL">전체 판정</option>
+              <option value="PROMOTED">✅ 승격만</option>
+              <option value="REJECTED">기각만</option>
+            </select>
+            <span id="rl-exp-count" class="card-meta">-</span>
+          </div>
         </div>
-        <div id="rl-discovery" style="margin-bottom:10px;font-size:12px;"></div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -435,7 +510,7 @@
       </div>
     </section>
 
-    <!-- ════════════ TAB 5: 전종목 즉시 진단 · 52주 설계도 ════════════ -->
+    <!-- ════════════ TAB 6: 전종목 즉시 진단 · 52주 설계도 ════════════ -->
     <section id="panel-lookup" class="tab-panel">
       <div class="card">
         <div class="card-head">
@@ -1613,36 +1688,130 @@
       state.duoBridge = duo || null;
       state.newsSnap = newsSnap || null;
       state.tradeMemory = tradeMem || null;
+      state.researchLab = researchLab || null;
+      state.aiReport = ai || null;
+
+      function getLiveKstResearchStatus() {
+        const kstNow = new Date(Date.now() + 9 * 3600 * 1000);
+        const day = kstNow.getUTCDay(); // 0=Sun, 6=Sat
+        const isoDate = kstNow.toISOString().slice(0, 10);
+        const hm = kstNow.getUTCHours() * 100 + kstNow.getUTCMinutes();
+        const holidays = new Set(["2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-03-02","2026-05-01","2026-05-05","2026-05-25","2026-06-03","2026-08-17","2026-09-24","2026-09-25","2026-10-05","2026-10-09","2026-12-25","2026-12-31","2027-01-01","2027-02-08","2027-02-09","2027-03-01","2027-05-05","2027-05-13","2027-06-07","2027-08-16","2027-09-14","2027-09-15","2027-09-16","2027-10-04","2027-10-11","2027-12-27","2027-12-31"]);
+        if (day === 0 || day === 6) return { allowed: true, label: "🟢 현재 주말 — 자율 연구 가동 시간대", cls: "pill-a" };
+        if (holidays.has(isoDate)) return { allowed: true, label: "🟢 현재 KRX 휴장일 — 자율 연구 가동 시간대", cls: "pill-a" };
+        if (hm >= 850 && hm < 1540) return { allowed: false, label: "🔒 현재 정규장(08:50~15:40) — 연구 자동 차단 · 매매 전용", cls: "pill-warn" };
+        return { allowed: true, label: "🟢 현재 장 마감 후 — 자율 연구 가동 시간대", cls: "pill-a" };
+      }
+
+      function renderAucEvolutionSvg(history) {
+        const pts = (history || []).filter(h => h && Number.isFinite(Number(h.ensembleAuc)));
+        if (pts.length < 2) return '<div class="flat">세대 진화 데이터가 2세대 이상 쌓이면 곡선이 표시됩니다.</div>';
+        const vals = pts.map(p => Number(p.ensembleAuc));
+        const mn = Math.min(...vals, 0.65) - 0.005;
+        const mx = Math.max(...vals, 0.71) + 0.005;
+        const span = Math.max(0.01, mx - mn);
+        const W = 440, H = 148, padL = 42, padR = 14, padT = 14, padB = 24;
+        const mapX = i => padL + (i / Math.max(1, pts.length - 1)) * (W - padL - padR);
+        const mapY = v => padT + (1 - (v - mn) / span) * (H - padT - padB);
+        const poly = pts.map((p, i) => `${mapX(i).toFixed(1)},${mapY(Number(p.ensembleAuc)).toFixed(1)}`).join(" ");
+        const area = `${mapX(0).toFixed(1)},${H - padB} ${poly} ${mapX(pts.length - 1).toFixed(1)},${H - padB}`;
+        const floorY = mapY(0.69).toFixed(1);
+        const firstP = pts[0], lastP = pts[pts.length - 1];
+        const dots = pts.map((p, i) => {
+          const isLast = i === pts.length - 1;
+          return `<circle cx="${mapX(i).toFixed(1)}" cy="${mapY(Number(p.ensembleAuc)).toFixed(1)}" r="${isLast ? 3.8 : 2.2}" fill="${isLast ? "#067647" : "#155eef"}"><title>Gen ${esc(p.generation)} (${esc(p.date)}): AUC ${Number(p.ensembleAuc).toFixed(4)}</title></circle>`;
+        }).join("");
+        return `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:165px;">
+            <line x1="${padL}" y1="${floorY}" x2="${W - padR}" y2="${floorY}" stroke="#b54708" stroke-dasharray="3 3" stroke-width="1"/>
+            <text x="${padL - 4}" y="${Number(floorY) + 3}" text-anchor="end" font-size="9.5" fill="#b54708">0.69</text>
+            <text x="${padL - 4}" y="${padT + 4}" text-anchor="end" font-size="9.5" fill="#667085">${mx.toFixed(3)}</text>
+            <text x="${padL - 4}" y="${H - padB}" text-anchor="end" font-size="9.5" fill="#667085">${mn.toFixed(3)}</text>
+            <polygon points="${area}" fill="rgba(6,118,71,0.10)"/>
+            <polyline points="${poly}" fill="none" stroke="#067647" stroke-width="2.1"/>
+            ${dots}
+            <text x="${padL}" y="${H - 6}" font-size="9.5" fill="#667085">Gen ${esc(firstP.generation)} (${Number(firstP.ensembleAuc).toFixed(4)})</text>
+            <text x="${W - padR}" y="${H - 6}" text-anchor="end" font-size="10" font-weight="700" fill="#067647">현재 Gen ${esc(lastP.generation)} (${Number(lastP.ensembleAuc).toFixed(4)})</text>
+          </svg>`;
+      }
+
+      function renderResearchExpTable() {
+        const rl = state.researchLab;
+        const tbody = document.getElementById("rl-exp-tbody");
+        if (!rl) return;
+        const domF = document.getElementById("rl-filter-domain").value;
+        const verF = document.getElementById("rl-filter-verdict").value;
+        const all = [...(rl.experimentHistory || [])].reverse();
+        const rows = all.filter(e =>
+          (domF === "ALL" || e.domain === domF) &&
+          (verF === "ALL" || e.verdict === verF)
+        );
+        document.getElementById("rl-exp-count").textContent = `${rows.length}/${all.length}건`;
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="flat">조건에 맞는 실험 기록이 없습니다.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(e => `
+          <tr>
+            <td><strong>#${esc(e.cycle)}</strong><span class="sub">${esc((e.timestamp || "").slice(5, 16))}</span></td>
+            <td><span class="pill ${e.domain === "ML_MODEL" ? "pill-accent" : ""}">${e.domain === "ML_MODEL" ? "ML모델" : "매매전략"}</span></td>
+            <td><strong>${esc(e.hypothesis)}</strong></td>
+            <td class="sub" style="white-space:normal;line-height:1.4;">${esc(e.reason || "-")}</td>
+            <td><span class="pill ${e.verdict === "PROMOTED" ? "pill-a" : ""}">${e.verdict === "PROMOTED" ? "✅ 승격적용" : "기각(보존)"}</span></td>
+          </tr>`).join("");
+      }
+
+      const liveWin = getLiveKstResearchStatus();
+      const winEl = document.getElementById("rl-live-window");
+      winEl.textContent = liveWin.label;
+      winEl.className = `pill ${liveWin.cls}`;
+
       if (researchLab) {
         const st = researchLab.stats || {};
         const mm = researchLab.championModelMetrics || {};
         const cm = researchLab.activeChampionModel || {};
         const ex = researchLab.activeChampionExitPolicy || {};
         const exo = (researchLab.championExitMetrics || {}).oos || {};
+        const ext = (researchLab.championExitMetrics || {}).train || {};
+        const memSum = (tradeMem && tradeMem.summary) || {};
+        document.getElementById("cnt-research").textContent = `C${researchLab.cycleCount ?? 0}`;
         document.getElementById("rl-meta").textContent =
-          `Cycle #${researchLab.cycleCount ?? 0} (${researchLab.windowMode || "-"}) · 누적 실험 ${st.totalExperiments ?? 0}건 · 승격 ${st.totalPromoted ?? 0}건 · ${researchLab.updatedAt || ""}`;
-        document.getElementById("rl-summary").innerHTML =
-          `<div><strong>🔒 장중 격리 규칙:</strong> ${esc(researchLab.tradingHoursBlocked || "08:50~15:40 KST")} 연구 자동 차단 (장중엔 매매 전용) · <strong>최근 가동:</strong> ${esc(researchLab.windowNote || "-")}</div>` +
-          `<div style="margin-top:4px;"><strong>🏆 ML 챔피언(다음 훈련 자동적용):</strong> OOS AUC <strong>${mm.ensembleAuc != null ? Number(mm.ensembleAuc).toFixed(4) : "-"}</strong> · Purged <strong>${mm.purgedAuc != null ? Number(mm.purgedAuc).toFixed(4) : "-"}</strong> · Brier ${mm.brierScore != null ? Number(mm.brierScore).toFixed(4) : "-"} <span class="sub">(α=${esc(cm.lrAlpha)}, d=${esc(cm.etMaxDepth)}/leaf=${esc(cm.etMinLeaf)}, C=${esc(cm.svcC)})</span></div>` +
-          `<div style="margin-top:3px;"><strong>🧪 매매법 OOS 검증 챔피언:</strong> 손절 ${esc(ex.stopLossPct)}% · 1차익절 +${esc(ex.partial1ActivatePct)}% · ATR×${esc(ex.atrTrailMult)} · 타임스탑 ${esc(ex.zombieCheckDays)}일 → OOS 승률 <strong>${exo.winRatePct != null ? exo.winRatePct + "%" : "-"}</strong> · 평균 <strong>${exo.avgRetPct != null ? fmtPct(exo.avgRetPct, 2) : "-"}</strong> · PF <strong>${exo.profitFactor ?? "-"}</strong> · MDD ${exo.mddPct != null ? exo.mddPct + "%" : "-"}</div>`;
+          `최근 완료: Cycle #${researchLab.cycleCount ?? 0} (${researchLab.windowMode || "-"} · ${researchLab.updatedAt || "-"}) · 누적 실험 ${st.totalExperiments ?? 0}건 중 ${st.totalPromoted ?? 0}건 승격`;
+        document.getElementById("rl-kpi-mode").textContent = researchLab.windowMode || "-";
+        document.getElementById("rl-kpi-cycle").textContent = `Cycle #${researchLab.cycleCount ?? 0}`;
+        document.getElementById("rl-kpi-exp").textContent = `누적 실험 ${st.totalExperiments ?? 0}건 · 승격 ${st.totalPromoted ?? 0}건`;
+        document.getElementById("rl-kpi-auc").textContent = mm.ensembleAuc != null ? Number(mm.ensembleAuc).toFixed(4) : "-";
+        document.getElementById("rl-kpi-auc-sub").textContent = `Purged ${mm.purgedAuc != null ? Number(mm.purgedAuc).toFixed(4) : "-"} · Brier ${mm.brierScore != null ? Number(mm.brierScore).toFixed(4) : "-"}`;
+        document.getElementById("rl-kpi-exit").textContent = exo.avgRetPct != null ? `${fmtPct(exo.avgRetPct, 2)} / PF ${exo.profitFactor ?? "-"}` : "-";
+        document.getElementById("rl-kpi-exit-sub").textContent = `OOS ${exo.trades ?? 0}건 승률 ${exo.winRatePct ?? "-"}% · MDD ${exo.mddPct ?? "-"}%`;
+        document.getElementById("rl-kpi-gen").textContent = `Gen ${(ai && ai.generation) || "-"}`;
+        document.getElementById("rl-kpi-gen-sub").textContent = `회고 ${memSum.totalEpisodes ?? 0}건 (KIS ${memSum.kisEpisodes ?? 0} / 시뮬 ${memSum.simEpisodes ?? 0})`;
+
+        const hist = (ai && Array.isArray(ai.history)) ? ai.history : [];
+        document.getElementById("rl-chart-meta").textContent = hist.length ? `${hist.length}세대 누적 · CONSTRAINTS 하한 0.69` : "-";
+        document.getElementById("rl-auc-chart").innerHTML = renderAucEvolutionSvg(hist);
+
+        const qItems = (researchLab.nextHypothesesQueue || []).map(q => `<div style="margin-top:3px;">• ${esc(q)}</div>`).join("");
+        document.getElementById("rl-champ-detail").innerHTML =
+          `<div><strong>🏆 ML 챔피언 (자동 적용됨):</strong> 가중치 <code>${esc((cm.weights || []).join("/"))}</code> · LR α=<strong>${esc(cm.lrAlpha)}</strong> · ET d=<strong>${esc(cm.etMaxDepth)}</strong>/leaf=<strong>${esc(cm.etMinLeaf)}</strong> · SVC C=<strong>${esc(cm.svcC)}</strong></div>` +
+          `<div style="margin-top:4px;"><strong>🧪 매매법 OOS 챔피언:</strong> 손절 <strong>${esc(ex.stopLossPct)}%</strong> · 1차익절 <strong>+${esc(ex.partial1ActivatePct)}%</strong> · ATR×<strong>${esc(ex.atrTrailMult)}</strong> · 타임스탑 <strong>${esc(ex.zombieCheckDays)}일</strong> <span class="sub">(Train ${ext.trades ?? 0}건 PF ${ext.profitFactor ?? "-"} / OOS ${exo.trades ?? 0}건 PF ${exo.profitFactor ?? "-"})</span></div>` +
+          `<div style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);"><strong>⏭️ 다음 연구 사이클 예정 가설:</strong>${qItems || '<div class="sub">대기 중</div>'}</div>`;
+
         const disc = Array.isArray(researchLab.discoveryBrief) ? researchLab.discoveryBrief : [];
-        if (disc.length) {
-          document.getElementById("rl-discovery").innerHTML =
-            `<div style="font-weight:700;margin-bottom:5px;">🧭 익일 장전 대비 자율 발굴 후보 (${disc.length}종목 · 다중 시그널 교차검증)</div><div class="pill-row">` +
-            disc.map(d => `<a class="pill ${d.tier === "A_DOUBLE_PASS" ? "pill-a" : "pill-b"}" style="text-decoration:none;" target="_blank" rel="noopener noreferrer" href="${naverUrl(d.code)}" title="${esc(d.preMortem || "")}">${esc(d.name)}(${esc(d.code)}) · 종합 ${esc(d.researchScore)} ${esc((d.badges || []).join(" "))}</a>`).join("") +
-            `</div>`;
-        }
-        const exps = [...(researchLab.experimentHistory || [])].reverse().slice(0, 8);
-        if (exps.length) {
-          document.getElementById("rl-exp-tbody").innerHTML = exps.map(e => `
-            <tr>
-              <td>#${esc(e.cycle)}<span class="sub">${esc((e.timestamp || "").slice(5, 16))}</span></td>
-              <td><span class="pill ${e.domain === "ML_MODEL" ? "pill-accent" : ""}">${e.domain === "ML_MODEL" ? "ML모델" : "매매전략"}</span></td>
-              <td>${esc(e.hypothesis)}</td>
-              <td class="sub" style="white-space:normal;line-height:1.35;">${esc(e.reason || "-")}</td>
-              <td><span class="pill ${e.verdict === "PROMOTED" ? "pill-a" : ""}">${e.verdict === "PROMOTED" ? "✅ 승격적용" : "기각(보존)"}</span></td>
-            </tr>`).join("");
-        }
+        document.getElementById("rl-discovery").innerHTML = disc.length
+          ? `<div class="table-wrap"><table><thead><tr><th>등급</th><th>종목</th><th class="num">Action</th><th class="num">AI승률</th><th class="num">종합연구점수</th><th>시그널 · 사전부검(Pre-Mortem)</th></tr></thead><tbody>` +
+            disc.map(d => `
+              <tr>
+                <td>${tierPill(d.tier)}</td>
+                <td><a class="stock-link" target="_blank" rel="noopener noreferrer" href="${naverUrl(d.code)}">${esc(d.name)}</a><span class="sub">${esc(d.code)} · ${esc(d.market)}</span></td>
+                <td class="num">${d.actionScore != null ? Number(d.actionScore).toFixed(1) : "-"}</td>
+                <td class="num">${d.aiWinProbPct != null ? Number(d.aiWinProbPct).toFixed(1) + "%" : "-"}</td>
+                <td class="num"><strong>${esc(d.researchScore)}</strong></td>
+                <td><div class="pill-row">${(d.badges || []).map(b => `<span class="pill pill-accent">${esc(b)}</span>`).join("")}</div><span class="sub" style="white-space:normal;">${esc(d.preMortem || "")}</span></td>
+              </tr>`).join("") + `</tbody></table></div>`
+          : '<div class="flat">현재 조건을 통과한 자율 발굴 후보가 없습니다.</div>';
+
+        renderResearchExpTable();
       }
       if (tradeMem && tradeMem.summary) {
         const ms = tradeMem.summary;
@@ -2077,10 +2246,11 @@
 
       ["lk-mkt", "lk-sort", "lk-dual-only"].forEach(id => document.getElementById(id).addEventListener("change", renderLookup));
       document.getElementById("lk-q").addEventListener("input", renderLookup);
+      ["rl-filter-domain", "rl-filter-verdict"].forEach(id => document.getElementById(id).addEventListener("change", renderResearchExpTable));
 
-      // Hash routing support (#discover, #pullback, #exit, #autotrader, #lookup)
+      // Hash routing support (#discover, #pullback, #exit, #autotrader, #research, #lookup)
       const h = (location.hash || "").replace("#", "");
-      if (["discover", "pullback", "exit", "autotrader", "lookup"].includes(h)) {
+      if (["discover", "pullback", "exit", "autotrader", "research", "lookup"].includes(h)) {
         switchTab(h);
       }
     })();
