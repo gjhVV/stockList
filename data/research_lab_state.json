@@ -1,15 +1,15 @@
 {
-  "updatedAt": "2026-12-26 11:28:38 KST",
-  "cycleCount": 1,
+  "updatedAt": "2026-12-26 20:11:22 KST",
+  "cycleCount": 2,
   "windowMode": "WEEKEND",
   "windowNote": "주말 전일 자율 연구 가동",
   "tradingHoursBlocked": "08:50~15:40 KST (평일 정규장)",
   "stats": {
-    "totalExperiments": 6,
+    "totalExperiments": 12,
     "totalPromoted": 2,
-    "testedModelConfigs": 4,
-    "testedExitConfigs": 4,
-    "sessionPromotedCount": 2
+    "testedModelConfigs": 7,
+    "testedExitConfigs": 7,
+    "sessionPromotedCount": 0
   },
   "activeChampionModel": {
     "weights": [
@@ -67,7 +67,7 @@
       "market": "KOSDAQ",
       "tier": "A_DOUBLE_PASS",
       "actionScore": 87.7,
-      "aiWinProbPct": 47.9,
+      "aiWinProbPct": 48.0,
       "researchScore": 71.8,
       "badges": [],
       "preMortem": "사전부검: 꼬리위험 높음(1일 95% CVaR -9.9%)이(가) 현실화되며 바닥 반등 실패"
@@ -78,8 +78,8 @@
       "market": "KOSPI",
       "tier": "A_DOUBLE_PASS",
       "actionScore": 83.9,
-      "aiWinProbPct": 50.3,
-      "researchScore": 70.5,
+      "aiWinProbPct": 49.8,
+      "researchScore": 70.3,
       "badges": [],
       "preMortem": "사전부검: 꼬리위험 높음(1일 95% CVaR -8.2%)이(가) 현실화되며 바닥 반등 실패"
     },
@@ -100,7 +100,7 @@
       "market": "KOSPI",
       "tier": "A_DOUBLE_PASS",
       "actionScore": 78.4,
-      "aiWinProbPct": 55.5,
+      "aiWinProbPct": 55.3,
       "researchScore": 69.2,
       "badges": [],
       "preMortem": "사전부검: 업종 모멘텀 둔화로 20일선 재이탈 및 장기 횡보(기회비용)"
@@ -111,12 +111,12 @@
       "market": "KOSPI",
       "tier": "A_DOUBLE_PASS",
       "actionScore": 78.3,
-      "aiWinProbPct": 37.1,
-      "researchScore": 64.8,
+      "aiWinProbPct": 37.3,
+      "researchScore": 64.9,
       "badges": [
         "🤝AI-Duo"
       ],
-      "preMortem": "사전부검: AI 예측승률 기준 미달(37.1%)이(가) 현실화되며 바닥 반등 실패"
+      "preMortem": "사전부검: AI 예측승률 기준 미달(37.3%)이(가) 현실화되며 바닥 반등 실패"
     },
     {
       "code": "034220",
@@ -124,10 +124,10 @@
       "market": "KOSPI",
       "tier": "A_DOUBLE_PASS",
       "actionScore": 78.7,
-      "aiWinProbPct": 43.8,
+      "aiWinProbPct": 43.6,
       "researchScore": 64.7,
       "badges": [],
-      "preMortem": "사전부검: AI 예측승률 기준 미달(43.8%)이(가) 현실화되며 바닥 반등 실패"
+      "preMortem": "사전부검: AI 예측승률 기준 미달(43.6%)이(가) 현실화되며 바닥 반등 실패"
     },
     {
       "code": "100090",
@@ -135,8 +135,8 @@
       "market": "KOSPI",
       "tier": "A_DOUBLE_PASS",
       "actionScore": 75.5,
-      "aiWinProbPct": 39.7,
-      "researchScore": 61.2,
+      "aiWinProbPct": 39.3,
+      "researchScore": 61.0,
       "badges": [],
       "preMortem": "사전부검: 꼬리위험 높음(1일 95% CVaR -7.7%)이(가) 현실화되며 바닥 반등 실패"
     },
@@ -146,12 +146,12 @@
       "market": "KOSPI",
       "tier": "A_DOUBLE_PASS",
       "actionScore": 67.6,
-      "aiWinProbPct": 47.7,
-      "researchScore": 61.1,
+      "aiWinProbPct": 47.0,
+      "researchScore": 60.9,
       "badges": [
         "📰호재"
       ],
-      "preMortem": "사전부검: AI 예측승률 기준 미달(47.7%)이(가) 현실화되며 바닥 반등 실패"
+      "preMortem": "사전부검: AI 예측승률 기준 미달(47.0%)이(가) 현실화되며 바닥 반등 실패"
     }
   ],
   "nextHypothesesQueue": [
@@ -163,13 +163,19 @@
     "770096c48ae1",
     "6083170240d2",
     "e6bec3e5ae68",
-    "c8cbef513a33"
+    "c8cbef513a33",
+    "c98fbdd4092f",
+    "ec9c2efaa4f9",
+    "1bb75fb3d0c7"
   ],
   "testedExitSignatures": [
     "b4d0a6c71c1e",
     "d02bc96cf2d0",
     "3a857e5428f6",
-    "57caa4b685db"
+    "57caa4b685db",
+    "0c9847a08345",
+    "6a9fa1b0ac17",
+    "b0d6d009ec73"
   ],
   "experimentHistory": [
     {
@@ -273,6 +279,108 @@
       },
       "verdict": "REJECTED",
       "reason": "OOS 검증 기각(Train 0.99 vs 2.85, OOS Δ-2.67, MDD -5.26%)"
+    },
+    {
+      "cycle": 2,
+      "timestamp": "2026-12-26 20:11:22 KST",
+      "windowMode": "WEEKEND",
+      "domain": "ML_MODEL",
+      "hypothesis": "RobustLR L2 규제 alpha=3.5 탐색",
+      "signature": "c98fbdd4092f",
+      "oosMetrics": {
+        "ensembleAuc": 0.7079,
+        "purgedAuc": 0.6708,
+        "brierScore": 0.2164,
+        "compositeScore": 0.65503
+      },
+      "verdict": "REJECTED",
+      "reason": "챔피언 대비 개선 미달(Δ+0.0007, OOS 0.7079, Purged 0.6708)"
+    },
+    {
+      "cycle": 2,
+      "timestamp": "2026-12-26 20:11:22 KST",
+      "windowMode": "WEEKEND",
+      "domain": "ML_MODEL",
+      "hypothesis": "ExtraTrees min_samples_leaf=8 탐색",
+      "signature": "ec9c2efaa4f9",
+      "oosMetrics": {
+        "ensembleAuc": 0.7051,
+        "purgedAuc": 0.6631,
+        "brierScore": 0.2188,
+        "compositeScore": 0.64918
+      },
+      "verdict": "REJECTED",
+      "reason": "챔피언 대비 개선 미달(Δ-0.0051, OOS 0.7051, Purged 0.6631)"
+    },
+    {
+      "cycle": 2,
+      "timestamp": "2026-12-26 20:11:22 KST",
+      "windowMode": "WEEKEND",
+      "domain": "ML_MODEL",
+      "hypothesis": "ExtraTrees min_samples_leaf=3 탐색",
+      "signature": "1bb75fb3d0c7",
+      "oosMetrics": {
+        "ensembleAuc": 0.7079,
+        "purgedAuc": 0.6671,
+        "brierScore": 0.2168,
+        "compositeScore": 0.65294
+      },
+      "verdict": "REJECTED",
+      "reason": "챔피언 대비 개선 미달(Δ-0.0014, OOS 0.7079, Purged 0.6671)"
+    },
+    {
+      "cycle": 2,
+      "timestamp": "2026-12-26 20:11:22 KST",
+      "windowMode": "WEEKEND",
+      "domain": "EXIT_STRATEGY",
+      "hypothesis": "ATR 트레일링 3.2x 조정 검증",
+      "signature": "0c9847a08345",
+      "oosMetrics": {
+        "trades": 67,
+        "winRatePct": 67.2,
+        "avgRetPct": 3.22,
+        "profitFactor": 3.43,
+        "mddPct": -5.75,
+        "score": 8.976
+      },
+      "verdict": "REJECTED",
+      "reason": "OOS 검증 기각(Train 4.73 vs 2.85, OOS Δ-0.46, MDD -5.75%)"
+    },
+    {
+      "cycle": 2,
+      "timestamp": "2026-12-26 20:11:22 KST",
+      "windowMode": "WEEKEND",
+      "domain": "EXIT_STRATEGY",
+      "hypothesis": "손절폭 -7.5% 조정 검증",
+      "signature": "6a9fa1b0ac17",
+      "oosMetrics": {
+        "trades": 67,
+        "winRatePct": 68.7,
+        "avgRetPct": 3.3,
+        "profitFactor": 3.4,
+        "mddPct": -5.65,
+        "score": 9.232
+      },
+      "verdict": "REJECTED",
+      "reason": "OOS 검증 기각(Train 1.63 vs 2.85, OOS Δ-0.20, MDD -5.65%)"
+    },
+    {
+      "cycle": 2,
+      "timestamp": "2026-12-26 20:11:22 KST",
+      "windowMode": "WEEKEND",
+      "domain": "EXIT_STRATEGY",
+      "hypothesis": "1차 분할익절 +16% 조정 검증",
+      "signature": "b0d6d009ec73",
+      "oosMetrics": {
+        "trades": 67,
+        "winRatePct": 65.7,
+        "avgRetPct": 3.08,
+        "profitFactor": 3.28,
+        "mddPct": -6.99,
+        "score": 8.388
+      },
+      "verdict": "REJECTED",
+      "reason": "OOS 검증 기각(Train 2.71 vs 2.85, OOS Δ-1.05, MDD -6.99%)"
     }
   ]
 }
