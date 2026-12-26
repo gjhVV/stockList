@@ -29,8 +29,8 @@
         <button class="tab-btn active" data-tab="discover">🎯 저점 발굴 (Track A) <span id="cnt-discover" class="tab-cnt">0</span></button>
         <button class="tab-btn" data-tab="pullback">🚀 신고가 눌림목 (Track B) <span id="cnt-pullback" class="tab-cnt">0</span></button>
         <button class="tab-btn" data-tab="exit">🛡️ 매도 레이더 (Exit) <span id="cnt-exit" class="tab-cnt">0</span></button>
-        <button class="tab-btn" data-tab="autotrader">🤖 한투 자동매매 · AI 진화 <span id="cnt-kis" class="tab-cnt">0</span></button>
-        <button class="tab-btn" data-tab="research">🔬 자율 연구소 <span id="cnt-research" class="tab-cnt">-</span></button>
+        <button class="tab-btn" data-tab="autotrader">🤖 한투 자동매매 <span id="cnt-kis" class="tab-cnt">0</span></button>
+        <button class="tab-btn" data-tab="research">🧠 AI 진화 · 자율 연구소 <span id="cnt-research" class="tab-cnt">-</span></button>
         <button class="tab-btn" data-tab="lookup">🔍 전종목 진단 · 52주 설계도 <span id="cnt-lookup" class="tab-cnt">0</span></button>
       </nav>
     </div>
@@ -280,99 +280,39 @@
       </div>
     </section>
 
-    <!-- ════════════ TAB 4: 한투 자동매매 · AI 진화 ════════════ -->
+    <!-- ════════════ TAB 4: 한투 자동매매 (장중 실행 전용) ════════════ -->
     <section id="panel-autotrader" class="tab-panel">
-      <div class="kpi-grid cols-4">
+      <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
         <div class="kpi-card">
           <div class="kpi-label"><span>한투 모의계좌 총평가</span><span id="kis-env-tag">VTS</span></div>
           <div id="kis-eval" class="kpi-val">-</div>
           <div id="kis-cash" class="kpi-sub">-</div>
         </div>
         <div class="kpi-card accent-good">
-          <div class="kpi-label"><span>보유 · 청산 현황</span><span>자동매매</span></div>
+          <div class="kpi-label"><span>보유 · 청산 · 리스크 가드</span><span>장중 매매전용</span></div>
           <div id="kis-pos" class="kpi-val">-</div>
           <div id="kis-guard" class="kpi-sub" style="white-space:normal;line-height:1.35;">-</div>
-        </div>
-        <div class="kpi-card accent-down">
-          <div class="kpi-label"><span>AI 자가진화 세대</span><span id="ai-status-tag">-</span></div>
-          <div id="ai-gen" class="kpi-val">-</div>
-          <div id="ai-auc" class="kpi-sub" style="white-space:normal;line-height:1.35;">-</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label"><span>실전 피드백 진화율</span><span>MFE/MAE</span></div>
-          <div id="ai-blend" class="kpi-val">-</div>
-          <div id="ai-params" class="kpi-sub">-</div>
-        </div>
-      </div>
-
-      <div class="two-col">
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">⚡ 한투 모의투자 체결 · 예정 주문 로그</span>
-            <span id="kis-conn-meta" class="card-meta">-</span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>시각</th>
-                  <th>상태</th>
-                  <th>종목</th>
-                  <th class="num">수량 · 기준가</th>
-                  <th>사유</th>
-                </tr>
-              </thead>
-              <tbody id="kis-orders-tbody">
-                <tr><td colspan="5" class="flat">주문 이력 없음</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">🧠 AI 13피처 이종 앙상블 중요도 (RobustLR + ExtraTrees + CalibSVC)</span>
-            <span id="ai-cv-meta" class="card-meta">-</span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>학습 지표</th>
-                  <th class="num">기여도</th>
-                  <th>방향</th>
-                  <th style="width:120px;">비중</th>
-                </tr>
-              </thead>
-              <tbody id="ai-imp-tbody">
-                <tr><td colspan="4" class="flat">집계 중...</td></tr>
-              </tbody>
-            </table>
-          </div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <span class="card-title">🏆 AI OOS 승률 예측 Top 후보 (Watchdog 결합)</span>
-          <span class="card-meta">5-Fold 교차검증 앙상블 실시간 채점</span>
+          <span class="card-title">⚡ 한투 모의투자 체결 · 예정 주문 로그</span>
+          <span id="kis-conn-meta" class="card-meta">-</span>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>등급</th>
+                <th>시각</th>
+                <th>상태</th>
                 <th>종목</th>
-                <th class="num">현재가</th>
-                <th class="num">Action</th>
-                <th class="num">T0유사 · 수급유사</th>
-                <th class="num">AI 예측승률</th>
-                <th class="num">AI 종합랭크</th>
-                <th>판정</th>
+                <th class="num">수량 · 기준가</th>
+                <th>사유</th>
               </tr>
             </thead>
-            <tbody id="ai-picks-tbody">
-              <tr><td colspan="8" class="flat">데이터 대기 중</td></tr>
+            <tbody id="kis-orders-tbody">
+              <tr><td colspan="5" class="flat">주문 이력 없음</td></tr>
             </tbody>
           </table>
         </div>
@@ -403,17 +343,14 @@
             </tbody>
           </table>
         </div>
-        <div id="trade-memory-box" style="margin-top:10px;padding:9px 11px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:12px;">
-          🧠 매매 회고 메모리 불러오는 중...
-        </div>
       </div>
     </section>
 
-    <!-- ════════════ TAB 5: 무한 자율 퀀트 연구소 (Self-Improving Lab) ════════════ -->
+    <!-- ════════════ TAB 5: AI 진화 · 무한 자율 연구소 (통합 두뇌) ════════════ -->
     <section id="panel-research" class="tab-panel">
       <div class="card" style="margin-bottom:12px;">
         <div class="card-head" style="margin-bottom:6px;">
-          <span class="card-title">🔬 무한 자율 연구 · 자기학습 관제실 (장 마감 후 · 주말 · 휴장일 자동 가동)</span>
+          <span class="card-title">🧠 AI 진화 · 무한 자율 연구소 (장 마감 후 · 주말 · 휴장일 자동 학습)</span>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span id="rl-live-window" class="pill pill-accent">KST 시간 확인 중...</span>
             <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="https://github.com/gjhVV/stockList/actions/workflows/autonomous_quant_research.yml">GitHub Actions 실행로그 ↗</a>
@@ -432,9 +369,9 @@
           <div id="rl-kpi-exp" class="kpi-sub">실험 / 승격 집계 중</div>
         </div>
         <div class="kpi-card accent-down">
-          <div class="kpi-label"><span>🏆 ML 챔피언 (다음 훈련 적용)</span><span>3-Family</span></div>
-          <div id="rl-kpi-auc" class="kpi-val">-</div>
-          <div id="rl-kpi-auc-sub" class="kpi-sub">Purged AUC · Brier</div>
+          <div class="kpi-label"><span>🏆 AI 자가진화 · ML 챔피언</span><span id="ai-status-tag">-</span></div>
+          <div id="ai-gen" class="kpi-val">-</div>
+          <div id="ai-auc" class="kpi-sub" style="white-space:normal;line-height:1.35;">-</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label"><span>🧪 매매법 OOS 챔피언</span><span>Walk-Forward</span></div>
@@ -442,9 +379,9 @@
           <div id="rl-kpi-exit-sub" class="kpi-sub">OOS 승률 · PF · MDD</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label"><span>🧠 AI 진화 세대 · 회고</span><span>Closed-Loop</span></div>
-          <div id="rl-kpi-gen" class="kpi-val">-</div>
-          <div id="rl-kpi-gen-sub" class="kpi-sub">청산 회고 메모리 연동</div>
+          <div class="kpi-label"><span>🧠 실전 피드백 · 회고율</span><span>MFE/MAE</span></div>
+          <div id="ai-blend" class="kpi-val">-</div>
+          <div id="ai-params" class="kpi-sub">-</div>
         </div>
       </div>
 
@@ -459,19 +396,14 @@
 
         <div class="card" style="margin-bottom:0;">
           <div class="card-head">
-            <span class="card-title">🧬 활성 챔피언 설정 & 다음 연구 예정 큐</span>
+            <span class="card-title">🧬 활성 챔피언 · 다음 연구 큐 · 회고 메모리</span>
             <span class="card-meta">중복 탐색 자동 제외</span>
           </div>
           <div id="rl-champ-detail" style="font-size:12px;line-height:1.55;">로딩 중...</div>
+          <div id="trade-memory-box" style="margin-top:9px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:12px;">
+            🧠 매매 회고 메모리 불러오는 중...
+          </div>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">🧭 익일 장전 자율 발굴 후보 (다중 시그널 교차검증)</span>
-          <span class="card-meta">Track A · AI-Duo · 뉴스호재 · 회고메모리 종합</span>
-        </div>
-        <div id="rl-discovery" style="font-size:12px;">발굴 후보 집계 중...</div>
       </div>
 
       <div class="card">
@@ -504,6 +436,64 @@
             </thead>
             <tbody id="rl-exp-tbody">
               <tr><td colspan="5" class="flat">실험 기록 대기 중</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">🧠 AI 13피처 이종 앙상블 중요도</span>
+            <span id="ai-cv-meta" class="card-meta">-</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>학습 지표</th>
+                  <th class="num">기여도</th>
+                  <th>방향</th>
+                  <th style="width:120px;">비중</th>
+                </tr>
+              </thead>
+              <tbody id="ai-imp-tbody">
+                <tr><td colspan="4" class="flat">집계 중...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">🧭 익일 장전 자율 발굴 후보</span>
+            <span class="card-meta">다중 시그널 교차검증</span>
+          </div>
+          <div id="rl-discovery" style="font-size:12px;">발굴 후보 집계 중...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">🏆 AI OOS 승률 예측 Top 후보 (Watchdog 결합)</span>
+          <span class="card-meta">5-Fold 교차검증 앙상블 실시간 채점</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>등급</th>
+                <th>종목</th>
+                <th class="num">현재가</th>
+                <th class="num">Action</th>
+                <th class="num">T0유사 · 수급유사</th>
+                <th class="num">AI 예측승률</th>
+                <th class="num">AI 종합랭크</th>
+                <th>판정</th>
+              </tr>
+            </thead>
+            <tbody id="ai-picks-tbody">
+              <tr><td colspan="8" class="flat">데이터 대기 중</td></tr>
             </tbody>
           </table>
         </div>
@@ -1780,12 +1770,8 @@
         document.getElementById("rl-kpi-mode").textContent = researchLab.windowMode || "-";
         document.getElementById("rl-kpi-cycle").textContent = `Cycle #${researchLab.cycleCount ?? 0}`;
         document.getElementById("rl-kpi-exp").textContent = `누적 실험 ${st.totalExperiments ?? 0}건 · 승격 ${st.totalPromoted ?? 0}건`;
-        document.getElementById("rl-kpi-auc").textContent = mm.ensembleAuc != null ? Number(mm.ensembleAuc).toFixed(4) : "-";
-        document.getElementById("rl-kpi-auc-sub").textContent = `Purged ${mm.purgedAuc != null ? Number(mm.purgedAuc).toFixed(4) : "-"} · Brier ${mm.brierScore != null ? Number(mm.brierScore).toFixed(4) : "-"}`;
         document.getElementById("rl-kpi-exit").textContent = exo.avgRetPct != null ? `${fmtPct(exo.avgRetPct, 2)} / PF ${exo.profitFactor ?? "-"}` : "-";
         document.getElementById("rl-kpi-exit-sub").textContent = `OOS ${exo.trades ?? 0}건 승률 ${exo.winRatePct ?? "-"}% · MDD ${exo.mddPct ?? "-"}%`;
-        document.getElementById("rl-kpi-gen").textContent = `Gen ${(ai && ai.generation) || "-"}`;
-        document.getElementById("rl-kpi-gen-sub").textContent = `회고 ${memSum.totalEpisodes ?? 0}건 (KIS ${memSum.kisEpisodes ?? 0} / 시뮬 ${memSum.simEpisodes ?? 0})`;
 
         const hist = (ai && Array.isArray(ai.history)) ? ai.history : [];
         document.getElementById("rl-chart-meta").textContent = hist.length ? `${hist.length}세대 누적 · CONSTRAINTS 하한 0.69` : "-";
