@@ -498,6 +498,7 @@ def main():
             "market": stock["market"],
             "price": stock["price"],
             "changePct": stock["changePct"],
+            "marketValue": stock.get("marketValue"),
             "ret5d": meta["retWindow"],
             "low52Price": meta["low52Price"],
             "high52Price": meta["high52Price"],

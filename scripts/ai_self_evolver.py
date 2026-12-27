@@ -12,7 +12,7 @@ from sklearn.ensemble import ExtraTreesClassifier, IsolationForest
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, roc_auc_score
-from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
+from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import RobustScaler, StandardScaler
 from sklearn.svm import SVC
@@ -42,7 +42,7 @@ MODEL_FEATURES = [
     ("pre60_rs_pct", "60일 상대강도(%)"),
     ("pre20_dual_int", "저점전20일 수급강도(%)"),
     ("pre10_dual_pos_rate", "저점전10일 쌍매수비율(%)"),
-    ("delta_dual_int", "저점전후 수급전환(Δ%p)"),
+    ("pre10_vs_pre20_dual_int", "저점 전 10일 수급 변화(20일 대비)"),
     ("kalman_dev_pct", "칼만필터 괴리율(%)"),
     ("sqz_ratio", "변동성 스퀴즈비(BB/KC)"),
     ("sqz_mom_pct", "스퀴즈 모멘텀(%)"),
@@ -58,6 +58,12 @@ DEFAULT_MODEL_CFG = {
 }
 REAL_MIN_CLOSED_FOR_BLEND = 15
 PROMOTION_MIN_AUC_DELTA = 0.005
+VALIDATION_VERSION = "walk_forward_pre_t0_flow_fixed60d_v3"
+BOOTSTRAP_TARGET_VERSION = "t0_forward_60d_v2"
+MIN_ENSEMBLE_AUC = 0.69
+MIN_WALK_FORWARD_AUC = 0.65
+MAX_OOS_BRIER = 0.225
+WALK_FORWARD_FOLDS = 3
 
 
 def normalize_model_cfg(raw_cfg=None):
@@ -201,11 +207,11 @@ def extract_bootstrap_dataset():
 
         fl_pre20 = summarize_flow(rows[max(0, t0 - 20):t0])
         fl_pre10 = summarize_flow(rows[max(0, t0 - 10):t0])
-        fl_post = summarize_flow(rows[t0 + 1:min(len(rows), t0 + 16)])
-
         pre20_dual = fl_pre20["dual_int"] if (fl_pre20 and fl_pre20["cov"] >= 0.5) else np.nan
         pre10_pos = fl_pre10["dual_pos_rate"] if (fl_pre10 and fl_pre10["cov"] >= 0.5) else np.nan
-        delta_dual = (fl_post["dual_int"] - pre20_dual) if (fl_post and fl_post["cov"] >= 0.5 and not math.isnan(pre20_dual)) else np.nan
+        pre10_dual = fl_pre10["dual_int"] if (fl_pre10 and fl_pre10["cov"] >= 0.5) else pre20_dual
+        # Use only investor flow available by T0. Post-T0 flow belongs to the outcome window.
+        pre10_vs_pre20_dual = pre10_dual - pre20_dual if not math.isnan(pre20_dual) else np.nan
 
         kal_t0 = calc_kalman_trend(rows, end_idx=t0)
         sqz_t0 = calc_squeeze_momentum(rows, end_idx=t0)
@@ -223,7 +229,7 @@ def extract_bootstrap_dataset():
             rs60,
             pre20_dual,
             pre10_pos,
-            delta_dual,
+            pre10_vs_pre20_dual,
             kal_dev,
             sqz_r,
             sqz_m,
@@ -234,6 +240,16 @@ def extract_bootstrap_dataset():
         d_rows.append(str(rows[t0].get("d") or ""))
 
     return X_rows, y_rows, w_rows, d_rows
+
+
+def get_bootstrap_target_version():
+    if not os.path.exists(RAW_52W_GZ):
+        return None
+    try:
+        with gzip.open(RAW_52W_GZ, "rt", encoding="utf-8") as f:
+            return json.load(f).get("targetVersion")
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return None
 
 
 def collect_closed_trade_feedback():
@@ -295,9 +311,11 @@ def build_candidate_vector(item):
     t0fl = item.get("t0FlowFeatures") or {}
     fl = item.get("flow") or {}
     wd = item.get("watchdog") or {}
-    delta_d = to_float(t0fl.get("delta_dual_int"))
-    if delta_d is None:
-        delta_d = to_float(fl.get("deltaDualIntensity"))
+    pre10_delta = to_float(t0fl.get("pre10_vs_pre20_dual_int"))
+    if pre10_delta is None:
+        pre20 = to_float(t0fl.get("pre20_dual_int"))
+        pre10 = to_float(t0fl.get("pre10_dual_int"))
+        pre10_delta = pre10 - pre20 if pre10 is not None and pre20 is not None else None
     pre20_d = to_float(t0fl.get("pre20_dual_int"))
     if pre20_d is None:
         pre20_d = to_float(fl.get("preDualIntensity"))
@@ -326,7 +344,7 @@ def build_candidate_vector(item):
         val_or_nan(feats.get("pre60_rs_pct")),
         val_or_nan(pre20_d),
         val_or_nan(t0fl.get("pre10_dual_pos_rate")),
-        val_or_nan(delta_d),
+        val_or_nan(pre10_delta),
         val_or_nan(kal_dev),
         val_or_nan(sqz_r),
         val_or_nan(sqz_m),
@@ -370,10 +388,11 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None, model_cfg=None):
     base_hit = float(np.mean(y)) * 100.0
     top_lift = round(top_hit / max(1e-6, base_hit), 2)
 
-    # Date-Grouped Purged 5-Fold CV (StratifiedGroupKFold by bi-weekly calendar bucket)
+    # Expanding-window validation: every validation date is later than every training date.
     n_samples = len(y)
     purged_auc = None
     purged_brier = None
+    walk_forward_folds = []
     if dates is not None and len(dates) == n_samples:
         def _date_bucket(ds):
             s = str(ds or "").replace(".", "-")
@@ -383,12 +402,16 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None, model_cfg=None):
             return s or "UNK"
 
         groups = np.array([_date_bucket(d) for d in dates])
-        if len(set(groups)) >= 5:
-            sgkf = StratifiedGroupKFold(n_splits=5)
+        if len(set(groups)) >= WALK_FORWARD_FOLDS + 1:
             oof_purged = np.full(n_samples, np.nan, dtype=float)
             fold_aucs = []
-            for tr_idx, va_idx in sgkf.split(X, y, groups):
-                if len(tr_idx) < 20 or len(set(y[tr_idx])) < 2:
+            for fold_idx, (tr_idx, va_idx) in enumerate(
+                walk_forward_group_splits(groups, n_splits=WALK_FORWARD_FOLDS), start=1
+            ):
+                if (
+                    len(tr_idx) < 20 or len(va_idx) < 20 or len(set(y[tr_idx])) < 2
+                    or min(np.bincount(y[tr_idx], minlength=2)) < 3
+                ):
                     continue
                 imp_p = SimpleImputer(strategy="median")
                 X_tr_p = imp_p.fit_transform(X[tr_idx])
@@ -406,7 +429,18 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None, model_cfg=None):
                 )
                 oof_purged[va_idx] = p_va
                 if len(set(y[va_idx])) >= 2:
-                    fold_aucs.append(float(roc_auc_score(y[va_idx], p_va)))
+                    fold_auc = float(roc_auc_score(y[va_idx], p_va))
+                    fold_aucs.append(fold_auc)
+                    walk_forward_folds.append({
+                        "fold": fold_idx,
+                        "trainThrough": str(max(groups[tr_idx])),
+                        "validFrom": str(min(groups[va_idx])),
+                        "validThrough": str(max(groups[va_idx])),
+                        "samples": int(len(va_idx)),
+                        "positiveSamples": int(np.sum(y[va_idx])),
+                        "auc": round(fold_auc, 4),
+                        "brier": round(float(brier_score_loss(y[va_idx], p_va)), 4),
+                    })
             valid_p = ~np.isnan(oof_purged)
             if fold_aucs:
                 purged_auc = round(float(np.mean(fold_aucs)), 4)
@@ -425,7 +459,49 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None, model_cfg=None):
         "top30Lift": top_lift,
         "purgedAuc": purged_auc,
         "purgedBrier": purged_brier,
+        "walkForwardFolds": walk_forward_folds,
+        "validationVersion": VALIDATION_VERSION,
     }
+
+
+def walk_forward_group_splits(groups, n_splits=5):
+    """Start with half the history, then validate on later, non-overlapping date blocks."""
+    groups = np.asarray(groups)
+    ordered = np.array(sorted(set(groups.tolist())), dtype=object)
+    initial_size = int(math.ceil(len(ordered) * 0.5))
+    if n_splits < 1 or len(ordered) - initial_size < n_splits:
+        return
+    valid_blocks = np.array_split(ordered[initial_size:], n_splits)
+    train_groups = set(ordered[:initial_size].tolist())
+    for valid_block in valid_blocks:
+        valid_groups = set(valid_block.tolist())
+        train_idx = np.flatnonzero(np.isin(groups, list(train_groups)))
+        valid_idx = np.flatnonzero(np.isin(groups, list(valid_groups)))
+        if len(train_idx) and len(valid_idx):
+            yield train_idx, valid_idx
+        train_groups.update(valid_groups)
+
+
+def model_validation_ready(metrics, target_version):
+    """Keep AI ranking inactive until the repository's existing quality floors pass."""
+    ensemble_auc = to_float(metrics.get("ensembleAuc"))
+    walk_forward_auc = to_float(metrics.get("purgedAuc"))
+    brier = to_float(metrics.get("brierScore"))
+    walk_forward_brier = to_float(metrics.get("purgedBrier"))
+    return bool(
+        target_version == BOOTSTRAP_TARGET_VERSION
+        and ensemble_auc is not None and ensemble_auc >= MIN_ENSEMBLE_AUC
+        and walk_forward_auc is not None and walk_forward_auc >= MIN_WALK_FORWARD_AUC
+        and brier is not None and brier < MAX_OOS_BRIER
+        and walk_forward_brier is not None and walk_forward_brier < MAX_OOS_BRIER
+        and len(metrics.get("walkForwardFolds") or []) >= WALK_FORWARD_FOLDS
+    )
+
+
+def calc_candidate_rank_score(action_score, ai_probability, validation_ready):
+    if not validation_ready:
+        return round(float(action_score), 1)
+    return round(float(action_score) * 0.60 + float(ai_probability) * 0.40, 1)
 
 
 def fit_final_ensemble(X, y, sample_w, model_cfg=None):
@@ -559,9 +635,15 @@ def main():
 
     prev_report = load_json(OUT_REPORT_JSON, {})
     prev_gen = int(prev_report.get("generation") or 0)
-    prev_auc = to_float((prev_report.get("cvMetrics") or {}).get("ensembleAuc"))
+    prev_metrics = prev_report.get("cvMetrics") or {}
+    prev_auc = (
+        to_float(prev_metrics.get("purgedAuc"))
+        if prev_metrics.get("validationVersion") == VALIDATION_VERSION
+        else None
+    )
 
     X_boot, y_boot, w_boot, d_boot = extract_bootstrap_dataset()
+    training_target_version = get_bootstrap_target_version()
     closed_records = collect_closed_trade_feedback()
 
     if len(X_boot) < 20 or len(set(y_boot)) < 2:
@@ -595,15 +677,21 @@ def main():
     model_cfg = load_promoted_model_config()
     cv_metrics = evaluate_ensemble_cv(X_np, y_np, w_np, dates=d_all, model_cfg=model_cfg)
     imp, lr, et, svc, ood_pipe, importances = fit_final_ensemble(X_np, y_np, w_np, model_cfg=model_cfg)
+    validation_ready = model_validation_ready(cv_metrics, training_target_version)
 
-    # 승격 판단 (첫 세대이거나 OOS CV AUC가 개선·유지되면 승격)
-    promoted = True
-    promo_note = "초기 부트스트랩 모델 활성화"
-    if prev_gen > 0 and prev_auc is not None:
-        diff = round(cv_metrics["ensembleAuc"] - prev_auc, 4)
+    # 승격 판단은 기존 품질 바닥과 동일 버전 워크포워드 검증을 함께 통과해야 한다.
+    promoted = validation_ready
+    if promoted:
+        promo_note = "초기 검증 통과 모델 활성화"
+    elif training_target_version != BOOTSTRAP_TARGET_VERSION:
+        promo_note = "학습 정답 버전 불일치 — 고정 60일 결과 데이터 재수집 전까지 AI 확률 비활성"
+    else:
+        promo_note = "검증 성능 바닥 미달 — AI 확률 비활성, 규칙 점수만 사용"
+    if validation_ready and prev_gen > 0 and prev_auc is not None:
+        diff = round(cv_metrics["purgedAuc"] - prev_auc, 4)
         if diff >= -0.015:
             promoted = True
-            promo_note = f"세대 승격 (OOS AUC {prev_auc:.4f} → {cv_metrics['ensembleAuc']:.4f}, Δ{diff:+.4f})"
+            promo_note = f"세대 승격 (워크포워드 AUC {prev_auc:.4f} → {cv_metrics['purgedAuc']:.4f}, Δ{diff:+.4f})"
         else:
             promoted = False
             promo_note = f"성능 하락 감지(Δ{diff:+.4f}) — 보수적 임계치 유지"
@@ -633,14 +721,16 @@ def main():
             ai_prob = round(float(p_ens[idx]), 1)
             unc_pct = round(float(p_std[idx]), 1)
             ood_flag = bool(int(ood_preds[idx]) == -1)
-            conf = "LOW" if (ood_flag or unc_pct >= 13.0) else ("HIGH" if unc_pct <= 6.5 else "MED")
+            conf = "LOW" if (not validation_ready or ood_flag or unc_pct >= 13.0) else ("HIGH" if unc_pct <= 6.5 else "MED")
             act = float(it.get("actionScore") or 0.0)
-            # 종합 AI 매수 점수 = 기존 ActionScore 60% + AI OOS 예측승률 40%
-            ai_rank_score = round(act * 0.60 + ai_prob * 0.40, 1)
+            # 검증 바닥 미달이면 AI 확률은 표시용으로만 두고 규칙 점수 순위를 보존한다.
+            ai_rank_score = calc_candidate_rank_score(act, ai_prob, validation_ready)
             drivers = shap_drivers_list[idx] if idx < len(shap_drivers_list) else []
-            it["aiWinProbPct"] = ai_prob
+            it["aiModelDiagnosticProbPct"] = ai_prob
+            it["aiWinProbPct"] = ai_prob if validation_ready else None
             it["aiRankScore"] = ai_rank_score
-            it["aiPass"] = bool(ai_prob >= min_prob)
+            it["aiPass"] = bool(validation_ready and ai_prob >= min_prob)
+            it["aiScoreValidated"] = validation_ready
             it["aiUncertaintyPct"] = unc_pct
             it["aiConfidence"] = conf
             it["aiOodFlag"] = ood_flag
@@ -668,9 +758,11 @@ def main():
                     "actionScore": act,
                     "similarityScore": it.get("similarityScore"),
                     "flowTrendSimScore": it.get("flowTrendSimScore"),
-                    "aiWinProbPct": ai_prob,
+                    "aiWinProbPct": ai_prob if validation_ready else None,
+                    "aiModelDiagnosticProbPct": ai_prob,
                     "aiRankScore": ai_rank_score,
-                    "aiPass": bool(ai_prob >= min_prob),
+                    "aiPass": bool(validation_ready and ai_prob >= min_prob),
+                    "aiScoreValidated": validation_ready,
                     "aiConfidence": conf,
                     "aiUncertaintyPct": unc_pct,
                     "aiOodFlag": ood_flag,
@@ -690,12 +782,18 @@ def main():
 
         # sim_data에 aiWinProbPct/aiRankScore를 함께 저장 (하위 호환 유지)
         sim_data["aiModelGeneration"] = generation
-        sim_data["aiModelOosAuc"] = cv_metrics["ensembleAuc"]
+        sim_data["aiModelOosAuc"] = cv_metrics["purgedAuc"]
+        sim_data["aiModelScoreValidated"] = validation_ready
+        sim_data["aiModelTargetVersion"] = training_target_version
         with open(SIM_JSON, "w", encoding="utf-8") as f:
             json.dump(sim_data, f, ensure_ascii=False, indent=2)
 
     tier_prio = {"A_DOUBLE_PASS": 0, "B_PRICE_READY": 1}
-    scored_picks.sort(key=lambda x: (tier_prio.get(x["tier"], 9), -x["aiRankScore"], -x["aiWinProbPct"]))
+    scored_picks.sort(key=lambda x: (
+        tier_prio.get(x["tier"], 9),
+        -x["aiRankScore"],
+        -x["aiWinProbPct"] if validation_ready else 0.0,
+    ))
 
     history = list(prev_report.get("history") or [])
     history.append({
@@ -704,6 +802,7 @@ def main():
         "bootstrapSamples": len(X_boot),
         "realClosedSamples": len(closed_records),
         "ensembleAuc": cv_metrics["ensembleAuc"],
+        "purgedAuc": cv_metrics["purgedAuc"],
         "promoted": promoted,
     })
     history = history[-30:]
@@ -711,7 +810,11 @@ def main():
     report = {
         "updatedAt": now_str,
         "generation": generation,
-        "status": "ACTIVE_BLENDED" if real_used > 0 else "ACTIVE_BOOTSTRAP",
+        "status": (
+            "ACTIVE_BLENDED" if validation_ready and real_used > 0
+            else "ACTIVE_BOOTSTRAP" if validation_ready
+            else "UNVALIDATED"
+        ),
         "promotionNote": promo_note,
         "samples": {
             "bootstrapTotal": len(X_boot),
@@ -721,7 +824,9 @@ def main():
             "realBlendedUsed": real_used,
             "realBlendThreshold": REAL_MIN_CLOSED_FOR_BLEND,
         },
+        "trainingTargetVersion": training_target_version,
         "cvMetrics": cv_metrics,
+        "aiScoreValidated": validation_ready,
         "activeModelConfig": model_cfg,
         "featureImportances": importances,
         "evolvedParams": evolved_params,
@@ -737,7 +842,7 @@ def main():
     print(
         f"[AI EVOLVER] gen={generation} | status={report['status']} | "
         f"boot={len(X_boot)} realClosed={len(closed_records)}(used={real_used}) | "
-        f"OOS-AUC={cv_metrics['ensembleAuc']} (LR={cv_metrics['lrAuc']}, ET={cv_metrics['etAuc']}, SVC={cv_metrics['svcAuc']}, Purged={cv_metrics['purgedAuc']}) | "
+        f"random-CV-AUC={cv_metrics['ensembleAuc']} (LR={cv_metrics['lrAuc']}, ET={cv_metrics['etAuc']}, SVC={cv_metrics['svcAuc']}, walk-forward-AUC={cv_metrics['purgedAuc']}) | "
         f"topPicks={len(scored_picks)}"
     )
 

@@ -603,6 +603,7 @@ def select_buy_candidates(
     regime_gate = (evo_report.get("regimeGate") or {})
     evolved_params = (ai_report.get("evolvedParams") or {})
     min_ai_prob = float(evolved_params.get("minAiWinProbPct") or 52.0)
+    ai_model_validated = bool(ai_report.get("aiScoreValidated") and sim_data.get("aiModelScoreValidated"))
 
     duo_buy_map = (duo_bridge or {}).get("buyConsensusMap") or {}
     duo_peak_map = (duo_bridge or {}).get("peakExitAlertMap") or {}
@@ -644,17 +645,24 @@ def select_buy_candidates(
         if pz is not None and to_float(pz, 0.0) >= 2.5:
             continue
 
-        ai_prob = to_float(it.get("aiWinProbPct"), to_float((ai_top_map.get(code) or {}).get("aiWinProbPct"), 55.0))
+        ai_prob = (
+            to_float(it.get("aiWinProbPct"), to_float((ai_top_map.get(code) or {}).get("aiWinProbPct")))
+            if ai_model_validated else None
+        )
         wd_confluence = (
             wd.get("sqzState") == "RELEASE_UP"
             and wd.get("waveletRegime") == "TREND"
             and to_float(it.get("actionScore"), 0.0) >= 75.0
         )
-        eff_min_prob = max(45.0, min_ai_prob - 5.0) if wd_confluence else min_ai_prob
-        if ai_prob < eff_min_prob:
-            continue
+        if ai_model_validated:
+            eff_min_prob = max(45.0, min_ai_prob - 5.0) if wd_confluence else min_ai_prob
+            if ai_prob is None or ai_prob < eff_min_prob:
+                continue
 
-        ai_rank = to_float(it.get("aiRankScore"), to_float(it.get("actionScore"), 0.0))
+        ai_rank = (
+            to_float(it.get("aiRankScore"), to_float(it.get("actionScore"), 0.0))
+            if ai_model_validated else to_float(it.get("actionScore"), 0.0)
+        )
         if code in duo_buy_map or it.get("aiDuoConsensus"):
             ai_rank = round(ai_rank + 3.0, 1)  # 양대 독립 AI 교차합의 우선순위 가산
         if ns.get("grade") == "CATALYST":
@@ -664,7 +672,7 @@ def select_buy_candidates(
             ai_rank = round(ai_rank + float(mem_rec["rankDelta"]), 1)
         eligible.append((ai_rank, ai_prob, it, ai_top_map.get(code) or {}))
 
-    eligible.sort(key=lambda x: (-x[0], -x[1]))
+    eligible.sort(key=lambda x: (-x[0], -(x[1] if x[1] is not None else 0.0)))
 
     # 동일 업종 최대 MAX_PER_SECTOR(2종목) 집중도 제한 적용
     sec_cnt = dict(sector_counts or {})
@@ -1142,6 +1150,7 @@ def main():
         selected_buy_cnt = 0
 
         for ai_rank, ai_prob, it, ai_rec in buy_cands:
+            ai_prob_txt = f"{ai_prob:.1f}%" if ai_prob is not None else "미검증"
             if selected_buy_cnt >= pick_limit:
                 break
             code = it["code"]
@@ -1233,7 +1242,7 @@ def main():
                 "pyramidStage": 1,
                 "aiDuoConsensus": duo_hit,
                 "aiDriversTxt": drv_txt,
-                "reason": f"A_DOUBLE_PASS 1차60%(AI {ai_prob:.1f}%, 종합 {ai_rank:.1f}, ATR {vol_mult:.2f}x, {ord_tag}{duo_tag})",
+                "reason": f"A_DOUBLE_PASS 1차60%(AI {ai_prob_txt}, 종합 {ai_rank:.1f}, ATR {vol_mult:.2f}x, {ord_tag}{duo_tag})",
                 "aiWinProbPct": ai_prob,
                 "actionScore": it.get("actionScore"),
                 "status": "DRY_RUN",

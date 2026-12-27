@@ -35,9 +35,11 @@ MAX_THROTTLE_SLEEP_SEC = 4.0
 FCHART_COUNT = 380          # ~18개월 (52주 탐색 250일 + 사전 여유 130일)
 LOOKBACK_52W = 250
 PRE_BUF = 65                # T0 이전 최대 65거래일 저장
-POST_BUF = 35               # T0 이후 최대 35거래일 저장
+POST_BUF = 60               # 고정 60거래일 결과 구간 저장
 MIN_PRE_REQUIRED = 65
-MIN_POST_REQUIRED = 35
+MIN_POST_REQUIRED = 60
+OUTCOME_HORIZON_DAYS = 60
+TARGET_VERSION = "t0_forward_60d_v2"
 
 MIN_RECENT_VAL_20D_KRW = 500_000_000        # 성공군 최근 20일 평균 거래대금 최소 5억 원
 CTRL_MIN_RECENT_VAL_20D_KRW = 200_000_000   # 비교군 최근 20일 평균 거래대금 최소 2억 원
@@ -498,7 +500,7 @@ def evaluate_ohlcv_event(seed, chron, mode):
     if (n - 1 - t0_idx) < MIN_POST_REQUIRED:
         return None, "t0_no_post"
 
-    t0_slice_20 = chron[max(0, t0_idx - 10):min(n, t0_idx + 10)]
+    t0_slice_20 = chron[max(0, t0_idx - 20):t0_idx]
     avg_val_t0 = sum(r["close"] * r["volume"] for r in t0_slice_20) / max(1, len(t0_slice_20))
     min_t0_val = MIN_T0_VAL_20D_KRW if mode == "high52" else CTRL_MIN_T0_VAL_20D_KRW
     if avg_val_t0 < min_t0_val:
@@ -508,11 +510,17 @@ def evaluate_ohlcv_event(seed, chron, mode):
     if t0_close <= 0:
         return None, "bad_price"
 
-    max_post_close = max(r["close"] for r in chron[t0_idx + 1:])
+    outcome_end_idx = t0_idx + OUTCOME_HORIZON_DAYS
+    outcome_rows = chron[t0_idx + 1:outcome_end_idx + 1]
+    if len(outcome_rows) != OUTCOME_HORIZON_DAYS:
+        return None, "t0_no_post"
+    max_post_close = max(r["close"] for r in outcome_rows)
     max_rally_pct = ((max_post_close - t0_close) / t0_close) * 100.0
-    curr_from_t0_pct = ((chron[-1]["close"] - t0_close) / t0_close) * 100.0
-    high52_close = max(r["close"] for r in chron[w_start:])
-    pct_from_high52 = ((chron[-1]["close"] - high52_close) / high52_close) * 100.0 if high52_close > 0 else -100.0
+    outcome_close = outcome_rows[-1]["close"]
+    curr_from_t0_pct = ((outcome_close - t0_close) / t0_close) * 100.0
+    outcome_w_start = max(0, outcome_end_idx - LOOKBACK_52W + 1)
+    high52_close = max(r["close"] for r in chron[outcome_w_start:outcome_end_idx + 1])
+    pct_from_high52 = ((outcome_close - high52_close) / high52_close) * 100.0 if high52_close > 0 else -100.0
 
     zero_vol_around_t0 = sum(1 for r in chron[t0_idx:min(n, t0_idx + 20)] if r["volume"] <= 0)
     if zero_vol_around_t0 >= 2:
@@ -526,8 +534,7 @@ def evaluate_ohlcv_event(seed, chron, mode):
         tag = "ok"
     elif mode == "both":
         is_success = (
-            avg_val_20d >= MIN_RECENT_VAL_20D_KRW
-            and avg_val_t0 >= MIN_T0_VAL_20D_KRW
+            avg_val_t0 >= MIN_T0_VAL_20D_KRW
             and max_rally_pct >= MIN_SUCCESS_RALLY_PCT
             and pct_from_high52 >= MAX_SUCCESS_FROM_HIGH_PCT
         )
@@ -556,11 +563,15 @@ def evaluate_ohlcv_event(seed, chron, mode):
         "market": seed["market"],
         "source": source_out,
         "label": label,
+        "labelVersion": TARGET_VERSION,
+        "labelHorizonDays": OUTCOME_HORIZON_DAYS,
         "t0Date": chron[t0_idx]["date"],
+        "outcomeDate": chron[outcome_end_idx]["date"],
         "t0Idx": t0_idx,
         "daysAfterT0": n - 1 - t0_idx,
         "t0Close": t0_close,
         "currClose": chron[-1]["close"],
+        "outcomeClose": outcome_close,
         "maxRallyPct": round(max_rally_pct, 2),
         "currFromT0Pct": round(curr_from_t0_pct, 2),
         "pctFromHigh52": round(pct_from_high52, 2),
@@ -768,11 +779,15 @@ def build_stock_record(ev, slice_rows, flow_map, cov):
         "market": ev["market"],
         "source": ev["source"],
         "label": ev["label"],
+        "labelVersion": ev["labelVersion"],
+        "labelHorizonDays": ev["labelHorizonDays"],
         "t0Date": ev["t0Date"],
+        "outcomeDate": ev["outcomeDate"],
         "t0Pos": PRE_BUF,
         "daysAfterT0": ev["daysAfterT0"],
         "t0Close": ev["t0Close"],
         "currClose": ev["currClose"],
+        "outcomeClose": ev["outcomeClose"],
         "maxRallyPct": ev["maxRallyPct"],
         "currFromT0Pct": ev["currFromT0Pct"],
         "pctFromHigh52": ev["pctFromHigh52"],
@@ -941,11 +956,13 @@ def main():
 
         payload = {
             "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
+            "targetVersion": TARGET_VERSION,
             "config": {
                 "fchartCount": FCHART_COUNT,
                 "lookback52w": LOOKBACK_52W,
                 "preBuf": PRE_BUF,
                 "postBuf": POST_BUF,
+                "outcomeHorizonDays": OUTCOME_HORIZON_DAYS,
                 "minRecentVal20dEok": MIN_RECENT_VAL_20D_KRW / 1e8,
                 "ctrlMinRecentVal20dEok": CTRL_MIN_RECENT_VAL_20D_KRW / 1e8,
                 "minT0Val20dEok": MIN_T0_VAL_20D_KRW / 1e8,

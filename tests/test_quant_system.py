@@ -4,6 +4,7 @@ Persistent regression test suite for risky trading, risk-guardrail, quant, and U
 """
 
 import json
+import gzip
 import math
 import os
 import re
@@ -12,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT_DIR, "scripts"))
@@ -87,6 +88,29 @@ class TestUnifiedExecutionCore(unittest.TestCase):
 
 
 class TestKISTraderGuardrails(unittest.TestCase):
+    def test_unvalidated_ai_probability_does_not_filter_or_rank_buys(self):
+        item = {
+            "code": "123456", "name": "후보", "tier": "A_DOUBLE_PASS", "liqPass10Eok": True,
+            "entryZone": "SWEET_SPOT", "market": "KOSPI", "actionScore": 72.0,
+            "aiWinProbPct": 1.0, "aiRankScore": 5.0,
+            "fundamentals": {}, "watchdog": {},
+        }
+        sim = {"items": [item], "aiModelScoreValidated": False}
+        picks = kat.select_buy_candidates(
+            sim, {"aiScoreValidated": False, "evolvedParams": {"minAiWinProbPct": 95.0}}, {},
+            set(), set(), 1,
+        )
+        self.assertEqual(len(picks), 1)
+        self.assertEqual(picks[0][0], 72.0)
+        self.assertIsNone(picks[0][1])
+
+        sim["aiModelScoreValidated"] = True
+        picks_validated = kat.select_buy_candidates(
+            sim, {"aiScoreValidated": True, "evolvedParams": {"minAiWinProbPct": 95.0}}, {},
+            set(), set(), 1,
+        )
+        self.assertEqual(picks_validated, [])
+
     def test_krx_holiday_and_market_hours(self):
         xmas = datetime(2026, 12, 25, 10, 0, tzinfo=kat.KST)
         self.assertTrue(kat.is_krx_holiday(xmas))
@@ -227,6 +251,70 @@ class TestDashboardJsContract(unittest.TestCase):
 
 
 class TestAiSelfEvolver(unittest.TestCase):
+    def test_bootstrap_and_t0_flow_features_ignore_post_t0_flow(self):
+        import numpy as np
+        from unittest.mock import patch
+        import ai_self_evolver as ae
+        import match_t0_similarity as mt0
+
+        dates = [(datetime(2025, 1, 1) + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(80)]
+        rows = []
+        for i, day in enumerate(dates):
+            rows.append({
+                "d": day, "c": 100.0 + i, "h": 101.0 + i, "l": 99.0 + i,
+                "v": 1000.0 + i, "fv": 10.0 if i % 2 else -5.0,
+                "iv": 8.0 if i % 3 else -4.0, "tv": 1000.0,
+            })
+        changed_rows = [dict(row) for row in rows]
+        for row in changed_rows[66:]:
+            row["fv"] = 900_000.0
+            row["iv"] = 700_000.0
+
+        feature_sets = []
+        for test_rows in (rows, changed_rows):
+            with tempfile.NamedTemporaryFile(suffix=".json.gz") as tmp:
+                with gzip.open(tmp.name, "wt", encoding="utf-8") as f:
+                    json.dump({"stocks": [{"t0Pos": 65, "label": 1, "rows": test_rows}]}, f)
+                with patch.object(ae, "RAW_52W_GZ", tmp.name):
+                    X, _, _, _ = ae.extract_bootstrap_dataset()
+                feature_sets.append(np.asarray(X, dtype=float))
+        np.testing.assert_allclose(feature_sets[0], feature_sets[1], equal_nan=True)
+
+        flow_a = mt0.extract_t0_flow_features(rows, 65)
+        flow_b = mt0.extract_t0_flow_features(changed_rows, 65)
+        self.assertEqual(flow_a["pre10_vs_pre20_dual_int"], flow_b["pre10_vs_pre20_dual_int"])
+        self.assertIsNone(flow_a["post_dual_int"])
+        self.assertNotIn("post_dual_int", {key for key, _, _ in mt0.FLOW_T0_FEATURES})
+        cand_a = {"features": {}, "t0FlowFeatures": flow_a}
+        cand_b = {"features": {}, "t0FlowFeatures": {**flow_b, "delta_dual_int": 9999.0}}
+        np.testing.assert_allclose(ae.build_candidate_vector(cand_a), ae.build_candidate_vector(cand_b), equal_nan=True)
+
+    def test_walk_forward_groups_never_train_on_validation_dates(self):
+        import numpy as np
+        import ai_self_evolver as ae
+
+        groups = np.repeat(np.array([f"2025-{i:02d}" for i in range(1, 13)]), 2)
+        folds = list(ae.walk_forward_group_splits(groups, n_splits=3))
+        self.assertEqual(len(folds), 3)
+        for train_idx, valid_idx in folds:
+            train_groups = set(groups[train_idx])
+            valid_groups = set(groups[valid_idx])
+            self.assertTrue(train_groups.isdisjoint(valid_groups))
+            self.assertLess(max(train_groups), min(valid_groups))
+
+    def test_ai_score_stays_inactive_below_existing_validation_floors(self):
+        import ai_self_evolver as ae
+
+        folds = [{"fold": n} for n in range(3)]
+        passed = {"ensembleAuc": 0.70, "purgedAuc": 0.66, "brierScore": 0.22, "purgedBrier": 0.22, "walkForwardFolds": folds}
+        failed_walk_forward = {"ensembleAuc": 0.75, "purgedAuc": 0.64, "brierScore": 0.20, "purgedBrier": 0.20, "walkForwardFolds": folds}
+        self.assertTrue(ae.model_validation_ready(passed, ae.BOOTSTRAP_TARGET_VERSION))
+        self.assertFalse(ae.model_validation_ready(failed_walk_forward, ae.BOOTSTRAP_TARGET_VERSION))
+        self.assertFalse(ae.model_validation_ready(passed, "legacy_variable_horizon"))
+        self.assertFalse(ae.model_validation_ready({"ensembleAuc": 0.80}, ae.BOOTSTRAP_TARGET_VERSION))
+        self.assertEqual(ae.calc_candidate_rank_score(70, 99, False), 70.0)
+        self.assertEqual(ae.calc_candidate_rank_score(70, 90, True), 78.0)
+
     def test_three_family_ensemble_and_ood_guard(self):
         import numpy as np
         import ai_self_evolver as ae
@@ -236,9 +324,14 @@ class TestAiSelfEvolver(unittest.TestCase):
             self.skipTest("bootstrap dataset unavailable")
         X_np, y_np, w_np = np.array(X, dtype=float), np.array(y, dtype=int), np.array(w, dtype=float)
         cv = ae.evaluate_ensemble_cv(X_np, y_np, w_np, dates=d)
-        self.assertGreaterEqual(cv["ensembleAuc"], 0.69)
-        self.assertGreaterEqual(cv["purgedAuc"], 0.65)
-        self.assertLess(cv["brierScore"], 0.225)
+        target_version = ae.get_bootstrap_target_version()
+        if target_version == ae.BOOTSTRAP_TARGET_VERSION:
+            self.assertGreaterEqual(cv["ensembleAuc"], 0.69)
+            self.assertGreaterEqual(cv["purgedAuc"], 0.65)
+            self.assertLess(cv["brierScore"], 0.225)
+            self.assertTrue(ae.model_validation_ready(cv, target_version))
+        else:
+            self.assertFalse(ae.model_validation_ready(cv, target_version))
 
         imp, lr, et, svc, ood_pipe, _ = ae.fit_final_ensemble(X_np, y_np, w_np)
         med = imp.statistics_.reshape(1, -1)
@@ -246,6 +339,57 @@ class TestAiSelfEvolver(unittest.TestCase):
         self.assertEqual(int(ood_pipe.predict(med)[0]), 1)
         self.assertEqual(int(ood_pipe.predict(extreme)[0]), -1)
 
+
+class TestHistoricalBootstrapLabels(unittest.TestCase):
+    def test_outcome_label_uses_only_fixed_60_day_window(self):
+        import collect_52w_history as c52
+
+        chron = []
+        for i in range(380):
+            close = 100.0
+            if 200 < i <= 260:
+                close = 85.0
+            elif i > 260:
+                close = 100.0
+            if i == 200:
+                close = 50.0
+            chron.append({
+                "date": (datetime(2025, 1, 1) + timedelta(days=i)).strftime("%Y.%m.%d"),
+                "open": close, "high": close, "low": close, "close": close, "volume": 10_000_000,
+            })
+        changed_after_horizon = [dict(row) for row in chron]
+        for row in changed_after_horizon[261:]:
+            row["close"] = row["open"] = row["high"] = row["low"] = 70.0
+        seed = {"code": "123456", "name": "가상종목", "market": "KOSPI", "source": "test"}
+
+        result_a, reason_a = c52.evaluate_ohlcv_event(seed, chron, mode="high52")
+        result_b, reason_b = c52.evaluate_ohlcv_event(seed, changed_after_horizon, mode="high52")
+        self.assertEqual(reason_a, "ok")
+        self.assertEqual(reason_b, "ok")
+        self.assertEqual(result_a["labelVersion"], c52.TARGET_VERSION)
+        self.assertEqual(result_a["labelHorizonDays"], 60)
+        self.assertEqual(result_a["outcomeDate"], chron[260]["date"])
+        self.assertEqual(result_a["label"], result_b["label"])
+        self.assertEqual(result_a["maxRallyPct"], result_b["maxRallyPct"])
+        self.assertEqual(result_a["pctFromHigh52"], result_b["pctFromHigh52"])
+
+    def test_unmatured_event_is_not_labeled(self):
+        import collect_52w_history as c52
+
+        chron = []
+        for i in range(300):
+            close = 50.0 if i == 280 else 100.0
+            chron.append({
+                "date": (datetime(2025, 1, 1) + timedelta(days=i)).strftime("%Y.%m.%d"),
+                "open": close, "high": close, "low": close, "close": close, "volume": 10_000_000,
+            })
+        event, reason = c52.evaluate_ohlcv_event(
+            {"code": "123456", "name": "가상종목", "market": "KOSPI", "source": "test"},
+            chron,
+            mode="both",
+        )
+        self.assertIsNone(event)
+        self.assertEqual(reason, "t0_no_post")
 
 class TestAiDuoBridge(unittest.TestCase):
     def test_bridge_consensus_filters_rejects_and_builds_scoreboard(self):
@@ -290,6 +434,7 @@ class TestAiDuoBridge(unittest.TestCase):
         import kis_auto_trader as kt
 
         sim_data = {
+            "aiModelScoreValidated": True,
             "items": [
                 {
                     "code": "111111", "name": "일반A", "market": "KOSPI", "tier": "A_DOUBLE_PASS",
@@ -312,7 +457,7 @@ class TestAiDuoBridge(unittest.TestCase):
             "buyConsensusMap": {"222222": {"code": "222222", "rank": 1, "totalScore": 80.0, "sources": ["AI_DUO_RADAR"]}},
             "peakExitAlertMap": {"333333": {"code": "333333", "peakRiskScore": 62.0, "sellStage": "SPLIT_SELL_1"}},
         }
-        ai_report = {"evolvedParams": {"minAiWinProbPct": 52.0}, "aiTopPicks": []}
+        ai_report = {"aiScoreValidated": True, "evolvedParams": {"minAiWinProbPct": 52.0}, "aiTopPicks": []}
         evo_report = {"regimeGate": {"KOSPI": "NORMAL", "KOSDAQ": "NORMAL"}}
         cands = kt.select_buy_candidates(
             sim_data, ai_report, evo_report, set(), set(), 5, duo_bridge=duo_bridge,
@@ -468,6 +613,7 @@ class TestNewsMemoryAndSecurity(unittest.TestCase):
         self.assertEqual(tm.recall_trade_lessons({"fundamentals": {"sectorName": "화학"}}, mem)["signal"], "OBSERVING")
 
         sim_data = {
+            "aiModelScoreValidated": True,
             "items": [
                 {
                     "code": "100001", "name": "악재뉴스주", "market": "KOSPI", "tier": "A_DOUBLE_PASS",
@@ -493,7 +639,7 @@ class TestNewsMemoryAndSecurity(unittest.TestCase):
             }
         }
         cands = kt.select_buy_candidates(
-            sim_data, {"evolvedParams": {"minAiWinProbPct": 52.0}}, {"regimeGate": {"KOSPI": "NORMAL"}},
+            sim_data, {"aiScoreValidated": True, "evolvedParams": {"minAiWinProbPct": 52.0}}, {"regimeGate": {"KOSPI": "NORMAL"}},
             set(), set(), 5, news_snap=news_snap, trade_memory=mem,
         )
         # 100001 blocked by critical news; 100002 (65 + 1.5 news + 1.5 edge = 68) beats 100003 (66 - 2.0 caution = 64)

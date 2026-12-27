@@ -14,8 +14,10 @@ Every threshold below is enforced by `tests/test_quant_system.py` and GitHub Act
 
 ## 2. Quantitative & ML Calibration Bar
 - 3-Family Ensemble (`RobustLR + ExtraTrees + CalibSVC`) 5-Fold OOS AUC `>= 0.69`.
-- Date-Grouped Purged CV AUC `>= 0.65` (zero look-ahead leakage across bi-weekly date clusters).
-- Probability Calibration Brier Score `< 0.225`.
+- Date-Grouped Purged CV AUC `>= 0.65` using expanding-window validation where every validation period is later than its training data (zero look-ahead across bi-weekly date clusters).
+- Probability Calibration Brier Score `< 0.225` on both shuffled OOS and forward-only predictions.
+- AI probabilities MUST be excluded from ranking and buy qualification until all model validation floors pass.
+- Bootstrap labels MUST use the versioned 60-trading-day forward outcome; variable-horizon or stale label snapshots cannot validate or activate AI scores.
 - `IsolationForest` OOD detector MUST flag extreme out-of-distribution inputs (`predict == -1`) and pass median in-distribution samples (`predict == 1`).
 - Value-Trap kill switch MUST block capital-impaired / high-debt negative-ROE stocks (`verdict == "AVOID_TRAP"`).
 - Portfolio Risk Engine (`compute_portfolio_risk_summary`) MUST report 1-day 95% VaR, 95% CVaR, variance shares summing to 100%, and Effective Holdings (`N_eff`).

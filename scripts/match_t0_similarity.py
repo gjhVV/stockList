@@ -96,8 +96,7 @@ FLOW_T0_FEATURES = [
     ("pre20_dual_int", "저점전20일 수급강도", 1.2),
     ("pre10_dual_pos_rate", "저점전10일 쌍매수비율", 1.3),
     ("pre60_f_int", "저점전60일 외인강도", 1.0),
-    ("post_dual_int", "저점후 초입 수급강도", 1.3),
-    ("delta_dual_int", "저점전후 수급전환Δ", 1.4),
+    ("pre10_vs_pre20_dual_int", "저점 전 10일 수급 변화(20일 대비)", 1.4),
 ]
 
 TIER_RANK = {
@@ -821,35 +820,32 @@ def summarize_flow_slice(rows):
 
 
 def extract_t0_flow_features(aligned_rows, t0_idx):
-    """T0 저점 전후 외인·기관 매매동향 5개 피처 추출 (성공군·후보군 공통 스키마)"""
+    """T0 직전 정보만으로 성공군·후보군 공통 수급 피처를 만든다."""
     pre20 = aligned_rows[max(0, t0_idx - 20):t0_idx]
     pre10 = aligned_rows[max(0, t0_idx - 10):t0_idx]
     pre60 = aligned_rows[max(0, t0_idx - 60):t0_idx]
-    post_end = min(len(aligned_rows), t0_idx + 21)
-    post_sl = aligned_rows[t0_idx + 1:post_end]
-    if not post_sl:
-        post_sl = aligned_rows[t0_idx:t0_idx + 1]
-
     s_pre20 = summarize_flow_slice(pre20)
     s_pre10 = summarize_flow_slice(pre10)
     s_pre60 = summarize_flow_slice(pre60)
-    s_post = summarize_flow_slice(post_sl)
 
-    if not s_pre20 or s_pre20["cov"] < 0.5 or not s_post or s_post["cov"] < 0.5:
+    if not s_pre20 or s_pre20["cov"] < 0.5:
         return None
 
     pre20_dual = round(s_pre20["dual_int"], 2)
+    pre10_dual = round(s_pre10["dual_int"], 2) if (s_pre10 and s_pre10["cov"] >= 0.5) else pre20_dual
     pre10_pos = round(s_pre10["dual_pos_rate"], 1) if (s_pre10 and s_pre10["cov"] >= 0.5) else round(s_pre20["dual_pos_rate"], 1)
     pre60_f = round(s_pre60["f_int"], 2) if (s_pre60 and s_pre60["cov"] >= 0.4) else round(s_pre20["f_int"], 2)
-    post_dual = round(s_post["dual_int"], 2)
-    delta_dual = round(post_dual - pre20_dual, 2)
+    pre10_vs_pre20 = round(pre10_dual - pre20_dual, 2)
 
     return {
         "pre20_dual_int": pre20_dual,
+        "pre10_dual_int": pre10_dual,
         "pre10_dual_pos_rate": pre10_pos,
         "pre60_f_int": pre60_f,
-        "post_dual_int": post_dual,
-        "delta_dual_int": delta_dual,
+        "pre10_vs_pre20_dual_int": pre10_vs_pre20,
+        # Legacy display fields; neither participates in candidate matching or ML scoring.
+        "post_dual_int": None,
+        "delta_dual_int": pre10_vs_pre20,
     }
 
 
@@ -1274,9 +1270,10 @@ def build_ondemand_deep_flow(existing_flow, trend_by_date, rows, t0_idx, safety_
     dual5 = round(s_rec5["dual_int"], 2)
     dual20 = round(s_rec20["dual_int"], 2)
     delta_5v5 = round(s_rec5["dual_int"] - (s_prev5["dual_int"] if s_prev5 else 0.0), 2)
-    delta_dual = t0_flow_feats["delta_dual_int"] if t0_flow_feats else delta_5v5
+    # Deep-flow freshness uses the current 5d-vs-previous-5d change, which is known now.
+    delta_dual = delta_5v5
     pre_dual = t0_flow_feats["pre20_dual_int"] if t0_flow_feats else round(s_prev5["dual_int"], 2) if s_prev5 else 0.0
-    post_dual = t0_flow_feats["post_dual_int"] if t0_flow_feats else dual5
+    post_dual = dual5
 
     # 이미 deep_flow_picks.json에 검증된 종목이면 기존 deepScore/safety 유지하되 T0 수급 피처만 보강
     if existing_flow and existing_flow.get("flowTier") == "DEEP_VERIFIED":

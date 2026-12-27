@@ -1146,6 +1146,12 @@
         const secTxt = fn.sectorName ? ` · ${esc(fn.sectorName)}` : "";
         const sel = r.code === state.selectedA ? "selected" : "";
         const isCmp = state.compareCodes.includes(r.code);
+        const vg = state.valueGrowth[r.code] || {};
+        const vgScore = vg.valueGrowthScore;
+        const vgParts = vg.valueGrowthParts || {};
+        const vgLine = vgScore != null
+          ? `저평가성장 ${Number(vgScore).toFixed(0)} · 성장 ${Number(vgParts.growth || 0).toFixed(0)} 가치 ${Number(vgParts.value || 0).toFixed(0)} 건전성 ${Number(vgParts.quality || 0).toFixed(0)}`
+          : `저평가성장 점수 대기 (${esc(vg.valueGrowthStatus || "DART 자료 없음")})`;
         const trCls = ["clickable", r.tier === "A_DOUBLE_PASS" ? "row-a" : "", sel].filter(Boolean).join(" ");
         return `
           <tr class="${trCls}" data-pick-a="${esc(r.code)}">
@@ -1166,6 +1172,7 @@
             </td>
             <td>
               <div class="pill-row">${tierPill(r.tier)}${zonePill(r.entryZone)}${watchdogPills(r.watchdog)}${duoPills(r)}${newsPill(r)}</div>
+              <span class="sub" title="DART ${esc(vg.financialYear || "")} 사업연도">${vgLine}</span>
             </td>
             <td class="num">
               <strong style="font-size:14px;">${Number(r.actionScore || 0).toFixed(1)}</strong>
@@ -1660,7 +1667,7 @@
         } catch { return null; }
       };
 
-      const [sim, pb, t0Led, kis, ai, evo, latest, bp, wl, duo, newsSnap, tradeMem, researchLab] = await Promise.all([
+      const [sim, pb, t0Led, kis, ai, evo, latest, bp, wl, duo, newsSnap, tradeMem, researchLab, valueGrowth] = await Promise.all([
         getJson("./data/low52_t0_similarity.json"),
         getJson("./data/high52_pullback.json"),
         getJson("./data/t0_sim_ledger.json"),
@@ -1674,7 +1681,9 @@
         getJson("./data/news_sentiment_snapshot.json"),
         getJson("./data/trade_reflection_memory.json"),
         getJson("./data/research_lab_state.json"),
+        getJson("./data/low52_value_growth.json"),
       ]);
+      state.valueGrowth = (valueGrowth && valueGrowth.items) || {};
       state.duoBridge = duo || null;
       state.newsSnap = newsSnap || null;
       state.tradeMemory = tradeMem || null;
