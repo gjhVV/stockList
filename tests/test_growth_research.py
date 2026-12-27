@@ -60,6 +60,8 @@ class GrowthTests(unittest.TestCase):
         name = contracts.customer(doc)
         self.assertEqual(name, "주식회사 고객기업")
         self.assertIsNone(contracts.customer(doc.replace(name, "공시 유보")))
+        self.assertIsNone(contracts.customer(doc.replace(name, "글로벌 IT기업")))
+        self.assertIsNone(contracts.customer(doc.replace(name, "해외 메모리 제조사")))
         edge = dict(code="1", customer=name, receipt="20261201000123", date="20261201", supplier="공급기업")
         market = [dict(code="2", name="고객기업")]
         links = contracts.index_contracts([edge],market)
@@ -73,6 +75,7 @@ class GrowthTests(unittest.TestCase):
         row = dict(stock_code="000001",rcept_no="20261201000123",report_nm="단일판매ㆍ공급계약체결")
         s.get.return_value.json.side_effect = [
             dict(status="000",total_page=2,list=[row]),
-            dict(status="000",total_page=2,list=[dict(row, report_nm="[정정]"+row["report_nm"]),
+            dict(status="000",total_page=2,list=[dict(row, report_nm=row["report_nm"]+"(자회사의 주요경영사항)"),
+                                                 dict(row, report_nm="[정정]"+row["report_nm"]),
                                                  dict(row, report_nm="단일판매ㆍ공급계약해지")])]
         self.assertEqual(list(contracts.listings(s,"mock",datetime(2026,12,1))),[row])

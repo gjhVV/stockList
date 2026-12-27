@@ -20,6 +20,13 @@ def company_key(name):
     return re.sub(r"주식회사|\(주\)|㈜|\s+", "", name).casefold()
 
 
+def identified(name):
+    compact = re.sub(r"\s+", "", name or "")
+    return bool(2 <= len(compact) <= 120 and re.search(r"[가-힣A-Za-z]", compact)
+                and not re.search(r"비공개|유보|미공개|미정|비밀|생략|미기재|공시제한|해당없|공개불가|미확정|확인불가|상대방요청|계약상대|"
+                                  r"(?:고객사|업체|제조사|제조회사|(?:글로벌|국내|해외|중국).*기업|금융기관)$", compact))
+
+
 def customer(document):
     """Only accept an explicit counterparty cell, never infer it from prose."""
     names = set()
@@ -30,8 +37,7 @@ def customer(document):
             if not re.fullmatch(r"(?:\d+[.)]?)?계약상대(?:방|자)?", re.sub(r"[\s:：]", "", label)):
                 continue
             name = cells[i+1].strip()
-            if (2 <= len(name) <= 120 and re.search(r"[가-힣A-Za-z]", name)
-                    and not re.search(r"비공개|유보|미공개|미정|비밀|생략|미기재|공시제한|해당없|공개불가|미확정|확인불가|상대방요청|고객사$|업체$|계약상대|^[-–]+$", re.sub(r"\s+", "", name))):
+            if identified(name):
                 names.add(name)
     return names.pop() if len(names) == 1 else None
 
@@ -77,7 +83,7 @@ def listings(session, key, day):
         for row in payload["list"]:
             title = re.sub(r"\s+", "", row["report_nm"])
             if ("단일판매" in title and "공급계약체결" in title and row.get("stock_code")
-                    and not re.search("해지|취소|철회|정정|해제", title)
+                    and not re.search("해지|취소|철회|정정|해제|자회사|종속회사", title)
                     and re.fullmatch(r"\d{14}", row["rcept_no"])):
                 yield row
         if page >= int(payload["total_page"]):
@@ -120,7 +126,8 @@ def main():
         for r in listings(session, key, day):
             receipt = r["rcept_no"]
             if receipt in cache:
-                found[receipt] = cache[receipt]
+                stored = cache[receipt]
+                found[receipt] = stored if identified(stored["customer"]) else dict(stored, customer=None)
                 continue
             try:
                 buyer = read_customer(session, key, receipt)
