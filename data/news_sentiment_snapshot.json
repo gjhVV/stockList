@@ -1,11 +1,41 @@
 {
-  "updatedAt": "2026-12-27 23:31:32 KST",
+  "updatedAt": "2026-12-27 23:50:53 KST",
   "source": "m.stock.naver.com/api/news/stock",
   "scannedCount": 41,
   "fetchedWithNews": 41,
   "riskBlockedCount": 1,
   "catalystCount": 4,
   "byCode": {
+    "138930": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 7,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "BNK부산은행 경영진 인사",
+          "date": "2026-12-27",
+          "office": "국제신문",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "부산·경남은행 통합 논의에도 BNK금융 주가 ‘횡보’",
+          "date": "2026-12-27",
+          "office": "부산일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[북극항로 원년] ② 2027년 2∼3회 시범운항…\"해양수도권 육성\"",
+          "date": "2026-12-27",
+          "office": "연합뉴스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "030200": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -36,36 +66,6 @@
         }
       ]
     },
-    "001680": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "밥은 110g, 고기는 120g…'한 끼만큼' 줄이는 식품업계",
-          "date": "2026-12-27",
-          "office": "한국경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "'작을수록 잘 팔린다'…몸집 키우는 소용량 식품 시장",
-          "date": "2026-12-27",
-          "office": "연합뉴스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "초코파이로 번 돈, 이번엔 '김'에…수협 손잡은 오리온 신사업 통할까",
-          "date": "2026-12-26",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "029780": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -92,36 +92,6 @@
           "title": "카드사 중금리대출 늘리니 … 고신용자 금리만 올랐다",
           "date": "2026-12-25",
           "office": "매일경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "138930": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 7,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "BNK부산은행 경영진 인사",
-          "date": "2026-12-27",
-          "office": "국제신문",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "부산·경남은행 통합 논의에도 BNK금융 주가 ‘횡보’",
-          "date": "2026-12-27",
-          "office": "부산일보",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "[북극항로 원년] ② 2027년 2∼3회 시범운항…\"해양수도권 육성\"",
-          "date": "2026-12-27",
-          "office": "연합뉴스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -186,6 +156,36 @@
         }
       ]
     },
+    "001680": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "밥은 110g, 고기는 120g…'한 끼만큼' 줄이는 식품업계",
+          "date": "2026-12-27",
+          "office": "한국경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "'작을수록 잘 팔린다'…몸집 키우는 소용량 식품 시장",
+          "date": "2026-12-27",
+          "office": "연합뉴스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "초코파이로 번 돈, 이번엔 '김'에…수협 손잡은 오리온 신사업 통할까",
+          "date": "2026-12-26",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "034220": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -216,7 +216,7 @@
         }
       ]
     },
-    "139480": {
+    "067160": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -227,21 +227,51 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "'9990원 피자' 새 성장 거점은 마트",
+          "title": "SOOP “내년 스트리머 지원에 120억원 투입”… 네이버 치지직에 맞불",
           "date": "2026-12-27",
-          "office": "한국경제",
+          "office": "조선비즈",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "한우는 200g씩, 굴비는 순살로…설 소포장·간편 상품이 대세",
+          "title": "\"치지직에 스트리머 더는 안 뺏긴다\"…SOOP, 내년 지원금 120억원",
           "date": "2026-12-27",
-          "office": "한겨레",
+          "office": "머니투데이",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "양띠 CEO들의 2027년, 환갑엔 승부수 일흔둘엔 승계 고민",
-          "date": "2026-12-27",
-          "office": "주간조선",
+          "title": "SOOP, 스트리머·팬과 연말 축제 화려한 마무리…통합 대상은 '봉준'",
+          "date": "2026-12-26",
+          "office": "데일리안",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "064960": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "전기차·반도체·방산에 다 쓰이는데… 中 희토류 수출 통제 검토에 韓...",
+          "date": "2026-12-24",
+          "office": "조선비즈",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "부산대생이 꼽은 일하고픈 지역기업 10곳 선정",
+          "date": "2026-12-17",
+          "office": "매일경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "‘감히 건드릴 수 없는 나라’가 되기까지, 한국 방산 반세기의 교훈...",
+          "date": "2026-12-17",
+          "office": "시사IN",
           "polarity": "NEUTRAL"
         }
       ]
@@ -278,36 +308,6 @@
         }
       ]
     },
-    "067160": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "SOOP “내년 스트리머 지원에 120억원 투입”… 네이버 치지직에 맞불",
-          "date": "2026-12-27",
-          "office": "조선비즈",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "\"치지직에 스트리머 더는 안 뺏긴다\"…SOOP, 내년 지원금 120억원",
-          "date": "2026-12-27",
-          "office": "머니투데이",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "SOOP, 스트리머·팬과 연말 축제 화려한 마무리…통합 대상은 '봉준'",
-          "date": "2026-12-26",
-          "office": "데일리안",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "251270": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -338,7 +338,7 @@
         }
       ]
     },
-    "064960": {
+    "139480": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -349,21 +349,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "전기차·반도체·방산에 다 쓰이는데… 中 희토류 수출 통제 검토에 韓...",
-          "date": "2026-12-24",
-          "office": "조선비즈",
+          "title": "'9990원 피자' 새 성장 거점은 마트",
+          "date": "2026-12-27",
+          "office": "한국경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "부산대생이 꼽은 일하고픈 지역기업 10곳 선정",
-          "date": "2026-12-17",
-          "office": "매일경제",
+          "title": "한우는 200g씩, 굴비는 순살로…설 소포장·간편 상품이 대세",
+          "date": "2026-12-27",
+          "office": "한겨레",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "‘감히 건드릴 수 없는 나라’가 되기까지, 한국 방산 반세기의 교훈...",
-          "date": "2026-12-17",
-          "office": "시사IN",
+          "title": "양띠 CEO들의 2027년, 환갑엔 승부수 일흔둘엔 승계 고민",
+          "date": "2026-12-27",
+          "office": "주간조선",
           "polarity": "NEUTRAL"
         }
       ]
@@ -398,36 +398,6 @@
         }
       ]
     },
-    "016380": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "김남호 회장과 지분율 격차 0.05%P…턱밑까지 쫓아온 누나 김주원, DB ...",
-          "date": "2026-12-23",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "[미리보는 이데일리 신문] 'AI산업 온도계'구리가 식었다",
-          "date": "2026-12-21",
-          "office": "이데일리",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "KG스틸, 철강업계 ‘연탄 나눔’ 20년째 동참…7500장 전달",
-          "date": "2026-12-21",
-          "office": "헤럴드경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "249420": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -454,6 +424,36 @@
           "title": "양띠 CEO들의 2027년, 환갑엔 승부수 일흔둘엔 승계 고민",
           "date": "2026-12-27",
           "office": "주간조선",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "031210": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "한은, 지방 이전 대응 TF 가동...노조 공동 집회도 추진",
+          "date": "2026-12-27",
+          "office": "YTN",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "이 대통령 '지방 이전 강행' 의지에… 예보 노조 \"공개 토론하자\"",
+          "date": "2026-12-27",
+          "office": "한국일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "서울보증 지방 이전 걸림돌은 주가 하락?…‘주주 권익 훼손’ 방지책...",
+          "date": "2026-12-27",
+          "office": "한겨레",
           "polarity": "NEUTRAL"
         }
       ]
@@ -490,36 +490,6 @@
         }
       ]
     },
-    "031210": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "한은, 지방 이전 대응 TF 가동...노조 공동 집회도 추진",
-          "date": "2026-12-27",
-          "office": "YTN",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "이 대통령 '지방 이전 강행' 의지에… 예보 노조 \"공개 토론하자\"",
-          "date": "2026-12-27",
-          "office": "한국일보",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "서울보증 지방 이전 걸림돌은 주가 하락?…‘주주 권익 훼손’ 방지책...",
-          "date": "2026-12-27",
-          "office": "한겨레",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "004000": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -550,6 +520,36 @@
         }
       ]
     },
+    "016380": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "김남호 회장과 지분율 격차 0.05%P…턱밑까지 쫓아온 누나 김주원, DB ...",
+          "date": "2026-12-23",
+          "office": "서울경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[미리보는 이데일리 신문] 'AI산업 온도계'구리가 식었다",
+          "date": "2026-12-21",
+          "office": "이데일리",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "KG스틸, 철강업계 ‘연탄 나눔’ 20년째 동참…7500장 전달",
+          "date": "2026-12-21",
+          "office": "헤럴드경제",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "185750": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -576,36 +576,6 @@
           "title": "국내 제약사 ‘안도’, 글로벌 제약사 ‘아쉬움’⋯혁신형 제약기업 ...",
           "date": "2026-12-24",
           "office": "코메디닷컴",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "001200": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "\"중국 쫓겨난 미국 시장, 싹쓸이?\" K배터리, 내년이 진짜 분기점 [주末...",
-          "date": "2026-12-27",
-          "office": "아시아경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "조직 키우고 경쟁사와 손잡고…증권가, 토큰증권 개화 ‘속도’",
-          "date": "2026-12-27",
-          "office": "디지털타임스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "똑같이 5000만원 넣었는데…만기일에 퇴직금 계좌 보고 '깜짝' [김연지...",
-          "date": "2026-12-27",
-          "office": "한국경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -666,6 +636,36 @@
           "title": "네이버, 엔비디아 협력사 '오픈그래프랩스' 투자…피지컬 AI 데이터 확...",
           "date": "2026-12-27",
           "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "001200": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "\"중국 쫓겨난 미국 시장, 싹쓸이?\" K배터리, 내년이 진짜 분기점 [주末...",
+          "date": "2026-12-27",
+          "office": "아시아경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "조직 키우고 경쟁사와 손잡고…증권가, 토큰증권 개화 ‘속도’",
+          "date": "2026-12-27",
+          "office": "디지털타임스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "똑같이 5000만원 넣었는데…만기일에 퇴직금 계좌 보고 '깜짝' [김연지...",
+          "date": "2026-12-27",
+          "office": "한국경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -762,70 +762,6 @@
         }
       ]
     },
-    "102940": {
-      "score": 22,
-      "grade": "CATALYST",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [
-        "공급계약"
-      ],
-      "articleCount": 8,
-      "catalystCount": 1,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "P&G 공급계약 눈앞…코오롱생명과학, 1조원대 美시장 겨냥",
-          "date": "2026-12-24",
-          "office": "한경비즈니스",
-          "polarity": "POSITIVE"
-        },
-        {
-          "title": "[어바웃 C] 이한국 취임 첫해, 늘어난 소재매출…이익 확대는 과제",
-          "date": "2026-12-27",
-          "office": "블로터",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "희망퇴직 이어 직무전환 나선 코오롱생명과학…깊어지는 고민",
-          "date": "2026-12-27",
-          "office": "이데일리",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "018670": {
-      "score": 22,
-      "grade": "CATALYST",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [
-        "자사주 매입"
-      ],
-      "articleCount": 8,
-      "catalystCount": 1,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "약발 안먹힌 자사주 매입…19곳 중 6곳 주가 뒷걸음",
-          "date": "2026-12-22",
-          "office": "서울경제",
-          "polarity": "POSITIVE"
-        },
-        {
-          "title": "코리아에너지터미널, 900억 만기 앞두고 새해 공모채 출격 [fn마켓워치...",
-          "date": "2026-12-24",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "LPG 부과금 면제 2월까지…국제가격 상승에 공급사 '고심'",
-          "date": "2026-12-24",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "009420": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -852,36 +788,6 @@
           "title": "“이건 기회야”…인버스 던지고 ‘삼전닉스’ 사들인 고수들 [주식고...",
           "date": "2026-12-14",
           "office": "세계일보",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "036460": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 7,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "6개월 새 '12조' 늘었다…LH 덮친 '370조 빚 폭탄' 공포",
-          "date": "2026-12-27",
-          "office": "한국경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "제논, 코스닥 상장…AI 플랫폼 공급 확대·수익성 강화",
-          "date": "2026-12-26",
-          "office": "블로터",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "'정승일號' SK이노베이션, 정유·배터리 사업 재편…성장축은 'AI 전력...",
-          "date": "2026-12-25",
-          "office": "뉴시스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -918,6 +824,100 @@
         }
       ]
     },
+    "102940": {
+      "score": 22,
+      "grade": "CATALYST",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [
+        "공급계약"
+      ],
+      "articleCount": 8,
+      "catalystCount": 1,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "P&G 공급계약 눈앞…코오롱생명과학, 1조원대 美시장 겨냥",
+          "date": "2026-12-24",
+          "office": "한경비즈니스",
+          "polarity": "POSITIVE"
+        },
+        {
+          "title": "[어바웃 C] 이한국 취임 첫해, 늘어난 소재매출…이익 확대는 과제",
+          "date": "2026-12-27",
+          "office": "블로터",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "희망퇴직 이어 직무전환 나선 코오롱생명과학…깊어지는 고민",
+          "date": "2026-12-27",
+          "office": "이데일리",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "036460": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 7,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "6개월 새 '12조' 늘었다…LH 덮친 '370조 빚 폭탄' 공포",
+          "date": "2026-12-27",
+          "office": "한국경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "제논, 코스닥 상장…AI 플랫폼 공급 확대·수익성 강화",
+          "date": "2026-12-26",
+          "office": "블로터",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "'정승일號' SK이노베이션, 정유·배터리 사업 재편…성장축은 'AI 전력...",
+          "date": "2026-12-25",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "018670": {
+      "score": 22,
+      "grade": "CATALYST",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [
+        "자사주 매입"
+      ],
+      "articleCount": 8,
+      "catalystCount": 1,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "약발 안먹힌 자사주 매입…19곳 중 6곳 주가 뒷걸음",
+          "date": "2026-12-22",
+          "office": "서울경제",
+          "polarity": "POSITIVE"
+        },
+        {
+          "title": "코리아에너지터미널, 900억 만기 앞두고 새해 공모채 출격 [fn마켓워치...",
+          "date": "2026-12-24",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "LPG 부과금 면제 2월까지…국제가격 상승에 공급사 '고심'",
+          "date": "2026-12-24",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "0126Z0": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -948,36 +948,6 @@
         }
       ]
     },
-    "047050": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "미·중 무역갈등 재점화…국내 업계, 희토류 찾아 동분서주",
-          "date": "2026-12-27",
-          "office": "경향신문",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "국내 대형 PEF 회수 주력…외국계는 조단위 경영권 딜 싹쓸이 [시그널...",
-          "date": "2026-12-27",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "[DD 주간브리핑] 제주항공 참사 2주기 맞아 유가족 기억식… AIDC 특별...",
-          "date": "2026-12-27",
-          "office": "디지털데일리",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "323410": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -1004,6 +974,36 @@
           "title": "[인터뷰] 르네 로 피그마 부사장 “AI 시대 생존법은 협업… 디자인 넘...",
           "date": "2026-12-27",
           "office": "조선비즈",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "047050": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "미·중 무역갈등 재점화…국내 업계, 희토류 찾아 동분서주",
+          "date": "2026-12-27",
+          "office": "경향신문",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "국내 대형 PEF 회수 주력…외국계는 조단위 경영권 딜 싹쓸이 [시그널...",
+          "date": "2026-12-27",
+          "office": "서울경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[DD 주간브리핑] 제주항공 참사 2주기 맞아 유가족 기억식… AIDC 특별...",
+          "date": "2026-12-27",
+          "office": "디지털데일리",
           "polarity": "NEUTRAL"
         }
       ]
@@ -1160,36 +1160,6 @@
         }
       ]
     },
-    "456040": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "[단독] \"반도체 소재 승부수\" … OCI, 인산설비 증설",
-          "date": "2026-12-25",
-          "office": "매일경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "'반도체 소재'로 체질 바꾸는 OCI..투자 확대 나선다",
-          "date": "2026-12-24",
-          "office": "머니투데이",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "SK하이닉스, 내년 SK실트론 웨이퍼 4500억원어치 매입",
-          "date": "2026-12-23",
-          "office": "아시아경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "241560": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -1246,6 +1216,36 @@
           "title": "칼 뺀 자본시장위, 코리아 디스카운트 해소 기대… DL 등 지주사 '쑥'",
           "date": "2026-12-08",
           "office": "머니투데이",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "456040": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "[단독] \"반도체 소재 승부수\" … OCI, 인산설비 증설",
+          "date": "2026-12-25",
+          "office": "매일경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "'반도체 소재'로 체질 바꾸는 OCI..투자 확대 나선다",
+          "date": "2026-12-24",
+          "office": "머니투데이",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "SK하이닉스, 내년 SK실트론 웨이퍼 4500억원어치 매입",
+          "date": "2026-12-23",
+          "office": "아시아경제",
           "polarity": "NEUTRAL"
         }
       ]

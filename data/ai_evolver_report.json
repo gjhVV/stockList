@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27 23:31:29 KST",
+  "updatedAt": "2026-12-27 23:50:50 KST",
   "generation": 33,
   "status": "UNVALIDATED",
   "promotionNote": "학습 정답 버전 불일치 — 고정 60일 결과 데이터 재수집 전까지 AI 확률 비활성",
@@ -1044,14 +1044,6 @@
   ],
   "history": [
     {
-      "date": "2026-12-23",
-      "generation": 7,
-      "bootstrapSamples": 167,
-      "realClosedSamples": 4,
-      "ensembleAuc": 0.6713,
-      "promoted": true
-    },
-    {
       "date": "2026-12-24",
       "generation": 8,
       "bootstrapSamples": 167,
@@ -1266,6 +1258,15 @@
       "realClosedSamples": 6,
       "ensembleAuc": 0.6995,
       "purgedAuc": 0.6795,
+      "promoted": false
+    },
+    {
+      "date": "2026-12-27",
+      "generation": 33,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 6,
+      "ensembleAuc": 0.6978,
+      "purgedAuc": 0.7001,
       "promoted": false
     },
     {
