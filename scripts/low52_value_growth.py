@@ -127,13 +127,14 @@ def collect_dart_scores(candidates, api_key, previous=None):
     stocks = {str(s["code"]).zfill(6): s for s in candidates}
     cached = {}
     for code, row in (previous or {}).get("items", {}).items():
-        if code not in stocks or row.get("financialYear") != year or not row.get("annualAccounts"):
+        if code not in stocks or row.get("financialYear") != year or "annualAccounts" not in row:
             continue
         try:
             age = now - datetime.datetime.fromisoformat(row["fetchedAt"])
         except (KeyError, TypeError, ValueError):
             continue
-        if datetime.timedelta(0) <= age < CACHE_TTL:
+        ttl = CACHE_TTL if row.get("valueGrowthScore") is not None else datetime.timedelta(hours=12)
+        if datetime.timedelta(0) <= age < ttl:
             cached[code] = row
     missing = [code for code in stocks if code not in cached]
     items = {}
@@ -150,14 +151,14 @@ def collect_dart_scores(candidates, api_key, previous=None):
                     rows = _statements(session, params, corp_code=corp[code], fs_div=scope)
                     if rows:
                         break
-                if not rows:
-                    continue
                 accounts = _accounts(rows)
                 fetched = datetime.datetime.now(datetime.timezone.utc).isoformat()
+                time.sleep(0.08)
             else:
-                continue
+                accounts = {}
+                fetched = now.isoformat()
             cap = (_num(stock.get("marketValue")) or 0) * 100_000_000
-            score = score_fundamentals(accounts, cap)
+            score = score_fundamentals(accounts or None, cap)
             score.update(financialYear=year, source="DART", fetchedAt=fetched, annualAccounts=accounts)
             items[code] = score
     return {"provider": "DART", "status": "ok", "financialYear": year, "items": items,
