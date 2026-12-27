@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27 21:54:52 KST",
+  "updatedAt": "2026-12-27 22:44:53 KST",
   "sourceBaseUrl": "https://gjhvv.github.io/ai-duo",
   "syncStatus": "OK",
   "counts": {
@@ -1196,11 +1196,11 @@
       "name": "stockList (Champion · 실모의 자동매매)",
       "modelFamily": "RobustLR + ExtraTrees + CalibSVC",
       "aiGeneration": 33,
-      "aiOosAuc": 0.6995,
-      "aiPurgedAuc": 0.6795,
-      "aiBrierScore": 0.2184,
-      "top30HitRatePct": 78.0,
-      "top30Lift": 1.48,
+      "aiOosAuc": 0.6978,
+      "aiPurgedAuc": 0.7001,
+      "aiBrierScore": 0.2197,
+      "top30HitRatePct": 74.0,
+      "top30Lift": 1.4,
       "kisLiveHoldings": 3,
       "kisTotalEvalAmt": 10013390,
       "kisClosedTrades": 0,
@@ -1253,7 +1253,7 @@
     },
     {
       "date": "2026-12-27",
-      "champAuc": 0.6995,
+      "champAuc": 0.6978,
       "champEvalAmt": 10013390,
       "challengerAuc": 0.5634,
       "challengerLoggedPicks": 102,
