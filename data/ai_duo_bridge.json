@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27 15:08:30 KST",
+  "updatedAt": "2026-12-27 21:54:52 KST",
   "sourceBaseUrl": "https://gjhvv.github.io/ai-duo",
   "syncStatus": "OK",
   "counts": {
@@ -14,8 +14,8 @@
       "market": "KOSPI",
       "stockListTrack": "TRACK_A",
       "stockListTier": "A_DOUBLE_PASS",
-      "stockListActionScore": 78.3,
-      "stockListAiWinProbPct": 37.3,
+      "stockListActionScore": 76.5,
+      "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_RADAR",
         "AI_DUO_T0"
@@ -31,8 +31,8 @@
       "market": "KOSPI",
       "stockListTrack": "TRACK_A",
       "stockListTier": "A_DOUBLE_PASS",
-      "stockListActionScore": 65.1,
-      "stockListAiWinProbPct": 37.9,
+      "stockListActionScore": 64.2,
+      "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_RADAR",
         "AI_DUO_T0"
@@ -80,8 +80,8 @@
       "market": "KOSPI",
       "stockListTrack": "TRACK_A",
       "stockListTier": "B_PRICE_READY",
-      "stockListActionScore": 63.9,
-      "stockListAiWinProbPct": 35.8,
+      "stockListActionScore": 64.9,
+      "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_T0"
       ],
@@ -97,7 +97,7 @@
       "stockListTrack": "TRACK_A",
       "stockListTier": "B_WAIT_PULLBACK",
       "stockListActionScore": 62.5,
-      "stockListAiWinProbPct": 76.3,
+      "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_RADAR",
         "AI_DUO_T0"
@@ -162,7 +162,7 @@
       "stockListTrack": "TRACK_A",
       "stockListTier": "C_WATCH",
       "stockListActionScore": 58.5,
-      "stockListAiWinProbPct": 43.1,
+      "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_RADAR"
       ],
@@ -178,13 +178,29 @@
       "stockListTrack": "TRACK_A",
       "stockListTier": "C_WATCH",
       "stockListActionScore": 58.5,
-      "stockListAiWinProbPct": 42.9,
+      "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_RADAR",
         "AI_DUO_PULLBACK"
       ],
       "aiDuoRank": 18,
       "aiDuoScore": 77.9,
+      "aiDuoGrade": "B",
+      "peakExitWarn": false
+    },
+    {
+      "code": "329180",
+      "name": "HD현대중공업",
+      "market": "KOSPI",
+      "stockListTrack": "TRACK_A",
+      "stockListTier": "C_WATCH",
+      "stockListActionScore": 58.1,
+      "stockListAiWinProbPct": null,
+      "aiDuoSources": [
+        "AI_DUO_T0"
+      ],
+      "aiDuoRank": 18,
+      "aiDuoScore": 62.8,
       "aiDuoGrade": "B",
       "peakExitWarn": false
     },
@@ -211,7 +227,7 @@
       "stockListTrack": "TRACK_A",
       "stockListTier": "C_WATCH",
       "stockListActionScore": 54.8,
-      "stockListAiWinProbPct": 46.2,
+      "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_T0"
       ],
@@ -227,29 +243,13 @@
       "stockListTrack": "TRACK_A",
       "stockListTier": "C_WATCH",
       "stockListActionScore": 53.6,
-      "stockListAiWinProbPct": 35.9,
+      "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_T0"
       ],
       "aiDuoRank": 6,
       "aiDuoScore": 68.2,
       "aiDuoGrade": "A",
-      "peakExitWarn": false
-    },
-    {
-      "code": "329180",
-      "name": "HD현대중공업",
-      "market": "KOSPI",
-      "stockListTrack": "TRACK_A",
-      "stockListTier": "C_WATCH",
-      "stockListActionScore": 43.5,
-      "stockListAiWinProbPct": 35.0,
-      "aiDuoSources": [
-        "AI_DUO_T0"
-      ],
-      "aiDuoRank": 18,
-      "aiDuoScore": 62.8,
-      "aiDuoGrade": "B",
       "peakExitWarn": false
     },
     {
@@ -1196,9 +1196,9 @@
       "name": "stockList (Champion · 실모의 자동매매)",
       "modelFamily": "RobustLR + ExtraTrees + CalibSVC",
       "aiGeneration": 33,
-      "aiOosAuc": 0.7079,
-      "aiPurgedAuc": 0.6697,
-      "aiBrierScore": 0.2172,
+      "aiOosAuc": 0.6995,
+      "aiPurgedAuc": 0.6795,
+      "aiBrierScore": 0.2184,
       "top30HitRatePct": 78.0,
       "top30Lift": 1.48,
       "kisLiveHoldings": 3,
@@ -1253,7 +1253,7 @@
     },
     {
       "date": "2026-12-27",
-      "champAuc": 0.7079,
+      "champAuc": 0.6995,
       "champEvalAmt": 10013390,
       "challengerAuc": 0.5634,
       "challengerLoggedPicks": 102,
