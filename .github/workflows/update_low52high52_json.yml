@@ -31,7 +31,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,7 +68,7 @@ jobs:
   update:
     if: ${{ !inputs.dart_check_only }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -96,13 +96,6 @@ jobs:
         run: |
           python scripts/build_low52_json.py
           python scripts/build_high52_json.py
-
-      - name: Score low52 candidates with DART fundamentals
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
-        continue-on-error: true
-        env:
-          OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
-        run: python scripts/low52_value_growth.py
 
       # ── 2단계: 가설 검증 · 정밀 수급 크롤러 · 기존 수급 원장 ──
       - name: Run low52 hypothesis lab
@@ -184,6 +177,28 @@ jobs:
           python scripts/news_sentiment.py
           python scripts/trade_reflection_memory.py
 
+      - name: Collect disclosed supplier and customer relationships
+        id: contracts
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
+        run: python scripts/supply_contracts.py
+
+      - name: Score low52 candidates with DART fundamentals
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+        continue-on-error: true
+        env:
+          OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
+        run: python scripts/low52_value_growth.py
+
+      - name: Record forward growth cohorts and check coverage
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+        id: growth
+        continue-on-error: true
+        run: python scripts/growth_research.py
+
       - name: Check pipeline health & sample bias
         continue-on-error: true
         run: python scripts/check_pipeline_health.py
@@ -200,3 +215,8 @@ jobs:
             git pull --rebase --autostash origin HEAD
             git push
           fi
+
+
+      - name: Report growth or contract collection failure after preserving other updates
+        if: ${{ steps.growth.outcome == 'failure' || steps.contracts.outcome == 'failure' }}
+        run: exit 1

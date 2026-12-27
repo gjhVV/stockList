@@ -191,12 +191,14 @@ def _fetch_stock_trend(code: str) -> dict:
     i_vals: List[float] = []
     p_vals: List[float] = []
 
+    dates = []
     for row in data:
         if not isinstance(row, dict):
             continue
         close_p = _to_float(row.get("closePrice") or row.get("close"))
         if close_p > 0:
             closes.append(close_p)
+            dates.append(re.sub(r"\D", "", str(row.get("bizdate") or row.get("localTradedAt") or row.get("date") or ""))[:8])
         f_vals.append(_to_float(row.get("foreignerPureBuyQuant") or row.get("foreignNet")))
         i_vals.append(_to_float(row.get("organPureBuyQuant") or row.get("instNet")))
         p_vals.append(_to_float(row.get("individualPureBuyQuant") or row.get("indivNet")))
@@ -208,6 +210,8 @@ def _fetch_stock_trend(code: str) -> dict:
     p_streak, p_net = _calc_streak_and_net(p_vals)
 
     return {
+        "priceDate": dates[0] if dates else None,
+        "startDate": dates[-1] if dates else None,
         "sparkline": closes,
         "foreignStreak": f_streak,
         "instStreak": i_streak,
@@ -293,6 +297,8 @@ def main() -> None:
                 "foreignNet": float(tr.get("foreignNet", 0.0) or 0.0),
                 "instNet": float(tr.get("instNet", 0.0) or 0.0),
                 "indivNet": float(tr.get("indivNet", 0.0) or 0.0),
+                "priceDate": tr.get("priceDate"),
+                "startDate": tr.get("startDate"),
                 "sparkline": sparkline,
                 "scanned": True,
             }

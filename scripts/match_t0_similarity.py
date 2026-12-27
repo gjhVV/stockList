@@ -1639,7 +1639,9 @@ def main():
         with ThreadPoolExecutor(max_workers=4) as ex:
             list(ex.map(enrich_pass2, enrich_targets))
 
+    sessions = sorted({bar["d"].replace(".", "-") for r in results for bar in r["_rows"][-90:]})[-90:]
     for r in results:
+        r["priceDate"] = r["_rows"][-1]["d"].replace(".", "-")
         r.pop("_rows", None)
         r.pop("_t0Idx", None)
         r.pop("_priceDetails", None)
@@ -1657,6 +1659,7 @@ def main():
 
     payload = {
         "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
+        "sessions": sessions,
         "chartWindowDays": SPARK_LEN,
         "lookback52wDays": LOOKBACK_52W,
         "maxDaysFromT0": MAX_DAYS_FROM_T0,

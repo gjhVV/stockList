@@ -67,6 +67,20 @@
         </div>
       </div>
 
+      <div class="card" style="margin-bottom:14px" aria-label="우량 성장주 연구">
+        <div class="toolbar">
+          <strong>우량 성장주 발굴</strong>
+          <span class="pill pill-b">모의 연구</span>
+          <span class="card-meta" id="growth-summary">재무 자료 확인 중</span>
+        </div>
+        <details style="padding:0 16px 14px">
+          <summary style="cursor:pointer">선별 기준 · 60거래일 성과 · 놓친 종목</summary>
+          <p>시장이 기업의 성장을 충분히 가격에 반영하기 전에 우량 성장주를 찾습니다. 연간 매출 성장 5% 이상, 영업이익 증가와 전기 흑자, 영업이익률 5% 이상, 부채비율 150% 이하, 영업현금흐름 양수를 요구합니다.</p>
+          <p>저점 후보 중 같은 업종의 다른 흑자 기업이 3곳 이상이면 PER 중앙값과 25배 중 낮은 값을 상한으로 씁니다. 표본이 작으면 15배를 적용합니다. 성장 40% · 건전성 30% · PER 매력도 30%로 순위를 정합니다. 업종 비교 기업이 오를 때 같은 기간 등락률이 5%p 이상 뒤처지면 상승 소외로 표시합니다.</p>
+          <div id="growth-results" class="card-meta"></div>
+        </details>
+      </div>
+
       <div id="openbb-compare" class="compare-dock" aria-label="종목 나란히 비교 패널"></div>
 
       <div class="split-layout">
@@ -76,6 +90,9 @@
               <input id="a-q" type="search" placeholder="종목명 · 코드 · 업종 검색 (전종목 포함)" style="min-width:210px;flex:1;" />
               <select id="a-tier">
                 <option value="ACTIONABLE">핵심 후보 (A · B등급)</option>
+                <option value="SUPPLY">공급·고객사 공시 보유</option>
+                <option value="GROWTH">우량 성장주 · 점수순</option>
+                <option value="LAGGING">성장주 · 업종 상승 소외</option>
                 <option value="A_DOUBLE_PASS">🔥 A 더블패스만</option>
                 <option value="ALL">전체 (저유동·차단 포함)</option>
                 <option value="RISK_BLOCK">⛔ 위험 차단(공시/적자)</option>
@@ -1070,6 +1087,56 @@
       ).join("");
     }
 
+    function showGrowthReport(report) {
+      const summary = document.getElementById("growth-summary");
+      if (!report?.aligned) {
+        summary.textContent = "재무 자료 갱신 대기 · 기존 저점 후보 표시 중";
+        return;
+      }
+      const items = Object.values(report.items);
+      const review = report.review;
+      summary.textContent = `핵심 후보 DART ${report.covered}/${report.core} · 성장 통과 ${items.filter(x => x.score != null).length}개 · 관찰 ${report.cohorts}일`;
+      const comparisons = Object.entries(review.comparisons).map(([key, v]) =>
+        `<p><strong>${key === "growth" ? "우량 성장" : "업종 상승 소외"}</strong> · ${v.days ? `비교 ${v.days}일 · 평균 차이 ${Number(v.excess).toFixed(2)}%p` : "비교 가능한 만기 자료 대기"}
+        ${v.distinct ? `<br>보유 기간 중복 제외 · ${v.distinct}회 중 ${v.wins}회 우위 · 평균 차이 ${Number(v.distinctExcess).toFixed(2)}%p` : ""}</p>`);
+      document.getElementById("growth-results").innerHTML = `
+        <p>기존 A·B 순위와 같은 수의 종목을 최대 5개씩 비교합니다. 다음 거래일 종가 진입 후 60거래일 보유, 왕복 비용 차감 기준입니다. 관찰 기간이 겹칠 수 있습니다.</p>
+        ${comparisons.join("")}
+        <p>가격 누락 ${review.missing}건 · 만기일 누락 ${review.expired}일</p>
+        ${Object.entries(review.missedReasons).map(([reason, n]) => `<p>미선정 후 15% 이상 상승 · ${esc(reason)} · ${n}종목</p>`).join("")}
+        ${review.examples.map(e => `<p>${esc(e.day)} · ${esc(e.category)} · ${esc(e.name)} ${fmtPct(e.net)} · ${esc(e.reason)}</p>`).join("")}`;
+    }
+
+    function contractDetail(code) {
+      const data = state.contracts;
+      const links = data?.byCode?.[code] || [];
+      return `<div class="detail-sec">
+        <div class="detail-sec-title"><span>공급·고객사 계약 공시</span><span>${esc(data?.asOf || "자료 대기")}</span></div>
+        <div class="sub">최근 14일 신규 단일판매·공급계약 기준 · 정정 공시 제외 · 현재 거래 지속 여부는 원문 확인</div>
+        ${links.map(x => `<p>${esc(x.role)} · <strong>${esc(x.name)}</strong> ${esc(x.code || "")}
+          <a class="stock-link" target="_blank" rel="noopener noreferrer" href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${encodeURIComponent(x.receipt)}">${esc(x.date)} 원문 ↗</a></p>`).join("")}
+        ${!links.length ? '<p>확인된 거래 상대방 없음</p>' : ""}
+        ${data?.failed ? `<span class="sub">전체 공시 중 ${Number(data.failed)}건 수집 실패</span>` : ""}
+      </div>`;
+    }
+
+    function growthDetail(r) {
+      const x = state.growth?.items[r.code];
+      if (!x) return "";
+      const memo = state.growth.review.sectors[x.sector];
+      const d = state.valueGrowth[r.code] || {};
+      const parts = d.valueGrowthParts || {};
+      return `<div class="detail-sec">
+        <div class="detail-sec-title"><span>우량 성장주 연구</span><span>${x.score == null ? "보류" : Number(x.score).toFixed(1) + "점"}</span></div>
+        <p>${esc(x.reasons.join(" · ") || "성장·재무·가격 기준 통과")}</p>
+        <p>DART ${esc(d.financialYear || "—")} · 매출 성장 ${fmtPct(parts.salesGrowthPct)} · 영업이익률 ${fmtPct(parts.operatingMarginPct)} · 영업현금흐름 ${x.cash == null ? "미확인" : (x.cash / 1e8).toLocaleString("ko-KR", {maximumFractionDigits: 1}) + "억원"}</p>
+        <p>PER 상한 ${Number(x.perLimit).toFixed(1)}배 · 업종 비교 ${x.peerCount}개 · 중앙값 ${x.peerPer == null ? "표본 부족" : Number(x.peerPer).toFixed(1) + "배"}</p>
+        ${x.peers.length ? `<p>같은 업종 비교 기업 · ${x.peers.map(code => `<a class="stock-link" target="_blank" rel="noopener noreferrer" href="${naverUrl(code)}">${esc(state.simMap[code]?.name || code)}</a>`).join(" · ")}</p>` : ""}
+        ${x.leader ? `<p>네이버 업종 비교 · ${esc(x.leader)} 대비 최근 20개 종가 등락률 격차 ${x.gap == null ? "미확인" : Number(x.gap).toFixed(1) + "%p"} ${x.lagging ? " · 상승 소외" : ""}</p>` : ""}
+        ${memo ? `<p>같은 업종 성장주 과거 선정 ${memo.count}건 · 평균 순수익률 ${fmtPct(memo.avg)}</p>` : ""}
+      </div>`;
+    }
+
     function renderTrackA() {
       const q = document.getElementById("a-q").value.trim().toLowerCase();
       const tier = document.getElementById("a-tier").value;
@@ -1099,9 +1166,13 @@
         qBar.innerHTML = "";
       }
 
+      const growthMode = ["GROWTH", "LAGGING"].includes(tier);
       const rows = state.trackA.filter(r => {
+        const g = state.growth?.items[r.code];
+        if (growthMode && (g?.score == null || (tier === "LAGGING" && !g.lagging))) return false;
         if (tier === "ACTIONABLE" && !["A_DOUBLE_PASS", "B_PRICE_READY", "B_WAIT_PULLBACK"].includes(r.tier)) return false;
-        if (tier !== "ALL" && tier !== "ACTIONABLE" && r.tier !== tier) return false;
+        if (tier === "SUPPLY" && !state.contracts?.byCode?.[r.code]?.length) return false;
+        if (!growthMode && tier !== "SUPPLY" && tier !== "ALL" && tier !== "ACTIONABLE" && r.tier !== tier) return false;
         if (mkt !== "ALL" && r.market !== mkt) return false;
         if (state.sectorFilterA !== "ALL" && ((r.fundamentals || {}).sectorName || "") !== state.sectorFilterA) return false;
         if (wdOnly) {
@@ -1116,6 +1187,7 @@
       });
 
       rows.sort((a, b) => {
+        if (growthMode) return state.growth.items[b.code].score - state.growth.items[a.code].score || a.code.localeCompare(b.code);
         if (sort === "ai") return (b.aiWinProbPct ?? -1) - (a.aiWinProbPct ?? -1);
         if (sort === "action") return (b.actionScore || 0) - (a.actionScore || 0);
         if (sort === "sim") return (b.similarityScore || 0) - (a.similarityScore || 0);
@@ -1125,8 +1197,10 @@
       });
 
       document.getElementById("a-count").textContent = `${rows.length}종목 표시 중`;
+      document.getElementById("a-sort").hidden = growthMode;
       const tbody = document.getElementById("a-tbody");
       if (!rows.length) {
+        renderDetailA(null);
         tbody.innerHTML = '<tr><td colspan="6" class="flat">조건에 맞는 종목이 없습니다. 등급 필터를 "전체"로 넓혀보세요.</td></tr>';
         return;
       }
@@ -1147,6 +1221,7 @@
         const sel = r.code === state.selectedA ? "selected" : "";
         const isCmp = state.compareCodes.includes(r.code);
         const vg = state.valueGrowth[r.code] || {};
+        const growth = state.growth?.items[r.code];
         const vgScore = vg.valueGrowthScore;
         const vgParts = vg.valueGrowthParts || {};
         const vgLine = vgScore != null
@@ -1172,6 +1247,8 @@
             </td>
             <td>
               <div class="pill-row">${tierPill(r.tier)}${zonePill(r.entryZone)}${watchdogPills(r.watchdog)}${duoPills(r)}${newsPill(r)}</div>
+              ${state.contracts?.byCode?.[r.code]?.length ? `<span class="pill pill-b">거래 관계 ${state.contracts.byCode[r.code].length}건</span>` : ""}
+              ${growth?.score != null ? `<span class="pill pill-a">우량 성장 ${growth.score}점${growth.lagging ? " · 상승 소외" : ""}</span>` : ""}
               <span class="sub" title="DART ${esc(vg.financialYear || "")} 사업연도">${vgLine}</span>
             </td>
             <td class="num">
@@ -1230,6 +1307,8 @@
           <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="${naverUrl(r.code)}">네이버 ↗</a>
         </div>
 
+        ${growthDetail(r)}
+        ${contractDetail(r.code)}
         <div class="chart-box">
           <div id="tv-chart-a" class="tv-chart-wrap">${renderDetailChart(r.spark60, r.t0PosInSpark, wd.kalmanPrice, r.currClose)}</div>
           <div class="tv-legend">
@@ -1667,7 +1746,7 @@
         } catch { return null; }
       };
 
-      const [sim, pb, t0Led, kis, ai, evo, latest, bp, wl, duo, newsSnap, tradeMem, researchLab, valueGrowth] = await Promise.all([
+      const [sim, pb, t0Led, kis, ai, evo, latest, bp, wl, duo, newsSnap, tradeMem, researchLab, valueGrowth, growthReport, contracts] = await Promise.all([
         getJson("./data/low52_t0_similarity.json"),
         getJson("./data/high52_pullback.json"),
         getJson("./data/t0_sim_ledger.json"),
@@ -1682,8 +1761,14 @@
         getJson("./data/trade_reflection_memory.json"),
         getJson("./data/research_lab_state.json"),
         getJson("./data/low52_value_growth.json"),
+        getJson("./data/growth_research.json"),
+        getJson("./data/supply_contracts.json"),
       ]);
-      state.valueGrowth = (valueGrowth && valueGrowth.items) || {};
+      const stale = valueGrowth?.trackUpdatedAt && valueGrowth.trackUpdatedAt !== sim?.updatedAt;
+      state.valueGrowth = stale ? {} : valueGrowth?.items || {};
+      state.growth = !stale && valueGrowth?.trackUpdatedAt === sim?.updatedAt && growthReport?.aligned && growthReport.trackUpdatedAt === sim?.updatedAt ? growthReport : null;
+      state.contracts = contracts;
+      showGrowthReport(state.growth);
       state.duoBridge = duo || null;
       state.newsSnap = newsSnap || null;
       state.tradeMemory = tradeMem || null;

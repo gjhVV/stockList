@@ -1,5 +1,13 @@
 # CONSTRAINTS.md — K-Bottom Quant Studio (`gjhVV/stockList`)
 
+## 종목 발굴 목표
+
+시장이 기업의 성장을 충분히 가격에 반영하기 전에 우량 성장주를 발견한다.
+
+- 저점 발굴의 기존 A·B 순위를 기준으로 두고 우량 성장주와 업종 상승 소외 전략을 각각 모의 비교한다. 업종 비교는 네이버 비교 기업 및 저점 후보의 업종 정보에 한정한다.
+- 신호 당일 관측한 후보·보류 사유를 고정한다. 다음 거래일 종가에 진입해 60거래일 뒤 종가로 평가한다. 동일 규모 포트폴리오의 비용 차감 수익률 차이와 보유 기간이 겹치지 않는 표본을 함께 보고한다.
+- 연구 결과는 매수나 자동 승격에 사용하지 않는다. 재무·시세 기준이 맞지 않으면 신규 관찰을 보류한다.
+
 Mechanical quality & safety contract (Constraint-Driven Development, adapted from `addyosmani/agent-skills`).
 Every threshold below is enforced by `tests/test_quant_system.py` and GitHub Actions CI before any trade runs.
 **Do NOT weaken, skip, or silence a constraint to reach green.**

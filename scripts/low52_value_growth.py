@@ -5,6 +5,7 @@ missing filing must never be interpreted as a cheap, fast-growing company.
 """
 import datetime
 import json
+import math
 import os
 import time
 import zipfile
@@ -15,7 +16,8 @@ import requests
 
 def _num(value):
     try:
-        return float(str(value).replace(",", "").strip())
+        number = float(str(value).replace(",", "").strip())
+        return number if math.isfinite(number) else None
     except (TypeError, ValueError):
         return None
 
@@ -81,7 +83,11 @@ def _accounts(rows):
         amount = _num(row.get("thstrm_amount"))
         if amount is None:
             continue
-        if "매출액" in name or name == "영업수익":
+        if row.get("currency") not in (None, "", "KRW"):
+            continue
+        if row.get("account_id") == "ifrs-full_CashFlowsFromUsedInOperatingActivities" or name in ("영업활동현금흐름", "영업활동으로인한현금흐름"):
+            field = "operatingCash"
+        elif row.get("account_id") == "ifrs-full_Revenue" or name in ("매출액", "수익(매출액)", "영업수익"):
             field = "revenue"
         elif name in ("영업이익", "영업손실", "영업이익(손실)"):
             field = "operatingIncome"
@@ -127,7 +133,7 @@ def collect_dart_scores(candidates, api_key, previous=None):
     stocks = {str(s["code"]).zfill(6): s for s in candidates}
     cached = {}
     for code, row in (previous or {}).get("items", {}).items():
-        if code not in stocks or row.get("financialYear") != year or "annualAccounts" not in row:
+        if code not in stocks or row.get("schema") != 2 or row.get("financialYear") != year or "annualAccounts" not in row:
             continue
         try:
             age = now - datetime.datetime.fromisoformat(row["fetchedAt"])
@@ -159,10 +165,21 @@ def collect_dart_scores(candidates, api_key, previous=None):
                 fetched = now.isoformat()
             cap = (_num(stock.get("marketValue")) or 0) * 100_000_000
             score = score_fundamentals(accounts or None, cap)
-            score.update(financialYear=year, source="DART", fetchedAt=fetched, annualAccounts=accounts)
+            score.update(schema=2, financialYear=year, source="DART", fetchedAt=fetched, annualAccounts=accounts)
             items[code] = score
     return {"provider": "DART", "status": "ok", "financialYear": year, "items": items,
             "cacheHits": len(cached), "singleRequests": singles}
+
+
+def candidates_for_page(signals, track, market):
+    """Use the same universe as Track A, plus the original low52 pool."""
+    caps = {r["code"]: r.get("marketValue") for r in market["stocks"]}
+    pool = {r["code"]: r for r in signals["candidates"]}
+    for r in track["items"]:
+        code = r["code"]
+        cap = caps.get(code) or pool.get(code, {}).get("marketValue")
+        pool[code] = {"code": code, "marketValue": cap}
+    return list(pool.values())
 
 
 def main():
@@ -171,22 +188,30 @@ def main():
     target = "data/low52_value_growth.json"
     with open(source, encoding="utf-8") as f:
         data = json.load(f)
+    with open("data/low52_t0_similarity.json", encoding="utf-8") as f:
+        track = json.load(f)
+    with open("data/latest_flow.json", encoding="utf-8") as f:
+        market = json.load(f)
+    if not track["items"] or track.get("latestFlowUpdatedAt") != market["updatedAt"]:
+        raise SystemExit("Track A and market snapshots do not match")
+    candidates = candidates_for_page(data, track, market)
     previous = None
     if os.path.exists(target):
         with open(target, encoding="utf-8") as f:
             previous = json.load(f)
     try:
-        result = collect_dart_scores(data["candidates"], os.environ.get("OPENDART_API_KEY", ""), previous)
+        result = collect_dart_scores(candidates, os.environ.get("OPENDART_API_KEY", ""), previous)
     except (requests.RequestException, zipfile.BadZipFile, ElementTree.ParseError, KeyError):
         raise SystemExit("DART download or format error. Previous snapshot retained.") from None
     scored = sum(x["valueGrowthScore"] is not None for x in result["items"].values())
     if not scored:
         raise SystemExit(f"DART: no valid scores ({result['status']}). Previous snapshot retained.")
+    result["trackUpdatedAt"] = track["updatedAt"]
     result["updatedAt"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     with open(target + ".tmp", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2, allow_nan=False)
     os.replace(target + ".tmp", target)
-    print(f"::notice::[DART] scored={scored}/{len(data['candidates'])} cached={result['cacheHits']} "
+    print(f"::notice::[DART] scored={scored}/{len(candidates)} cached={result['cacheHits']} "
           f"singles={result['singleRequests']} elapsed={time.monotonic()-started:.1f}s")
 
 
