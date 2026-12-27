@@ -8,7 +8,7 @@ import json
 import os
 import time
 import zipfile
-from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from xml.etree import ElementTree
 from io import BytesIO
 import requests
@@ -58,7 +58,7 @@ def score_fundamentals(financials, market_cap_krw):
 
 
 BASE = "https://opendart.fss.or.kr/api/"
-BATCH_SIZE = 100  # OpenDART 다중회사 주요계정 API limit
+MAX_WORKERS = 4
 
 
 def _corporations(session, key):
@@ -80,7 +80,7 @@ def _accounts(rows):
     for row in rows:
         name = (row.get("account_nm") or "").replace(" ", "")
         amount = _num(row.get("thstrm_amount"))
-        if amount is None or row.get("currency") not in (None, "", "KRW"):
+        if amount is None:
             continue
         if "매출액" in name or name == "영업수익":
             field = "revenue"
@@ -98,11 +98,11 @@ def _accounts(rows):
     return values
 
 
-def _statements(session, params, **query):
-    endpoint = "fnlttSinglAcntAll.json" if "fs_div" in query else "fnlttMultiAcnt.json"
+def _statements(session, params, corp_code, fs_div):
+    query = dict(params, corp_code=corp_code, fs_div=fs_div)
     for attempt in range(2):
         try:
-            response = session.get(BASE + endpoint, params={**params, **query}, timeout=25)
+            response = session.get(BASE + "fnlttSinglAcntAll.json", params=query, timeout=25)
             response.raise_for_status()
             data = response.json()
         except requests.RequestException:
@@ -110,7 +110,7 @@ def _statements(session, params, **query):
                 raise RuntimeError("DART request failed") from None
             time.sleep(1)
             continue
-        if data.get("status") == "013" or (data.get("status") == "021" and "fs_div" not in query):
+        if data.get("status") == "013":
             return []
         if data.get("status") != "000":
             # Never log request URLs or server messages containing the key.
@@ -118,44 +118,52 @@ def _statements(session, params, **query):
         return data.get("list") or []
 
 
+def _collect_subset(params, subset):
+    """Each worker owns one persistent connection and a disjoint set of companies."""
+    requests_made = 0
+    found = {}
+    with requests.Session() as session:
+        for code, corp_code in subset:
+            for scope in ("CFS", "OFS"):
+                requests_made += 1
+                detail = _statements(session, params, corp_code=corp_code, fs_div=scope)
+                if detail:
+                    found[code] = _accounts(detail)
+                    break
+    return requests_made, found
+
+
 def collect_dart_scores(candidates, api_key):
-    """Batch annual statements, keeping consolidated and separate accounts isolated."""
+    """Fetch annual full statements in parallel with consolidated accounts first."""
     if not api_key:
         return {"provider": "DART", "status": "api_key_missing", "items": {}}
     year = datetime.date.today().year - 1
     params = {"crtfc_key": api_key, "bsns_year": year, "reprt_code": "11011"}
     items = {}
-    batches = singles = 0
     with requests.Session() as session:
         corp = _corporations(session, api_key)
-        stocks = {str(s["code"]).zfill(6): s for s in candidates}
-        codes = [code for code in stocks if corp.get(code)]
-        for start in range(0, len(codes), BATCH_SIZE):
-            batch = codes[start:start + BATCH_SIZE]
-            groups = defaultdict(list)
-            if len(batch) > 1:
-                batches += 1
-                rows = _statements(session, params, corp_code=",".join(corp[c] for c in batch))
-                for row in rows:
-                    code = str(row.get("stock_code", "")).strip().zfill(6)
-                    groups[code, row.get("fs_div")].append(row)
-            for code in batch:
-                cap = (_num(stocks[code].get("marketValue")) or 0) * 100_000_000
-                rows = groups.get((code, "CFS")) or groups.get((code, "OFS"))
-                fields = _accounts(rows or [])
-                if cap > 0 and (len(fields) < 6 or None in fields.values()):
-                    for scope in ("CFS", "OFS"):
-                        singles += 1
-                        detail = _statements(session, params, corp_code=corp[code], fs_div=scope)
-                        if detail:
-                            fields = _accounts(detail)
-                            break
-                score = score_fundamentals(fields, cap)
-                score.update(financialYear=year, source="DART",
-                             fetchedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
-                items[code] = score
+    stocks = {str(s["code"]).zfill(6): s for s in candidates}
+    codes = [(code, corp[code]) for code in stocks if corp.get(code)]
+    accounts = {}
+    singles = 0
+    workers = min(MAX_WORKERS, len(codes))
+    if workers:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            tasks = [pool.submit(_collect_subset, params, codes[i::workers]) for i in range(workers)]
+            for task in tasks:
+                count, details = task.result()
+                singles += count
+                accounts.update(details)
+    for code, _ in codes:
+        if code not in accounts:
+            continue
+        cap = (_num(stocks[code].get("marketValue")) or 0) * 100_000_000
+        score = score_fundamentals(accounts[code], cap)
+        score.update(financialYear=year, source="DART",
+                     fetchedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
+        items[code] = score
     return {"provider": "DART", "status": "ok", "financialYear": year, "items": items,
-            "batchRequests": batches, "singleRequests": singles}
+            "workers": workers, "singleRequests": singles}
 
 
 def main():
@@ -175,7 +183,7 @@ def main():
     with open(target + ".tmp", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2, allow_nan=False)
     os.replace(target + ".tmp", target)
-    print(f"[DART] scored={scored}/{len(data['candidates'])} batches={result['batchRequests']} "
+    print(f"[DART] scored={scored}/{len(data['candidates'])} workers={result['workers']} "
           f"singles={result['singleRequests']} elapsed={time.monotonic()-started:.1f}s")
 
 

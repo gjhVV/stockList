@@ -56,7 +56,7 @@ jobs:
           new = scores(result)
           changed = [k for k in old.keys() & new.keys() if old[k] != new[k]]
           print(f"::notice::previous={len(old)} current={len(new)} lost={len(old.keys()-new.keys())} "
-                f"changed={len(changed)} batches={result['batchRequests']} singles={result['singleRequests']}")
+                f"changed={changed[:10]} lostCodes={sorted(old.keys()-new.keys())[:10]} workers={result['workers']} singles={result['singleRequests']}")
           if changed or old.keys() - new.keys():
               raise SystemExit("Review differences before relying on the new results")
           PY
