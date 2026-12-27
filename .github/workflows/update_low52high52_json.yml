@@ -31,7 +31,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,6 +45,8 @@ jobs:
           OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
         run: |
           python scripts/low52_value_growth.py
+          cp data/low52_value_growth.json /tmp/dart-first.json
+          python scripts/low52_value_growth.py
           python - <<'PY'
           import json, subprocess
           path = "data/low52_value_growth.json"
@@ -54,9 +56,11 @@ jobs:
           old = scores(json.loads(subprocess.check_output(["git", "show", "HEAD:" + path])))
           result = json.load(open(path))
           new = scores(result)
+          if scores(json.load(open("/tmp/dart-first.json"))) != new:
+              raise SystemExit("Cache changed scores")
           changed = [k for k in old.keys() & new.keys() if old[k] != new[k]]
           print(f"::notice::previous={len(old)} current={len(new)} lost={len(old.keys()-new.keys())} "
-                f"changed={changed[:10]} lostCodes={sorted(old.keys()-new.keys())[:10]} workers={result['workers']} singles={result['singleRequests']}")
+                f"changed={changed[:10]} lostCodes={sorted(old.keys()-new.keys())[:10]} cached={result['cacheHits']} singles={result['singleRequests']}")
           if changed or old.keys() - new.keys():
               raise SystemExit("Review differences before relying on the new results")
           PY

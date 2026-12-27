@@ -8,7 +8,6 @@ import json
 import os
 import time
 import zipfile
-from concurrent.futures import ThreadPoolExecutor
 from xml.etree import ElementTree
 from io import BytesIO
 import requests
@@ -58,7 +57,7 @@ def score_fundamentals(financials, market_cap_krw):
 
 
 BASE = "https://opendart.fss.or.kr/api/"
-MAX_WORKERS = 4
+CACHE_TTL = datetime.timedelta(days=3)
 
 
 def _corporations(session, key):
@@ -118,52 +117,51 @@ def _statements(session, params, corp_code, fs_div):
         return data.get("list") or []
 
 
-def _collect_subset(params, subset):
-    """Each worker owns one persistent connection and a disjoint set of companies."""
-    requests_made = 0
-    found = {}
-    with requests.Session() as session:
-        for code, corp_code in subset:
-            for scope in ("CFS", "OFS"):
-                requests_made += 1
-                detail = _statements(session, params, corp_code=corp_code, fs_div=scope)
-                if detail:
-                    found[code] = _accounts(detail)
-                    break
-    return requests_made, found
-
-
-def collect_dart_scores(candidates, api_key):
-    """Fetch annual full statements in parallel with consolidated accounts first."""
+def collect_dart_scores(candidates, api_key, previous=None):
+    """Reuse annual accounts only. Market values and scores are refreshed every run."""
     if not api_key:
         return {"provider": "DART", "status": "api_key_missing", "items": {}}
-    year = datetime.date.today().year - 1
+    now = datetime.datetime.now(datetime.timezone.utc)
+    year = now.astimezone(datetime.timezone(datetime.timedelta(hours=9))).year - 1
     params = {"crtfc_key": api_key, "bsns_year": year, "reprt_code": "11011"}
-    items = {}
-    with requests.Session() as session:
-        corp = _corporations(session, api_key)
     stocks = {str(s["code"]).zfill(6): s for s in candidates}
-    codes = [(code, corp[code]) for code in stocks if corp.get(code)]
-    accounts = {}
-    singles = 0
-    workers = min(MAX_WORKERS, len(codes))
-    if workers:
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            tasks = [pool.submit(_collect_subset, params, codes[i::workers]) for i in range(workers)]
-            for task in tasks:
-                count, details = task.result()
-                singles += count
-                accounts.update(details)
-    for code, _ in codes:
-        if code not in accounts:
+    cached = {}
+    for code, row in (previous or {}).get("items", {}).items():
+        if code not in stocks or row.get("financialYear") != year or not row.get("annualAccounts"):
             continue
-        cap = (_num(stocks[code].get("marketValue")) or 0) * 100_000_000
-        score = score_fundamentals(accounts[code], cap)
-        score.update(financialYear=year, source="DART",
-                     fetchedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
-        items[code] = score
+        try:
+            age = now - datetime.datetime.fromisoformat(row["fetchedAt"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if datetime.timedelta(0) <= age < CACHE_TTL:
+            cached[code] = row
+    missing = [code for code in stocks if code not in cached]
+    items = {}
+    singles = 0
+    with requests.Session() as session:
+        corp = _corporations(session, api_key) if missing else {}
+        for code, stock in stocks.items():
+            if code in cached:
+                accounts = cached[code]["annualAccounts"]
+                fetched = cached[code]["fetchedAt"]
+            elif corp.get(code):
+                for scope in ("CFS", "OFS"):
+                    singles += 1
+                    rows = _statements(session, params, corp_code=corp[code], fs_div=scope)
+                    if rows:
+                        break
+                if not rows:
+                    continue
+                accounts = _accounts(rows)
+                fetched = datetime.datetime.now(datetime.timezone.utc).isoformat()
+            else:
+                continue
+            cap = (_num(stock.get("marketValue")) or 0) * 100_000_000
+            score = score_fundamentals(accounts, cap)
+            score.update(financialYear=year, source="DART", fetchedAt=fetched, annualAccounts=accounts)
+            items[code] = score
     return {"provider": "DART", "status": "ok", "financialYear": year, "items": items,
-            "workers": workers, "singleRequests": singles}
+            "cacheHits": len(cached), "singleRequests": singles}
 
 
 def main():
@@ -172,8 +170,12 @@ def main():
     target = "data/low52_value_growth.json"
     with open(source, encoding="utf-8") as f:
         data = json.load(f)
+    previous = None
+    if os.path.exists(target):
+        with open(target, encoding="utf-8") as f:
+            previous = json.load(f)
     try:
-        result = collect_dart_scores(data["candidates"], os.environ.get("OPENDART_API_KEY", ""))
+        result = collect_dart_scores(data["candidates"], os.environ.get("OPENDART_API_KEY", ""), previous)
     except (requests.RequestException, zipfile.BadZipFile, ElementTree.ParseError, KeyError):
         raise SystemExit("DART download or format error. Previous snapshot retained.") from None
     scored = sum(x["valueGrowthScore"] is not None for x in result["items"].values())
@@ -183,7 +185,7 @@ def main():
     with open(target + ".tmp", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2, allow_nan=False)
     os.replace(target + ".tmp", target)
-    print(f"[DART] scored={scored}/{len(data['candidates'])} workers={result['workers']} "
+    print(f"::notice::[DART] scored={scored}/{len(data['candidates'])} cached={result['cacheHits']} "
           f"singles={result['singleRequests']} elapsed={time.monotonic()-started:.1f}s")
 
 
