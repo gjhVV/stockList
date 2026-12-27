@@ -8,6 +8,8 @@ import json
 import os
 import time
 import zipfile
+from collections import defaultdict
+from xml.etree import ElementTree
 from io import BytesIO
 import requests
 
@@ -55,81 +57,126 @@ def score_fundamentals(financials, market_cap_krw):
     }
 
 
-def _get_json(url, params=None):
-    response = requests.get(url, params=params, timeout=15)
+BASE = "https://opendart.fss.or.kr/api/"
+BATCH_SIZE = 100  # OpenDART 다중회사 주요계정 API limit
+
+
+def _corporations(session, key):
+    response = session.get(BASE + "corpCode.xml", params={"crtfc_key": key}, timeout=30)
     response.raise_for_status()
-    return response.json()
+    codes = {}
+    with zipfile.ZipFile(BytesIO(response.content)) as archive, archive.open(archive.namelist()[0]) as stream:
+        for _, node in ElementTree.iterparse(stream):
+            if node.tag == "list":
+                stock = node.findtext("stock_code", "").strip()
+                if stock:
+                    codes[stock] = node.findtext("corp_code", "").strip()
+                node.clear()
+    return codes
+
+
+def _accounts(rows):
+    values = {}
+    for row in rows:
+        name = (row.get("account_nm") or "").replace(" ", "")
+        amount = _num(row.get("thstrm_amount"))
+        if amount is None or row.get("currency") not in (None, "", "KRW"):
+            continue
+        if "매출액" in name or name == "영업수익":
+            field = "revenue"
+        elif name in ("영업이익", "영업손실", "영업이익(손실)"):
+            field = "operatingIncome"
+        elif name in ("자본총계", "자본총계(합계)"):
+            field = "equity"
+        elif name in ("부채총계", "부채총계(합계)"):
+            field = "liabilities"
+        else:
+            continue
+        values.setdefault(field, amount)
+        if field in ("revenue", "operatingIncome"):
+            values.setdefault(field + "Prev", _num(row.get("frmtrm_amount")))
+    return values
+
+
+def _statements(session, params, **query):
+    endpoint = "fnlttSinglAcntAll.json" if "fs_div" in query else "fnlttMultiAcnt.json"
+    for attempt in range(2):
+        try:
+            response = session.get(BASE + endpoint, params={**params, **query}, timeout=25)
+            response.raise_for_status()
+            data = response.json()
+        except requests.RequestException:
+            if attempt:
+                raise RuntimeError("DART request failed") from None
+            time.sleep(1)
+            continue
+        if data.get("status") == "013" or (data.get("status") == "021" and "fs_div" not in query):
+            return []
+        if data.get("status") != "000":
+            # Never log request URLs or server messages containing the key.
+            raise RuntimeError("DART error " + str(data.get("status")))
+        return data.get("list") or []
 
 
 def collect_dart_scores(candidates, api_key):
-    """Fetch annual DART statements for the low52 candidate set."""
+    """Batch annual statements, keeping consolidated and separate accounts isolated."""
     if not api_key:
         return {"provider": "DART", "status": "api_key_missing", "items": {}}
-    resp = requests.get("https://opendart.fss.or.kr/api/corpCode.xml", params={"crtfc_key": api_key}, timeout=30)
-    resp.raise_for_status()
-    with zipfile.ZipFile(BytesIO(resp.content)) as zf:
-        root = __import__("xml.etree.ElementTree", fromlist=["ElementTree"]).fromstring(zf.read(zf.namelist()[0]))
-    corp = {node.findtext("stock_code", "").strip(): node.findtext("corp_code", "").strip()
-            for node in root.findall("list") if node.findtext("stock_code", "").strip()}
     year = datetime.date.today().year - 1
-    report = "11011"
+    params = {"crtfc_key": api_key, "bsns_year": year, "reprt_code": "11011"}
     items = {}
-    for stock in candidates:
-        code = str(stock.get("code", "")).zfill(6)
-        corp_code = corp.get(code)
-        if not corp_code:
-            continue
-        payload = None
-        for fs_div in ("CFS", "OFS"):
-            try:
-                d = _get_json("https://opendart.fss.or.kr/api/fnlttSinglAcntAll.json", {
-                    "crtfc_key": api_key, "corp_code": corp_code, "bsns_year": year,
-                    "reprt_code": report, "fs_div": fs_div})
-                if d.get("status") == "000":
-                    payload = d.get("list", [])
-                    break
-            except requests.RequestException:
-                pass
-        if payload:
-            accounts = {}
-            for row in payload:
-                name = (row.get("account_nm") or "").replace(" ", "")
-                amount = _num(row.get("thstrm_amount"))
-                prev = _num(row.get("frmtrm_amount"))
-                if amount is None: continue
-                if "매출액" in name or name in ("수익(매출액)", "영업수익"):
-                    accounts.setdefault("revenue", (amount, prev))
-                elif name in ("영업이익", "영업손실", "영업이익(손실)"):
-                    accounts.setdefault("operatingIncome", (amount, prev))
-                elif name in ("자본총계", "자본총계(합계)"):
-                    accounts.setdefault("equity", (amount, prev))
-                elif name in ("부채총계", "부채총계(합계)"):
-                    accounts.setdefault("liabilities", (amount, prev))
-            f = {k: v[0] for k, v in accounts.items()}
-            for k in ("revenue", "operatingIncome"):
-                if k in accounts: f[k + "Prev"] = accounts[k][1]
-            market_cap = _num(stock.get("marketValue"))
-            # Naver's marketValue field is commonly expressed in 억원.
-            if market_cap is not None and 0 < market_cap < 1e12:
-                market_cap *= 100_000_000
-            score = score_fundamentals(f, market_cap)
-            score.update({"financialYear": year, "source": "DART", "fetchedAt": datetime.datetime.now(datetime.timezone.utc).isoformat()})
-            items[code] = score
-        time.sleep(.08)
-    return {"provider": "DART", "status": "ok", "financialYear": year, "items": items}
+    batches = singles = 0
+    with requests.Session() as session:
+        corp = _corporations(session, api_key)
+        stocks = {str(s["code"]).zfill(6): s for s in candidates}
+        codes = [code for code in stocks if corp.get(code)]
+        for start in range(0, len(codes), BATCH_SIZE):
+            batch = codes[start:start + BATCH_SIZE]
+            groups = defaultdict(list)
+            if len(batch) > 1:
+                batches += 1
+                rows = _statements(session, params, corp_code=",".join(corp[c] for c in batch))
+                for row in rows:
+                    code = str(row.get("stock_code", "")).strip().zfill(6)
+                    groups[code, row.get("fs_div")].append(row)
+            for code in batch:
+                cap = (_num(stocks[code].get("marketValue")) or 0) * 100_000_000
+                rows = groups.get((code, "CFS")) or groups.get((code, "OFS"))
+                fields = _accounts(rows or [])
+                if cap > 0 and (len(fields) < 6 or None in fields.values()):
+                    for scope in ("CFS", "OFS"):
+                        singles += 1
+                        detail = _statements(session, params, corp_code=corp[code], fs_div=scope)
+                        if detail:
+                            fields = _accounts(detail)
+                            break
+                score = score_fundamentals(fields, cap)
+                score.update(financialYear=year, source="DART",
+                             fetchedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
+                items[code] = score
+    return {"provider": "DART", "status": "ok", "financialYear": year, "items": items,
+            "batchRequests": batches, "singleRequests": singles}
 
 
 def main():
+    started = time.monotonic()
     source = "data/low52_signals.json"
     target = "data/low52_value_growth.json"
     with open(source, encoding="utf-8") as f:
         data = json.load(f)
-    result = collect_dart_scores(data.get("candidates", []), os.environ.get("OPENDART_API_KEY", ""))
+    try:
+        result = collect_dart_scores(data["candidates"], os.environ.get("OPENDART_API_KEY", ""))
+    except (requests.RequestException, zipfile.BadZipFile, ElementTree.ParseError, KeyError):
+        raise SystemExit("DART download or format error. Previous snapshot retained.") from None
+    scored = sum(x["valueGrowthScore"] is not None for x in result["items"].values())
+    if not scored:
+        raise SystemExit(f"DART: no valid scores ({result['status']}). Previous snapshot retained.")
     result["updatedAt"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    os.makedirs("data", exist_ok=True)
-    with open(target, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
-    print(f"[DART] {result['status']}: scored {len(result['items'])} candidates")
+    with open(target + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(result, f, ensure_ascii=False, indent=2, allow_nan=False)
+    os.replace(target + ".tmp", target)
+    print(f"[DART] scored={scored}/{len(data['candidates'])} batches={result['batchRequests']} "
+          f"singles={result['singleRequests']} elapsed={time.monotonic()-started:.1f}s")
 
 
 if __name__ == "__main__":

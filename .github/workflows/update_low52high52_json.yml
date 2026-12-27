@@ -5,6 +5,10 @@ on:
     - cron: "30 12 * * 1-5"
   workflow_dispatch:
     inputs:
+      dart_check_only:
+        description: "Compare DART scores and timing on saved candidates without publishing"
+        type: boolean
+        default: false
       run_blueprint:
         description: "Collect 52w history and run blueprint analysis"
         type: boolean
@@ -22,7 +26,43 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  dart-check:
+    if: ${{ inputs.dart_check_only }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install requests
+      - name: Time DART and compare saved scores
+        env:
+          OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
+        run: |
+          python scripts/low52_value_growth.py
+          python - <<'PY'
+          import json, subprocess
+          path = "data/low52_value_growth.json"
+          def scores(data):
+              return {k: v["valueGrowthScore"] for k, v in data["items"].items()
+                      if v["valueGrowthScore"] is not None}
+          old = scores(json.loads(subprocess.check_output(["git", "show", "HEAD:" + path])))
+          result = json.load(open(path))
+          new = scores(result)
+          changed = [k for k in old.keys() & new.keys() if old[k] != new[k]]
+          print(f"::notice::previous={len(old)} current={len(new)} lost={len(old.keys()-new.keys())} "
+                f"changed={len(changed)} batches={result['batchRequests']} singles={result['singleRequests']}")
+          if changed or old.keys() - new.keys():
+              raise SystemExit("Review differences before relying on the new results")
+          PY
+
   update:
+    if: ${{ !inputs.dart_check_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
