@@ -23,6 +23,10 @@ on:
           - sell_only
           - buy_only
           - sync_only
+      scheduled:
+        description: "Set by the external scheduler: follow the KIS_DRY_RUN repository variable like a cron run"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -38,6 +42,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # A queued run must read the data committed by the run before it, not the commit it was triggered on.
+          ref: ${{ github.ref_name }}
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -64,7 +71,7 @@ jobs:
       - name: Run KIS Paper Auto-Trader (VTS)
         env:
           KIS_ENV: ${{ vars.KIS_ENV || 'VTS' }}
-          KIS_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.dry_run) || vars.KIS_DRY_RUN || 'true' }}
+          KIS_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && !inputs.scheduled && format('{0}', inputs.dry_run) || vars.KIS_DRY_RUN || 'true' }}
           KIS_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'full' }}
           KIS_PER_STOCK_BUDGET: ${{ vars.KIS_PER_STOCK_BUDGET || '1500000' }}
           KIS_MAX_OPEN_HOLDINGS: ${{ vars.KIS_MAX_OPEN_HOLDINGS || '6' }}
@@ -76,7 +83,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_NOTIFY_ALWAYS: ${{ vars.TELEGRAM_NOTIFY_ALWAYS || 'true' }}
-          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          KIS_TRIGGER: ${{ github.event_name == 'workflow_dispatch' && !inputs.scheduled && 'manual' || 'scheduled' }}
         run: python scripts/kis_auto_trader.py
 
       - name: Update episodic Trade Reflection Memory from KIS fills
@@ -92,6 +99,10 @@ jobs:
             echo "No KIS trading changes to commit."
           else
             git commit -m "Update KIS paper trade ledger (trading-only slot)"
-            git pull --rebase --autostash origin HEAD
-            git push
+            # Losing this commit would hide today's orders from the next run, so retry when another job pushes first.
+            for attempt in 1 2 3; do
+              git pull --rebase --autostash origin HEAD && git push && exit 0
+              sleep 5
+            done
+            exit 1
           fi
