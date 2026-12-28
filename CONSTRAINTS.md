@@ -15,6 +15,7 @@ Every threshold below is enforced by `tests/test_quant_system.py` and GitHub Act
 ## 1. Trading Safety Floor (Non-Negotiable)
 - `KIS_ENV` default MUST remain `"VTS"` (paper trading).
 - `KIS_DRY_RUN` default MUST remain `True`.
+- External scheduler calls MUST send `scheduled=true` so `KIS_DRY_RUN` comes from the repository variable, never from the caller.
 - KIS API outage or missing credentials MUST preserve existing `liveHoldings` in `data/kis_trade_ledger.json` and halt new buy orders (never overwrite with empty holdings).
 - Candidate data older than the latest closed session, or an unreadable KIS ledger, MUST halt new buys while sells continue.
 - Order POSTs MUST NOT be retried automatically (duplicate order risk).

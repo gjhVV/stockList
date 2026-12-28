@@ -65,13 +65,34 @@ jobs:
               raise SystemExit("Review differences before relying on the new results")
           PY
 
+  # The external scheduler normally runs this on time. GitHub's own late cron run is then only a backup.
+  gate:
+    if: ${{ github.event_name == 'schedule' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: false
+      - id: check
+        run: python3 scripts/daily_update_done.py
+
   update:
-    if: ${{ !inputs.dart_check_only }}
+    needs: gate
+    if: ${{ !cancelled() && !inputs.dart_check_only && needs.gate.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # A queued run must read the data committed by the run before it, not the commit it was triggered on.
+          ref: ${{ github.ref_name }}
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5

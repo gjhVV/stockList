@@ -1306,7 +1306,7 @@ def main():
         for r in radar_snapshot
     )
     notify_always = parse_bool(os.environ.get("TELEGRAM_NOTIFY_ALWAYS"), default=False)
-    is_manual_run = os.environ.get("GITHUB_EVENT_NAME", "").strip() == "workflow_dispatch"
+    is_manual_run = os.environ.get("KIS_TRIGGER", "").strip() == "manual"
     current_slot = f"{today_str}_{'AM' if now_kst.hour < 12 else 'PM'}"
     prev_slot = str(ledger.get("lastNotifiedSlot") or "")
     routine_ping_due = notify_always and (prev_slot != current_slot)

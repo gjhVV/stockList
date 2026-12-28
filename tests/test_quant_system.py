@@ -1089,6 +1089,22 @@ class TestRankingAndReport(unittest.TestCase):
             ledger.fetch_latest_stock_snapshot("000001", now)
         self.assertNotIn("bizdate", get.call_args.args[0])
 
+    def test_late_backup_update_runs_only_when_tonight_is_missing(self):
+        from daily_update_done import is_done
+
+        late = datetime(2026, 12, 29, 4, 10, tzinfo=kat.KST)
+        self.assertTrue(is_done("2026-12-28 21:33:00 KST", late))
+        self.assertFalse(is_done("2026-12-28 17:00:00 KST", late))  # flows were not final yet
+        self.assertFalse(is_done("2026-12-24 21:33:00 KST", late))
+        self.assertFalse(is_done(None, late))
+
+    def test_external_scheduler_cannot_change_the_dry_run_default(self):
+        with open(os.path.join(ROOT_DIR, ".github", "workflows", "kis_paper_trader.yml"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("!inputs.scheduled && format('{0}', inputs.dry_run) || vars.KIS_DRY_RUN || 'true'", text)
+        self.assertIn("KIS_ENV: ${{ vars.KIS_ENV || 'VTS' }}", text)
+        self.assertIn("ref: ${{ github.ref_name }}", text)
+
     def test_backtest_refuses_hindsight_samples(self):
         import gzip
         import json
