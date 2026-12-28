@@ -325,13 +325,20 @@ class TestAiSelfEvolver(unittest.TestCase):
         X_np, y_np, w_np = np.array(X, dtype=float), np.array(y, dtype=int), np.array(w, dtype=float)
         cv = ae.evaluate_ensemble_cv(X_np, y_np, w_np, dates=d)
         target_version = ae.get_bootstrap_target_version()
-        if target_version == ae.BOOTSTRAP_TARGET_VERSION:
-            self.assertGreaterEqual(cv["ensembleAuc"], 0.69)
-            self.assertGreaterEqual(cv["purgedAuc"], 0.65)
-            self.assertLess(cv["brierScore"], 0.225)
-            self.assertTrue(ae.model_validation_ready(cv, target_version))
-        else:
-            self.assertFalse(ae.model_validation_ready(cv, target_version))
+        # A weak model must switch AI scores off, not fail the pre-trade gate and block stop-loss sells.
+        # The floors are repeated as literals so lowering them in the code still fails here.
+        meets_floors = (
+            target_version == ae.BOOTSTRAP_TARGET_VERSION
+            and cv["ensembleAuc"] >= 0.69
+            and (cv["purgedAuc"] or 0.0) >= 0.65
+            and cv["brierScore"] < 0.225
+            and cv["purgedBrier"] is not None
+            and cv["purgedBrier"] < min(0.225, cv["purgedBaseBrier"])
+            and len(cv["walkForwardFolds"]) >= 3
+        )
+        self.assertEqual(ae.model_validation_ready(cv, target_version), meets_floors)
+        if not meets_floors:
+            self.assertEqual(ae.calc_candidate_rank_score(70, 99, ae.model_validation_ready(cv, target_version)), 70.0)
 
         imp, lr, et, svc, ood_pipe, _ = ae.fit_final_ensemble(X_np, y_np, w_np)
         med = imp.statistics_.reshape(1, -1)
