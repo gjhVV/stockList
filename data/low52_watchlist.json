@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28 22:54:08 KST",
+  "updatedAt": "2026-12-28 23:19:45 KST",
   "tradingDate": "2026-12-28",
   "blueprintLoaded": true,
   "blueprintUpdatedAt": "2026-12-22 15:11:59 KST",
@@ -229,7 +229,7 @@
       "full_api": 0,
       "pc_html": 0,
       "new_added": 0,
-      "reset_today": 6,
+      "reset_today": 0,
       "expired": 0,
       "dropped": 0,
       "skip_new": 0,
@@ -252,7 +252,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 25.2,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -388,8 +388,8 @@
         {
           "date": "2026.12.28",
           "close": 2820.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.26,
+          "instEok": 0.0
         }
       ]
     },
@@ -407,7 +407,7 @@
       "elapsedTradingDays": 2,
       "ttlDays": 25,
       "avgVal20dEok": 22.59,
-      "flowCoverage": 0.971,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -543,8 +543,8 @@
         {
           "date": "2026.12.28",
           "close": 5340.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.93,
+          "instEok": 0.59
         }
       ]
     },
@@ -562,7 +562,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 22.36,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -698,8 +698,8 @@
         {
           "date": "2026.12.28",
           "close": 2080.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.33,
+          "instEok": 0.0
         }
       ]
     },
@@ -717,7 +717,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 19.04,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -853,8 +853,8 @@
         {
           "date": "2026.12.28",
           "close": 20000.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -3.52,
+          "instEok": -6.59
         }
       ]
     },
@@ -872,7 +872,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 14.5,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -1008,8 +1008,8 @@
         {
           "date": "2026.12.28",
           "close": 15510.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.11,
+          "instEok": 0.29
         }
       ]
     },
@@ -1027,7 +1027,7 @@
       "elapsedTradingDays": 7,
       "ttlDays": 25,
       "avgVal20dEok": 11.95,
-      "flowCoverage": 0.973,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -1163,8 +1163,8 @@
         {
           "date": "2026.12.28",
           "close": 2535.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.82,
+          "instEok": -0.02
         }
       ]
     },
@@ -1182,7 +1182,7 @@
       "elapsedTradingDays": 6,
       "ttlDays": 25,
       "avgVal20dEok": 6.64,
-      "flowCoverage": 0.972,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -1318,8 +1318,8 @@
         {
           "date": "2026.12.28",
           "close": 957.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.24,
+          "instEok": -0.07
         }
       ]
     },
@@ -1337,7 +1337,7 @@
       "elapsedTradingDays": 3,
       "ttlDays": 25,
       "avgVal20dEok": 5.72,
-      "flowCoverage": 0.971,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -1473,8 +1473,8 @@
         {
           "date": "2026.12.28",
           "close": 1070.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.04,
+          "instEok": 0.01
         }
       ]
     },
@@ -1492,7 +1492,7 @@
       "elapsedTradingDays": 9,
       "ttlDays": 25,
       "avgVal20dEok": 5.23,
-      "flowCoverage": 0.973,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -1628,8 +1628,8 @@
         {
           "date": "2026.12.28",
           "close": 1188.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.15,
+          "instEok": -0.05
         }
       ]
     },
@@ -1647,7 +1647,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 440.05,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -1783,8 +1783,8 @@
         {
           "date": "2026.12.28",
           "close": 22700.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 26.01,
+          "instEok": 32.29
         }
       ]
     },
@@ -1802,7 +1802,7 @@
       "elapsedTradingDays": 10,
       "ttlDays": 25,
       "avgVal20dEok": 434.33,
-      "flowCoverage": 0.974,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -1938,8 +1938,8 @@
         {
           "date": "2026.12.28",
           "close": 35200.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 19.18,
+          "instEok": -31.51
         }
       ]
     },
@@ -1957,7 +1957,7 @@
       "elapsedTradingDays": 11,
       "ttlDays": 25,
       "avgVal20dEok": 244.02,
-      "flowCoverage": 0.974,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -2093,8 +2093,8 @@
         {
           "date": "2026.12.28",
           "close": 94000.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -24.24,
+          "instEok": 21.33
         }
       ]
     },
@@ -2112,7 +2112,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 240.59,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -2248,8 +2248,8 @@
         {
           "date": "2026.12.28",
           "close": 22000.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 10.89,
+          "instEok": -1.19
         }
       ]
     },
@@ -2267,7 +2267,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 104.66,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -2403,8 +2403,8 @@
         {
           "date": "2026.12.28",
           "close": 64500.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 3.76,
+          "instEok": -2.18
         }
       ]
     },
@@ -2422,7 +2422,7 @@
       "elapsedTradingDays": 21,
       "ttlDays": 25,
       "avgVal20dEok": 93.12,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -2558,8 +2558,8 @@
         {
           "date": "2026.12.28",
           "close": 14930.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 20.87,
+          "instEok": -3.09
         }
       ]
     },
@@ -2577,7 +2577,7 @@
       "elapsedTradingDays": 5,
       "ttlDays": 25,
       "avgVal20dEok": 78.3,
-      "flowCoverage": 0.972,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -2713,8 +2713,8 @@
         {
           "date": "2026.12.28",
           "close": 48100.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 4.36,
+          "instEok": -3.12
         }
       ]
     },
@@ -2732,7 +2732,7 @@
       "elapsedTradingDays": 7,
       "ttlDays": 25,
       "avgVal20dEok": 47.66,
-      "flowCoverage": 0.986,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -2868,8 +2868,8 @@
         {
           "date": "2026.12.28",
           "close": 37800.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 4.58,
+          "instEok": -7.07
         }
       ]
     },
@@ -2887,7 +2887,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 42.5,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -3023,8 +3023,8 @@
         {
           "date": "2026.12.28",
           "close": 34050.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.98,
+          "instEok": -0.64
         }
       ]
     },
@@ -3042,7 +3042,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 26.58,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -3178,8 +3178,8 @@
         {
           "date": "2026.12.28",
           "close": 22650.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -3.63,
+          "instEok": -0.01
         }
       ]
     },
@@ -3197,7 +3197,7 @@
       "elapsedTradingDays": 21,
       "ttlDays": 25,
       "avgVal20dEok": 26.16,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -3333,8 +3333,8 @@
         {
           "date": "2026.12.28",
           "close": 16670.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.07,
+          "instEok": 0.01
         }
       ]
     },
@@ -3352,7 +3352,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 24.09,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -3488,8 +3488,8 @@
         {
           "date": "2026.12.28",
           "close": 10780.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.08,
+          "instEok": 0.87
         }
       ]
     },
@@ -3507,7 +3507,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 23.24,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -3643,8 +3643,8 @@
         {
           "date": "2026.12.28",
           "close": 4960.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.75,
+          "instEok": 0.0
         }
       ]
     },
@@ -3662,7 +3662,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 19.57,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -3798,8 +3798,8 @@
         {
           "date": "2026.12.28",
           "close": 16760.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 3.7,
+          "instEok": -1.39
         }
       ]
     },
@@ -3817,7 +3817,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 18.55,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -3953,8 +3953,8 @@
         {
           "date": "2026.12.28",
           "close": 23100.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -1.31,
+          "instEok": 2.17
         }
       ]
     },
@@ -3972,7 +3972,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 15.91,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -4108,8 +4108,8 @@
         {
           "date": "2026.12.28",
           "close": 14980.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -1.41,
+          "instEok": 0.37
         }
       ]
     },
@@ -4127,7 +4127,7 @@
       "elapsedTradingDays": 6,
       "ttlDays": 25,
       "avgVal20dEok": 13.23,
-      "flowCoverage": 0.986,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -4263,8 +4263,8 @@
         {
           "date": "2026.12.28",
           "close": 2930.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.32,
+          "instEok": -0.09
         }
       ]
     },
@@ -4282,7 +4282,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 12.0,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -4418,8 +4418,8 @@
         {
           "date": "2026.12.28",
           "close": 4385.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -3.28,
+          "instEok": -2.64
         }
       ]
     },
@@ -4437,7 +4437,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 11.22,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -4573,8 +4573,8 @@
         {
           "date": "2026.12.28",
           "close": 7730.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.93,
+          "instEok": -0.06
         }
       ]
     },
@@ -4592,7 +4592,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 10.15,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -4728,8 +4728,8 @@
         {
           "date": "2026.12.28",
           "close": 7650.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -1.09,
+          "instEok": 0.04
         }
       ]
     },
@@ -4747,7 +4747,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 8.29,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -4883,8 +4883,8 @@
         {
           "date": "2026.12.28",
           "close": 2095.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.24,
+          "instEok": 0.0
         }
       ]
     },
@@ -4902,7 +4902,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 6.82,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -5038,8 +5038,8 @@
         {
           "date": "2026.12.28",
           "close": 14280.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.05,
+          "instEok": -0.82
         }
       ]
     },
@@ -5057,7 +5057,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 6.49,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -5193,8 +5193,8 @@
         {
           "date": "2026.12.28",
           "close": 9360.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.63,
+          "instEok": -0.03
         }
       ]
     },
@@ -5212,7 +5212,7 @@
       "elapsedTradingDays": 23,
       "ttlDays": 25,
       "avgVal20dEok": 5.96,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -5348,8 +5348,8 @@
         {
           "date": "2026.12.28",
           "close": 5240.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.11,
+          "instEok": -0.0
         }
       ]
     },
@@ -5367,7 +5367,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 5.15,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -5503,8 +5503,8 @@
         {
           "date": "2026.12.28",
           "close": 1728.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.24,
+          "instEok": -0.2
         }
       ]
     },
@@ -5522,7 +5522,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 5.13,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -5658,8 +5658,8 @@
         {
           "date": "2026.12.28",
           "close": 8050.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.31,
+          "instEok": 0.47
         }
       ]
     },
@@ -5677,7 +5677,7 @@
       "elapsedTradingDays": 2,
       "ttlDays": 25,
       "avgVal20dEok": 5.81,
-      "flowCoverage": 0.971,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "SIGNAL",
       "signalGrade": "SUB_ONLY",
@@ -5813,8 +5813,8 @@
         {
           "date": "2026.12.28",
           "close": 562.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.26,
+          "instEok": 0.0
         }
       ]
     }
@@ -5834,7 +5834,7 @@
       "elapsedTradingDays": 25,
       "ttlDays": 25,
       "avgVal20dEok": 31.35,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -5970,8 +5970,8 @@
         {
           "date": "2026.12.28",
           "close": 9350.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 4.48,
+          "instEok": 2.69
         }
       ]
     },
@@ -5989,7 +5989,7 @@
       "elapsedTradingDays": 25,
       "ttlDays": 25,
       "avgVal20dEok": 27.39,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -6125,8 +6125,8 @@
         {
           "date": "2026.12.28",
           "close": 6690.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.52,
+          "instEok": 0.21
         }
       ]
     },
@@ -6144,7 +6144,7 @@
       "elapsedTradingDays": 25,
       "ttlDays": 25,
       "avgVal20dEok": 23.9,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -6280,8 +6280,8 @@
         {
           "date": "2026.12.28",
           "close": 3685.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -3.02,
+          "instEok": 0.4
         }
       ]
     },
@@ -6299,7 +6299,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 888.48,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -6435,8 +6435,8 @@
         {
           "date": "2026.12.28",
           "close": 340000.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 6.74,
+          "instEok": 61.16
         }
       ]
     },
@@ -6454,7 +6454,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 626.41,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -6590,8 +6590,8 @@
         {
           "date": "2026.12.28",
           "close": 275000.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -8.54,
+          "instEok": -14.44
         }
       ]
     },
@@ -6609,7 +6609,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 460.32,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -6745,8 +6745,8 @@
         {
           "date": "2026.12.28",
           "close": 269000.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 29.67,
+          "instEok": -4.85
         }
       ]
     },
@@ -6764,7 +6764,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 413.59,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -6900,8 +6900,8 @@
         {
           "date": "2026.12.28",
           "close": 50000.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 22.72,
+          "instEok": -61.99
         }
       ]
     },
@@ -6919,7 +6919,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 319.86,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -7055,8 +7055,8 @@
         {
           "date": "2026.12.28",
           "close": 53300.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -51.36,
+          "instEok": 13.6
         }
       ]
     },
@@ -7074,7 +7074,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 117.99,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -7210,8 +7210,8 @@
         {
           "date": "2026.12.28",
           "close": 69000.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -2.16,
+          "instEok": 4.03
         }
       ]
     },
@@ -7229,7 +7229,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 114.29,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -7365,8 +7365,8 @@
         {
           "date": "2026.12.28",
           "close": 183800.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -6.02,
+          "instEok": 18.44
         }
       ]
     },
@@ -7384,7 +7384,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 67.04,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -7520,8 +7520,8 @@
         {
           "date": "2026.12.28",
           "close": 110700.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -49.5,
+          "instEok": 82.38
         }
       ]
     },
@@ -7539,7 +7539,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 63.55,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -7675,8 +7675,8 @@
         {
           "date": "2026.12.28",
           "close": 3890.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.96,
+          "instEok": 0.0
         }
       ]
     },
@@ -7694,7 +7694,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 47.68,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -7830,8 +7830,8 @@
         {
           "date": "2026.12.28",
           "close": 3175.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.26,
+          "instEok": 1.46
         }
       ]
     },
@@ -7849,7 +7849,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 37.05,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -7985,8 +7985,8 @@
         {
           "date": "2026.12.28",
           "close": 56500.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -3.93,
+          "instEok": 1.54
         }
       ]
     },
@@ -8004,7 +8004,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 33.37,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -8140,8 +8140,8 @@
         {
           "date": "2026.12.28",
           "close": 55400.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -4.61,
+          "instEok": 2.22
         }
       ]
     },
@@ -8159,7 +8159,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 31.64,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -8295,8 +8295,8 @@
         {
           "date": "2026.12.28",
           "close": 13320.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -6.38,
+          "instEok": 0.07
         }
       ]
     },
@@ -8314,7 +8314,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 29.61,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -8450,8 +8450,8 @@
         {
           "date": "2026.12.28",
           "close": 187700.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 6.98,
+          "instEok": -1.81
         }
       ]
     },
@@ -8469,7 +8469,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 25.2,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -8605,8 +8605,8 @@
         {
           "date": "2026.12.28",
           "close": 12060.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.36,
+          "instEok": 0.17
         }
       ]
     },
@@ -8624,7 +8624,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 24.33,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -8760,8 +8760,8 @@
         {
           "date": "2026.12.28",
           "close": 25550.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.82,
+          "instEok": 3.73
         }
       ]
     },
@@ -8779,7 +8779,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 15.84,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -8915,8 +8915,8 @@
         {
           "date": "2026.12.28",
           "close": 2365.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.95,
+          "instEok": 0.0
         }
       ]
     },
@@ -8934,7 +8934,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 14.65,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -9070,8 +9070,8 @@
         {
           "date": "2026.12.28",
           "close": 33350.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.68,
+          "instEok": 0.67
         }
       ]
     },
@@ -9089,7 +9089,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 14.27,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -9225,8 +9225,8 @@
         {
           "date": "2026.12.28",
           "close": 3745.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -3.59,
+          "instEok": 0.03
         }
       ]
     },
@@ -9244,7 +9244,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 10.74,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -9380,8 +9380,8 @@
         {
           "date": "2026.12.28",
           "close": 9980.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -3.58,
+          "instEok": 0.01
         }
       ]
     },
@@ -9399,7 +9399,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 10.58,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -9535,8 +9535,8 @@
         {
           "date": "2026.12.28",
           "close": 3865.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.19,
+          "instEok": 0.13
         }
       ]
     },
@@ -9554,7 +9554,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 9.97,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -9690,8 +9690,8 @@
         {
           "date": "2026.12.28",
           "close": 5740.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.24,
+          "instEok": -0.0
         }
       ]
     },
@@ -9709,7 +9709,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 9.44,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -9845,8 +9845,8 @@
         {
           "date": "2026.12.28",
           "close": 4175.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -2.33,
+          "instEok": 2.51
         }
       ]
     },
@@ -9864,7 +9864,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 8.36,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -10000,8 +10000,8 @@
         {
           "date": "2026.12.28",
           "close": 4255.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.67,
+          "instEok": -0.21
         }
       ]
     },
@@ -10019,7 +10019,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 8.03,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -10155,8 +10155,8 @@
         {
           "date": "2026.12.28",
           "close": 16340.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.01,
+          "instEok": 1.16
         }
       ]
     },
@@ -10174,7 +10174,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 7.6,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -10310,8 +10310,8 @@
         {
           "date": "2026.12.28",
           "close": 1532.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.68,
+          "instEok": 0.0
         }
       ]
     },
@@ -10329,7 +10329,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 6.29,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -10465,8 +10465,8 @@
         {
           "date": "2026.12.28",
           "close": 2585.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.95,
+          "instEok": 0.01
         }
       ]
     },
@@ -10484,7 +10484,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 5.78,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -10620,8 +10620,8 @@
         {
           "date": "2026.12.28",
           "close": 3880.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.85,
+          "instEok": -0.15
         }
       ]
     },
@@ -10639,7 +10639,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 5.61,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -10775,8 +10775,8 @@
         {
           "date": "2026.12.28",
           "close": 7330.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.69,
+          "instEok": -0.1
         }
       ]
     },
@@ -10794,7 +10794,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 5.13,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -10930,8 +10930,8 @@
         {
           "date": "2026.12.28",
           "close": 11970.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.52,
+          "instEok": -0.14
         }
       ]
     },
@@ -10949,7 +10949,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 5.01,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -11085,8 +11085,8 @@
         {
           "date": "2026.12.28",
           "close": 2690.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.86,
+          "instEok": 0.0
         }
       ]
     },
@@ -11104,7 +11104,7 @@
       "elapsedTradingDays": 24,
       "ttlDays": 25,
       "avgVal20dEok": 2.07,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -11240,8 +11240,8 @@
         {
           "date": "2026.12.28",
           "close": 2450.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.01,
+          "instEok": 0.0
         }
       ]
     },
@@ -11259,7 +11259,7 @@
       "elapsedTradingDays": 23,
       "ttlDays": 25,
       "avgVal20dEok": 109.75,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -11395,8 +11395,8 @@
         {
           "date": "2026.12.28",
           "close": 28750.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 7.89,
+          "instEok": 7.56
         }
       ]
     },
@@ -11414,7 +11414,7 @@
       "elapsedTradingDays": 23,
       "ttlDays": 25,
       "avgVal20dEok": 82.06,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -11550,8 +11550,8 @@
         {
           "date": "2026.12.28",
           "close": 71800.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -6.5,
+          "instEok": 13.76
         }
       ]
     },
@@ -11569,7 +11569,7 @@
       "elapsedTradingDays": 23,
       "ttlDays": 25,
       "avgVal20dEok": 54.56,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -11705,8 +11705,8 @@
         {
           "date": "2026.12.28",
           "close": 44300.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -1.88,
+          "instEok": 3.92
         }
       ]
     },
@@ -11724,7 +11724,7 @@
       "elapsedTradingDays": 23,
       "ttlDays": 25,
       "avgVal20dEok": 42.7,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -11860,8 +11860,8 @@
         {
           "date": "2026.12.28",
           "close": 3705.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.05,
+          "instEok": 0.0
         }
       ]
     },
@@ -11879,7 +11879,7 @@
       "elapsedTradingDays": 23,
       "ttlDays": 25,
       "avgVal20dEok": 39.25,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -12015,8 +12015,8 @@
         {
           "date": "2026.12.28",
           "close": 32000.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 3.85,
+          "instEok": 1.68
         }
       ]
     },
@@ -12034,7 +12034,7 @@
       "elapsedTradingDays": 23,
       "ttlDays": 25,
       "avgVal20dEok": 29.64,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -12170,8 +12170,8 @@
         {
           "date": "2026.12.28",
           "close": 9100.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 6.42,
+          "instEok": -11.28
         }
       ]
     },
@@ -12189,7 +12189,7 @@
       "elapsedTradingDays": 23,
       "ttlDays": 25,
       "avgVal20dEok": 13.53,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -12325,8 +12325,8 @@
         {
           "date": "2026.12.28",
           "close": 36200.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -2.84,
+          "instEok": 2.13
         }
       ]
     },
@@ -12344,7 +12344,7 @@
       "elapsedTradingDays": 23,
       "ttlDays": 25,
       "avgVal20dEok": 8.31,
-      "flowCoverage": 0.978,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -12480,8 +12480,8 @@
         {
           "date": "2026.12.28",
           "close": 10270.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 3.81,
+          "instEok": -1.16
         }
       ]
     },
@@ -12499,7 +12499,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 562.45,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -12635,8 +12635,8 @@
         {
           "date": "2026.12.28",
           "close": 20100.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 7.03,
+          "instEok": -1.17
         }
       ]
     },
@@ -12654,7 +12654,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 558.72,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -12790,8 +12790,8 @@
         {
           "date": "2026.12.28",
           "close": 270000.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -13.83,
+          "instEok": 9.52
         }
       ]
     },
@@ -12809,7 +12809,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 552.67,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -12945,8 +12945,8 @@
         {
           "date": "2026.12.28",
           "close": 15200.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 102.6,
+          "instEok": -108.5
         }
       ]
     },
@@ -12964,7 +12964,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 333.0,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -13100,8 +13100,8 @@
         {
           "date": "2026.12.28",
           "close": 87100.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 45.2,
+          "instEok": 16.42
         }
       ]
     },
@@ -13119,7 +13119,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 283.57,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -13255,8 +13255,8 @@
         {
           "date": "2026.12.28",
           "close": 72200.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 2.98,
+          "instEok": -11.82
         }
       ]
     },
@@ -13274,7 +13274,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 207.18,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -13410,8 +13410,8 @@
         {
           "date": "2026.12.28",
           "close": 72200.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 23.04,
+          "instEok": -12.62
         }
       ]
     },
@@ -13429,7 +13429,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 158.63,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -13565,8 +13565,8 @@
         {
           "date": "2026.12.28",
           "close": 84100.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 22.03,
+          "instEok": -1.33
         }
       ]
     },
@@ -13584,7 +13584,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 82.88,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -13720,8 +13720,8 @@
         {
           "date": "2026.12.28",
           "close": 32550.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.61,
+          "instEok": -8.57
         }
       ]
     },
@@ -13739,7 +13739,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 53.5,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -13875,8 +13875,8 @@
         {
           "date": "2026.12.28",
           "close": 37150.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.12,
+          "instEok": -15.12
         }
       ]
     },
@@ -13894,7 +13894,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 40.52,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -14030,8 +14030,8 @@
         {
           "date": "2026.12.28",
           "close": 36400.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.32,
+          "instEok": -2.52
         }
       ]
     },
@@ -14049,7 +14049,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 39.96,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -14185,8 +14185,8 @@
         {
           "date": "2026.12.28",
           "close": 16120.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.19,
+          "instEok": 0.04
         }
       ]
     },
@@ -14204,7 +14204,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 33.76,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -14340,8 +14340,8 @@
         {
           "date": "2026.12.28",
           "close": 2200.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.35,
+          "instEok": 0.0
         }
       ]
     },
@@ -14359,7 +14359,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 31.85,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -14495,8 +14495,8 @@
         {
           "date": "2026.12.28",
           "close": 8270.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.14,
+          "instEok": -0.0
         }
       ]
     },
@@ -14514,7 +14514,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 23.17,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -14650,8 +14650,8 @@
         {
           "date": "2026.12.28",
           "close": 6150.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.06,
+          "instEok": 0.0
         }
       ]
     },
@@ -14669,7 +14669,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 21.27,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -14805,8 +14805,8 @@
         {
           "date": "2026.12.28",
           "close": 3665.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.74,
+          "instEok": 0.0
         }
       ]
     },
@@ -14824,7 +14824,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 19.14,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -14960,8 +14960,8 @@
         {
           "date": "2026.12.28",
           "close": 7900.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.34,
+          "instEok": -0.26
         }
       ]
     },
@@ -14979,7 +14979,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 18.13,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -15115,8 +15115,8 @@
         {
           "date": "2026.12.28",
           "close": 6150.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.01,
+          "instEok": 0.0
         }
       ]
     },
@@ -15134,7 +15134,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 16.16,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -15270,8 +15270,8 @@
         {
           "date": "2026.12.28",
           "close": 9690.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.01,
+          "instEok": -0.03
         }
       ]
     },
@@ -15289,7 +15289,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 15.3,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -15425,8 +15425,8 @@
         {
           "date": "2026.12.28",
           "close": 10000.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.99,
+          "instEok": 0.0
         }
       ]
     },
@@ -15444,7 +15444,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 15.06,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -15580,8 +15580,8 @@
         {
           "date": "2026.12.28",
           "close": 18180.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -2.1,
+          "instEok": 0.42
         }
       ]
     },
@@ -15599,7 +15599,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 14.97,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -15735,8 +15735,8 @@
         {
           "date": "2026.12.28",
           "close": 10470.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.48,
+          "instEok": 0.0
         }
       ]
     },
@@ -15754,7 +15754,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 14.13,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -15890,8 +15890,8 @@
         {
           "date": "2026.12.28",
           "close": 1095.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.71,
+          "instEok": 0.0
         }
       ]
     },
@@ -15909,7 +15909,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 11.92,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -16045,8 +16045,8 @@
         {
           "date": "2026.12.28",
           "close": 5470.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.07,
+          "instEok": 0.0
         }
       ]
     },
@@ -16064,7 +16064,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 10.16,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -16200,8 +16200,8 @@
         {
           "date": "2026.12.28",
           "close": 2945.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.24,
+          "instEok": 0.0
         }
       ]
     },
@@ -16219,7 +16219,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 9.4,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -16355,8 +16355,8 @@
         {
           "date": "2026.12.28",
           "close": 6910.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.19,
+          "instEok": -0.0
         }
       ]
     },
@@ -16374,7 +16374,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 8.27,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -16510,8 +16510,8 @@
         {
           "date": "2026.12.28",
           "close": 7670.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.12,
+          "instEok": 0.0
         }
       ]
     },
@@ -16529,7 +16529,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 8.14,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -16665,8 +16665,8 @@
         {
           "date": "2026.12.28",
           "close": 8250.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.14,
+          "instEok": -0.85
         }
       ]
     },
@@ -16684,7 +16684,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 7.92,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -16820,8 +16820,8 @@
         {
           "date": "2026.12.28",
           "close": 75200.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.18,
+          "instEok": -0.62
         }
       ]
     },
@@ -16839,7 +16839,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 7.68,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -16975,8 +16975,8 @@
         {
           "date": "2026.12.28",
           "close": 2110.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.72,
+          "instEok": -1.16
         }
       ]
     },
@@ -16994,7 +16994,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 7.48,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -17130,8 +17130,8 @@
         {
           "date": "2026.12.28",
           "close": 19020.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.24,
+          "instEok": 0.0
         }
       ]
     },
@@ -17149,7 +17149,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 6.49,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -17285,8 +17285,8 @@
         {
           "date": "2026.12.28",
           "close": 6040.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.2,
+          "instEok": -0.0
         }
       ]
     },
@@ -17304,7 +17304,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 5.93,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -17440,8 +17440,8 @@
         {
           "date": "2026.12.28",
           "close": 3415.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.88,
+          "instEok": -0.85
         }
       ]
     },
@@ -17459,7 +17459,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 5.88,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -17595,8 +17595,8 @@
         {
           "date": "2026.12.28",
           "close": 6940.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.65,
+          "instEok": -0.05
         }
       ]
     },
@@ -17614,7 +17614,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 5.58,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -17750,8 +17750,8 @@
         {
           "date": "2026.12.28",
           "close": 117800.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -1.53,
+          "instEok": -0.1
         }
       ]
     },
@@ -17769,7 +17769,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 4.42,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -17905,8 +17905,8 @@
         {
           "date": "2026.12.28",
           "close": 4290.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.09,
+          "instEok": 0.11
         }
       ]
     },
@@ -17924,7 +17924,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 4.41,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -18060,8 +18060,8 @@
         {
           "date": "2026.12.28",
           "close": 3650.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.09,
+          "instEok": 0.0
         }
       ]
     },
@@ -18079,7 +18079,7 @@
       "elapsedTradingDays": 22,
       "ttlDays": 25,
       "avgVal20dEok": 4.2,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -18215,8 +18215,8 @@
         {
           "date": "2026.12.28",
           "close": 8160.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.21,
+          "instEok": 0.0
         }
       ]
     },
@@ -18234,7 +18234,7 @@
       "elapsedTradingDays": 21,
       "ttlDays": 25,
       "avgVal20dEok": 126.37,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -18370,8 +18370,8 @@
         {
           "date": "2026.12.28",
           "close": 6880.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -1.88,
+          "instEok": -1.21
         }
       ]
     },
@@ -18389,7 +18389,7 @@
       "elapsedTradingDays": 21,
       "ttlDays": 25,
       "avgVal20dEok": 26.27,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -18525,8 +18525,8 @@
         {
           "date": "2026.12.28",
           "close": 10100.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.63,
+          "instEok": -0.01
         }
       ]
     },
@@ -18544,7 +18544,7 @@
       "elapsedTradingDays": 21,
       "ttlDays": 25,
       "avgVal20dEok": 13.6,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -18680,8 +18680,8 @@
         {
           "date": "2026.12.28",
           "close": 64500.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.86,
+          "instEok": 1.32
         }
       ]
     },
@@ -18699,7 +18699,7 @@
       "elapsedTradingDays": 21,
       "ttlDays": 25,
       "avgVal20dEok": 11.51,
-      "flowCoverage": 0.989,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -18835,8 +18835,8 @@
         {
           "date": "2026.12.28",
           "close": 14740.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -2.51,
+          "instEok": -0.01
         }
       ]
     },
@@ -18854,7 +18854,7 @@
       "elapsedTradingDays": 21,
       "ttlDays": 25,
       "avgVal20dEok": 6.93,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -18990,8 +18990,8 @@
         {
           "date": "2026.12.28",
           "close": 1487.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.07,
+          "instEok": -0.05
         }
       ]
     },
@@ -19009,7 +19009,7 @@
       "elapsedTradingDays": 21,
       "ttlDays": 25,
       "avgVal20dEok": 6.8,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -19145,8 +19145,8 @@
         {
           "date": "2026.12.28",
           "close": 23550.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -3.09,
+          "instEok": 0.01
         }
       ]
     },
@@ -19164,7 +19164,7 @@
       "elapsedTradingDays": 21,
       "ttlDays": 25,
       "avgVal20dEok": 5.86,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -19300,8 +19300,8 @@
         {
           "date": "2026.12.28",
           "close": 928.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.1,
+          "instEok": 0.0
         }
       ]
     },
@@ -19319,7 +19319,7 @@
       "elapsedTradingDays": 21,
       "ttlDays": 25,
       "avgVal20dEok": 5.55,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -19455,8 +19455,8 @@
         {
           "date": "2026.12.28",
           "close": 10870.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.48,
+          "instEok": 0.08
         }
       ]
     },
@@ -19474,7 +19474,7 @@
       "elapsedTradingDays": 21,
       "ttlDays": 25,
       "avgVal20dEok": 4.88,
-      "flowCoverage": 0.977,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -19610,8 +19610,8 @@
         {
           "date": "2026.12.28",
           "close": 8200.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.4,
+          "instEok": 0.0
         }
       ]
     },
@@ -19629,7 +19629,7 @@
       "elapsedTradingDays": 18,
       "ttlDays": 25,
       "avgVal20dEok": 227.51,
-      "flowCoverage": 0.976,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -19765,8 +19765,8 @@
         {
           "date": "2026.12.28",
           "close": 47450.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 5.09,
+          "instEok": 5.82
         }
       ]
     },
@@ -19784,7 +19784,7 @@
       "elapsedTradingDays": 15,
       "ttlDays": 25,
       "avgVal20dEok": 10.79,
-      "flowCoverage": 0.975,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -19920,8 +19920,8 @@
         {
           "date": "2026.12.28",
           "close": 2135.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.19,
+          "instEok": -3.19
         }
       ]
     },
@@ -19939,7 +19939,7 @@
       "elapsedTradingDays": 15,
       "ttlDays": 25,
       "avgVal20dEok": 8.73,
-      "flowCoverage": 0.975,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -20075,8 +20075,8 @@
         {
           "date": "2026.12.28",
           "close": 862.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.03,
+          "instEok": 0.0
         }
       ]
     },
@@ -20094,7 +20094,7 @@
       "elapsedTradingDays": 14,
       "ttlDays": 25,
       "avgVal20dEok": 27.51,
-      "flowCoverage": 0.988,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -20230,8 +20230,8 @@
         {
           "date": "2026.12.28",
           "close": 12040.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.26,
+          "instEok": 0.87
         }
       ]
     },
@@ -20249,7 +20249,7 @@
       "elapsedTradingDays": 13,
       "ttlDays": 25,
       "avgVal20dEok": 361.59,
-      "flowCoverage": 0.975,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -20385,8 +20385,8 @@
         {
           "date": "2026.12.28",
           "close": 10120.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 7.91,
+          "instEok": -0.28
         }
       ]
     },
@@ -20404,7 +20404,7 @@
       "elapsedTradingDays": 10,
       "ttlDays": 25,
       "avgVal20dEok": 5.19,
-      "flowCoverage": 0.974,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -20540,8 +20540,8 @@
         {
           "date": "2026.12.28",
           "close": 1965.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.43,
+          "instEok": 0.0
         }
       ]
     },
@@ -20559,7 +20559,7 @@
       "elapsedTradingDays": 8,
       "ttlDays": 25,
       "avgVal20dEok": 153.96,
-      "flowCoverage": 0.973,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -20695,8 +20695,8 @@
         {
           "date": "2026.12.28",
           "close": 23800.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -1.17,
+          "instEok": -1.52
         }
       ]
     },
@@ -20714,7 +20714,7 @@
       "elapsedTradingDays": 8,
       "ttlDays": 25,
       "avgVal20dEok": 16.28,
-      "flowCoverage": 0.973,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -20850,8 +20850,8 @@
         {
           "date": "2026.12.28",
           "close": 11330.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -1.27,
+          "instEok": 1.41
         }
       ]
     },
@@ -20869,7 +20869,7 @@
       "elapsedTradingDays": 7,
       "ttlDays": 25,
       "avgVal20dEok": 1103.92,
-      "flowCoverage": 0.973,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -21005,8 +21005,8 @@
         {
           "date": "2026.12.28",
           "close": 154000.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 23.07,
+          "instEok": -17.26
         }
       ]
     },
@@ -21024,7 +21024,7 @@
       "elapsedTradingDays": 7,
       "ttlDays": 25,
       "avgVal20dEok": 215.12,
-      "flowCoverage": 0.973,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -21160,8 +21160,8 @@
         {
           "date": "2026.12.28",
           "close": 18610.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -6.44,
+          "instEok": -3.41
         }
       ]
     },
@@ -21179,7 +21179,7 @@
       "elapsedTradingDays": 7,
       "ttlDays": 25,
       "avgVal20dEok": 73.18,
-      "flowCoverage": 0.973,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -21315,8 +21315,8 @@
         {
           "date": "2026.12.28",
           "close": 13440.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -3.52,
+          "instEok": -2.05
         }
       ]
     },
@@ -21334,7 +21334,7 @@
       "elapsedTradingDays": 7,
       "ttlDays": 25,
       "avgVal20dEok": 20.44,
-      "flowCoverage": 0.973,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -21470,8 +21470,8 @@
         {
           "date": "2026.12.28",
           "close": 208000.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 2.18,
+          "instEok": 2.68
         }
       ]
     },
@@ -21489,7 +21489,7 @@
       "elapsedTradingDays": 6,
       "ttlDays": 25,
       "avgVal20dEok": 53.77,
-      "flowCoverage": 0.972,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -21625,8 +21625,8 @@
         {
           "date": "2026.12.28",
           "close": 71100.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 4.97,
+          "instEok": -5.2
         }
       ]
     },
@@ -21644,7 +21644,7 @@
       "elapsedTradingDays": 6,
       "ttlDays": 25,
       "avgVal20dEok": 12.97,
-      "flowCoverage": 0.972,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -21780,8 +21780,8 @@
         {
           "date": "2026.12.28",
           "close": 11390.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.14,
+          "instEok": -0.36
         }
       ]
     },
@@ -21799,7 +21799,7 @@
       "elapsedTradingDays": 5,
       "ttlDays": 25,
       "avgVal20dEok": 49.26,
-      "flowCoverage": 0.972,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -21807,7 +21807,7 @@
       "matchedAdopt": 0,
       "readyAdopt": 0,
       "totalAdopt": 0,
-      "matchedSub": 1,
+      "matchedSub": 2,
       "readySub": 4,
       "totalSub": 5,
       "matchedPrice": 0,
@@ -21935,8 +21935,8 @@
         {
           "date": "2026.12.28",
           "close": 59900.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 11.42,
+          "instEok": -5.94
         }
       ]
     },
@@ -21954,7 +21954,7 @@
       "elapsedTradingDays": 5,
       "ttlDays": 25,
       "avgVal20dEok": 19.12,
-      "flowCoverage": 0.972,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -22090,8 +22090,8 @@
         {
           "date": "2026.12.28",
           "close": 4555.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -0.04,
+          "instEok": 0.06
         }
       ]
     },
@@ -22109,7 +22109,7 @@
       "elapsedTradingDays": 3,
       "ttlDays": 25,
       "avgVal20dEok": 50.0,
-      "flowCoverage": 0.986,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -22245,8 +22245,8 @@
         {
           "date": "2026.12.28",
           "close": 2900.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -3.28,
+          "instEok": 0.26
         }
       ]
     },
@@ -22264,7 +22264,7 @@
       "elapsedTradingDays": 3,
       "ttlDays": 25,
       "avgVal20dEok": 18.18,
-      "flowCoverage": 0.971,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -22400,8 +22400,8 @@
         {
           "date": "2026.12.28",
           "close": 1559.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -8.28,
+          "instEok": 0.0
         }
       ]
     },
@@ -22419,7 +22419,7 @@
       "elapsedTradingDays": 2,
       "ttlDays": 25,
       "avgVal20dEok": 9.43,
-      "flowCoverage": 0.971,
+      "flowCoverage": 1.0,
       "resetCount": 0,
       "status": "WATCHING",
       "signalGrade": null,
@@ -22555,8 +22555,8 @@
         {
           "date": "2026.12.28",
           "close": 539.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.06,
+          "instEok": 0.0
         }
       ]
     },
@@ -22574,9 +22574,9 @@
       "elapsedTradingDays": 0,
       "ttlDays": 25,
       "avgVal20dEok": 86.7,
-      "flowCoverage": 0.97,
+      "flowCoverage": 1.0,
       "resetCount": 1,
-      "status": "RESET_NEW_LOW",
+      "status": "WATCHING",
       "signalGrade": null,
       "firstSignalDate": "2026-12-22",
       "matchedAdopt": 0,
@@ -22710,8 +22710,8 @@
         {
           "date": "2026.12.28",
           "close": 8830.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -2.16,
+          "instEok": -3.89
         }
       ]
     },
@@ -22729,9 +22729,9 @@
       "elapsedTradingDays": 0,
       "ttlDays": 25,
       "avgVal20dEok": 66.15,
-      "flowCoverage": 0.97,
+      "flowCoverage": 1.0,
       "resetCount": 1,
-      "status": "RESET_NEW_LOW",
+      "status": "WATCHING",
       "signalGrade": null,
       "firstSignalDate": "2026-12-23",
       "matchedAdopt": 0,
@@ -22865,8 +22865,8 @@
         {
           "date": "2026.12.28",
           "close": 7740.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -5.14,
+          "instEok": -2.74
         }
       ]
     },
@@ -22884,9 +22884,9 @@
       "elapsedTradingDays": 0,
       "ttlDays": 25,
       "avgVal20dEok": 20.16,
-      "flowCoverage": 0.97,
+      "flowCoverage": 1.0,
       "resetCount": 1,
-      "status": "RESET_NEW_LOW",
+      "status": "WATCHING",
       "signalGrade": null,
       "firstSignalDate": "2026-12-22",
       "matchedAdopt": 0,
@@ -23020,8 +23020,8 @@
         {
           "date": "2026.12.28",
           "close": 4325.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.37,
+          "instEok": -0.13
         }
       ]
     },
@@ -23039,9 +23039,9 @@
       "elapsedTradingDays": 0,
       "ttlDays": 25,
       "avgVal20dEok": 13.89,
-      "flowCoverage": 0.97,
+      "flowCoverage": 1.0,
       "resetCount": 1,
-      "status": "RESET_NEW_LOW",
+      "status": "WATCHING",
       "signalGrade": null,
       "firstSignalDate": null,
       "matchedAdopt": 0,
@@ -23175,8 +23175,8 @@
         {
           "date": "2026.12.28",
           "close": 876.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": -3.58,
+          "instEok": -0.07
         }
       ]
     },
@@ -23194,9 +23194,9 @@
       "elapsedTradingDays": 0,
       "ttlDays": 25,
       "avgVal20dEok": 9.04,
-      "flowCoverage": 0.97,
+      "flowCoverage": 1.0,
       "resetCount": 1,
-      "status": "RESET_NEW_LOW",
+      "status": "WATCHING",
       "signalGrade": null,
       "firstSignalDate": null,
       "matchedAdopt": 0,
@@ -23330,8 +23330,8 @@
         {
           "date": "2026.12.28",
           "close": 9580.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 0.08,
+          "instEok": 0.1
         }
       ]
     },
@@ -23349,9 +23349,9 @@
       "elapsedTradingDays": 0,
       "ttlDays": 25,
       "avgVal20dEok": 7.76,
-      "flowCoverage": 0.97,
+      "flowCoverage": 1.0,
       "resetCount": 1,
-      "status": "RESET_NEW_LOW",
+      "status": "WATCHING",
       "signalGrade": null,
       "firstSignalDate": null,
       "matchedAdopt": 0,
@@ -23485,8 +23485,8 @@
         {
           "date": "2026.12.28",
           "close": 16970.0,
-          "foreignEok": null,
-          "instEok": null
+          "foreignEok": 1.97,
+          "instEok": -3.0
         }
       ]
     }

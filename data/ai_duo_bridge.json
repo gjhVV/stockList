@@ -1,13 +1,29 @@
 {
-  "updatedAt": "2026-12-28 23:15:19 KST",
+  "updatedAt": "2026-12-28 23:20:53 KST",
   "sourceBaseUrl": "https://gjhvv.github.io/ai-duo",
   "syncStatus": "OK",
   "counts": {
     "aiDuoBuyPool": 51,
     "aiDuoPeakAlerts": 11,
-    "crossConsensus": 18
+    "crossConsensus": 17
   },
   "crossConsensusPicks": [
+    {
+      "code": "462870",
+      "name": "시프트업",
+      "market": "KOSPI",
+      "stockListTrack": "TRACK_A",
+      "stockListTier": "A_DOUBLE_PASS",
+      "stockListActionScore": 75.3,
+      "stockListAiWinProbPct": null,
+      "aiDuoSources": [
+        "AI_DUO_T0"
+      ],
+      "aiDuoRank": 17,
+      "aiDuoScore": 63.1,
+      "aiDuoGrade": "B",
+      "peakExitWarn": false
+    },
     {
       "code": "139480",
       "name": "이마트",
@@ -123,22 +139,6 @@
       "peakExitWarn": false
     },
     {
-      "code": "329180",
-      "name": "HD현대중공업",
-      "market": "KOSPI",
-      "stockListTrack": "TRACK_A",
-      "stockListTier": "C_WATCH",
-      "stockListActionScore": 59.9,
-      "stockListAiWinProbPct": null,
-      "aiDuoSources": [
-        "AI_DUO_T0"
-      ],
-      "aiDuoRank": 18,
-      "aiDuoScore": 62.8,
-      "aiDuoGrade": "B",
-      "peakExitWarn": false
-    },
-    {
       "code": "290270",
       "name": "휴네시온",
       "market": "KOSDAQ",
@@ -193,7 +193,7 @@
       "market": "KOSPI",
       "stockListTrack": "TRACK_A",
       "stockListTier": "B_PRICE_READY",
-      "stockListActionScore": 57.2,
+      "stockListActionScore": 55.7,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_T0"
@@ -217,22 +217,6 @@
       "aiDuoRank": 4,
       "aiDuoScore": 87.5,
       "aiDuoGrade": "S",
-      "peakExitWarn": false
-    },
-    {
-      "code": "462870",
-      "name": "시프트업",
-      "market": "KOSPI",
-      "stockListTrack": "TRACK_A",
-      "stockListTier": "C_WATCH",
-      "stockListActionScore": 50.6,
-      "stockListAiWinProbPct": null,
-      "aiDuoSources": [
-        "AI_DUO_T0"
-      ],
-      "aiDuoRank": 17,
-      "aiDuoScore": 63.1,
-      "aiDuoGrade": "B",
       "peakExitWarn": false
     },
     {
@@ -1217,7 +1201,7 @@
       "top30HitRatePct": 52.7,
       "top30Lift": 1.39,
       "kisLiveHoldings": 3,
-      "kisTotalEvalAmt": 10013390,
+      "kisTotalEvalAmt": 9972570,
       "kisClosedTrades": 0,
       "simClosedTrades": 8,
       "simProfitFactor": 0.0,
@@ -1279,11 +1263,11 @@
     {
       "date": "2026-12-28",
       "champAuc": 0.6071,
-      "champEvalAmt": 10013390,
+      "champEvalAmt": 9972570,
       "challengerAuc": 0.5634,
       "challengerLoggedPicks": 102,
       "challengerLiveHit20d": null,
-      "crossConsensusCount": 18,
+      "crossConsensusCount": 17,
       "peakAlertCount": 11
     }
   ]

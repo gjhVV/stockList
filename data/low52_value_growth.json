@@ -7925,6 +7925,22 @@
         "operatingCash": 18805171604.0
       }
     },
+    "029780": {
+      "valueGrowthScore": null,
+      "valueGrowthStatus": "필수 지표 부족",
+      "valueGrowthParts": {},
+      "schema": 2,
+      "financialYear": 2025,
+      "source": "DART",
+      "fetchedAt": "2026-12-28T13:56:37.595283+00:00",
+      "annualAccounts": {
+        "equity": 8863284000000.0,
+        "liabilities": 23311498000000.0,
+        "operatingIncome": 853695000000.0,
+        "operatingIncomePrev": 885421000000.0,
+        "operatingCash": -1575026000000.0
+      }
+    },
     "067160": {
       "valueGrowthScore": 73.9,
       "valueGrowthStatus": "추정치 포함",
@@ -7951,22 +7967,6 @@
         "revenue": 466570266082.0,
         "revenuePrev": 413178446964.0,
         "operatingCash": 121415447009.0
-      }
-    },
-    "029780": {
-      "valueGrowthScore": null,
-      "valueGrowthStatus": "필수 지표 부족",
-      "valueGrowthParts": {},
-      "schema": 2,
-      "financialYear": 2025,
-      "source": "DART",
-      "fetchedAt": "2026-12-28T13:56:37.595283+00:00",
-      "annualAccounts": {
-        "equity": 8863284000000.0,
-        "liabilities": 23311498000000.0,
-        "operatingIncome": 853695000000.0,
-        "operatingIncomePrev": 885421000000.0,
-        "operatingCash": -1575026000000.0
       }
     },
     "139480": {
@@ -8135,62 +8135,6 @@
         "revenue": 208981597803.0,
         "revenuePrev": 161386743445.0,
         "operatingCash": 10209353321.0
-      }
-    },
-    "034220": {
-      "valueGrowthScore": 56.3,
-      "valueGrowthStatus": "추정치 포함",
-      "valueGrowthParts": {
-        "growth": 54.6,
-        "value": 93.0,
-        "quality": 15.4,
-        "salesGrowthPct": -3.0,
-        "operatingGrowthPct": 100.0,
-        "operatingMarginPct": 2.0,
-        "pbApprox": 0.44,
-        "evToOperatingIncomeApprox": 8.87,
-        "debtToEquityPct": 243.4
-      },
-      "schema": 2,
-      "financialYear": 2025,
-      "source": "DART",
-      "fetchedAt": "2026-12-27T14:35:27.875117+00:00",
-      "annualAccounts": {
-        "equity": 7839238000000.0,
-        "liabilities": 19077462000000.0,
-        "operatingIncome": 516977000000.0,
-        "operatingIncomePrev": -560596000000.0,
-        "revenue": 25810082000000.0,
-        "revenuePrev": 26615347000000.0,
-        "operatingCash": 2352083000000.0
-      }
-    },
-    "019170": {
-      "valueGrowthScore": 57.9,
-      "valueGrowthStatus": "추정치 포함",
-      "valueGrowthParts": {
-        "growth": 67.2,
-        "value": 34.5,
-        "quality": 69.3,
-        "salesGrowthPct": 6.1,
-        "operatingGrowthPct": 100.0,
-        "operatingMarginPct": 6.1,
-        "pbApprox": 1.56,
-        "evToOperatingIncomeApprox": 39.61,
-        "debtToEquityPct": 30.2
-      },
-      "schema": 2,
-      "financialYear": 2025,
-      "source": "DART",
-      "fetchedAt": "2026-12-27T14:35:32.017938+00:00",
-      "annualAccounts": {
-        "equity": 270727639232.0,
-        "liabilities": 81738685157.0,
-        "operatingIncome": 14255167972.0,
-        "operatingIncomePrev": -20455432597.0,
-        "revenue": 234680653227.0,
-        "revenuePrev": 221094069689.0,
-        "operatingCash": 17253671683.0
       }
     },
     "009970": {
@@ -8517,6 +8461,34 @@
         "operatingCash": 53449865118.0
       }
     },
+    "019170": {
+      "valueGrowthScore": 57.9,
+      "valueGrowthStatus": "추정치 포함",
+      "valueGrowthParts": {
+        "growth": 67.2,
+        "value": 34.5,
+        "quality": 69.3,
+        "salesGrowthPct": 6.1,
+        "operatingGrowthPct": 100.0,
+        "operatingMarginPct": 6.1,
+        "pbApprox": 1.56,
+        "evToOperatingIncomeApprox": 39.61,
+        "debtToEquityPct": 30.2
+      },
+      "schema": 2,
+      "financialYear": 2025,
+      "source": "DART",
+      "fetchedAt": "2026-12-27T14:35:32.017938+00:00",
+      "annualAccounts": {
+        "equity": 270727639232.0,
+        "liabilities": 81738685157.0,
+        "operatingIncome": 14255167972.0,
+        "operatingIncomePrev": -20455432597.0,
+        "revenue": 234680653227.0,
+        "revenuePrev": 221094069689.0,
+        "operatingCash": 17253671683.0
+      }
+    },
     "009540": {
       "valueGrowthScore": 75.7,
       "valueGrowthStatus": "추정치 포함",
@@ -8545,6 +8517,22 @@
         "operatingCash": 4422050644000.0
       }
     },
+    "251270": {
+      "valueGrowthScore": null,
+      "valueGrowthStatus": "필수 지표 부족",
+      "valueGrowthParts": {},
+      "schema": 2,
+      "financialYear": 2025,
+      "source": "DART",
+      "fetchedAt": "2026-12-28T13:56:39.846913+00:00",
+      "annualAccounts": {
+        "equity": 5492482877191.0,
+        "liabilities": 2601169252988.0,
+        "revenue": 2835074411896.0,
+        "revenuePrev": 2663783169910.0,
+        "operatingCash": 337793565982.0
+      }
+    },
     "011780": {
       "valueGrowthScore": 51.9,
       "valueGrowthStatus": "추정치 포함",
@@ -8571,22 +8559,6 @@
         "revenue": 6915145099921.0,
         "revenuePrev": 7155003786012.0,
         "operatingCash": 715308386329.0
-      }
-    },
-    "251270": {
-      "valueGrowthScore": null,
-      "valueGrowthStatus": "필수 지표 부족",
-      "valueGrowthParts": {},
-      "schema": 2,
-      "financialYear": 2025,
-      "source": "DART",
-      "fetchedAt": "2026-12-28T13:56:39.846913+00:00",
-      "annualAccounts": {
-        "equity": 5492482877191.0,
-        "liabilities": 2601169252988.0,
-        "revenue": 2835074411896.0,
-        "revenuePrev": 2663783169910.0,
-        "operatingCash": 337793565982.0
       }
     },
     "008830": {
@@ -8801,6 +8773,34 @@
         "operatingCash": 14375832620.0
       }
     },
+    "034220": {
+      "valueGrowthScore": 56.3,
+      "valueGrowthStatus": "추정치 포함",
+      "valueGrowthParts": {
+        "growth": 54.6,
+        "value": 93.0,
+        "quality": 15.4,
+        "salesGrowthPct": -3.0,
+        "operatingGrowthPct": 100.0,
+        "operatingMarginPct": 2.0,
+        "pbApprox": 0.44,
+        "evToOperatingIncomeApprox": 8.87,
+        "debtToEquityPct": 243.4
+      },
+      "schema": 2,
+      "financialYear": 2025,
+      "source": "DART",
+      "fetchedAt": "2026-12-27T14:35:27.875117+00:00",
+      "annualAccounts": {
+        "equity": 7839238000000.0,
+        "liabilities": 19077462000000.0,
+        "operatingIncome": 516977000000.0,
+        "operatingIncomePrev": -560596000000.0,
+        "revenue": 25810082000000.0,
+        "revenuePrev": 26615347000000.0,
+        "operatingCash": 2352083000000.0
+      }
+    },
     "049070": {
       "valueGrowthScore": 33.2,
       "valueGrowthStatus": "영업적자·가치점수 제한",
@@ -8857,34 +8857,6 @@
         "operatingCash": 10227612215.0
       }
     },
-    "0011A0": {
-      "valueGrowthScore": 39.9,
-      "valueGrowthStatus": "추정치 포함",
-      "valueGrowthParts": {
-        "growth": 61.0,
-        "value": 14.3,
-        "quality": 32.5,
-        "salesGrowthPct": 1.6,
-        "operatingGrowthPct": 78.3,
-        "operatingMarginPct": 7.6,
-        "pbApprox": 2.99,
-        "evToOperatingIncomeApprox": 26.0,
-        "debtToEquityPct": 157.6
-      },
-      "schema": 2,
-      "financialYear": 2025,
-      "source": "DART",
-      "fetchedAt": "2026-12-28T13:56:42.547166+00:00",
-      "annualAccounts": {
-        "equity": 28108135420.0,
-        "liabilities": 44308778632.0,
-        "operatingIncome": 4306996816.0,
-        "operatingIncomePrev": 2415830751.0,
-        "revenue": 56573055392.0,
-        "revenuePrev": 55659539835.0,
-        "operatingCash": 2605729196.0
-      }
-    },
     "032350": {
       "valueGrowthScore": 81.6,
       "valueGrowthStatus": "추정치 포함",
@@ -8911,6 +8883,34 @@
         "revenue": 653447659142.0,
         "revenuePrev": 471467953184.0,
         "operatingCash": 100093644817.0
+      }
+    },
+    "0011A0": {
+      "valueGrowthScore": 39.9,
+      "valueGrowthStatus": "추정치 포함",
+      "valueGrowthParts": {
+        "growth": 61.0,
+        "value": 14.3,
+        "quality": 32.5,
+        "salesGrowthPct": 1.6,
+        "operatingGrowthPct": 78.3,
+        "operatingMarginPct": 7.6,
+        "pbApprox": 2.99,
+        "evToOperatingIncomeApprox": 26.0,
+        "debtToEquityPct": 157.6
+      },
+      "schema": 2,
+      "financialYear": 2025,
+      "source": "DART",
+      "fetchedAt": "2026-12-28T13:56:42.547166+00:00",
+      "annualAccounts": {
+        "equity": 28108135420.0,
+        "liabilities": 44308778632.0,
+        "operatingIncome": 4306996816.0,
+        "operatingIncomePrev": 2415830751.0,
+        "revenue": 56573055392.0,
+        "revenuePrev": 55659539835.0,
+        "operatingCash": 2605729196.0
       }
     },
     "417010": {
@@ -9607,8 +9607,8 @@
       }
     }
   },
-  "cacheHits": 254,
-  "singleRequests": 161,
-  "trackUpdatedAt": "2026-12-28 22:54:27 KST",
-  "updatedAt": "2026-12-28T13:56:46.329828+00:00"
+  "cacheHits": 364,
+  "singleRequests": 0,
+  "trackUpdatedAt": "2026-12-28 23:20:13 KST",
+  "updatedAt": "2026-12-28T14:21:13.278619+00:00"
 }

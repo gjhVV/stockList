@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-28 22:53:49 KST",
+  "updatedAt": "2026-12-28 23:19:23 KST",
   "sourceMode": "latest_flow_joined_hybrid",
   "latestFlowSource": "data/latest_flow.json",
-  "latestFlowUpdatedAt": "2026-12-28 22:52:25 KST",
+  "latestFlowUpdatedAt": "2026-12-28 23:17:54 KST",
   "latestFlowRawCount": 4345,
   "latestFlowCount": 4345,
-  "flowAlignedMaxDate": "2026.12.24",
+  "flowAlignedMaxDate": "2026.12.28",
   "indexLatestDate": "2026.12.28",
   "eventPinnedDroppedCount": 1,
   "precheck": {
@@ -20,7 +20,7 @@
     "low52_rest": 0
   },
   "signalGrade": "WEAK_SIGNAL",
-  "tuningStatus": "HEURISTIC_WAIT(0/60_closed)",
+  "tuningStatus": "HEURISTIC_WAIT(1/60_closed)",
   "weights": {
     "rule": 34.0,
     "flow": 28.0,
@@ -656,26 +656,34 @@
   },
   "launchBenchmark": {
     "status": "READY",
-    "verdict": "SUB",
-    "blendWeightPct": 10,
-    "looAuc": 0.59,
+    "verdict": "ADOPT",
+    "blendWeightPct": 20,
+    "looAuc": 0.671,
     "counts": {
       "crawled": 24,
       "qualified": 16,
       "insufficient_days": 0,
-      "halted_or_low_liq": 3,
+      "halted_or_low_liq": 1,
       "no_breakout_surge": 0,
-      "no_flow_spike": 5
+      "no_flow_spike": 7
     },
     "avgProfile": {
-      "realForeignDays10d": 5.1,
-      "realInstDays10d": 2.6,
-      "dualIntensity10d": 4.97,
-      "deltaIntensity5v5": 2.15,
-      "volRatio5v5": 1.19,
-      "ret10d": 6.9
+      "realForeignDays10d": 5.2,
+      "realInstDays10d": 2.7,
+      "dualIntensity10d": 5.36,
+      "deltaIntensity5v5": 1.34,
+      "volRatio5v5": 1.17,
+      "ret10d": 7.5
     },
     "sampleLeaders": [
+      {
+        "code": "086040",
+        "name": "바이오톡스텍",
+        "breakoutDate": "2026.12.18",
+        "surge5dPct": 84.5,
+        "preDualIntensity10d": 4.65,
+        "preDelta5v5": 0.6
+      },
       {
         "code": "067920",
         "name": "이글루",
@@ -715,14 +723,6 @@
         "surge5dPct": 63.1,
         "preDualIntensity10d": 5.16,
         "preDelta5v5": 7.98
-      },
-      {
-        "code": "950200",
-        "name": "소마젠",
-        "breakoutDate": "2026.12.15",
-        "surge5dPct": 62.0,
-        "preDualIntensity10d": -2.87,
-        "preDelta5v5": 7.36
       },
       {
         "code": "053800",
@@ -783,32 +783,32 @@
       "market": "코스피",
       "poolSource": "low52_live_flow",
       "indexKey": "KOSPI",
-      "price": 326000,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "price": 307500,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": 2.84,
-      "ret5d": 22.33,
-      "ret20d": 20.52,
-      "rs5d": 20.53,
-      "rs20d": 13.79,
+      "changePct": -5.67,
+      "ret5d": 12.02,
+      "ret20d": 9.43,
+      "rs5d": 12.24,
+      "rs20d": 11.0,
       "downDayBuyHits": 2,
       "downDays10": 3,
       "pctFromLow": 27.86,
-      "pctFromLow60d": 31.19,
+      "pctFromLow60d": 23.74,
       "low60dPrice": 248500,
       "low60dDate": "2026.11.23",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 2065.7,
-      "volSurgeRatio": 2.09,
-      "recent5dForeignEok": 505.23,
-      "recent5dInstEok": 1719.06,
-      "recent5dDualIntensity": 10.31,
-      "recent20dDualIntensity": 3.44,
+      "avgTradingValue20dEok": 2155.5,
+      "volSurgeRatio": 2.1,
+      "recent5dForeignEok": 356.03,
+      "recent5dInstEok": 1736.0,
+      "recent5dDualIntensity": 9.24,
+      "recent20dDualIntensity": 3.26,
       "recent5dRealBuyDays": {
-        "foreign": 2,
+        "foreign": 1,
         "inst": 5
       },
       "verifiedMetrics": {
@@ -829,11 +829,11 @@
         "realInstDays10d": 8,
         "foreignRate10d": 40.0,
         "instRate10d": 80.0,
-        "dualIntensity10d": 7.01,
-        "last5DualIntensity": 10.31,
-        "deltaIntensity5v5": 16.23,
-        "volRatio5v5": 3.92,
-        "ret10d": 18.98
+        "dualIntensity10d": 7.16,
+        "last5DualIntensity": 9.24,
+        "deltaIntensity5v5": 10.47,
+        "volRatio5v5": 4.0,
+        "ret10d": 13.47
       },
       "safety": {
         "hardDrop": false,
@@ -849,9 +849,8 @@
       "matchedActiveRules": [
         "저점 전 수급강도 ≥ 0.22"
       ],
-      "deepScore": 88.0,
+      "deepScore": 87.3,
       "sparkline": [
-        270500,
         281000,
         281000,
         270500,
@@ -870,15 +869,10 @@
         320000,
         312000,
         317000,
-        326000
+        326000,
+        307500
       ],
       "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 274000,
-          "foreignEok": -570.02,
-          "instEok": 616.43
-        },
         {
           "date": "2026.12.14",
           "close": 271000,
@@ -932,170 +926,16 @@
           "close": 326000,
           "foreignEok": -46.38,
           "instEok": 276.06
+        },
+        {
+          "date": "2026.12.28",
+          "close": 307500,
+          "foreignEok": -47.81,
+          "instEok": 218.92
         }
       ],
-      "launchSimPct": 49.5,
-      "baseDeepScore": 92.3
-    },
-    {
-      "code": "101160",
-      "name": "월덱스",
-      "market": "코스닥",
-      "poolSource": "pullback_flow",
-      "indexKey": "KOSDAQ",
-      "price": 24550,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [],
-      "rebalanceFlag": false,
-      "eventPinned": false,
-      "changePct": -0.81,
-      "ret5d": -1.6,
-      "ret20d": 1.45,
-      "rs5d": -0.76,
-      "rs20d": -2.53,
-      "downDayBuyHits": 2,
-      "downDays10": 3,
-      "pctFromLow": null,
-      "pctFromLow60d": 7.68,
-      "low60dPrice": 22800,
-      "low60dDate": "2026.11.26",
-      "windowType": "low_turn",
-      "avgTradingValue20dEok": 7.1,
-      "volSurgeRatio": 0.81,
-      "recent5dForeignEok": 7.04,
-      "recent5dInstEok": -1.38,
-      "recent5dDualIntensity": 19.52,
-      "recent20dDualIntensity": 14.23,
-      "recent5dRealBuyDays": {
-        "foreign": 5,
-        "inst": 1
-      },
-      "verifiedMetrics": {
-        "preForeignRate": 60.0,
-        "preInstRate": 80.0,
-        "preCombinedRate": 70.0,
-        "preDualIntensity": 8.31,
-        "postForeignRate": 66.67,
-        "postInstRate": 50.0,
-        "postCombinedRate": 58.33,
-        "postDualIntensity": 18.5,
-        "deltaForeignRate": 6.67,
-        "deltaInstRate": -30.0,
-        "deltaDualIntensity": 10.19
-      },
-      "launchProfile": {
-        "realForeignDays10d": 9,
-        "realInstDays10d": 1,
-        "foreignRate10d": 90.0,
-        "instRate10d": 10.0,
-        "dualIntensity10d": 16.7,
-        "last5DualIntensity": 19.52,
-        "deltaIntensity5v5": 5.09,
-        "volRatio5v5": 0.8,
-        "ret10d": 1.87
-      },
-      "safety": {
-        "hardDrop": false,
-        "hardReasons": [],
-        "softWarnings": [],
-        "penalty": 0.0,
-        "grade": "SAFE"
-      },
-      "isDivergence": true,
-      "flowDumpPenalty": 0.0,
-      "passCount": 1,
-      "ruleCount": 1,
-      "matchedActiveRules": [
-        "저점 전 수급강도 ≥ 0.22"
-      ],
-      "deepScore": 78.5,
-      "sparkline": [
-        24200,
-        25200,
-        25300,
-        25550,
-        26250,
-        25100,
-        25250,
-        25700,
-        25300,
-        24800,
-        24100,
-        24450,
-        24600,
-        24850,
-        24950,
-        24700,
-        24650,
-        23850,
-        24750,
-        24550
-      ],
-      "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 24100,
-          "foreignEok": 0.03,
-          "instEok": 0.03
-        },
-        {
-          "date": "2026.12.14",
-          "close": 24450,
-          "foreignEok": 5.2,
-          "instEok": -1.21
-        },
-        {
-          "date": "2026.12.15",
-          "close": 24600,
-          "foreignEok": 1.99,
-          "instEok": -0.21
-        },
-        {
-          "date": "2026.12.16",
-          "close": 24850,
-          "foreignEok": 0.7,
-          "instEok": -0.2
-        },
-        {
-          "date": "2026.12.17",
-          "close": 24950,
-          "foreignEok": 1.48,
-          "instEok": -2.59
-        },
-        {
-          "date": "2026.12.18",
-          "close": 24700,
-          "foreignEok": 4.54,
-          "instEok": -2.7
-        },
-        {
-          "date": "2026.12.21",
-          "close": 24650,
-          "foreignEok": 0.22,
-          "instEok": -0.0
-        },
-        {
-          "date": "2026.12.22",
-          "close": 23850,
-          "foreignEok": 0.52,
-          "instEok": -0.11
-        },
-        {
-          "date": "2026.12.23",
-          "close": 24750,
-          "foreignEok": 0.37,
-          "instEok": 1.88
-        },
-        {
-          "date": "2026.12.24",
-          "close": 24550,
-          "foreignEok": 1.4,
-          "instEok": -0.43
-        }
-      ],
-      "launchSimPct": 63.2,
-      "baseDeepScore": 80.2
+      "launchSimPct": 49.9,
+      "baseDeepScore": 96.7
     },
     {
       "code": "256840",
@@ -1103,30 +943,30 @@
       "market": "코스닥",
       "poolSource": "low52_live_flow",
       "indexKey": "KOSDAQ",
-      "price": 2605,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "price": 2585,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": -0.19,
-      "ret5d": 1.56,
-      "ret20d": 8.09,
-      "rs5d": 2.4,
-      "rs20d": 4.11,
-      "downDayBuyHits": 1,
-      "downDays10": 3,
+      "changePct": -0.77,
+      "ret5d": -1.71,
+      "ret20d": 5.3,
+      "rs5d": -0.48,
+      "rs20d": 5.14,
+      "downDayBuyHits": 0,
+      "downDays10": 2,
       "pctFromLow": 26.72,
-      "pctFromLow60d": 23.46,
+      "pctFromLow60d": 22.51,
       "low60dPrice": 2110,
       "low60dDate": "2026.11.23",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 6.6,
-      "volSurgeRatio": 0.94,
-      "recent5dForeignEok": 2.18,
-      "recent5dInstEok": 0.08,
-      "recent5dDualIntensity": 7.26,
-      "recent20dDualIntensity": 14.18,
+      "avgTradingValue20dEok": 6.3,
+      "volSurgeRatio": 0.95,
+      "recent5dForeignEok": 1.83,
+      "recent5dInstEok": 0.09,
+      "recent5dDualIntensity": 6.41,
+      "recent20dDualIntensity": 11.39,
       "recent5dRealBuyDays": {
         "foreign": 3,
         "inst": 0
@@ -1149,11 +989,11 @@
         "realInstDays10d": 0,
         "foreignRate10d": 50.0,
         "instRate10d": 0.0,
-        "dualIntensity10d": 5.89,
-        "last5DualIntensity": 7.26,
-        "deltaIntensity5v5": 3.61,
-        "volRatio5v5": 1.64,
-        "ret10d": 6.33
+        "dualIntensity10d": 6.66,
+        "last5DualIntensity": 6.41,
+        "deltaIntensity5v5": -0.59,
+        "volRatio5v5": 1.36,
+        "ret10d": 2.58
       },
       "safety": {
         "hardDrop": false,
@@ -1162,16 +1002,15 @@
         "penalty": 0.0,
         "grade": "SAFE"
       },
-      "isDivergence": false,
+      "isDivergence": true,
       "flowDumpPenalty": 0.0,
       "passCount": 1,
       "ruleCount": 1,
       "matchedActiveRules": [
         "저점 전 수급강도 ≥ 0.22"
       ],
-      "deepScore": 77.3,
+      "deepScore": 79.2,
       "sparkline": [
-        2410,
         2455,
         2495,
         2490,
@@ -1190,15 +1029,10 @@
         2655,
         2590,
         2610,
-        2605
+        2605,
+        2585
       ],
       "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 2450,
-          "foreignEok": 0.44,
-          "instEok": -0.0
-        },
         {
           "date": "2026.12.14",
           "close": 2520,
@@ -1252,10 +1086,16 @@
           "close": 2605,
           "foreignEok": 0.51,
           "instEok": 0.01
+        },
+        {
+          "date": "2026.12.28",
+          "close": 2585,
+          "foreignEok": 0.95,
+          "instEok": 0.01
         }
       ],
-      "launchSimPct": 83.2,
-      "baseDeepScore": 76.6
+      "launchSimPct": 83.5,
+      "baseDeepScore": 78.1
     },
     {
       "code": "054950",
@@ -1263,32 +1103,32 @@
       "market": "코스닥",
       "poolSource": "pullback_flow",
       "indexKey": "KOSDAQ",
-      "price": 27800,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "price": 27950,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": 0.0,
-      "ret5d": 0.36,
-      "ret20d": 5.3,
-      "rs5d": 1.2,
-      "rs20d": 1.32,
-      "downDayBuyHits": 3,
-      "downDays10": 3,
+      "changePct": 0.54,
+      "ret5d": 0.72,
+      "ret20d": 3.9,
+      "rs5d": 1.95,
+      "rs20d": 3.74,
+      "downDayBuyHits": 2,
+      "downDays10": 2,
       "pctFromLow": null,
-      "pctFromLow60d": 28.11,
+      "pctFromLow60d": 28.8,
       "low60dPrice": 21700,
       "low60dDate": "2026.10.26",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 7.7,
-      "volSurgeRatio": 0.82,
-      "recent5dForeignEok": 3.26,
-      "recent5dInstEok": 5.57,
-      "recent5dDualIntensity": 27.86,
-      "recent20dDualIntensity": 28.9,
+      "avgTradingValue20dEok": 7.9,
+      "volSurgeRatio": 0.92,
+      "recent5dForeignEok": 6.27,
+      "recent5dInstEok": 5.98,
+      "recent5dDualIntensity": 34.07,
+      "recent20dDualIntensity": 30.08,
       "recent5dRealBuyDays": {
-        "foreign": 2,
+        "foreign": 3,
         "inst": 5
       },
       "verifiedMetrics": {
@@ -1309,11 +1149,11 @@
         "realInstDays10d": 9,
         "foreignRate10d": 70.0,
         "instRate10d": 90.0,
-        "dualIntensity10d": 29.52,
-        "last5DualIntensity": 27.86,
-        "deltaIntensity5v5": -3.31,
-        "volRatio5v5": 0.99,
-        "ret10d": 1.09
+        "dualIntensity10d": 29.38,
+        "last5DualIntensity": 34.07,
+        "deltaIntensity5v5": 10.64,
+        "volRatio5v5": 1.27,
+        "ret10d": 1.08
       },
       "safety": {
         "hardDrop": false,
@@ -1329,9 +1169,8 @@
       "matchedActiveRules": [
         "저점 전 수급강도 ≥ 0.22"
       ],
-      "deepScore": 77.1,
+      "deepScore": 76.6,
       "sparkline": [
-        26400,
         26900,
         27350,
         27300,
@@ -1350,15 +1189,10 @@
         27650,
         27550,
         27800,
-        27800
+        27800,
+        27950
       ],
       "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 27500,
-          "foreignEok": 1.38,
-          "instEok": 2.85
-        },
         {
           "date": "2026.12.14",
           "close": 27650,
@@ -1412,492 +1246,16 @@
           "close": 27800,
           "foreignEok": 2.38,
           "instEok": 1.03
+        },
+        {
+          "date": "2026.12.28",
+          "close": 27950,
+          "foreignEok": 2.83,
+          "instEok": 1.49
         }
       ],
-      "launchSimPct": 58.9,
-      "baseDeepScore": 79.1
-    },
-    {
-      "code": "036460",
-      "name": "한국가스공사",
-      "market": "코스피",
-      "poolSource": "low52_live_flow",
-      "indexKey": "KOSPI",
-      "price": 37550,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [],
-      "rebalanceFlag": false,
-      "eventPinned": false,
-      "changePct": 0.54,
-      "ret5d": 3.87,
-      "ret20d": 5.48,
-      "rs5d": 2.07,
-      "rs20d": -1.25,
-      "downDayBuyHits": 3,
-      "downDays10": 3,
-      "pctFromLow": 20.06,
-      "pctFromLow60d": 7.44,
-      "low60dPrice": 34950,
-      "low60dDate": "2026.09.30",
-      "windowType": "recent_turn",
-      "avgTradingValue20dEok": 73.6,
-      "volSurgeRatio": 1.62,
-      "recent5dForeignEok": 146.34,
-      "recent5dInstEok": 152.75,
-      "recent5dDualIntensity": 50.29,
-      "recent20dDualIntensity": 21.22,
-      "recent5dRealBuyDays": {
-        "foreign": 4,
-        "inst": 3
-      },
-      "verifiedMetrics": {
-        "preForeignRate": 60.0,
-        "preInstRate": 60.0,
-        "preCombinedRate": 60.0,
-        "preDualIntensity": 9.0,
-        "postForeignRate": 80.0,
-        "postInstRate": 60.0,
-        "postCombinedRate": 70.0,
-        "postDualIntensity": 50.29,
-        "deltaForeignRate": 20.0,
-        "deltaInstRate": 0.0,
-        "deltaDualIntensity": 41.29
-      },
-      "launchProfile": {
-        "realForeignDays10d": 7,
-        "realInstDays10d": 6,
-        "foreignRate10d": 70.0,
-        "instRate10d": 60.0,
-        "dualIntensity10d": 34.57,
-        "last5DualIntensity": 50.29,
-        "deltaIntensity5v5": 41.29,
-        "volRatio5v5": 1.63,
-        "ret10d": 2.18
-      },
-      "safety": {
-        "hardDrop": false,
-        "hardReasons": [],
-        "softWarnings": [
-          "오버행주의:교환사채(10.30)"
-        ],
-        "penalty": 10.0,
-        "grade": "CAUTION"
-      },
-      "isDivergence": false,
-      "flowDumpPenalty": 0.0,
-      "passCount": 1,
-      "ruleCount": 1,
-      "matchedActiveRules": [
-        "저점 전 수급강도 ≥ 0.22"
-      ],
-      "deepScore": 75.4,
-      "sparkline": [
-        35600,
-        35850,
-        36400,
-        35200,
-        35400,
-        35150,
-        35900,
-        36700,
-        36800,
-        36850,
-        36750,
-        36650,
-        36250,
-        35850,
-        36150,
-        35200,
-        36150,
-        36900,
-        37350,
-        37550
-      ],
-      "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 36750,
-          "foreignEok": 13.4,
-          "instEok": -3.23
-        },
-        {
-          "date": "2026.12.14",
-          "close": 36650,
-          "foreignEok": -14.5,
-          "instEok": 18.04
-        },
-        {
-          "date": "2026.12.15",
-          "close": 36250,
-          "foreignEok": -6.43,
-          "instEok": 22.22
-        },
-        {
-          "date": "2026.12.16",
-          "close": 35850,
-          "foreignEok": 2.53,
-          "instEok": -7.63
-        },
-        {
-          "date": "2026.12.17",
-          "close": 36150,
-          "foreignEok": 2.58,
-          "instEok": 5.93
-        },
-        {
-          "date": "2026.12.18",
-          "close": 35200,
-          "foreignEok": -42.63,
-          "instEok": -4.05
-        },
-        {
-          "date": "2026.12.21",
-          "close": 36150,
-          "foreignEok": 24.86,
-          "instEok": 45.74
-        },
-        {
-          "date": "2026.12.22",
-          "close": 36900,
-          "foreignEok": 65.18,
-          "instEok": -0.47
-        },
-        {
-          "date": "2026.12.23",
-          "close": 37350,
-          "foreignEok": 41.79,
-          "instEok": 73.93
-        },
-        {
-          "date": "2026.12.24",
-          "close": 37550,
-          "foreignEok": 57.15,
-          "instEok": 37.6
-        }
-      ],
-      "launchSimPct": 59.4,
-      "baseDeepScore": 77.2
-    },
-    {
-      "code": "010140",
-      "name": "삼성중공업",
-      "market": "코스피",
-      "poolSource": "hypothesis",
-      "indexKey": "KOSPI",
-      "price": 15900,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [],
-      "rebalanceFlag": false,
-      "eventPinned": false,
-      "changePct": -1.79,
-      "ret5d": 3.11,
-      "ret20d": 8.76,
-      "rs5d": 1.31,
-      "rs20d": 2.03,
-      "downDayBuyHits": 2,
-      "downDays10": 3,
-      "pctFromLow": 12.34,
-      "pctFromLow60d": 14.8,
-      "low60dPrice": 13850,
-      "low60dDate": "2026.11.25",
-      "windowType": "low_turn",
-      "avgTradingValue20dEok": 553.1,
-      "volSurgeRatio": 0.87,
-      "recent5dForeignEok": 9.43,
-      "recent5dInstEok": 180.33,
-      "recent5dDualIntensity": 7.89,
-      "recent20dDualIntensity": 1.28,
-      "recent5dRealBuyDays": {
-        "foreign": 3,
-        "inst": 4
-      },
-      "verifiedMetrics": {
-        "preForeignRate": 80.0,
-        "preInstRate": 20.0,
-        "preCombinedRate": 50.0,
-        "preDualIntensity": 3.3,
-        "postForeignRate": 33.33,
-        "postInstRate": 83.33,
-        "postCombinedRate": 58.33,
-        "postDualIntensity": 1.95,
-        "deltaForeignRate": -46.67,
-        "deltaInstRate": 63.33,
-        "deltaDualIntensity": -1.35
-      },
-      "launchProfile": {
-        "realForeignDays10d": 5,
-        "realInstDays10d": 6,
-        "foreignRate10d": 50.0,
-        "instRate10d": 60.0,
-        "dualIntensity10d": 2.56,
-        "last5DualIntensity": 7.89,
-        "deltaIntensity5v5": 12.32,
-        "volRatio5v5": 1.31,
-        "ret10d": 1.27
-      },
-      "safety": {
-        "hardDrop": false,
-        "hardReasons": [],
-        "softWarnings": [],
-        "penalty": 0.0,
-        "grade": "SAFE"
-      },
-      "isDivergence": false,
-      "flowDumpPenalty": 0.0,
-      "passCount": 1,
-      "ruleCount": 1,
-      "matchedActiveRules": [
-        "저점 전 수급강도 ≥ 0.22"
-      ],
-      "deepScore": 73.4,
-      "sparkline": [
-        14620,
-        15070,
-        16370,
-        16040,
-        16570,
-        15440,
-        15420,
-        15930,
-        15770,
-        15880,
-        15700,
-        15570,
-        15500,
-        15340,
-        15420,
-        16030,
-        16060,
-        15950,
-        16190,
-        15900
-      ],
-      "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 15700,
-          "foreignEok": -18.39,
-          "instEok": 29.87
-        },
-        {
-          "date": "2026.12.14",
-          "close": 15570,
-          "foreignEok": -15.59,
-          "instEok": -29.16
-        },
-        {
-          "date": "2026.12.15",
-          "close": 15500,
-          "foreignEok": -43.42,
-          "instEok": 33.12
-        },
-        {
-          "date": "2026.12.16",
-          "close": 15340,
-          "foreignEok": 6.28,
-          "instEok": -53.04
-        },
-        {
-          "date": "2026.12.17",
-          "close": 15420,
-          "foreignEok": 57.24,
-          "instEok": -48.12
-        },
-        {
-          "date": "2026.12.18",
-          "close": 16030,
-          "foreignEok": 64.07,
-          "instEok": 54.23
-        },
-        {
-          "date": "2026.12.21",
-          "close": 16060,
-          "foreignEok": 13.67,
-          "instEok": 14.74
-        },
-        {
-          "date": "2026.12.22",
-          "close": 15950,
-          "foreignEok": -52.13,
-          "instEok": 93.76
-        },
-        {
-          "date": "2026.12.23",
-          "close": 16190,
-          "foreignEok": 22.18,
-          "instEok": 53.59
-        },
-        {
-          "date": "2026.12.24",
-          "close": 15900,
-          "foreignEok": -38.36,
-          "instEok": -35.99
-        }
-      ],
-      "launchSimPct": 76.6,
-      "baseDeepScore": 73.1
-    },
-    {
-      "code": "035720",
-      "name": "카카오",
-      "market": "코스피",
-      "poolSource": "low52_live_flow",
-      "indexKey": "KOSPI",
-      "price": 30850,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [],
-      "rebalanceFlag": false,
-      "eventPinned": false,
-      "changePct": 0.49,
-      "ret5d": 6.01,
-      "ret20d": -1.44,
-      "rs5d": 4.21,
-      "rs20d": -8.17,
-      "downDayBuyHits": 1,
-      "downDays10": 3,
-      "pctFromLow": 8.3,
-      "pctFromLow60d": 6.75,
-      "low60dPrice": 28900,
-      "low60dDate": "2026.11.03",
-      "windowType": "low_turn",
-      "avgTradingValue20dEok": 441.1,
-      "volSurgeRatio": 0.95,
-      "recent5dForeignEok": 281.11,
-      "recent5dInstEok": 130.11,
-      "recent5dDualIntensity": 19.72,
-      "recent20dDualIntensity": -1.4,
-      "recent5dRealBuyDays": {
-        "foreign": 5,
-        "inst": 4
-      },
-      "verifiedMetrics": {
-        "preForeignRate": 40.0,
-        "preInstRate": 100.0,
-        "preCombinedRate": 70.0,
-        "preDualIntensity": 8.43,
-        "postForeignRate": 33.33,
-        "postInstRate": 66.67,
-        "postCombinedRate": 50.0,
-        "postDualIntensity": 6.6,
-        "deltaForeignRate": -6.67,
-        "deltaInstRate": -33.33,
-        "deltaDualIntensity": -1.83
-      },
-      "launchProfile": {
-        "realForeignDays10d": 6,
-        "realInstDays10d": 6,
-        "foreignRate10d": 60.0,
-        "instRate10d": 60.0,
-        "dualIntensity10d": -4.05,
-        "last5DualIntensity": 19.72,
-        "deltaIntensity5v5": 40.65,
-        "volRatio5v5": 0.71,
-        "ret10d": 0.49
-      },
-      "safety": {
-        "hardDrop": false,
-        "hardReasons": [],
-        "softWarnings": [],
-        "penalty": 0.0,
-        "grade": "SAFE"
-      },
-      "isDivergence": false,
-      "flowDumpPenalty": 0.0,
-      "passCount": 1,
-      "ruleCount": 1,
-      "matchedActiveRules": [
-        "저점 전 수급강도 ≥ 0.22"
-      ],
-      "deepScore": 72.1,
-      "sparkline": [
-        31300,
-        31450,
-        30950,
-        31200,
-        31650,
-        30650,
-        31050,
-        31100,
-        31100,
-        31900,
-        30700,
-        31900,
-        31650,
-        29700,
-        29100,
-        29450,
-        30500,
-        30350,
-        30700,
-        30850
-      ],
-      "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 30700,
-          "foreignEok": -2.71,
-          "instEok": -124.24
-        },
-        {
-          "date": "2026.12.14",
-          "close": 31900,
-          "foreignEok": 60.61,
-          "instEok": 47.48
-        },
-        {
-          "date": "2026.12.15",
-          "close": 31650,
-          "foreignEok": -180.86,
-          "instEok": 126.05
-        },
-        {
-          "date": "2026.12.16",
-          "close": 29700,
-          "foreignEok": -273.4,
-          "instEok": -82.76
-        },
-        {
-          "date": "2026.12.17",
-          "close": 29100,
-          "foreignEok": -141.49,
-          "instEok": -43.12
-        },
-        {
-          "date": "2026.12.18",
-          "close": 29450,
-          "foreignEok": 20.93,
-          "instEok": 63.46
-        },
-        {
-          "date": "2026.12.21",
-          "close": 30500,
-          "foreignEok": 122.58,
-          "instEok": 27.05
-        },
-        {
-          "date": "2026.12.22",
-          "close": 30350,
-          "foreignEok": 52.4,
-          "instEok": 19.03
-        },
-        {
-          "date": "2026.12.23",
-          "close": 30700,
-          "foreignEok": 42.65,
-          "instEok": -3.81
-        },
-        {
-          "date": "2026.12.24",
-          "close": 30850,
-          "foreignEok": 42.55,
-          "instEok": 24.38
-        }
-      ],
-      "launchSimPct": 64.7,
-      "baseDeepScore": 72.9
+      "launchSimPct": 58.4,
+      "baseDeepScore": 81.2
     },
     {
       "code": "003850",
@@ -1905,33 +1263,33 @@
       "market": "코스피",
       "poolSource": "low52_live_flow",
       "indexKey": "KOSPI",
-      "price": 9130,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "price": 9110,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": -1.3,
-      "ret5d": 2.82,
-      "ret20d": 7.67,
-      "rs5d": 1.02,
-      "rs20d": 0.94,
-      "downDayBuyHits": 1,
+      "changePct": -0.22,
+      "ret5d": 2.24,
+      "ret20d": 7.3,
+      "rs5d": 2.46,
+      "rs20d": 8.87,
+      "downDayBuyHits": 2,
       "downDays10": 3,
       "pctFromLow": 22.94,
-      "pctFromLow60d": 11.21,
+      "pctFromLow60d": 10.96,
       "low60dPrice": 8210,
       "low60dDate": "2026.10.15",
       "windowType": "low_turn",
       "avgTradingValue20dEok": 5.9,
-      "volSurgeRatio": 0.72,
-      "recent5dForeignEok": 3.62,
-      "recent5dInstEok": 2.4,
-      "recent5dDualIntensity": 28.13,
-      "recent20dDualIntensity": 23.63,
+      "volSurgeRatio": 0.68,
+      "recent5dForeignEok": 2.89,
+      "recent5dInstEok": 2.71,
+      "recent5dDualIntensity": 27.76,
+      "recent20dDualIntensity": 22.76,
       "recent5dRealBuyDays": {
         "foreign": 4,
-        "inst": 3
+        "inst": 4
       },
       "verifiedMetrics": {
         "preForeignRate": 60.0,
@@ -1948,14 +1306,14 @@
       },
       "launchProfile": {
         "realForeignDays10d": 6,
-        "realInstDays10d": 6,
+        "realInstDays10d": 7,
         "foreignRate10d": 60.0,
-        "instRate10d": 60.0,
-        "dualIntensity10d": 14.94,
-        "last5DualIntensity": 28.13,
-        "deltaIntensity5v5": 26.54,
-        "volRatio5v5": 1.01,
-        "ret10d": 1.78
+        "instRate10d": 70.0,
+        "dualIntensity10d": 16.89,
+        "last5DualIntensity": 27.76,
+        "deltaIntensity5v5": 20.23,
+        "volRatio5v5": 0.86,
+        "ret10d": 0.22
       },
       "safety": {
         "hardDrop": false,
@@ -1971,9 +1329,8 @@
       "matchedActiveRules": [
         "저점 전 수급강도 ≥ 0.22"
       ],
-      "deepScore": 71.7,
+      "deepScore": 76.3,
       "sparkline": [
-        8480,
         8490,
         8460,
         9100,
@@ -1992,15 +1349,10 @@
         9000,
         9040,
         9250,
-        9130
+        9130,
+        9110
       ],
       "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 8970,
-          "foreignEok": 0.33,
-          "instEok": -0.72
-        },
         {
           "date": "2026.12.14",
           "close": 9090,
@@ -2054,68 +1406,74 @@
           "close": 9130,
           "foreignEok": -0.71,
           "instEok": 0.36
+        },
+        {
+          "date": "2026.12.28",
+          "close": 9110,
+          "foreignEok": 0.31,
+          "instEok": 0.31
         }
       ],
-      "launchSimPct": 64.7,
-      "baseDeepScore": 72.5
+      "launchSimPct": 62.6,
+      "baseDeepScore": 79.7
     },
     {
-      "code": "009420",
-      "name": "한올바이오파마",
-      "market": "코스피",
+      "code": "101160",
+      "name": "월덱스",
+      "market": "코스닥",
       "poolSource": "pullback_flow",
-      "indexKey": "KOSPI",
-      "price": 57200,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "indexKey": "KOSDAQ",
+      "price": 23850,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": -1.21,
-      "ret5d": -7.59,
-      "ret20d": -1.38,
-      "rs5d": -9.39,
-      "rs20d": -8.11,
-      "downDayBuyHits": 3,
-      "downDays10": 3,
+      "changePct": -2.85,
+      "ret5d": -3.44,
+      "ret20d": -5.36,
+      "rs5d": -2.21,
+      "rs20d": -5.52,
+      "downDayBuyHits": 2,
+      "downDays10": 2,
       "pctFromLow": null,
-      "pctFromLow60d": 57.79,
-      "low60dPrice": 36250,
-      "low60dDate": "2026.11.06",
+      "pctFromLow60d": 4.61,
+      "low60dPrice": 22800,
+      "low60dDate": "2026.11.26",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 179.0,
-      "volSurgeRatio": 1.01,
-      "recent5dForeignEok": 135.84,
-      "recent5dInstEok": 2.75,
-      "recent5dDualIntensity": 15.29,
-      "recent20dDualIntensity": 17.99,
+      "avgTradingValue20dEok": 7.2,
+      "volSurgeRatio": 0.75,
+      "recent5dForeignEok": 3.54,
+      "recent5dInstEok": 0.97,
+      "recent5dDualIntensity": 16.61,
+      "recent20dDualIntensity": 13.47,
       "recent5dRealBuyDays": {
         "foreign": 5,
-        "inst": 2
+        "inst": 1
       },
       "verifiedMetrics": {
-        "preForeignRate": 80.0,
-        "preInstRate": 20.0,
-        "preCombinedRate": 50.0,
-        "preDualIntensity": 1.98,
-        "postForeignRate": 16.67,
-        "postInstRate": 83.33,
-        "postCombinedRate": 50.0,
-        "postDualIntensity": 14.71,
-        "deltaForeignRate": -63.33,
-        "deltaInstRate": 63.33,
-        "deltaDualIntensity": 12.73
+        "preForeignRate": 60.0,
+        "preInstRate": 80.0,
+        "preCombinedRate": 70.0,
+        "preDualIntensity": 8.31,
+        "postForeignRate": 66.67,
+        "postInstRate": 50.0,
+        "postCombinedRate": 58.33,
+        "postDualIntensity": 18.5,
+        "deltaForeignRate": 6.67,
+        "deltaInstRate": -30.0,
+        "deltaDualIntensity": 10.19
       },
       "launchProfile": {
-        "realForeignDays10d": 9,
-        "realInstDays10d": 6,
-        "foreignRate10d": 90.0,
-        "instRate10d": 60.0,
-        "dualIntensity10d": 22.19,
-        "last5DualIntensity": 15.29,
-        "deltaIntensity5v5": -15.81,
-        "volRatio5v5": 1.29,
-        "ret10d": -5.3
+        "realForeignDays10d": 10,
+        "realInstDays10d": 1,
+        "foreignRate10d": 100.0,
+        "instRate10d": 10.0,
+        "dualIntensity10d": 17.8,
+        "last5DualIntensity": 16.61,
+        "deltaIntensity5v5": -2.06,
+        "volRatio5v5": 0.73,
+        "ret10d": -2.45
       },
       "safety": {
         "hardDrop": false,
@@ -2131,322 +1489,158 @@
       "matchedActiveRules": [
         "저점 전 수급강도 ≥ 0.22"
       ],
-      "deepScore": 66.5,
+      "deepScore": 76.2,
       "sparkline": [
-        58000,
-        60900,
-        60400,
-        60300,
-        63500,
-        63300,
-        64600,
-        64300,
-        67300,
-        61500,
-        60400,
-        62700,
-        63200,
-        62100,
-        61900,
-        61800,
-        58300,
-        56700,
-        57900,
-        57200
+        25200,
+        25300,
+        25550,
+        26250,
+        25100,
+        25250,
+        25700,
+        25300,
+        24800,
+        24100,
+        24450,
+        24600,
+        24850,
+        24950,
+        24700,
+        24650,
+        23850,
+        24750,
+        24550,
+        23850
       ],
       "recentDailyFlows": [
         {
-          "date": "2026.12.11",
-          "close": 60400,
-          "foreignEok": 59.2,
-          "instEok": -46.34
-        },
-        {
           "date": "2026.12.14",
-          "close": 62700,
-          "foreignEok": 57.4,
-          "instEok": 12.96
+          "close": 24450,
+          "foreignEok": 5.2,
+          "instEok": -1.21
         },
         {
           "date": "2026.12.15",
-          "close": 63200,
-          "foreignEok": -6.95,
-          "instEok": 32.45
+          "close": 24600,
+          "foreignEok": 1.99,
+          "instEok": -0.21
         },
         {
           "date": "2026.12.16",
-          "close": 62100,
-          "foreignEok": 9.85,
-          "instEok": 54.58
+          "close": 24850,
+          "foreignEok": 0.7,
+          "instEok": -0.2
         },
         {
           "date": "2026.12.17",
-          "close": 61900,
-          "foreignEok": 16.16,
-          "instEok": 28.76
+          "close": 24950,
+          "foreignEok": 1.48,
+          "instEok": -2.59
         },
         {
           "date": "2026.12.18",
-          "close": 61800,
-          "foreignEok": 23.39,
-          "instEok": -19.9
+          "close": 24700,
+          "foreignEok": 4.54,
+          "instEok": -2.7
         },
         {
           "date": "2026.12.21",
-          "close": 58300,
-          "foreignEok": 13.89,
-          "instEok": -27.06
+          "close": 24650,
+          "foreignEok": 0.22,
+          "instEok": -0.0
         },
         {
           "date": "2026.12.22",
-          "close": 56700,
-          "foreignEok": 48.37,
-          "instEok": -16.52
+          "close": 23850,
+          "foreignEok": 0.52,
+          "instEok": -0.11
         },
         {
           "date": "2026.12.23",
-          "close": 57900,
-          "foreignEok": 29.88,
-          "instEok": 36.22
+          "close": 24750,
+          "foreignEok": 0.37,
+          "instEok": 1.88
         },
         {
           "date": "2026.12.24",
-          "close": 57200,
-          "foreignEok": 20.31,
-          "instEok": 30.02
+          "close": 24550,
+          "foreignEok": 1.4,
+          "instEok": -0.43
+        },
+        {
+          "date": "2026.12.28",
+          "close": 23850,
+          "foreignEok": 1.04,
+          "instEok": -0.36
         }
       ],
-      "launchSimPct": 55.4,
-      "baseDeepScore": 67.7
+      "launchSimPct": 57.5,
+      "baseDeepScore": 80.9
     },
     {
-      "code": "196170",
-      "name": "알테오젠",
-      "market": "코스닥",
-      "poolSource": "low52_live_flow",
-      "indexKey": "KOSDAQ",
-      "price": 176600,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [],
-      "rebalanceFlag": false,
-      "eventPinned": false,
-      "changePct": -2.65,
-      "ret5d": -0.67,
-      "ret20d": -6.11,
-      "rs5d": 0.17,
-      "rs20d": -10.09,
-      "downDayBuyHits": 1,
-      "downDays10": 3,
-      "pctFromLow": 13.57,
-      "pctFromLow60d": 11.63,
-      "low60dPrice": 158200,
-      "low60dDate": "2026.11.24",
-      "windowType": "low_turn",
-      "avgTradingValue20dEok": 678.5,
-      "volSurgeRatio": 0.76,
-      "recent5dForeignEok": 214.98,
-      "recent5dInstEok": 168.9,
-      "recent5dDualIntensity": 14.84,
-      "recent20dDualIntensity": 4.67,
-      "recent5dRealBuyDays": {
-        "foreign": 4,
-        "inst": 4
-      },
-      "verifiedMetrics": {
-        "preForeignRate": 20.0,
-        "preInstRate": 80.0,
-        "preCombinedRate": 50.0,
-        "preDualIntensity": 6.5,
-        "postForeignRate": 66.67,
-        "postInstRate": 66.67,
-        "postCombinedRate": 66.67,
-        "postDualIntensity": 15.05,
-        "deltaForeignRate": 46.67,
-        "deltaInstRate": -13.33,
-        "deltaDualIntensity": 8.55
-      },
-      "launchProfile": {
-        "realForeignDays10d": 7,
-        "realInstDays10d": 5,
-        "foreignRate10d": 70.0,
-        "instRate10d": 50.0,
-        "dualIntensity10d": 8.27,
-        "last5DualIntensity": 14.84,
-        "deltaIntensity5v5": 12.68,
-        "volRatio5v5": 0.93,
-        "ret10d": 3.7
-      },
-      "safety": {
-        "hardDrop": false,
-        "hardReasons": [],
-        "softWarnings": [
-          "오버행주의:유상증자(10.06)"
-        ],
-        "penalty": 10.0,
-        "grade": "CAUTION"
-      },
-      "isDivergence": true,
-      "flowDumpPenalty": 0.0,
-      "passCount": 1,
-      "ruleCount": 1,
-      "matchedActiveRules": [
-        "저점 전 수급강도 ≥ 0.22"
-      ],
-      "deepScore": 65.1,
-      "sparkline": [
-        188100,
-        193900,
-        192100,
-        188300,
-        192600,
-        183100,
-        180100,
-        182700,
-        179100,
-        180200,
-        170300,
-        183600,
-        178700,
-        176900,
-        177800,
-        183900,
-        183200,
-        180100,
-        181400,
-        176600
-      ],
-      "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 170300,
-          "foreignEok": -81.58,
-          "instEok": -118.92
-        },
-        {
-          "date": "2026.12.14",
-          "close": 183600,
-          "foreignEok": 186.51,
-          "instEok": 206.34
-        },
-        {
-          "date": "2026.12.15",
-          "close": 178700,
-          "foreignEok": -85.43,
-          "instEok": -53.13
-        },
-        {
-          "date": "2026.12.16",
-          "close": 176900,
-          "foreignEok": 58.64,
-          "instEok": -60.06
-        },
-        {
-          "date": "2026.12.17",
-          "close": 177800,
-          "foreignEok": 24.34,
-          "instEok": -16.62
-        },
-        {
-          "date": "2026.12.18",
-          "close": 183900,
-          "foreignEok": 73.78,
-          "instEok": 147.7
-        },
-        {
-          "date": "2026.12.21",
-          "close": 183200,
-          "foreignEok": -24.24,
-          "instEok": 13.4
-        },
-        {
-          "date": "2026.12.22",
-          "close": 180100,
-          "foreignEok": 22.66,
-          "instEok": 29.21
-        },
-        {
-          "date": "2026.12.23",
-          "close": 181400,
-          "foreignEok": 98.94,
-          "instEok": 17.18
-        },
-        {
-          "date": "2026.12.24",
-          "close": 176600,
-          "foreignEok": 43.83,
-          "instEok": -38.59
-        }
-      ],
-      "launchSimPct": 75.1,
-      "baseDeepScore": 64.0
-    },
-    {
-      "code": "003530",
-      "name": "한화투자증권",
+      "code": "035720",
+      "name": "카카오",
       "market": "코스피",
       "poolSource": "low52_live_flow",
       "indexKey": "KOSPI",
-      "price": 3800,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "price": 30650,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": 1.33,
-      "ret5d": 4.83,
-      "ret20d": 3.4,
-      "rs5d": 3.03,
-      "rs20d": -3.33,
-      "downDayBuyHits": 0,
+      "changePct": -0.65,
+      "ret5d": 4.07,
+      "ret20d": -2.54,
+      "rs5d": 4.29,
+      "rs20d": -0.97,
+      "downDayBuyHits": 1,
       "downDays10": 3,
-      "pctFromLow": 14.62,
-      "pctFromLow60d": 13.77,
-      "low60dPrice": 3340,
-      "low60dDate": "2026.11.20",
+      "pctFromLow": 8.3,
+      "pctFromLow60d": 6.06,
+      "low60dPrice": 28900,
+      "low60dDate": "2026.11.03",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 24.8,
-      "volSurgeRatio": 0.67,
-      "recent5dForeignEok": 6.62,
-      "recent5dInstEok": 4.93,
-      "recent5dDualIntensity": 13.83,
-      "recent20dDualIntensity": 1.02,
+      "avgTradingValue20dEok": 445.2,
+      "volSurgeRatio": 0.83,
+      "recent5dForeignEok": 299.92,
+      "recent5dInstEok": 24.42,
+      "recent5dDualIntensity": 17.63,
+      "recent20dDualIntensity": -2.21,
       "recent5dRealBuyDays": {
-        "foreign": 3,
+        "foreign": 5,
         "inst": 3
       },
       "verifiedMetrics": {
-        "preForeignRate": 60.0,
-        "preInstRate": 60.0,
-        "preCombinedRate": 60.0,
-        "preDualIntensity": 6.64,
-        "postForeignRate": 50.0,
-        "postInstRate": 100.0,
-        "postCombinedRate": 75.0,
-        "postDualIntensity": 19.08,
-        "deltaForeignRate": -10.0,
-        "deltaInstRate": 40.0,
-        "deltaDualIntensity": 12.44
+        "preForeignRate": 40.0,
+        "preInstRate": 100.0,
+        "preCombinedRate": 70.0,
+        "preDualIntensity": 8.43,
+        "postForeignRate": 33.33,
+        "postInstRate": 66.67,
+        "postCombinedRate": 50.0,
+        "postDualIntensity": 6.6,
+        "deltaForeignRate": -6.67,
+        "deltaInstRate": -33.33,
+        "deltaDualIntensity": -1.83
       },
       "launchProfile": {
-        "realForeignDays10d": 3,
-        "realInstDays10d": 4,
-        "foreignRate10d": 30.0,
-        "instRate10d": 40.0,
-        "dualIntensity10d": -6.01,
-        "last5DualIntensity": 13.83,
-        "deltaIntensity5v5": 36.47,
-        "volRatio5v5": 0.84,
-        "ret10d": 2.84
+        "realForeignDays10d": 7,
+        "realInstDays10d": 6,
+        "foreignRate10d": 70.0,
+        "instRate10d": 60.0,
+        "dualIntensity10d": -1.63,
+        "last5DualIntensity": 17.63,
+        "deltaIntensity5v5": 31.14,
+        "volRatio5v5": 0.62,
+        "ret10d": -3.92
       },
       "safety": {
         "hardDrop": false,
         "hardReasons": [],
-        "softWarnings": [
-          "오버행주의:유상증자(10.21)"
-        ],
-        "penalty": 10.0,
-        "grade": "CAUTION"
+        "softWarnings": [],
+        "penalty": 0.0,
+        "grade": "SAFE"
       },
       "isDivergence": false,
       "flowDumpPenalty": 0.0,
@@ -2455,93 +1649,93 @@
       "matchedActiveRules": [
         "저점 전 수급강도 ≥ 0.22"
       ],
-      "deepScore": 59.1,
+      "deepScore": 72.0,
       "sparkline": [
-        3675,
-        3875,
-        3955,
-        3860,
-        4005,
-        3775,
-        3880,
-        3925,
-        3875,
-        3875,
-        3695,
-        3665,
-        3570,
-        3555,
-        3625,
-        3620,
-        3705,
-        3655,
-        3750,
-        3800
+        31450,
+        30950,
+        31200,
+        31650,
+        30650,
+        31050,
+        31100,
+        31100,
+        31900,
+        30700,
+        31900,
+        31650,
+        29700,
+        29100,
+        29450,
+        30500,
+        30350,
+        30700,
+        30850,
+        30650
       ],
       "recentDailyFlows": [
         {
-          "date": "2026.12.11",
-          "close": 3695,
-          "foreignEok": -5.43,
-          "instEok": -6.14
-        },
-        {
           "date": "2026.12.14",
-          "close": 3665,
-          "foreignEok": -1.55,
-          "instEok": -0.18
+          "close": 31900,
+          "foreignEok": 60.61,
+          "instEok": 47.48
         },
         {
           "date": "2026.12.15",
-          "close": 3570,
-          "foreignEok": -4.82,
-          "instEok": -0.53
+          "close": 31650,
+          "foreignEok": -180.86,
+          "instEok": 126.05
         },
         {
           "date": "2026.12.16",
-          "close": 3555,
-          "foreignEok": 0.01,
-          "instEok": -0.1
+          "close": 29700,
+          "foreignEok": -273.4,
+          "instEok": -82.76
         },
         {
           "date": "2026.12.17",
-          "close": 3625,
-          "foreignEok": -5.81,
-          "instEok": 2.0
+          "close": 29100,
+          "foreignEok": -141.49,
+          "instEok": -43.12
         },
         {
           "date": "2026.12.18",
-          "close": 3620,
-          "foreignEok": 1.08,
-          "instEok": -0.09
+          "close": 29450,
+          "foreignEok": 20.93,
+          "instEok": 63.46
         },
         {
           "date": "2026.12.21",
-          "close": 3705,
-          "foreignEok": 4.44,
-          "instEok": 0.74
+          "close": 30500,
+          "foreignEok": 122.58,
+          "instEok": 27.05
         },
         {
           "date": "2026.12.22",
-          "close": 3655,
-          "foreignEok": -1.19,
-          "instEok": 0.08
+          "close": 30350,
+          "foreignEok": 52.4,
+          "instEok": 19.03
         },
         {
           "date": "2026.12.23",
-          "close": 3750,
-          "foreignEok": -0.96,
-          "instEok": 3.08
+          "close": 30700,
+          "foreignEok": 42.65,
+          "instEok": -3.81
         },
         {
           "date": "2026.12.24",
-          "close": 3800,
-          "foreignEok": 3.24,
-          "instEok": 1.12
+          "close": 30850,
+          "foreignEok": 42.55,
+          "instEok": 24.38
+        },
+        {
+          "date": "2026.12.28",
+          "close": 30650,
+          "foreignEok": 39.74,
+          "instEok": -42.23
         }
       ],
-      "launchSimPct": 64.5,
-      "baseDeepScore": 58.5
+      "launchSimPct": 61.3,
+      "baseDeepScore": 74.7
     },
     {
       "code": "000990",
@@ -2549,30 +1743,30 @@
       "market": "코스피",
       "poolSource": "hypothesis",
       "indexKey": "KOSPI",
-      "price": 75800,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "price": 72200,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": -0.79,
-      "ret5d": -6.65,
-      "ret20d": 7.21,
-      "rs5d": -8.45,
-      "rs20d": 0.48,
-      "downDayBuyHits": 0,
+      "changePct": -4.75,
+      "ret5d": -8.14,
+      "ret20d": -3.86,
+      "rs5d": -7.92,
+      "rs20d": -2.29,
+      "downDayBuyHits": 1,
       "downDays10": 3,
       "pctFromLow": 13.88,
-      "pctFromLow60d": 19.18,
+      "pctFromLow60d": 13.52,
       "low60dPrice": 63600,
       "low60dDate": "2026.11.25",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 212.7,
-      "volSurgeRatio": 0.73,
-      "recent5dForeignEok": 75.61,
-      "recent5dInstEok": -60.31,
-      "recent5dDualIntensity": 1.98,
-      "recent20dDualIntensity": 4.48,
+      "avgTradingValue20dEok": 207.2,
+      "volSurgeRatio": 0.65,
+      "recent5dForeignEok": 77.13,
+      "recent5dInstEok": -38.7,
+      "recent5dDualIntensity": 5.7,
+      "recent20dDualIntensity": 4.57,
       "recent5dRealBuyDays": {
         "foreign": 5,
         "inst": 2
@@ -2595,11 +1789,11 @@
         "realInstDays10d": 5,
         "foreignRate10d": 70.0,
         "instRate10d": 50.0,
-        "dualIntensity10d": -1.75,
-        "last5DualIntensity": 1.98,
-        "deltaIntensity5v5": 6.53,
-        "volRatio5v5": 0.75,
-        "ret10d": -1.04
+        "dualIntensity10d": -0.45,
+        "last5DualIntensity": 5.7,
+        "deltaIntensity5v5": 10.11,
+        "volRatio5v5": 0.64,
+        "ret10d": -9.3
       },
       "safety": {
         "hardDrop": false,
@@ -2615,9 +1809,8 @@
       "matchedActiveRules": [
         "저점 전 수급강도 ≥ 0.22"
       ],
-      "deepScore": 57.5,
+      "deepScore": 66.2,
       "sparkline": [
-        70700,
         75100,
         76600,
         75400,
@@ -2636,15 +1829,10 @@
         78900,
         74800,
         76400,
-        75800
+        75800,
+        72200
       ],
       "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 76600,
-          "foreignEok": 20.76,
-          "instEok": -34.0
-        },
         {
           "date": "2026.12.14",
           "close": 79600,
@@ -2698,68 +1886,74 @@
           "close": 75800,
           "foreignEok": 15.46,
           "instEok": 13.48
+        },
+        {
+          "date": "2026.12.28",
+          "close": 72200,
+          "foreignEok": 23.04,
+          "instEok": -12.62
         }
       ],
-      "launchSimPct": 73.3,
-      "baseDeepScore": 55.7
+      "launchSimPct": 66.8,
+      "baseDeepScore": 66.1
     },
     {
-      "code": "329180",
-      "name": "HD현대중공업",
+      "code": "009420",
+      "name": "한올바이오파마",
       "market": "코스피",
-      "poolSource": "hypothesis",
+      "poolSource": "pullback_flow",
       "indexKey": "KOSPI",
-      "price": 277500,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "price": 57300,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": -2.46,
-      "ret5d": 6.12,
-      "ret20d": 11.0,
-      "rs5d": 4.32,
-      "rs20d": 4.27,
-      "downDayBuyHits": 1,
+      "changePct": 0.17,
+      "ret5d": -7.28,
+      "ret20d": -5.91,
+      "rs5d": -7.06,
+      "rs20d": -4.34,
+      "downDayBuyHits": 3,
       "downDays10": 3,
-      "pctFromLow": 14.65,
-      "pctFromLow60d": 16.84,
-      "low60dPrice": 237500,
-      "low60dDate": "2026.11.25",
+      "pctFromLow": null,
+      "pctFromLow60d": 58.07,
+      "low60dPrice": 36250,
+      "low60dDate": "2026.11.06",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 562.4,
-      "volSurgeRatio": 1.15,
-      "recent5dForeignEok": -252.86,
-      "recent5dInstEok": 295.96,
-      "recent5dDualIntensity": 1.33,
-      "recent20dDualIntensity": -2.16,
+      "avgTradingValue20dEok": 176.3,
+      "volSurgeRatio": 0.92,
+      "recent5dForeignEok": 138.12,
+      "recent5dInstEok": 49.68,
+      "recent5dDualIntensity": 23.2,
+      "recent20dDualIntensity": 19.23,
       "recent5dRealBuyDays": {
-        "foreign": 0,
-        "inst": 4
+        "foreign": 5,
+        "inst": 3
       },
       "verifiedMetrics": {
         "preForeignRate": 80.0,
-        "preInstRate": 40.0,
-        "preCombinedRate": 60.0,
-        "preDualIntensity": 4.17,
+        "preInstRate": 20.0,
+        "preCombinedRate": 50.0,
+        "preDualIntensity": 1.98,
         "postForeignRate": 16.67,
         "postInstRate": 83.33,
         "postCombinedRate": 50.0,
-        "postDualIntensity": -3.0,
+        "postDualIntensity": 14.71,
         "deltaForeignRate": -63.33,
-        "deltaInstRate": 43.33,
-        "deltaDualIntensity": -7.17
+        "deltaInstRate": 63.33,
+        "deltaDualIntensity": 12.73
       },
       "launchProfile": {
-        "realForeignDays10d": 0,
-        "realInstDays10d": 8,
-        "foreignRate10d": 0.0,
-        "instRate10d": 80.0,
-        "dualIntensity10d": -2.63,
-        "last5DualIntensity": 1.33,
-        "deltaIntensity5v5": 10.45,
-        "volRatio5v5": 1.64,
-        "ret10d": 6.12
+        "realForeignDays10d": 9,
+        "realInstDays10d": 7,
+        "foreignRate10d": 90.0,
+        "instRate10d": 70.0,
+        "dualIntensity10d": 24.39,
+        "last5DualIntensity": 23.2,
+        "deltaIntensity5v5": -2.38,
+        "volRatio5v5": 0.99,
+        "ret10d": -8.61
       },
       "safety": {
         "hardDrop": false,
@@ -2767,6 +1961,490 @@
         "softWarnings": [],
         "penalty": 0.0,
         "grade": "SAFE"
+      },
+      "isDivergence": true,
+      "flowDumpPenalty": 0.0,
+      "passCount": 1,
+      "ruleCount": 1,
+      "matchedActiveRules": [
+        "저점 전 수급강도 ≥ 0.22"
+      ],
+      "deepScore": 64.5,
+      "sparkline": [
+        60900,
+        60400,
+        60300,
+        63500,
+        63300,
+        64600,
+        64300,
+        67300,
+        61500,
+        60400,
+        62700,
+        63200,
+        62100,
+        61900,
+        61800,
+        58300,
+        56700,
+        57900,
+        57200,
+        57300
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.14",
+          "close": 62700,
+          "foreignEok": 57.4,
+          "instEok": 12.96
+        },
+        {
+          "date": "2026.12.15",
+          "close": 63200,
+          "foreignEok": -6.95,
+          "instEok": 32.45
+        },
+        {
+          "date": "2026.12.16",
+          "close": 62100,
+          "foreignEok": 9.85,
+          "instEok": 54.58
+        },
+        {
+          "date": "2026.12.17",
+          "close": 61900,
+          "foreignEok": 16.16,
+          "instEok": 28.76
+        },
+        {
+          "date": "2026.12.18",
+          "close": 61800,
+          "foreignEok": 23.39,
+          "instEok": -19.9
+        },
+        {
+          "date": "2026.12.21",
+          "close": 58300,
+          "foreignEok": 13.89,
+          "instEok": -27.06
+        },
+        {
+          "date": "2026.12.22",
+          "close": 56700,
+          "foreignEok": 48.37,
+          "instEok": -16.52
+        },
+        {
+          "date": "2026.12.23",
+          "close": 57900,
+          "foreignEok": 29.88,
+          "instEok": 36.22
+        },
+        {
+          "date": "2026.12.24",
+          "close": 57200,
+          "foreignEok": 20.31,
+          "instEok": 30.02
+        },
+        {
+          "date": "2026.12.28",
+          "close": 57300,
+          "foreignEok": 25.67,
+          "instEok": 27.03
+        }
+      ],
+      "launchSimPct": 55.3,
+      "baseDeepScore": 66.8
+    },
+    {
+      "code": "196170",
+      "name": "알테오젠",
+      "market": "코스닥",
+      "poolSource": "low52_live_flow",
+      "indexKey": "KOSDAQ",
+      "price": 173200,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [],
+      "rebalanceFlag": false,
+      "eventPinned": false,
+      "changePct": -1.93,
+      "ret5d": -5.82,
+      "ret20d": -10.68,
+      "rs5d": -4.59,
+      "rs20d": -10.84,
+      "downDayBuyHits": 1,
+      "downDays10": 2,
+      "pctFromLow": 13.57,
+      "pctFromLow60d": 9.48,
+      "low60dPrice": 158200,
+      "low60dDate": "2026.11.24",
+      "windowType": "low_turn",
+      "avgTradingValue20dEok": 644.0,
+      "volSurgeRatio": 0.77,
+      "recent5dForeignEok": 238.24,
+      "recent5dInstEok": 83.5,
+      "recent5dDualIntensity": 12.9,
+      "recent20dDualIntensity": 3.67,
+      "recent5dRealBuyDays": {
+        "foreign": 4,
+        "inst": 4
+      },
+      "verifiedMetrics": {
+        "preForeignRate": 20.0,
+        "preInstRate": 80.0,
+        "preCombinedRate": 50.0,
+        "preDualIntensity": 6.5,
+        "postForeignRate": 66.67,
+        "postInstRate": 66.67,
+        "postCombinedRate": 66.67,
+        "postDualIntensity": 15.05,
+        "deltaForeignRate": 46.67,
+        "deltaInstRate": -13.33,
+        "deltaDualIntensity": 8.55
+      },
+      "launchProfile": {
+        "realForeignDays10d": 8,
+        "realInstDays10d": 6,
+        "foreignRate10d": 80.0,
+        "instRate10d": 60.0,
+        "dualIntensity10d": 14.56,
+        "last5DualIntensity": 12.9,
+        "deltaIntensity5v5": -3.02,
+        "volRatio5v5": 0.82,
+        "ret10d": -5.66
+      },
+      "safety": {
+        "hardDrop": false,
+        "hardReasons": [],
+        "softWarnings": [
+          "오버행주의:유상증자(10.06)"
+        ],
+        "penalty": 10.0,
+        "grade": "CAUTION"
+      },
+      "isDivergence": true,
+      "flowDumpPenalty": 0.0,
+      "passCount": 1,
+      "ruleCount": 1,
+      "matchedActiveRules": [
+        "저점 전 수급강도 ≥ 0.22"
+      ],
+      "deepScore": 63.8,
+      "sparkline": [
+        193900,
+        192100,
+        188300,
+        192600,
+        183100,
+        180100,
+        182700,
+        179100,
+        180200,
+        170300,
+        183600,
+        178700,
+        176900,
+        177800,
+        183900,
+        183200,
+        180100,
+        181400,
+        176600,
+        173200
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.14",
+          "close": 183600,
+          "foreignEok": 186.51,
+          "instEok": 206.34
+        },
+        {
+          "date": "2026.12.15",
+          "close": 178700,
+          "foreignEok": -85.43,
+          "instEok": -53.13
+        },
+        {
+          "date": "2026.12.16",
+          "close": 176900,
+          "foreignEok": 58.64,
+          "instEok": -60.06
+        },
+        {
+          "date": "2026.12.17",
+          "close": 177800,
+          "foreignEok": 24.34,
+          "instEok": -16.62
+        },
+        {
+          "date": "2026.12.18",
+          "close": 183900,
+          "foreignEok": 73.78,
+          "instEok": 147.7
+        },
+        {
+          "date": "2026.12.21",
+          "close": 183200,
+          "foreignEok": -24.24,
+          "instEok": 13.4
+        },
+        {
+          "date": "2026.12.22",
+          "close": 180100,
+          "foreignEok": 22.66,
+          "instEok": 29.21
+        },
+        {
+          "date": "2026.12.23",
+          "close": 181400,
+          "foreignEok": 98.94,
+          "instEok": 17.18
+        },
+        {
+          "date": "2026.12.24",
+          "close": 176600,
+          "foreignEok": 43.83,
+          "instEok": -38.59
+        },
+        {
+          "date": "2026.12.28",
+          "close": 173200,
+          "foreignEok": 97.04,
+          "instEok": 62.3
+        }
+      ],
+      "launchSimPct": 64.4,
+      "baseDeepScore": 63.6
+    },
+    {
+      "code": "010140",
+      "name": "삼성중공업",
+      "market": "코스피",
+      "poolSource": "hypothesis",
+      "indexKey": "KOSPI",
+      "price": 15200,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [],
+      "rebalanceFlag": false,
+      "eventPinned": false,
+      "changePct": -4.4,
+      "ret5d": -5.18,
+      "ret20d": 0.86,
+      "rs5d": -4.96,
+      "rs20d": 2.43,
+      "downDayBuyHits": 1,
+      "downDays10": 3,
+      "pctFromLow": 12.34,
+      "pctFromLow60d": 9.75,
+      "low60dPrice": 13850,
+      "low60dDate": "2026.11.25",
+      "windowType": "low_turn",
+      "avgTradingValue20dEok": 552.7,
+      "volSurgeRatio": 0.74,
+      "recent5dForeignEok": 47.96,
+      "recent5dInstEok": 17.6,
+      "recent5dDualIntensity": 3.19,
+      "recent20dDualIntensity": 0.05,
+      "recent5dRealBuyDays": {
+        "foreign": 3,
+        "inst": 3
+      },
+      "verifiedMetrics": {
+        "preForeignRate": 80.0,
+        "preInstRate": 20.0,
+        "preCombinedRate": 50.0,
+        "preDualIntensity": 3.3,
+        "postForeignRate": 33.33,
+        "postInstRate": 83.33,
+        "postCombinedRate": 58.33,
+        "postDualIntensity": 1.95,
+        "deltaForeignRate": -46.67,
+        "deltaInstRate": 63.33,
+        "deltaDualIntensity": -1.35
+      },
+      "launchProfile": {
+        "realForeignDays10d": 6,
+        "realInstDays10d": 5,
+        "foreignRate10d": 60.0,
+        "instRate10d": 50.0,
+        "dualIntensity10d": 2.11,
+        "last5DualIntensity": 3.19,
+        "deltaIntensity5v5": 2.06,
+        "volRatio5v5": 0.9,
+        "ret10d": -2.38
+      },
+      "safety": {
+        "hardDrop": false,
+        "hardReasons": [],
+        "softWarnings": [],
+        "penalty": 0.0,
+        "grade": "SAFE"
+      },
+      "isDivergence": true,
+      "flowDumpPenalty": 0.0,
+      "passCount": 1,
+      "ruleCount": 1,
+      "matchedActiveRules": [
+        "저점 전 수급강도 ≥ 0.22"
+      ],
+      "deepScore": 63.4,
+      "sparkline": [
+        15070,
+        16370,
+        16040,
+        16570,
+        15440,
+        15420,
+        15930,
+        15770,
+        15880,
+        15700,
+        15570,
+        15500,
+        15340,
+        15420,
+        16030,
+        16060,
+        15950,
+        16190,
+        15900,
+        15200
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.14",
+          "close": 15570,
+          "foreignEok": -15.59,
+          "instEok": -29.16
+        },
+        {
+          "date": "2026.12.15",
+          "close": 15500,
+          "foreignEok": -43.42,
+          "instEok": 33.12
+        },
+        {
+          "date": "2026.12.16",
+          "close": 15340,
+          "foreignEok": 6.28,
+          "instEok": -53.04
+        },
+        {
+          "date": "2026.12.17",
+          "close": 15420,
+          "foreignEok": 57.24,
+          "instEok": -48.12
+        },
+        {
+          "date": "2026.12.18",
+          "close": 16030,
+          "foreignEok": 64.07,
+          "instEok": 54.23
+        },
+        {
+          "date": "2026.12.21",
+          "close": 16060,
+          "foreignEok": 13.67,
+          "instEok": 14.74
+        },
+        {
+          "date": "2026.12.22",
+          "close": 15950,
+          "foreignEok": -52.13,
+          "instEok": 93.76
+        },
+        {
+          "date": "2026.12.23",
+          "close": 16190,
+          "foreignEok": 22.18,
+          "instEok": 53.59
+        },
+        {
+          "date": "2026.12.24",
+          "close": 15900,
+          "foreignEok": -38.36,
+          "instEok": -35.99
+        },
+        {
+          "date": "2026.12.28",
+          "close": 15200,
+          "foreignEok": 102.6,
+          "instEok": -108.5
+        }
+      ],
+      "launchSimPct": 78.9,
+      "baseDeepScore": 59.5
+    },
+    {
+      "code": "003530",
+      "name": "한화투자증권",
+      "market": "코스피",
+      "poolSource": "low52_live_flow",
+      "indexKey": "KOSPI",
+      "price": 3685,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [],
+      "rebalanceFlag": false,
+      "eventPinned": false,
+      "changePct": -3.03,
+      "ret5d": 1.8,
+      "ret20d": -4.9,
+      "rs5d": 2.02,
+      "rs20d": -3.33,
+      "downDayBuyHits": 0,
+      "downDays10": 3,
+      "pctFromLow": 14.62,
+      "pctFromLow60d": 10.33,
+      "low60dPrice": 3340,
+      "low60dDate": "2026.11.20",
+      "windowType": "low_turn",
+      "avgTradingValue20dEok": 23.9,
+      "volSurgeRatio": 0.71,
+      "recent5dForeignEok": 2.52,
+      "recent5dInstEok": 5.43,
+      "recent5dDualIntensity": 9.35,
+      "recent20dDualIntensity": -2.69,
+      "recent5dRealBuyDays": {
+        "foreign": 2,
+        "inst": 4
+      },
+      "verifiedMetrics": {
+        "preForeignRate": 60.0,
+        "preInstRate": 60.0,
+        "preCombinedRate": 60.0,
+        "preDualIntensity": 6.64,
+        "postForeignRate": 50.0,
+        "postInstRate": 100.0,
+        "postCombinedRate": 75.0,
+        "postDualIntensity": 19.08,
+        "deltaForeignRate": -10.0,
+        "deltaInstRate": 40.0,
+        "deltaDualIntensity": 12.44
+      },
+      "launchProfile": {
+        "realForeignDays10d": 3,
+        "realInstDays10d": 5,
+        "foreignRate10d": 30.0,
+        "instRate10d": 50.0,
+        "dualIntensity10d": -1.21,
+        "last5DualIntensity": 9.35,
+        "deltaIntensity5v5": 21.13,
+        "volRatio5v5": 1.0,
+        "ret10d": 0.55
+      },
+      "safety": {
+        "hardDrop": false,
+        "hardReasons": [],
+        "softWarnings": [
+          "오버행주의:유상증자(10.21)"
+        ],
+        "penalty": 10.0,
+        "grade": "CAUTION"
       },
       "isDivergence": false,
       "flowDumpPenalty": 0.0,
@@ -2775,251 +2453,93 @@
       "matchedActiveRules": [
         "저점 전 수급강도 ≥ 0.22"
       ],
-      "deepScore": 56.9,
+      "deepScore": 54.8,
       "sparkline": [
-        250000,
-        256500,
-        261000,
-        258500,
-        273000,
-        255000,
-        253000,
-        260500,
-        264000,
-        264500,
-        261500,
-        267000,
-        266000,
-        266500,
-        261500,
-        279000,
-        278000,
-        279000,
-        284500,
-        277500
+        3875,
+        3955,
+        3860,
+        4005,
+        3775,
+        3880,
+        3925,
+        3875,
+        3875,
+        3695,
+        3665,
+        3570,
+        3555,
+        3625,
+        3620,
+        3705,
+        3655,
+        3750,
+        3800,
+        3685
       ],
       "recentDailyFlows": [
         {
-          "date": "2026.12.11",
-          "close": 261500,
-          "foreignEok": -51.89,
-          "instEok": 16.26
-        },
-        {
           "date": "2026.12.14",
-          "close": 267000,
-          "foreignEok": -43.81,
-          "instEok": 65.65
+          "close": 3665,
+          "foreignEok": -1.55,
+          "instEok": -0.18
         },
         {
           "date": "2026.12.15",
-          "close": 266000,
-          "foreignEok": -58.36,
-          "instEok": 45.87
+          "close": 3570,
+          "foreignEok": -4.82,
+          "instEok": -0.53
         },
         {
           "date": "2026.12.16",
-          "close": 266500,
-          "foreignEok": -83.19,
-          "instEok": 35.08
+          "close": 3555,
+          "foreignEok": 0.01,
+          "instEok": -0.1
         },
         {
           "date": "2026.12.17",
-          "close": 261500,
-          "foreignEok": -81.22,
-          "instEok": -25.19
+          "close": 3625,
+          "foreignEok": -5.81,
+          "instEok": 2.0
         },
         {
           "date": "2026.12.18",
-          "close": 279000,
-          "foreignEok": -15.47,
-          "instEok": 152.96
+          "close": 3620,
+          "foreignEok": 1.08,
+          "instEok": -0.09
         },
         {
           "date": "2026.12.21",
-          "close": 278000,
-          "foreignEok": -52.46,
-          "instEok": -64.05
+          "close": 3705,
+          "foreignEok": 4.44,
+          "instEok": 0.74
         },
         {
           "date": "2026.12.22",
-          "close": 279000,
-          "foreignEok": -68.3,
-          "instEok": 94.03
-        },
-        {
-          "date": "2026.12.23",
-          "close": 284500,
-          "foreignEok": -60.77,
-          "instEok": 85.81
-        },
-        {
-          "date": "2026.12.24",
-          "close": 277500,
-          "foreignEok": -55.86,
-          "instEok": 27.21
-        }
-      ],
-      "launchSimPct": 54.7,
-      "baseDeepScore": 57.1
-    },
-    {
-      "code": "005430",
-      "name": "한국공항",
-      "market": "코스피",
-      "poolSource": "pullback_flow",
-      "indexKey": "KOSPI",
-      "price": 112900,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [],
-      "rebalanceFlag": false,
-      "eventPinned": false,
-      "changePct": -2.92,
-      "ret5d": 15.44,
-      "ret20d": 7.32,
-      "rs5d": 13.64,
-      "rs20d": 0.59,
-      "downDayBuyHits": 3,
-      "downDays10": 3,
-      "pctFromLow": null,
-      "pctFromLow60d": 38.19,
-      "low60dPrice": 81700,
-      "low60dDate": "2026.10.26",
-      "windowType": "low_turn",
-      "avgTradingValue20dEok": 16.4,
-      "volSurgeRatio": 1.54,
-      "recent5dForeignEok": 22.05,
-      "recent5dInstEok": 4.27,
-      "recent5dDualIntensity": 20.96,
-      "recent20dDualIntensity": 24.25,
-      "recent5dRealBuyDays": {
-        "foreign": 5,
-        "inst": 4
-      },
-      "verifiedMetrics": {
-        "preForeignRate": 20.0,
-        "preInstRate": 60.0,
-        "preCombinedRate": 40.0,
-        "preDualIntensity": -0.2,
-        "postForeignRate": 66.67,
-        "postInstRate": 50.0,
-        "postCombinedRate": 58.33,
-        "postDualIntensity": 3.78,
-        "deltaForeignRate": 46.67,
-        "deltaInstRate": -10.0,
-        "deltaDualIntensity": 3.98
-      },
-      "launchProfile": {
-        "realForeignDays10d": 10,
-        "realInstDays10d": 6,
-        "foreignRate10d": 100.0,
-        "instRate10d": 60.0,
-        "dualIntensity10d": 29.86,
-        "last5DualIntensity": 20.96,
-        "deltaIntensity5v5": -32.16,
-        "volRatio5v5": 2.61,
-        "ret10d": 17.48
-      },
-      "safety": {
-        "hardDrop": false,
-        "hardReasons": [],
-        "softWarnings": [],
-        "penalty": 0.0,
-        "grade": "SAFE"
-      },
-      "isDivergence": false,
-      "flowDumpPenalty": 0.0,
-      "passCount": 0,
-      "ruleCount": 1,
-      "matchedActiveRules": [],
-      "deepScore": 54.1,
-      "sparkline": [
-        105200,
-        107800,
-        109100,
-        109200,
-        107600,
-        106700,
-        107100,
-        96500,
-        97000,
-        96800,
-        96100,
-        98000,
-        98800,
-        97300,
-        97800,
-        110000,
-        108600,
-        109300,
-        116300,
-        112900
-      ],
-      "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 96100,
-          "foreignEok": 4.87,
+          "close": 3655,
+          "foreignEok": -1.19,
           "instEok": 0.08
         },
         {
-          "date": "2026.12.14",
-          "close": 98000,
-          "foreignEok": 6.13,
-          "instEok": -0.14
-        },
-        {
-          "date": "2026.12.15",
-          "close": 98800,
-          "foreignEok": 5.24,
-          "instEok": -0.95
-        },
-        {
-          "date": "2026.12.16",
-          "close": 97300,
-          "foreignEok": 5.05,
-          "instEok": -0.49
-        },
-        {
-          "date": "2026.12.17",
-          "close": 97800,
-          "foreignEok": 5.12,
-          "instEok": 0.62
-        },
-        {
-          "date": "2026.12.18",
-          "close": 110000,
-          "foreignEok": 5.78,
-          "instEok": 0.97
-        },
-        {
-          "date": "2026.12.21",
-          "close": 108600,
-          "foreignEok": 3.53,
-          "instEok": 0.38
-        },
-        {
-          "date": "2026.12.22",
-          "close": 109300,
-          "foreignEok": 4.87,
-          "instEok": -0.98
-        },
-        {
           "date": "2026.12.23",
-          "close": 116300,
-          "foreignEok": 7.36,
-          "instEok": 3.41
+          "close": 3750,
+          "foreignEok": -0.96,
+          "instEok": 3.08
         },
         {
           "date": "2026.12.24",
-          "close": 112900,
-          "foreignEok": 0.51,
-          "instEok": 0.49
+          "close": 3800,
+          "foreignEok": 3.24,
+          "instEok": 1.12
+        },
+        {
+          "date": "2026.12.28",
+          "close": 3685,
+          "foreignEok": -3.02,
+          "instEok": 0.4
         }
       ],
-      "launchSimPct": 47.4,
-      "baseDeepScore": 54.9
+      "launchSimPct": 66.6,
+      "baseDeepScore": 51.8
     },
     {
       "code": "064260",
@@ -3027,32 +2547,32 @@
       "market": "코스닥",
       "poolSource": "low52_live_flow",
       "indexKey": "KOSDAQ",
-      "price": 3975,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "price": 3890,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": -1.73,
-      "ret5d": -1.85,
-      "ret20d": 6.43,
-      "rs5d": -1.01,
-      "rs20d": 2.45,
+      "changePct": -2.14,
+      "ret5d": -3.11,
+      "ret20d": 0.0,
+      "rs5d": -1.88,
+      "rs20d": -0.16,
       "downDayBuyHits": 1,
-      "downDays10": 3,
+      "downDays10": 2,
       "pctFromLow": 18.6,
-      "pctFromLow60d": 16.91,
+      "pctFromLow60d": 14.41,
       "low60dPrice": 3400,
       "low60dDate": "2026.11.23",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 64.1,
-      "volSurgeRatio": 0.39,
-      "recent5dForeignEok": 3.76,
+      "avgTradingValue20dEok": 63.5,
+      "volSurgeRatio": 0.34,
+      "recent5dForeignEok": 6.35,
       "recent5dInstEok": 0.05,
-      "recent5dDualIntensity": 3.07,
-      "recent20dDualIntensity": -4.52,
+      "recent5dDualIntensity": 5.92,
+      "recent20dDualIntensity": -5.37,
       "recent5dRealBuyDays": {
-        "foreign": 3,
+        "foreign": 4,
         "inst": 0
       },
       "verifiedMetrics": {
@@ -3069,15 +2589,15 @@
         "deltaDualIntensity": 6.79
       },
       "launchProfile": {
-        "realForeignDays10d": 5,
+        "realForeignDays10d": 6,
         "realInstDays10d": 1,
-        "foreignRate10d": 50.0,
+        "foreignRate10d": 60.0,
         "instRate10d": 10.0,
-        "dualIntensity10d": -7.05,
-        "last5DualIntensity": 3.07,
-        "deltaIntensity5v5": 12.14,
+        "dualIntensity10d": -6.14,
+        "last5DualIntensity": 5.92,
+        "deltaIntensity5v5": 14.15,
         "volRatio5v5": 0.3,
-        "ret10d": 0.89
+        "ret10d": -4.89
       },
       "safety": {
         "hardDrop": false,
@@ -3095,9 +2615,8 @@
       "matchedActiveRules": [
         "저점 전 수급강도 ≥ 0.22"
       ],
-      "deepScore": 48.4,
+      "deepScore": 54.0,
       "sparkline": [
-        3735,
         3890,
         3955,
         3915,
@@ -3116,15 +2635,10 @@
         4120,
         4035,
         4045,
-        3975
+        3975,
+        3890
       ],
       "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 3940,
-          "foreignEok": -0.14,
-          "instEok": -5.51
-        },
         {
           "date": "2026.12.14",
           "close": 4090,
@@ -3178,1120 +2692,16 @@
           "close": 3975,
           "foreignEok": -0.4,
           "instEok": 0.0
-        }
-      ],
-      "launchSimPct": 69.9,
-      "baseDeepScore": 46.0
-    },
-    {
-      "code": "100090",
-      "name": "SK오션플랜트",
-      "market": "코스피",
-      "poolSource": "low52_live_flow",
-      "indexKey": "KOSPI",
-      "price": 9820,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [],
-      "rebalanceFlag": false,
-      "eventPinned": false,
-      "changePct": -1.7,
-      "ret5d": 3.48,
-      "ret20d": 1.03,
-      "rs5d": 1.68,
-      "rs20d": -5.7,
-      "downDayBuyHits": 2,
-      "downDays10": 3,
-      "pctFromLow": 11.09,
-      "pctFromLow60d": 11.72,
-      "low60dPrice": 8790,
-      "low60dDate": "2026.10.30",
-      "windowType": "low_turn",
-      "avgTradingValue20dEok": 24.6,
-      "volSurgeRatio": 0.93,
-      "recent5dForeignEok": 20.87,
-      "recent5dInstEok": 0.39,
-      "recent5dDualIntensity": 18.54,
-      "recent20dDualIntensity": 3.59,
-      "recent5dRealBuyDays": {
-        "foreign": 4,
-        "inst": 1
-      },
-      "verifiedMetrics": {
-        "preForeignRate": 60.0,
-        "preInstRate": 0.0,
-        "preCombinedRate": 30.0,
-        "preDualIntensity": -0.74,
-        "postForeignRate": 33.33,
-        "postInstRate": 83.33,
-        "postCombinedRate": 58.33,
-        "postDualIntensity": 1.45,
-        "deltaForeignRate": -26.67,
-        "deltaInstRate": 83.33,
-        "deltaDualIntensity": 2.19
-      },
-      "launchProfile": {
-        "realForeignDays10d": 6,
-        "realInstDays10d": 1,
-        "foreignRate10d": 60.0,
-        "instRate10d": 10.0,
-        "dualIntensity10d": -1.37,
-        "last5DualIntensity": 18.54,
-        "deltaIntensity5v5": 41.55,
-        "volRatio5v5": 1.09,
-        "ret10d": 0.2
-      },
-      "safety": {
-        "hardDrop": false,
-        "hardReasons": [],
-        "softWarnings": [],
-        "penalty": 0.0,
-        "grade": "SAFE"
-      },
-      "isDivergence": false,
-      "flowDumpPenalty": 0.0,
-      "passCount": 0,
-      "ruleCount": 1,
-      "matchedActiveRules": [],
-      "deepScore": 44.3,
-      "sparkline": [
-        9720,
-        9950,
-        9940,
-        9820,
-        10360,
-        9880,
-        9850,
-        9900,
-        9700,
-        10080,
-        9800,
-        9750,
-        9740,
-        9550,
-        9490,
-        9540,
-        9680,
-        9710,
-        9990,
-        9820
-      ],
-      "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 9800,
-          "foreignEok": -12.23,
-          "instEok": -1.26
         },
         {
-          "date": "2026.12.14",
-          "close": 9750,
-          "foreignEok": -5.21,
-          "instEok": -4.04
-        },
-        {
-          "date": "2026.12.15",
-          "close": 9740,
-          "foreignEok": 5.0,
-          "instEok": 0.1
-        },
-        {
-          "date": "2026.12.16",
-          "close": 9550,
-          "foreignEok": -3.39,
-          "instEok": -2.72
-        },
-        {
-          "date": "2026.12.17",
-          "close": 9490,
-          "foreignEok": 0.42,
-          "instEok": -0.93
-        },
-        {
-          "date": "2026.12.18",
-          "close": 9540,
-          "foreignEok": 5.59,
-          "instEok": -0.34
-        },
-        {
-          "date": "2026.12.21",
-          "close": 9680,
-          "foreignEok": 3.54,
-          "instEok": -0.74
-        },
-        {
-          "date": "2026.12.22",
-          "close": 9710,
-          "foreignEok": 5.2,
-          "instEok": -0.12
-        },
-        {
-          "date": "2026.12.23",
-          "close": 9990,
-          "foreignEok": 8.42,
-          "instEok": 1.5
-        },
-        {
-          "date": "2026.12.24",
-          "close": 9820,
-          "foreignEok": -1.89,
-          "instEok": 0.08
-        }
-      ],
-      "launchSimPct": 69.2,
-      "baseDeepScore": 41.5
-    },
-    {
-      "code": "039420",
-      "name": "케이엘넷",
-      "market": "코스닥",
-      "poolSource": "low52_live_flow",
-      "indexKey": "KOSDAQ",
-      "price": 2685,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [],
-      "rebalanceFlag": false,
-      "eventPinned": false,
-      "changePct": 1.32,
-      "ret5d": -1.1,
-      "ret20d": 1.32,
-      "rs5d": -0.26,
-      "rs20d": -2.66,
-      "downDayBuyHits": 1,
-      "downDays10": 3,
-      "pctFromLow": 14.07,
-      "pctFromLow60d": 14.26,
-      "low60dPrice": 2350,
-      "low60dDate": "2026.11.06",
-      "windowType": "low_turn",
-      "avgTradingValue20dEok": 5.5,
-      "volSurgeRatio": 0.15,
-      "recent5dForeignEok": 0.93,
-      "recent5dInstEok": 0.05,
-      "recent5dDualIntensity": 22.88,
-      "recent20dDualIntensity": 2.75,
-      "recent5dRealBuyDays": {
-        "foreign": 5,
-        "inst": 4
-      },
-      "verifiedMetrics": {
-        "preForeignRate": 40.0,
-        "preInstRate": 0.0,
-        "preCombinedRate": 20.0,
-        "preDualIntensity": -11.68,
-        "postForeignRate": 83.33,
-        "postInstRate": 83.33,
-        "postCombinedRate": 83.33,
-        "postDualIntensity": 27.57,
-        "deltaForeignRate": 43.33,
-        "deltaInstRate": 83.33,
-        "deltaDualIntensity": 39.25
-      },
-      "launchProfile": {
-        "realForeignDays10d": 7,
-        "realInstDays10d": 7,
-        "foreignRate10d": 70.0,
-        "instRate10d": 70.0,
-        "dualIntensity10d": 1.24,
-        "last5DualIntensity": 22.88,
-        "deltaIntensity5v5": 22.61,
-        "volRatio5v5": 0.3,
-        "ret10d": 0.56
-      },
-      "safety": {
-        "hardDrop": false,
-        "hardReasons": [],
-        "softWarnings": [],
-        "penalty": 0.0,
-        "grade": "SAFE"
-      },
-      "isDivergence": true,
-      "flowDumpPenalty": 0.0,
-      "passCount": 0,
-      "ruleCount": 1,
-      "matchedActiveRules": [],
-      "deepScore": 44.2,
-      "sparkline": [
-        2650,
-        2740,
-        2660,
-        2640,
-        2660,
-        2730,
-        2735,
-        2770,
-        2750,
-        2685,
-        2670,
-        2795,
-        2765,
-        2735,
-        2715,
-        2710,
-        2695,
-        2640,
-        2650,
-        2685
-      ],
-      "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 2670,
-          "foreignEok": -0.07,
+          "date": "2026.12.28",
+          "close": 3890,
+          "foreignEok": 1.96,
           "instEok": 0.0
-        },
-        {
-          "date": "2026.12.14",
-          "close": 2795,
-          "foreignEok": -1.62,
-          "instEok": -0.08
-        },
-        {
-          "date": "2026.12.15",
-          "close": 2765,
-          "foreignEok": 0.94,
-          "instEok": 0.05
-        },
-        {
-          "date": "2026.12.16",
-          "close": 2735,
-          "foreignEok": -0.27,
-          "instEok": 0.3
-        },
-        {
-          "date": "2026.12.17",
-          "close": 2715,
-          "foreignEok": 0.99,
-          "instEok": 0.02
-        },
-        {
-          "date": "2026.12.18",
-          "close": 2710,
-          "foreignEok": 0.16,
-          "instEok": 0.0
-        },
-        {
-          "date": "2026.12.21",
-          "close": 2695,
-          "foreignEok": 0.14,
-          "instEok": 0.02
-        },
-        {
-          "date": "2026.12.22",
-          "close": 2640,
-          "foreignEok": 0.26,
-          "instEok": 0.01
-        },
-        {
-          "date": "2026.12.23",
-          "close": 2650,
-          "foreignEok": 0.24,
-          "instEok": 0.01
-        },
-        {
-          "date": "2026.12.24",
-          "close": 2685,
-          "foreignEok": 0.13,
-          "instEok": 0.02
         }
       ],
-      "launchSimPct": 62.7,
-      "baseDeepScore": 42.1
-    },
-    {
-      "code": "003090",
-      "name": "대웅",
-      "market": "코스피",
-      "poolSource": "low52_live_flow",
-      "indexKey": "KOSPI",
-      "price": 17530,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [],
-      "rebalanceFlag": false,
-      "eventPinned": false,
-      "changePct": -1.74,
-      "ret5d": 6.05,
-      "ret20d": 1.62,
-      "rs5d": 4.25,
-      "rs20d": -5.11,
-      "downDayBuyHits": 2,
-      "downDays10": 3,
-      "pctFromLow": 23.5,
-      "pctFromLow60d": 21.06,
-      "low60dPrice": 14480,
-      "low60dDate": "2026.10.27",
-      "windowType": "low_turn",
-      "avgTradingValue20dEok": 8.1,
-      "volSurgeRatio": 0.77,
-      "recent5dForeignEok": -1.37,
-      "recent5dInstEok": 7.7,
-      "recent5dDualIntensity": 20.28,
-      "recent20dDualIntensity": 11.04,
-      "recent5dRealBuyDays": {
-        "foreign": 2,
-        "inst": 5
-      },
-      "verifiedMetrics": {
-        "preForeignRate": 60.0,
-        "preInstRate": 40.0,
-        "preCombinedRate": 50.0,
-        "preDualIntensity": -6.94,
-        "postForeignRate": 66.67,
-        "postInstRate": 83.33,
-        "postCombinedRate": 75.0,
-        "postDualIntensity": 13.29,
-        "deltaForeignRate": 6.67,
-        "deltaInstRate": 43.33,
-        "deltaDualIntensity": 20.23
-      },
-      "launchProfile": {
-        "realForeignDays10d": 5,
-        "realInstDays10d": 9,
-        "foreignRate10d": 50.0,
-        "instRate10d": 90.0,
-        "dualIntensity10d": 13.51,
-        "last5DualIntensity": 20.28,
-        "deltaIntensity5v5": 11.75,
-        "volRatio5v5": 0.73,
-        "ret10d": 1.33
-      },
-      "safety": {
-        "hardDrop": false,
-        "hardReasons": [],
-        "softWarnings": [],
-        "penalty": 0.0,
-        "grade": "SAFE"
-      },
-      "isDivergence": false,
-      "flowDumpPenalty": 0.0,
-      "passCount": 0,
-      "ruleCount": 1,
-      "matchedActiveRules": [],
-      "deepScore": 44.0,
-      "sparkline": [
-        17250,
-        17270,
-        17300,
-        17300,
-        17100,
-        16880,
-        17110,
-        17400,
-        17990,
-        17840,
-        17300,
-        17800,
-        17340,
-        16750,
-        16530,
-        16820,
-        17190,
-        17360,
-        17840,
-        17530
-      ],
-      "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 17300,
-          "foreignEok": 0.33,
-          "instEok": -0.21
-        },
-        {
-          "date": "2026.12.14",
-          "close": 17800,
-          "foreignEok": 1.64,
-          "instEok": 1.78
-        },
-        {
-          "date": "2026.12.15",
-          "close": 17340,
-          "foreignEok": 0.63,
-          "instEok": 1.87
-        },
-        {
-          "date": "2026.12.16",
-          "close": 16750,
-          "foreignEok": -3.7,
-          "instEok": 2.03
-        },
-        {
-          "date": "2026.12.17",
-          "close": 16530,
-          "foreignEok": -2.07,
-          "instEok": 1.32
-        },
-        {
-          "date": "2026.12.18",
-          "close": 16820,
-          "foreignEok": -2.39,
-          "instEok": 3.43
-        },
-        {
-          "date": "2026.12.21",
-          "close": 17190,
-          "foreignEok": -0.26,
-          "instEok": 1.13
-        },
-        {
-          "date": "2026.12.22",
-          "close": 17360,
-          "foreignEok": 1.5,
-          "instEok": 0.22
-        },
-        {
-          "date": "2026.12.23",
-          "close": 17840,
-          "foreignEok": 0.68,
-          "instEok": 1.68
-        },
-        {
-          "date": "2026.12.24",
-          "close": 17530,
-          "foreignEok": -0.9,
-          "instEok": 1.24
-        }
-      ],
-      "launchSimPct": 63.4,
-      "baseDeepScore": 41.8
-    },
-    {
-      "code": "002240",
-      "name": "고려제강",
-      "market": "코스피",
-      "poolSource": "low52_live_flow",
-      "indexKey": "KOSPI",
-      "price": 16750,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [],
-      "rebalanceFlag": false,
-      "eventPinned": false,
-      "changePct": -1.0,
-      "ret5d": 5.15,
-      "ret20d": 22.17,
-      "rs5d": 3.35,
-      "rs20d": 15.44,
-      "downDayBuyHits": 2,
-      "downDays10": 3,
-      "pctFromLow": 28.03,
-      "pctFromLow60d": 27.77,
-      "low60dPrice": 13110,
-      "low60dDate": "2026.11.26",
-      "windowType": "low_turn",
-      "avgTradingValue20dEok": 26.0,
-      "volSurgeRatio": 0.25,
-      "recent5dForeignEok": 6.12,
-      "recent5dInstEok": 1.81,
-      "recent5dDualIntensity": 24.07,
-      "recent20dDualIntensity": 0.03,
-      "recent5dRealBuyDays": {
-        "foreign": 3,
-        "inst": 3
-      },
-      "verifiedMetrics": {
-        "preForeignRate": 40.0,
-        "preInstRate": 20.0,
-        "preCombinedRate": 30.0,
-        "preDualIntensity": -10.41,
-        "postForeignRate": 33.33,
-        "postInstRate": 16.67,
-        "postCombinedRate": 25.0,
-        "postDualIntensity": -4.8,
-        "deltaForeignRate": -6.67,
-        "deltaInstRate": -3.33,
-        "deltaDualIntensity": 5.61
-      },
-      "launchProfile": {
-        "realForeignDays10d": 6,
-        "realInstDays10d": 4,
-        "foreignRate10d": 60.0,
-        "instRate10d": 40.0,
-        "dualIntensity10d": 8.29,
-        "last5DualIntensity": 24.07,
-        "deltaIntensity5v5": 19.51,
-        "volRatio5v5": 0.3,
-        "ret10d": 7.3
-      },
-      "safety": {
-        "hardDrop": false,
-        "hardReasons": [],
-        "softWarnings": [
-          "최근분기적자"
-        ],
-        "penalty": 8.0,
-        "grade": "CAUTION"
-      },
-      "isDivergence": false,
-      "flowDumpPenalty": 0.0,
-      "passCount": 0,
-      "ruleCount": 1,
-      "matchedActiveRules": [],
-      "deepScore": 43.0,
-      "sparkline": [
-        13710,
-        14000,
-        14050,
-        16020,
-        15480,
-        16720,
-        16390,
-        16690,
-        16200,
-        16150,
-        15610,
-        16310,
-        16020,
-        16290,
-        15930,
-        15900,
-        16340,
-        16590,
-        16920,
-        16750
-      ],
-      "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 15610,
-          "foreignEok": 6.06,
-          "instEok": -0.29
-        },
-        {
-          "date": "2026.12.14",
-          "close": 16310,
-          "foreignEok": 2.3,
-          "instEok": -0.48
-        },
-        {
-          "date": "2026.12.15",
-          "close": 16020,
-          "foreignEok": -1.81,
-          "instEok": 0.07
-        },
-        {
-          "date": "2026.12.16",
-          "close": 16290,
-          "foreignEok": 0.45,
-          "instEok": -0.03
-        },
-        {
-          "date": "2026.12.17",
-          "close": 15930,
-          "foreignEok": -0.52,
-          "instEok": 0.63
-        },
-        {
-          "date": "2026.12.18",
-          "close": 15900,
-          "foreignEok": -0.61,
-          "instEok": -0.03
-        },
-        {
-          "date": "2026.12.21",
-          "close": 16340,
-          "foreignEok": 2.34,
-          "instEok": -0.0
-        },
-        {
-          "date": "2026.12.22",
-          "close": 16590,
-          "foreignEok": 2.23,
-          "instEok": 0.59
-        },
-        {
-          "date": "2026.12.23",
-          "close": 16920,
-          "foreignEok": 2.63,
-          "instEok": 1.14
-        },
-        {
-          "date": "2026.12.24",
-          "close": 16750,
-          "foreignEok": -0.47,
-          "instEok": 0.11
-        }
-      ],
-      "launchSimPct": 72.2,
-      "baseDeepScore": 39.7
-    },
-    {
-      "code": "000120",
-      "name": "CJ대한통운",
-      "market": "코스피",
-      "poolSource": "low52_live_flow",
-      "indexKey": "KOSPI",
-      "price": 71800,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [],
-      "rebalanceFlag": false,
-      "eventPinned": false,
-      "changePct": 3.91,
-      "ret5d": 6.06,
-      "ret20d": 3.01,
-      "rs5d": 4.26,
-      "rs20d": -3.72,
-      "downDayBuyHits": 1,
-      "downDays10": 3,
-      "pctFromLow": 11.85,
-      "pctFromLow60d": 12.89,
-      "low60dPrice": 63600,
-      "low60dDate": "2026.10.26",
-      "windowType": "low_turn",
-      "avgTradingValue20dEok": 41.1,
-      "volSurgeRatio": 1.01,
-      "recent5dForeignEok": 1.54,
-      "recent5dInstEok": 21.13,
-      "recent5dDualIntensity": 10.87,
-      "recent20dDualIntensity": -1.17,
-      "recent5dRealBuyDays": {
-        "foreign": 2,
-        "inst": 3
-      },
-      "verifiedMetrics": {
-        "preForeignRate": 20.0,
-        "preInstRate": 20.0,
-        "preCombinedRate": 20.0,
-        "preDualIntensity": -24.16,
-        "postForeignRate": 50.0,
-        "postInstRate": 16.67,
-        "postCombinedRate": 33.33,
-        "postDualIntensity": 5.1,
-        "deltaForeignRate": 30.0,
-        "deltaInstRate": -3.33,
-        "deltaDualIntensity": 29.26
-      },
-      "launchProfile": {
-        "realForeignDays10d": 3,
-        "realInstDays10d": 4,
-        "foreignRate10d": 30.0,
-        "instRate10d": 40.0,
-        "dualIntensity10d": -6.37,
-        "last5DualIntensity": 10.87,
-        "deltaIntensity5v5": 34.92,
-        "volRatio5v5": 1.03,
-        "ret10d": -2.18
-      },
-      "safety": {
-        "hardDrop": false,
-        "hardReasons": [],
-        "softWarnings": [],
-        "penalty": 0.0,
-        "grade": "SAFE"
-      },
-      "isDivergence": false,
-      "flowDumpPenalty": 0.0,
-      "passCount": 0,
-      "ruleCount": 1,
-      "matchedActiveRules": [],
-      "deepScore": 42.4,
-      "sparkline": [
-        69700,
-        71200,
-        68900,
-        68900,
-        71700,
-        71600,
-        74200,
-        74000,
-        74500,
-        74300,
-        73400,
-        73900,
-        72500,
-        71400,
-        67700,
-        66400,
-        66700,
-        68000,
-        69100,
-        71800
-      ],
-      "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 73400,
-          "foreignEok": -5.16,
-          "instEok": -1.27
-        },
-        {
-          "date": "2026.12.14",
-          "close": 73900,
-          "foreignEok": 2.38,
-          "instEok": 2.58
-        },
-        {
-          "date": "2026.12.15",
-          "close": 72500,
-          "foreignEok": -7.13,
-          "instEok": -0.19
-        },
-        {
-          "date": "2026.12.16",
-          "close": 71400,
-          "foreignEok": -3.47,
-          "instEok": -4.42
-        },
-        {
-          "date": "2026.12.17",
-          "close": 67700,
-          "foreignEok": -22.31,
-          "instEok": -9.91
-        },
-        {
-          "date": "2026.12.18",
-          "close": 66400,
-          "foreignEok": -7.0,
-          "instEok": -8.82
-        },
-        {
-          "date": "2026.12.21",
-          "close": 66700,
-          "foreignEok": -2.24,
-          "instEok": -4.41
-        },
-        {
-          "date": "2026.12.22",
-          "close": 68000,
-          "foreignEok": 10.79,
-          "instEok": 2.25
-        },
-        {
-          "date": "2026.12.23",
-          "close": 69100,
-          "foreignEok": -7.92,
-          "instEok": 10.12
-        },
-        {
-          "date": "2026.12.24",
-          "close": 71800,
-          "foreignEok": 7.91,
-          "instEok": 21.99
-        }
-      ],
-      "launchSimPct": 63.2,
-      "baseDeepScore": 40.1
-    },
-    {
-      "code": "064960",
-      "name": "SNT모티브",
-      "market": "코스피",
-      "poolSource": "low52_live_flow",
-      "indexKey": "KOSPI",
-      "price": 26800,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [
-        "2026.12.11"
-      ],
-      "rebalanceFlag": true,
-      "eventPinned": false,
-      "changePct": 0.37,
-      "ret5d": 4.08,
-      "ret20d": 5.51,
-      "rs5d": 2.28,
-      "rs20d": -1.22,
-      "downDayBuyHits": 1,
-      "downDays10": 3,
-      "pctFromLow": 19.02,
-      "pctFromLow60d": 15.52,
-      "low60dPrice": 23200,
-      "low60dDate": "2026.11.02",
-      "windowType": "low_turn",
-      "avgTradingValue20dEok": 11.0,
-      "volSurgeRatio": 0.67,
-      "recent5dForeignEok": 2.62,
-      "recent5dInstEok": 1.78,
-      "recent5dDualIntensity": 12.0,
-      "recent20dDualIntensity": 10.29,
-      "recent5dRealBuyDays": {
-        "foreign": 3,
-        "inst": 3
-      },
-      "verifiedMetrics": {
-        "preForeignRate": 80.0,
-        "preInstRate": 0.0,
-        "preCombinedRate": 40.0,
-        "preDualIntensity": -3.18,
-        "postForeignRate": 33.33,
-        "postInstRate": 50.0,
-        "postCombinedRate": 41.67,
-        "postDualIntensity": -29.3,
-        "deltaForeignRate": -46.67,
-        "deltaInstRate": 50.0,
-        "deltaDualIntensity": -26.12
-      },
-      "launchProfile": {
-        "realForeignDays10d": 4,
-        "realInstDays10d": 6,
-        "foreignRate10d": 40.0,
-        "instRate10d": 60.0,
-        "dualIntensity10d": 1.91,
-        "last5DualIntensity": 12.0,
-        "deltaIntensity5v5": 17.63,
-        "volRatio5v5": 0.75,
-        "ret10d": -0.56
-      },
-      "safety": {
-        "hardDrop": false,
-        "hardReasons": [],
-        "softWarnings": [],
-        "penalty": 0.0,
-        "grade": "SAFE"
-      },
-      "isDivergence": false,
-      "flowDumpPenalty": 0.0,
-      "passCount": 0,
-      "ruleCount": 1,
-      "matchedActiveRules": [],
-      "deepScore": 41.5,
-      "sparkline": [
-        25400,
-        25650,
-        25450,
-        25350,
-        25950,
-        25350,
-        26350,
-        26700,
-        26800,
-        26750,
-        26950,
-        26850,
-        26650,
-        26150,
-        25750,
-        25500,
-        26250,
-        26350,
-        26700,
-        26800
-      ],
-      "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 26950,
-          "foreignEok": -11.3,
-          "instEok": 11.34
-        },
-        {
-          "date": "2026.12.14",
-          "close": 26850,
-          "foreignEok": -2.76,
-          "instEok": 2.33
-        },
-        {
-          "date": "2026.12.15",
-          "close": 26650,
-          "foreignEok": -3.07,
-          "instEok": 2.17
-        },
-        {
-          "date": "2026.12.16",
-          "close": 26150,
-          "foreignEok": 0.33,
-          "instEok": -0.92
-        },
-        {
-          "date": "2026.12.17",
-          "close": 25750,
-          "foreignEok": -0.81,
-          "instEok": -0.07
-        },
-        {
-          "date": "2026.12.18",
-          "close": 25500,
-          "foreignEok": -0.66,
-          "instEok": -0.92
-        },
-        {
-          "date": "2026.12.21",
-          "close": 26250,
-          "foreignEok": 1.3,
-          "instEok": -1.2
-        },
-        {
-          "date": "2026.12.22",
-          "close": 26350,
-          "foreignEok": 0.95,
-          "instEok": 0.85
-        },
-        {
-          "date": "2026.12.23",
-          "close": 26700,
-          "foreignEok": 1.17,
-          "instEok": 0.74
-        },
-        {
-          "date": "2026.12.24",
-          "close": 26800,
-          "foreignEok": -0.13,
-          "instEok": 2.3
-        }
-      ],
-      "launchSimPct": 70.7,
-      "baseDeepScore": 38.2
-    },
-    {
-      "code": "002350",
-      "name": "넥센타이어",
-      "market": "코스피",
-      "poolSource": "low52_live_flow",
-      "indexKey": "KOSPI",
-      "price": 5530,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [],
-      "rebalanceFlag": false,
-      "eventPinned": false,
-      "changePct": -0.36,
-      "ret5d": 5.33,
-      "ret20d": 0.73,
-      "rs5d": 3.53,
-      "rs20d": -6.0,
-      "downDayBuyHits": 1,
-      "downDays10": 3,
-      "pctFromLow": 8.15,
-      "pctFromLow60d": 6.35,
-      "low60dPrice": 5200,
-      "low60dDate": "2026.12.04",
-      "windowType": "low_turn",
-      "avgTradingValue20dEok": 5.9,
-      "volSurgeRatio": 0.68,
-      "recent5dForeignEok": 3.02,
-      "recent5dInstEok": 1.79,
-      "recent5dDualIntensity": 24.11,
-      "recent20dDualIntensity": -17.39,
-      "recent5dRealBuyDays": {
-        "foreign": 4,
-        "inst": 3
-      },
-      "verifiedMetrics": {
-        "preForeignRate": 0.0,
-        "preInstRate": 0.0,
-        "preCombinedRate": 0.0,
-        "preDualIntensity": -43.32,
-        "postForeignRate": 50.0,
-        "postInstRate": 50.0,
-        "postCombinedRate": 50.0,
-        "postDualIntensity": -2.48,
-        "deltaForeignRate": 50.0,
-        "deltaInstRate": 50.0,
-        "deltaDualIntensity": 40.84
-      },
-      "launchProfile": {
-        "realForeignDays10d": 5,
-        "realInstDays10d": 5,
-        "foreignRate10d": 50.0,
-        "instRate10d": 50.0,
-        "dualIntensity10d": -0.94,
-        "last5DualIntensity": 24.11,
-        "deltaIntensity5v5": 50.18,
-        "volRatio5v5": 1.0,
-        "ret10d": 5.53
-      },
-      "safety": {
-        "hardDrop": false,
-        "hardReasons": [],
-        "softWarnings": [],
-        "penalty": 0.0,
-        "grade": "SAFE"
-      },
-      "isDivergence": false,
-      "flowDumpPenalty": 0.0,
-      "passCount": 0,
-      "ruleCount": 1,
-      "matchedActiveRules": [],
-      "deepScore": 40.4,
-      "sparkline": [
-        5490,
-        5450,
-        5370,
-        5210,
-        5230,
-        5200,
-        5350,
-        5390,
-        5420,
-        5340,
-        5240,
-        5370,
-        5330,
-        5300,
-        5250,
-        5250,
-        5330,
-        5440,
-        5550,
-        5530
-      ],
-      "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 5240,
-          "foreignEok": -1.94,
-          "instEok": 0.65
-        },
-        {
-          "date": "2026.12.14",
-          "close": 5370,
-          "foreignEok": 0.13,
-          "instEok": 0.47
-        },
-        {
-          "date": "2026.12.15",
-          "close": 5330,
-          "foreignEok": -1.74,
-          "instEok": -0.38
-        },
-        {
-          "date": "2026.12.16",
-          "close": 5300,
-          "foreignEok": -0.87,
-          "instEok": -0.09
-        },
-        {
-          "date": "2026.12.17",
-          "close": 5250,
-          "foreignEok": -1.24,
-          "instEok": -0.16
-        },
-        {
-          "date": "2026.12.18",
-          "close": 5250,
-          "foreignEok": -0.46,
-          "instEok": -0.46
-        },
-        {
-          "date": "2026.12.21",
-          "close": 5330,
-          "foreignEok": 0.05,
-          "instEok": 0.04
-        },
-        {
-          "date": "2026.12.22",
-          "close": 5440,
-          "foreignEok": 3.05,
-          "instEok": 0.89
-        },
-        {
-          "date": "2026.12.23",
-          "close": 5550,
-          "foreignEok": 0.07,
-          "instEok": 1.39
-        },
-        {
-          "date": "2026.12.24",
-          "close": 5530,
-          "foreignEok": 0.31,
-          "instEok": -0.09
-        }
-      ],
-      "launchSimPct": 70.1,
-      "baseDeepScore": 37.1
+      "launchSimPct": 65.3,
+      "baseDeepScore": 51.2
     },
     {
       "code": "030200",
@@ -4299,30 +2709,30 @@
       "market": "코스피",
       "poolSource": "low52_live_flow",
       "indexKey": "KOSPI",
-      "price": 47600,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "price": 47450,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": 0.42,
-      "ret5d": 3.48,
-      "ret20d": 6.25,
-      "rs5d": 1.68,
-      "rs20d": -0.48,
-      "downDayBuyHits": 2,
+      "changePct": -0.32,
+      "ret5d": 3.04,
+      "ret20d": 7.23,
+      "rs5d": 3.26,
+      "rs20d": 8.8,
+      "downDayBuyHits": 3,
       "downDays10": 3,
       "pctFromLow": 9.46,
-      "pctFromLow60d": 8.55,
+      "pctFromLow60d": 8.21,
       "low60dPrice": 43850,
       "low60dDate": "2026.12.01",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 232.6,
-      "volSurgeRatio": 0.59,
-      "recent5dForeignEok": 32.34,
-      "recent5dInstEok": 31.83,
-      "recent5dDualIntensity": 9.34,
-      "recent20dDualIntensity": -3.42,
+      "avgTradingValue20dEok": 227.5,
+      "volSurgeRatio": 0.56,
+      "recent5dForeignEok": 31.73,
+      "recent5dInstEok": 33.94,
+      "recent5dDualIntensity": 10.38,
+      "recent20dDualIntensity": -0.28,
       "recent5dRealBuyDays": {
         "foreign": 4,
         "inst": 4
@@ -4341,15 +2751,15 @@
         "deltaDualIntensity": 23.17
       },
       "launchProfile": {
-        "realForeignDays10d": 6,
+        "realForeignDays10d": 7,
         "realInstDays10d": 7,
-        "foreignRate10d": 60.0,
+        "foreignRate10d": 70.0,
         "instRate10d": 70.0,
-        "dualIntensity10d": 6.85,
-        "last5DualIntensity": 9.34,
-        "deltaIntensity5v5": 4.21,
-        "volRatio5v5": 0.69,
-        "ret10d": 4.85
+        "dualIntensity10d": 8.13,
+        "last5DualIntensity": 10.38,
+        "deltaIntensity5v5": 3.66,
+        "volRatio5v5": 0.63,
+        "ret10d": 3.38
       },
       "safety": {
         "hardDrop": false,
@@ -4363,9 +2773,8 @@
       "passCount": 0,
       "ruleCount": 1,
       "matchedActiveRules": [],
-      "deepScore": 38.5,
+      "deepScore": 53.0,
       "sparkline": [
-        44800,
         44250,
         43850,
         44100,
@@ -4384,15 +2793,10 @@
         46550,
         46850,
         47400,
-        47600
+        47600,
+        47450
       ],
       "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 45400,
-          "foreignEok": -13.78,
-          "instEok": 6.3
-        },
         {
           "date": "2026.12.14",
           "close": 45900,
@@ -4446,68 +2850,74 @@
           "close": 47600,
           "foreignEok": -6.46,
           "instEok": 14.14
+        },
+        {
+          "date": "2026.12.28",
+          "close": 47450,
+          "foreignEok": 5.09,
+          "instEok": 5.82
         }
       ],
-      "launchSimPct": 74.5,
-      "baseDeepScore": 34.5
+      "launchSimPct": 71.8,
+      "baseDeepScore": 48.3
     },
     {
-      "code": "058860",
-      "name": "KTis",
+      "code": "004370",
+      "name": "농심",
       "market": "코스피",
       "poolSource": "low52_live_flow",
       "indexKey": "KOSPI",
-      "price": 2745,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "price": 362000,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": 0.37,
-      "ret5d": 1.67,
-      "ret20d": 3.2,
-      "rs5d": -0.13,
-      "rs20d": -3.53,
-      "downDayBuyHits": 1,
+      "changePct": 4.17,
+      "ret5d": 7.1,
+      "ret20d": 4.17,
+      "rs5d": 7.32,
+      "rs20d": 5.74,
+      "downDayBuyHits": 2,
       "downDays10": 3,
-      "pctFromLow": 14.77,
-      "pctFromLow60d": 12.5,
-      "low60dPrice": 2440,
-      "low60dDate": "2026.10.29",
+      "pctFromLow": 13.48,
+      "pctFromLow60d": 8.38,
+      "low60dPrice": 334000,
+      "low60dDate": "2026.11.23",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 5.1,
-      "volSurgeRatio": 0.38,
-      "recent5dForeignEok": 0.83,
-      "recent5dInstEok": 0.38,
-      "recent5dDualIntensity": 12.41,
-      "recent20dDualIntensity": -0.74,
+      "avgTradingValue20dEok": 60.2,
+      "volSurgeRatio": 1.0,
+      "recent5dForeignEok": 29.77,
+      "recent5dInstEok": 8.77,
+      "recent5dDualIntensity": 12.82,
+      "recent20dDualIntensity": -4.17,
       "recent5dRealBuyDays": {
         "foreign": 4,
-        "inst": 5
+        "inst": 3
       },
       "verifiedMetrics": {
-        "preForeignRate": 40.0,
-        "preInstRate": 0.0,
-        "preCombinedRate": 20.0,
-        "preDualIntensity": -23.98,
-        "postForeignRate": 16.67,
-        "postInstRate": 0.0,
-        "postCombinedRate": 8.33,
-        "postDualIntensity": -15.72,
-        "deltaForeignRate": -23.33,
-        "deltaInstRate": 0.0,
-        "deltaDualIntensity": 8.26
+        "preForeignRate": 80.0,
+        "preInstRate": 20.0,
+        "preCombinedRate": 50.0,
+        "preDualIntensity": -6.75,
+        "postForeignRate": 50.0,
+        "postInstRate": 33.33,
+        "postCombinedRate": 41.67,
+        "postDualIntensity": -6.71,
+        "deltaForeignRate": -30.0,
+        "deltaInstRate": 13.33,
+        "deltaDualIntensity": 0.04
       },
       "launchProfile": {
-        "realForeignDays10d": 7,
-        "realInstDays10d": 10,
-        "foreignRate10d": 70.0,
-        "instRate10d": 100.0,
-        "dualIntensity10d": 10.56,
-        "last5DualIntensity": 12.41,
-        "deltaIntensity5v5": 3.35,
-        "volRatio5v5": 0.81,
-        "ret10d": 1.1
+        "realForeignDays10d": 5,
+        "realInstDays10d": 4,
+        "foreignRate10d": 50.0,
+        "instRate10d": 40.0,
+        "dualIntensity10d": -5.92,
+        "last5DualIntensity": 12.82,
+        "deltaIntensity5v5": 41.72,
+        "volRatio5v5": 1.23,
+        "ret10d": 2.4
       },
       "safety": {
         "hardDrop": false,
@@ -4521,153 +2931,467 @@
       "passCount": 0,
       "ruleCount": 1,
       "matchedActiveRules": [],
-      "deepScore": 38.3,
+      "deepScore": 52.9,
       "sparkline": [
-        2660,
-        2685,
-        2710,
-        2670,
-        2690,
-        2675,
-        2670,
-        2715,
-        2720,
-        2735,
-        2715,
-        2725,
-        2750,
-        2740,
-        2700,
-        2685,
-        2715,
-        2730,
-        2735,
-        2745
+        347500,
+        345500,
+        349000,
+        348000,
+        354000,
+        356500,
+        355000,
+        361500,
+        359500,
+        357500,
+        353500,
+        347000,
+        344500,
+        346000,
+        338000,
+        337500,
+        342500,
+        351500,
+        347500,
+        362000
       ],
       "recentDailyFlows": [
         {
-          "date": "2026.12.11",
-          "close": 2715,
-          "foreignEok": 0.43,
-          "instEok": 0.09
-        },
-        {
           "date": "2026.12.14",
-          "close": 2725,
-          "foreignEok": 0.72,
-          "instEok": 0.03
+          "close": 353500,
+          "foreignEok": -4.49,
+          "instEok": -1.0
         },
         {
           "date": "2026.12.15",
-          "close": 2750,
-          "foreignEok": 0.04,
-          "instEok": 0.08
+          "close": 347000,
+          "foreignEok": -13.18,
+          "instEok": 4.41
         },
         {
           "date": "2026.12.16",
-          "close": 2740,
-          "foreignEok": -0.07,
-          "instEok": 0.06
+          "close": 344500,
+          "foreignEok": -5.53,
+          "instEok": -2.07
         },
         {
           "date": "2026.12.17",
-          "close": 2700,
-          "foreignEok": -0.44,
-          "instEok": 0.17
+          "close": 346000,
+          "foreignEok": 0.82,
+          "instEok": -7.64
         },
         {
           "date": "2026.12.18",
-          "close": 2685,
-          "foreignEok": 0.52,
-          "instEok": 0.07
+          "close": 338000,
+          "foreignEok": -4.15,
+          "instEok": -38.01
         },
         {
           "date": "2026.12.21",
-          "close": 2715,
-          "foreignEok": 0.08,
-          "instEok": 0.07
+          "close": 337500,
+          "foreignEok": -8.89,
+          "instEok": -12.3
         },
         {
           "date": "2026.12.22",
-          "close": 2730,
-          "foreignEok": 0.07,
-          "instEok": 0.05
+          "close": 342500,
+          "foreignEok": 6.3,
+          "instEok": 5.73
         },
         {
           "date": "2026.12.23",
-          "close": 2735,
-          "foreignEok": 0.02,
-          "instEok": 0.11
+          "close": 351500,
+          "foreignEok": 18.8,
+          "instEok": 8.87
         },
         {
           "date": "2026.12.24",
-          "close": 2745,
-          "foreignEok": 0.14,
-          "instEok": 0.09
+          "close": 347500,
+          "foreignEok": 1.52,
+          "instEok": -14.95
+        },
+        {
+          "date": "2026.12.28",
+          "close": 362000,
+          "foreignEok": 12.05,
+          "instEok": 21.43
         }
       ],
-      "launchSimPct": 60.9,
-      "baseDeepScore": 35.8
+      "launchSimPct": 65.6,
+      "baseDeepScore": 49.7
     },
     {
-      "code": "093320",
-      "name": "케이아이엔엑스",
-      "market": "코스닥",
+      "code": "005430",
+      "name": "한국공항",
+      "market": "코스피",
       "poolSource": "pullback_flow",
-      "indexKey": "KOSDAQ",
-      "price": 176800,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [
-        "2026.12.11"
-      ],
-      "rebalanceFlag": true,
+      "indexKey": "KOSPI",
+      "price": 109000,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [],
+      "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": 0.17,
-      "ret5d": 1.03,
-      "ret20d": 2.79,
-      "rs5d": 1.87,
-      "rs20d": -1.19,
+      "changePct": -3.45,
+      "ret5d": -0.91,
+      "ret20d": 1.11,
+      "rs5d": -0.69,
+      "rs20d": 2.68,
       "downDayBuyHits": 3,
       "downDays10": 3,
       "pctFromLow": null,
-      "pctFromLow60d": 46.84,
-      "low60dPrice": 120400,
+      "pctFromLow60d": 33.41,
+      "low60dPrice": 81700,
+      "low60dDate": "2026.10.26",
+      "windowType": "low_turn",
+      "avgTradingValue20dEok": 16.6,
+      "volSurgeRatio": 1.3,
+      "recent5dForeignEok": 20.2,
+      "recent5dInstEok": 4.26,
+      "recent5dDualIntensity": 22.63,
+      "recent20dDualIntensity": 24.95,
+      "recent5dRealBuyDays": {
+        "foreign": 5,
+        "inst": 4
+      },
+      "verifiedMetrics": {
+        "preForeignRate": 20.0,
+        "preInstRate": 60.0,
+        "preCombinedRate": 40.0,
+        "preDualIntensity": -0.2,
+        "postForeignRate": 66.67,
+        "postInstRate": 50.0,
+        "postCombinedRate": 58.33,
+        "postDualIntensity": 3.78,
+        "deltaForeignRate": 46.67,
+        "deltaInstRate": -10.0,
+        "deltaDualIntensity": 3.98
+      },
+      "launchProfile": {
+        "realForeignDays10d": 10,
+        "realInstDays10d": 6,
+        "foreignRate10d": 100.0,
+        "instRate10d": 60.0,
+        "dualIntensity10d": 29.54,
+        "last5DualIntensity": 22.63,
+        "deltaIntensity5v5": -18.0,
+        "volRatio5v5": 1.61,
+        "ret10d": 11.22
+      },
+      "safety": {
+        "hardDrop": false,
+        "hardReasons": [],
+        "softWarnings": [],
+        "penalty": 0.0,
+        "grade": "SAFE"
+      },
+      "isDivergence": true,
+      "flowDumpPenalty": 0.0,
+      "passCount": 0,
+      "ruleCount": 1,
+      "matchedActiveRules": [],
+      "deepScore": 52.9,
+      "sparkline": [
+        107800,
+        109100,
+        109200,
+        107600,
+        106700,
+        107100,
+        96500,
+        97000,
+        96800,
+        96100,
+        98000,
+        98800,
+        97300,
+        97800,
+        110000,
+        108600,
+        109300,
+        116300,
+        112900,
+        109000
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.14",
+          "close": 98000,
+          "foreignEok": 6.13,
+          "instEok": -0.14
+        },
+        {
+          "date": "2026.12.15",
+          "close": 98800,
+          "foreignEok": 5.24,
+          "instEok": -0.95
+        },
+        {
+          "date": "2026.12.16",
+          "close": 97300,
+          "foreignEok": 5.05,
+          "instEok": -0.49
+        },
+        {
+          "date": "2026.12.17",
+          "close": 97800,
+          "foreignEok": 5.12,
+          "instEok": 0.62
+        },
+        {
+          "date": "2026.12.18",
+          "close": 110000,
+          "foreignEok": 5.78,
+          "instEok": 0.97
+        },
+        {
+          "date": "2026.12.21",
+          "close": 108600,
+          "foreignEok": 3.53,
+          "instEok": 0.38
+        },
+        {
+          "date": "2026.12.22",
+          "close": 109300,
+          "foreignEok": 4.87,
+          "instEok": -0.98
+        },
+        {
+          "date": "2026.12.23",
+          "close": 116300,
+          "foreignEok": 7.36,
+          "instEok": 3.41
+        },
+        {
+          "date": "2026.12.24",
+          "close": 112900,
+          "foreignEok": 0.51,
+          "instEok": 0.49
+        },
+        {
+          "date": "2026.12.28",
+          "close": 109000,
+          "foreignEok": 3.92,
+          "instEok": 0.96
+        }
+      ],
+      "launchSimPct": 53.3,
+      "baseDeepScore": 52.8
+    },
+    {
+      "code": "003090",
+      "name": "대웅",
+      "market": "코스피",
+      "poolSource": "low52_live_flow",
+      "indexKey": "KOSPI",
+      "price": 17760,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [],
+      "rebalanceFlag": false,
+      "eventPinned": false,
+      "changePct": 1.31,
+      "ret5d": 5.59,
+      "ret20d": 2.84,
+      "rs5d": 5.81,
+      "rs20d": 4.41,
+      "downDayBuyHits": 3,
+      "downDays10": 3,
+      "pctFromLow": 23.5,
+      "pctFromLow60d": 22.65,
+      "low60dPrice": 14480,
       "low60dDate": "2026.10.27",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 9.7,
-      "volSurgeRatio": 0.65,
-      "recent5dForeignEok": 6.18,
-      "recent5dInstEok": 8.62,
-      "recent5dDualIntensity": 46.72,
-      "recent20dDualIntensity": 13.28,
+      "avgTradingValue20dEok": 8.1,
+      "volSurgeRatio": 0.62,
+      "recent5dForeignEok": 1.57,
+      "recent5dInstEok": 4.64,
+      "recent5dDualIntensity": 24.97,
+      "recent20dDualIntensity": 10.56,
       "recent5dRealBuyDays": {
-        "foreign": 4,
+        "foreign": 3,
+        "inst": 5
+      },
+      "verifiedMetrics": {
+        "preForeignRate": 60.0,
+        "preInstRate": 40.0,
+        "preCombinedRate": 50.0,
+        "preDualIntensity": -6.94,
+        "postForeignRate": 66.67,
+        "postInstRate": 83.33,
+        "postCombinedRate": 75.0,
+        "postDualIntensity": 13.29,
+        "deltaForeignRate": 6.67,
+        "deltaInstRate": 43.33,
+        "deltaDualIntensity": 20.23
+      },
+      "launchProfile": {
+        "realForeignDays10d": 5,
+        "realInstDays10d": 10,
+        "foreignRate10d": 50.0,
+        "instRate10d": 100.0,
+        "dualIntensity10d": 14.73,
+        "last5DualIntensity": 24.97,
+        "deltaIntensity5v5": 15.52,
+        "volRatio5v5": 0.52,
+        "ret10d": -0.22
+      },
+      "safety": {
+        "hardDrop": false,
+        "hardReasons": [],
+        "softWarnings": [],
+        "penalty": 0.0,
+        "grade": "SAFE"
+      },
+      "isDivergence": false,
+      "flowDumpPenalty": 0.0,
+      "passCount": 0,
+      "ruleCount": 1,
+      "matchedActiveRules": [],
+      "deepScore": 51.0,
+      "sparkline": [
+        17270,
+        17300,
+        17300,
+        17100,
+        16880,
+        17110,
+        17400,
+        17990,
+        17840,
+        17300,
+        17800,
+        17340,
+        16750,
+        16530,
+        16820,
+        17190,
+        17360,
+        17840,
+        17530,
+        17760
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.14",
+          "close": 17800,
+          "foreignEok": 1.64,
+          "instEok": 1.78
+        },
+        {
+          "date": "2026.12.15",
+          "close": 17340,
+          "foreignEok": 0.63,
+          "instEok": 1.87
+        },
+        {
+          "date": "2026.12.16",
+          "close": 16750,
+          "foreignEok": -3.7,
+          "instEok": 2.03
+        },
+        {
+          "date": "2026.12.17",
+          "close": 16530,
+          "foreignEok": -2.07,
+          "instEok": 1.32
+        },
+        {
+          "date": "2026.12.18",
+          "close": 16820,
+          "foreignEok": -2.39,
+          "instEok": 3.43
+        },
+        {
+          "date": "2026.12.21",
+          "close": 17190,
+          "foreignEok": -0.26,
+          "instEok": 1.13
+        },
+        {
+          "date": "2026.12.22",
+          "close": 17360,
+          "foreignEok": 1.5,
+          "instEok": 0.22
+        },
+        {
+          "date": "2026.12.23",
+          "close": 17840,
+          "foreignEok": 0.68,
+          "instEok": 1.68
+        },
+        {
+          "date": "2026.12.24",
+          "close": 17530,
+          "foreignEok": -0.9,
+          "instEok": 1.24
+        },
+        {
+          "date": "2026.12.28",
+          "close": 17760,
+          "foreignEok": 0.55,
+          "instEok": 0.36
+        }
+      ],
+      "launchSimPct": 58.3,
+      "baseDeepScore": 49.2
+    },
+    {
+      "code": "000120",
+      "name": "CJ대한통운",
+      "market": "코스피",
+      "poolSource": "low52_live_flow",
+      "indexKey": "KOSPI",
+      "price": 70800,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [],
+      "rebalanceFlag": false,
+      "eventPinned": false,
+      "changePct": -1.39,
+      "ret5d": 6.63,
+      "ret20d": -0.56,
+      "rs5d": 6.85,
+      "rs20d": 1.01,
+      "downDayBuyHits": 2,
+      "downDays10": 3,
+      "pctFromLow": 11.85,
+      "pctFromLow60d": 11.32,
+      "low60dPrice": 63600,
+      "low60dDate": "2026.10.26",
+      "windowType": "low_turn",
+      "avgTradingValue20dEok": 42.0,
+      "volSurgeRatio": 1.02,
+      "recent5dForeignEok": 4.44,
+      "recent5dInstEok": 39.74,
+      "recent5dDualIntensity": 20.52,
+      "recent20dDualIntensity": 0.06,
+      "recent5dRealBuyDays": {
+        "foreign": 2,
         "inst": 4
       },
       "verifiedMetrics": {
         "preForeignRate": 20.0,
         "preInstRate": 20.0,
         "preCombinedRate": 20.0,
-        "preDualIntensity": -8.18,
-        "postForeignRate": 16.67,
-        "postInstRate": 100.0,
-        "postCombinedRate": 58.33,
-        "postDualIntensity": 33.06,
-        "deltaForeignRate": -3.33,
-        "deltaInstRate": 80.0,
-        "deltaDualIntensity": 41.24
+        "preDualIntensity": -24.16,
+        "postForeignRate": 50.0,
+        "postInstRate": 16.67,
+        "postCombinedRate": 33.33,
+        "postDualIntensity": 5.1,
+        "deltaForeignRate": 30.0,
+        "deltaInstRate": -3.33,
+        "deltaDualIntensity": 29.26
       },
       "launchProfile": {
-        "realForeignDays10d": 8,
-        "realInstDays10d": 7,
-        "foreignRate10d": 80.0,
-        "instRate10d": 70.0,
-        "dualIntensity10d": 22.41,
-        "last5DualIntensity": 46.72,
-        "deltaIntensity5v5": 39.95,
-        "volRatio5v5": 0.64,
-        "ret10d": 0.8
+        "realForeignDays10d": 3,
+        "realInstDays10d": 5,
+        "foreignRate10d": 30.0,
+        "instRate10d": 50.0,
+        "dualIntensity10d": -3.31,
+        "last5DualIntensity": 20.52,
+        "deltaIntensity5v5": 48.22,
+        "volRatio5v5": 1.02,
+        "ret10d": -4.19
       },
       "safety": {
         "hardDrop": false,
@@ -4681,93 +3405,569 @@
       "passCount": 0,
       "ruleCount": 1,
       "matchedActiveRules": [],
-      "deepScore": 37.9,
+      "deepScore": 50.8,
       "sparkline": [
-        172000,
-        171600,
-        172200,
-        172600,
-        173300,
-        173900,
-        173800,
-        174100,
-        175000,
-        173500,
-        175400,
-        175000,
-        174500,
-        173600,
-        175000,
-        173900,
-        174500,
-        175300,
-        176500,
-        176800
+        71200,
+        68900,
+        68900,
+        71700,
+        71600,
+        74200,
+        74000,
+        74500,
+        74300,
+        73400,
+        73900,
+        72500,
+        71400,
+        67700,
+        66400,
+        66700,
+        68000,
+        69100,
+        71800,
+        70800
       ],
       "recentDailyFlows": [
         {
-          "date": "2026.12.11",
-          "close": 175400,
-          "foreignEok": 11.53,
-          "instEok": -11.19
-        },
-        {
           "date": "2026.12.14",
-          "close": 175000,
-          "foreignEok": 0.58,
-          "instEok": 0.49
+          "close": 73900,
+          "foreignEok": 2.38,
+          "instEok": 2.58
         },
         {
           "date": "2026.12.15",
-          "close": 174500,
-          "foreignEok": -1.2,
-          "instEok": 0.7
+          "close": 72500,
+          "foreignEok": -7.13,
+          "instEok": -0.19
         },
         {
           "date": "2026.12.16",
-          "close": 173600,
-          "foreignEok": 0.84,
-          "instEok": 0.12
+          "close": 71400,
+          "foreignEok": -3.47,
+          "instEok": -4.42
         },
         {
           "date": "2026.12.17",
-          "close": 175000,
-          "foreignEok": 1.83,
-          "instEok": -0.36
+          "close": 67700,
+          "foreignEok": -22.31,
+          "instEok": -9.91
         },
         {
           "date": "2026.12.18",
-          "close": 173900,
-          "foreignEok": -0.36,
-          "instEok": -0.26
+          "close": 66400,
+          "foreignEok": -7.0,
+          "instEok": -8.82
         },
         {
           "date": "2026.12.21",
-          "close": 174500,
-          "foreignEok": 0.39,
-          "instEok": 2.9
+          "close": 66700,
+          "foreignEok": -2.24,
+          "instEok": -4.41
         },
         {
           "date": "2026.12.22",
-          "close": 175300,
-          "foreignEok": 1.9,
-          "instEok": 2.3
+          "close": 68000,
+          "foreignEok": 10.79,
+          "instEok": 2.25
         },
         {
           "date": "2026.12.23",
-          "close": 176500,
-          "foreignEok": 0.79,
-          "instEok": 1.55
+          "close": 69100,
+          "foreignEok": -7.92,
+          "instEok": 10.12
         },
         {
           "date": "2026.12.24",
-          "close": 176800,
-          "foreignEok": 3.47,
-          "instEok": 2.13
+          "close": 71800,
+          "foreignEok": 7.91,
+          "instEok": 21.99
+        },
+        {
+          "date": "2026.12.28",
+          "close": 70800,
+          "foreignEok": -4.1,
+          "instEok": 9.79
         }
       ],
-      "launchSimPct": 55.5,
-      "baseDeepScore": 35.9
+      "launchSimPct": 61.6,
+      "baseDeepScore": 48.1
+    },
+    {
+      "code": "100090",
+      "name": "SK오션플랜트",
+      "market": "코스피",
+      "poolSource": "low52_live_flow",
+      "indexKey": "KOSPI",
+      "price": 9620,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [],
+      "rebalanceFlag": false,
+      "eventPinned": false,
+      "changePct": -2.04,
+      "ret5d": 0.84,
+      "ret20d": -3.32,
+      "rs5d": 1.06,
+      "rs20d": -1.75,
+      "downDayBuyHits": 3,
+      "downDays10": 3,
+      "pctFromLow": 11.09,
+      "pctFromLow60d": 9.44,
+      "low60dPrice": 8790,
+      "low60dDate": "2026.10.30",
+      "windowType": "low_turn",
+      "avgTradingValue20dEok": 23.9,
+      "volSurgeRatio": 0.92,
+      "recent5dForeignEok": 17.71,
+      "recent5dInstEok": 0.84,
+      "recent5dDualIntensity": 16.82,
+      "recent20dDualIntensity": 1.76,
+      "recent5dRealBuyDays": {
+        "foreign": 4,
+        "inst": 1
+      },
+      "verifiedMetrics": {
+        "preForeignRate": 60.0,
+        "preInstRate": 0.0,
+        "preCombinedRate": 30.0,
+        "preDualIntensity": -0.74,
+        "postForeignRate": 33.33,
+        "postInstRate": 83.33,
+        "postCombinedRate": 58.33,
+        "postDualIntensity": 1.45,
+        "deltaForeignRate": -26.67,
+        "deltaInstRate": 83.33,
+        "deltaDualIntensity": 2.19
+      },
+      "launchProfile": {
+        "realForeignDays10d": 7,
+        "realInstDays10d": 1,
+        "foreignRate10d": 70.0,
+        "instRate10d": 10.0,
+        "dualIntensity10d": 6.34,
+        "last5DualIntensity": 16.82,
+        "deltaIntensity5v5": 22.65,
+        "volRatio5v5": 1.16,
+        "ret10d": -1.33
+      },
+      "safety": {
+        "hardDrop": false,
+        "hardReasons": [],
+        "softWarnings": [],
+        "penalty": 0.0,
+        "grade": "SAFE"
+      },
+      "isDivergence": false,
+      "flowDumpPenalty": 0.0,
+      "passCount": 0,
+      "ruleCount": 1,
+      "matchedActiveRules": [],
+      "deepScore": 50.4,
+      "sparkline": [
+        9950,
+        9940,
+        9820,
+        10360,
+        9880,
+        9850,
+        9900,
+        9700,
+        10080,
+        9800,
+        9750,
+        9740,
+        9550,
+        9490,
+        9540,
+        9680,
+        9710,
+        9990,
+        9820,
+        9620
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.14",
+          "close": 9750,
+          "foreignEok": -5.21,
+          "instEok": -4.04
+        },
+        {
+          "date": "2026.12.15",
+          "close": 9740,
+          "foreignEok": 5.0,
+          "instEok": 0.1
+        },
+        {
+          "date": "2026.12.16",
+          "close": 9550,
+          "foreignEok": -3.39,
+          "instEok": -2.72
+        },
+        {
+          "date": "2026.12.17",
+          "close": 9490,
+          "foreignEok": 0.42,
+          "instEok": -0.93
+        },
+        {
+          "date": "2026.12.18",
+          "close": 9540,
+          "foreignEok": 5.59,
+          "instEok": -0.34
+        },
+        {
+          "date": "2026.12.21",
+          "close": 9680,
+          "foreignEok": 3.54,
+          "instEok": -0.74
+        },
+        {
+          "date": "2026.12.22",
+          "close": 9710,
+          "foreignEok": 5.2,
+          "instEok": -0.12
+        },
+        {
+          "date": "2026.12.23",
+          "close": 9990,
+          "foreignEok": 8.42,
+          "instEok": 1.5
+        },
+        {
+          "date": "2026.12.24",
+          "close": 9820,
+          "foreignEok": -1.89,
+          "instEok": 0.08
+        },
+        {
+          "date": "2026.12.28",
+          "close": 9620,
+          "foreignEok": 2.43,
+          "instEok": 0.11
+        }
+      ],
+      "launchSimPct": 68.2,
+      "baseDeepScore": 46.0
+    },
+    {
+      "code": "036460",
+      "name": "한국가스공사",
+      "market": "코스피",
+      "poolSource": "low52_live_flow",
+      "indexKey": "KOSPI",
+      "price": 37400,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [],
+      "rebalanceFlag": false,
+      "eventPinned": false,
+      "changePct": -0.4,
+      "ret5d": 6.25,
+      "ret20d": 4.32,
+      "rs5d": 6.47,
+      "rs20d": 5.89,
+      "downDayBuyHits": 3,
+      "downDays10": 3,
+      "pctFromLow": 20.06,
+      "pctFromLow60d": 6.7,
+      "low60dPrice": 35050,
+      "low60dDate": "2026.10.01",
+      "windowType": "recent_turn",
+      "avgTradingValue20dEok": 75.0,
+      "volSurgeRatio": 1.59,
+      "recent5dForeignEok": 206.85,
+      "recent5dInstEok": 178.77,
+      "recent5dDualIntensity": 64.73,
+      "recent20dDualIntensity": 24.83,
+      "recent5dRealBuyDays": {
+        "foreign": 5,
+        "inst": 4
+      },
+      "verifiedMetrics": {
+        "preForeignRate": 40.0,
+        "preInstRate": 60.0,
+        "preCombinedRate": 50.0,
+        "preDualIntensity": -6.61,
+        "postForeignRate": 100.0,
+        "postInstRate": 80.0,
+        "postCombinedRate": 90.0,
+        "postDualIntensity": 64.73,
+        "deltaForeignRate": 60.0,
+        "deltaInstRate": 20.0,
+        "deltaDualIntensity": 71.34
+      },
+      "launchProfile": {
+        "realForeignDays10d": 7,
+        "realInstDays10d": 7,
+        "foreignRate10d": 70.0,
+        "instRate10d": 70.0,
+        "dualIntensity10d": 37.74,
+        "last5DualIntensity": 64.73,
+        "deltaIntensity5v5": 71.34,
+        "volRatio5v5": 1.64,
+        "ret10d": 2.05
+      },
+      "safety": {
+        "hardDrop": false,
+        "hardReasons": [],
+        "softWarnings": [
+          "오버행주의:교환사채(10.30)"
+        ],
+        "penalty": 10.0,
+        "grade": "CAUTION"
+      },
+      "isDivergence": false,
+      "flowDumpPenalty": 0.0,
+      "passCount": 0,
+      "ruleCount": 1,
+      "matchedActiveRules": [],
+      "deepScore": 50.2,
+      "sparkline": [
+        35850,
+        36400,
+        35200,
+        35400,
+        35150,
+        35900,
+        36700,
+        36800,
+        36850,
+        36750,
+        36650,
+        36250,
+        35850,
+        36150,
+        35200,
+        36150,
+        36900,
+        37350,
+        37550,
+        37400
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.14",
+          "close": 36650,
+          "foreignEok": -14.5,
+          "instEok": 18.04
+        },
+        {
+          "date": "2026.12.15",
+          "close": 36250,
+          "foreignEok": -6.43,
+          "instEok": 22.22
+        },
+        {
+          "date": "2026.12.16",
+          "close": 35850,
+          "foreignEok": 2.53,
+          "instEok": -7.63
+        },
+        {
+          "date": "2026.12.17",
+          "close": 36150,
+          "foreignEok": 2.58,
+          "instEok": 5.93
+        },
+        {
+          "date": "2026.12.18",
+          "close": 35200,
+          "foreignEok": -42.63,
+          "instEok": -4.05
+        },
+        {
+          "date": "2026.12.21",
+          "close": 36150,
+          "foreignEok": 24.86,
+          "instEok": 45.74
+        },
+        {
+          "date": "2026.12.22",
+          "close": 36900,
+          "foreignEok": 65.18,
+          "instEok": -0.47
+        },
+        {
+          "date": "2026.12.23",
+          "close": 37350,
+          "foreignEok": 41.79,
+          "instEok": 73.93
+        },
+        {
+          "date": "2026.12.24",
+          "close": 37550,
+          "foreignEok": 57.15,
+          "instEok": 37.6
+        },
+        {
+          "date": "2026.12.28",
+          "close": 37400,
+          "foreignEok": 17.88,
+          "instEok": 21.97
+        }
+      ],
+      "launchSimPct": 57.0,
+      "baseDeepScore": 48.5
+    },
+    {
+      "code": "002350",
+      "name": "넥센타이어",
+      "market": "코스피",
+      "poolSource": "low52_live_flow",
+      "indexKey": "KOSPI",
+      "price": 5440,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [],
+      "rebalanceFlag": false,
+      "eventPinned": false,
+      "changePct": -1.63,
+      "ret5d": 3.62,
+      "ret20d": -0.18,
+      "rs5d": 3.84,
+      "rs20d": 1.39,
+      "downDayBuyHits": 2,
+      "downDays10": 3,
+      "pctFromLow": 8.15,
+      "pctFromLow60d": 4.62,
+      "low60dPrice": 5200,
+      "low60dDate": "2026.12.04",
+      "windowType": "low_turn",
+      "avgTradingValue20dEok": 5.5,
+      "volSurgeRatio": 0.72,
+      "recent5dForeignEok": 3.72,
+      "recent5dInstEok": 2.43,
+      "recent5dDualIntensity": 31.3,
+      "recent20dDualIntensity": -17.32,
+      "recent5dRealBuyDays": {
+        "foreign": 5,
+        "inst": 4
+      },
+      "verifiedMetrics": {
+        "preForeignRate": 0.0,
+        "preInstRate": 0.0,
+        "preCombinedRate": 0.0,
+        "preDualIntensity": -43.32,
+        "postForeignRate": 50.0,
+        "postInstRate": 50.0,
+        "postCombinedRate": 50.0,
+        "postDualIntensity": -2.48,
+        "deltaForeignRate": 50.0,
+        "deltaInstRate": 50.0,
+        "deltaDualIntensity": 40.84
+      },
+      "launchProfile": {
+        "realForeignDays10d": 6,
+        "realInstDays10d": 5,
+        "foreignRate10d": 60.0,
+        "instRate10d": 50.0,
+        "dualIntensity10d": 3.67,
+        "last5DualIntensity": 31.3,
+        "deltaIntensity5v5": 59.38,
+        "volRatio5v5": 1.15,
+        "ret10d": 1.3
+      },
+      "safety": {
+        "hardDrop": false,
+        "hardReasons": [],
+        "softWarnings": [],
+        "penalty": 0.0,
+        "grade": "SAFE"
+      },
+      "isDivergence": false,
+      "flowDumpPenalty": 0.0,
+      "passCount": 0,
+      "ruleCount": 1,
+      "matchedActiveRules": [],
+      "deepScore": 48.7,
+      "sparkline": [
+        5450,
+        5370,
+        5210,
+        5230,
+        5200,
+        5350,
+        5390,
+        5420,
+        5340,
+        5240,
+        5370,
+        5330,
+        5300,
+        5250,
+        5250,
+        5330,
+        5440,
+        5550,
+        5530,
+        5440
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.14",
+          "close": 5370,
+          "foreignEok": 0.13,
+          "instEok": 0.47
+        },
+        {
+          "date": "2026.12.15",
+          "close": 5330,
+          "foreignEok": -1.74,
+          "instEok": -0.38
+        },
+        {
+          "date": "2026.12.16",
+          "close": 5300,
+          "foreignEok": -0.87,
+          "instEok": -0.09
+        },
+        {
+          "date": "2026.12.17",
+          "close": 5250,
+          "foreignEok": -1.24,
+          "instEok": -0.16
+        },
+        {
+          "date": "2026.12.18",
+          "close": 5250,
+          "foreignEok": -0.46,
+          "instEok": -0.46
+        },
+        {
+          "date": "2026.12.21",
+          "close": 5330,
+          "foreignEok": 0.05,
+          "instEok": 0.04
+        },
+        {
+          "date": "2026.12.22",
+          "close": 5440,
+          "foreignEok": 3.05,
+          "instEok": 0.89
+        },
+        {
+          "date": "2026.12.23",
+          "close": 5550,
+          "foreignEok": 0.07,
+          "instEok": 1.39
+        },
+        {
+          "date": "2026.12.24",
+          "close": 5530,
+          "foreignEok": 0.31,
+          "instEok": -0.09
+        },
+        {
+          "date": "2026.12.28",
+          "close": 5440,
+          "foreignEok": 0.25,
+          "instEok": 0.18
+        }
+      ],
+      "launchSimPct": 68.6,
+      "baseDeepScore": 43.7
     },
     {
       "code": "251270",
@@ -4775,32 +3975,32 @@
       "market": "코스피",
       "poolSource": "pullback_flow",
       "indexKey": "KOSPI",
-      "price": 31750,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "price": 32000,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": -0.31,
-      "ret5d": 3.59,
-      "ret20d": -1.55,
-      "rs5d": 1.79,
-      "rs20d": -8.28,
-      "downDayBuyHits": 1,
+      "changePct": 0.79,
+      "ret5d": 4.58,
+      "ret20d": 0.0,
+      "rs5d": 4.8,
+      "rs20d": 1.57,
+      "downDayBuyHits": 2,
       "downDays10": 3,
       "pctFromLow": null,
-      "pctFromLow60d": 5.31,
+      "pctFromLow60d": 6.14,
       "low60dPrice": 30150,
       "low60dDate": "2026.11.24",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 39.9,
-      "volSurgeRatio": 0.84,
-      "recent5dForeignEok": -1.06,
-      "recent5dInstEok": 19.27,
-      "recent5dDualIntensity": 10.93,
-      "recent20dDualIntensity": -2.64,
+      "avgTradingValue20dEok": 39.3,
+      "volSurgeRatio": 0.72,
+      "recent5dForeignEok": 9.42,
+      "recent5dInstEok": 17.88,
+      "recent5dDualIntensity": 19.32,
+      "recent20dDualIntensity": -1.57,
       "recent5dRealBuyDays": {
-        "foreign": 3,
+        "foreign": 4,
         "inst": 5
       },
       "verifiedMetrics": {
@@ -4817,15 +4017,15 @@
         "deltaDualIntensity": -8.19
       },
       "launchProfile": {
-        "realForeignDays10d": 4,
-        "realInstDays10d": 7,
-        "foreignRate10d": 40.0,
-        "instRate10d": 70.0,
-        "dualIntensity10d": -1.7,
-        "last5DualIntensity": 10.93,
-        "deltaIntensity5v5": 25.08,
-        "volRatio5v5": 0.99,
-        "ret10d": 0.0
+        "realForeignDays10d": 5,
+        "realInstDays10d": 8,
+        "foreignRate10d": 50.0,
+        "instRate10d": 80.0,
+        "dualIntensity10d": 2.33,
+        "last5DualIntensity": 19.32,
+        "deltaIntensity5v5": 29.88,
+        "volRatio5v5": 0.76,
+        "ret10d": -1.39
       },
       "safety": {
         "hardDrop": false,
@@ -4839,9 +4039,8 @@
       "passCount": 0,
       "ruleCount": 1,
       "matchedActiveRules": [],
-      "deepScore": 36.7,
+      "deepScore": 47.9,
       "sparkline": [
-        32250,
         32000,
         30850,
         31100,
@@ -4860,15 +4059,10 @@
         30700,
         30700,
         31850,
-        31750
+        31750,
+        32000
       ],
       "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 31750,
-          "foreignEok": -4.96,
-          "instEok": -2.84
-        },
         {
           "date": "2026.12.14",
           "close": 32450,
@@ -4922,71 +4116,234 @@
           "close": 31750,
           "foreignEok": 1.2,
           "instEok": 1.31
+        },
+        {
+          "date": "2026.12.28",
+          "close": 32000,
+          "foreignEok": 3.85,
+          "instEok": 1.68
         }
       ],
-      "launchSimPct": 64.0,
-      "baseDeepScore": 33.7
+      "launchSimPct": 61.8,
+      "baseDeepScore": 44.4
     },
     {
-      "code": "003690",
-      "name": "코리안리",
+      "code": "329180",
+      "name": "HD현대중공업",
       "market": "코스피",
-      "poolSource": "pullback_flow",
+      "poolSource": "hypothesis",
       "indexKey": "KOSPI",
-      "price": 12450,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
-      "rebalanceSpikeDates": [
-        "2026.12.14",
-        "2026.12.15"
-      ],
-      "rebalanceFlag": true,
+      "price": 270000,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [],
+      "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": -0.16,
-      "ret5d": 2.38,
-      "ret20d": 5.69,
-      "rs5d": 0.58,
-      "rs20d": -1.04,
-      "downDayBuyHits": 0,
+      "changePct": -2.7,
+      "ret5d": -3.23,
+      "ret20d": 5.26,
+      "rs5d": -3.01,
+      "rs20d": 6.83,
+      "downDayBuyHits": 1,
       "downDays10": 3,
-      "pctFromLow": null,
-      "pctFromLow60d": 7.98,
-      "low60dPrice": 11530,
+      "pctFromLow": 14.65,
+      "pctFromLow60d": 13.68,
+      "low60dPrice": 237500,
       "low60dDate": "2026.11.25",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 48.6,
-      "volSurgeRatio": 0.51,
-      "recent5dForeignEok": -9.17,
-      "recent5dInstEok": 32.1,
-      "recent5dDualIntensity": 18.53,
-      "recent20dDualIntensity": -7.6,
+      "avgTradingValue20dEok": 558.7,
+      "volSurgeRatio": 0.8,
+      "recent5dForeignEok": -251.23,
+      "recent5dInstEok": 152.53,
+      "recent5dDualIntensity": -4.42,
+      "recent20dDualIntensity": -2.29,
       "recent5dRealBuyDays": {
-        "foreign": 3,
-        "inst": 5
+        "foreign": 0,
+        "inst": 4
       },
       "verifiedMetrics": {
-        "preForeignRate": 20.0,
-        "preInstRate": 100.0,
+        "preForeignRate": 80.0,
+        "preInstRate": 40.0,
         "preCombinedRate": 60.0,
-        "preDualIntensity": -3.84,
-        "postForeignRate": 33.33,
-        "postInstRate": 16.67,
-        "postCombinedRate": 25.0,
-        "postDualIntensity": -20.98,
-        "deltaForeignRate": 13.33,
-        "deltaInstRate": -83.33,
-        "deltaDualIntensity": -17.14
+        "preDualIntensity": 4.17,
+        "postForeignRate": 16.67,
+        "postInstRate": 83.33,
+        "postCombinedRate": 50.0,
+        "postDualIntensity": -3.0,
+        "deltaForeignRate": -63.33,
+        "deltaInstRate": 43.33,
+        "deltaDualIntensity": -7.17
       },
       "launchProfile": {
-        "realForeignDays10d": 7,
+        "realForeignDays10d": 0,
+        "realInstDays10d": 8,
+        "foreignRate10d": 0.0,
+        "instRate10d": 80.0,
+        "dualIntensity10d": -2.08,
+        "last5DualIntensity": -4.42,
+        "deltaIntensity5v5": -4.15,
+        "volRatio5v5": 0.78,
+        "ret10d": 1.12
+      },
+      "safety": {
+        "hardDrop": false,
+        "hardReasons": [],
+        "softWarnings": [],
+        "penalty": 0.0,
+        "grade": "SAFE"
+      },
+      "isDivergence": false,
+      "flowDumpPenalty": 0.0,
+      "passCount": 1,
+      "ruleCount": 1,
+      "matchedActiveRules": [
+        "저점 전 수급강도 ≥ 0.22"
+      ],
+      "deepScore": 47.2,
+      "sparkline": [
+        256500,
+        261000,
+        258500,
+        273000,
+        255000,
+        253000,
+        260500,
+        264000,
+        264500,
+        261500,
+        267000,
+        266000,
+        266500,
+        261500,
+        279000,
+        278000,
+        279000,
+        284500,
+        277500,
+        270000
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.14",
+          "close": 267000,
+          "foreignEok": -43.81,
+          "instEok": 65.65
+        },
+        {
+          "date": "2026.12.15",
+          "close": 266000,
+          "foreignEok": -58.36,
+          "instEok": 45.87
+        },
+        {
+          "date": "2026.12.16",
+          "close": 266500,
+          "foreignEok": -83.19,
+          "instEok": 35.08
+        },
+        {
+          "date": "2026.12.17",
+          "close": 261500,
+          "foreignEok": -81.22,
+          "instEok": -25.19
+        },
+        {
+          "date": "2026.12.18",
+          "close": 279000,
+          "foreignEok": -15.47,
+          "instEok": 152.96
+        },
+        {
+          "date": "2026.12.21",
+          "close": 278000,
+          "foreignEok": -52.46,
+          "instEok": -64.05
+        },
+        {
+          "date": "2026.12.22",
+          "close": 279000,
+          "foreignEok": -68.3,
+          "instEok": 94.03
+        },
+        {
+          "date": "2026.12.23",
+          "close": 284500,
+          "foreignEok": -60.77,
+          "instEok": 85.81
+        },
+        {
+          "date": "2026.12.24",
+          "close": 277500,
+          "foreignEok": -55.86,
+          "instEok": 27.21
+        },
+        {
+          "date": "2026.12.28",
+          "close": 270000,
+          "foreignEok": -13.83,
+          "instEok": 9.52
+        }
+      ],
+      "launchSimPct": 55.3,
+      "baseDeepScore": 45.2
+    },
+    {
+      "code": "064960",
+      "name": "SNT모티브",
+      "market": "코스피",
+      "poolSource": "low52_live_flow",
+      "indexKey": "KOSPI",
+      "price": 26600,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [],
+      "rebalanceFlag": false,
+      "eventPinned": false,
+      "changePct": -0.75,
+      "ret5d": 4.31,
+      "ret20d": 3.7,
+      "rs5d": 4.53,
+      "rs20d": 5.27,
+      "downDayBuyHits": 1,
+      "downDays10": 3,
+      "pctFromLow": 19.02,
+      "pctFromLow60d": 14.66,
+      "low60dPrice": 23200,
+      "low60dDate": "2026.11.02",
+      "windowType": "low_turn",
+      "avgTradingValue20dEok": 10.8,
+      "volSurgeRatio": 0.67,
+      "recent5dForeignEok": 1.89,
+      "recent5dInstEok": 3.26,
+      "recent5dDualIntensity": 14.31,
+      "recent20dDualIntensity": 9.55,
+      "recent5dRealBuyDays": {
+        "foreign": 3,
+        "inst": 4
+      },
+      "verifiedMetrics": {
+        "preForeignRate": 80.0,
+        "preInstRate": 0.0,
+        "preCombinedRate": 40.0,
+        "preDualIntensity": -3.18,
+        "postForeignRate": 33.33,
+        "postInstRate": 50.0,
+        "postCombinedRate": 41.67,
+        "postDualIntensity": -29.3,
+        "deltaForeignRate": -46.67,
+        "deltaInstRate": 50.0,
+        "deltaDualIntensity": -26.12
+      },
+      "launchProfile": {
+        "realForeignDays10d": 4,
         "realInstDays10d": 6,
-        "foreignRate10d": 70.0,
+        "foreignRate10d": 40.0,
         "instRate10d": 60.0,
-        "dualIntensity10d": -4.73,
-        "last5DualIntensity": 18.53,
-        "deltaIntensity5v5": 29.6,
-        "volRatio5v5": 0.3,
-        "ret10d": 0.16
+        "dualIntensity10d": 1.08,
+        "last5DualIntensity": 14.31,
+        "deltaIntensity5v5": 27.3,
+        "volRatio5v5": 1.06,
+        "ret10d": -0.93
       },
       "safety": {
         "hardDrop": false,
@@ -5000,93 +4357,93 @@
       "passCount": 0,
       "ruleCount": 1,
       "matchedActiveRules": [],
-      "deepScore": 36.6,
+      "deepScore": 46.8,
       "sparkline": [
-        11780,
-        11920,
-        11860,
-        11950,
-        12010,
-        11810,
-        12180,
-        12670,
-        12920,
-        12800,
-        12430,
-        12110,
-        11740,
-        11840,
-        12160,
-        11990,
-        12330,
-        12210,
-        12470,
-        12450
+        25650,
+        25450,
+        25350,
+        25950,
+        25350,
+        26350,
+        26700,
+        26800,
+        26750,
+        26950,
+        26850,
+        26650,
+        26150,
+        25750,
+        25500,
+        26250,
+        26350,
+        26700,
+        26800,
+        26600
       ],
       "recentDailyFlows": [
         {
-          "date": "2026.12.11",
-          "close": 12430,
-          "foreignEok": 20.06,
-          "instEok": -28.74
-        },
-        {
           "date": "2026.12.14",
-          "close": 12110,
-          "foreignEok": 52.39,
-          "instEok": -73.17
+          "close": 26850,
+          "foreignEok": -2.76,
+          "instEok": 2.33
         },
         {
           "date": "2026.12.15",
-          "close": 11740,
-          "foreignEok": 79.53,
-          "instEok": -103.1
+          "close": 26650,
+          "foreignEok": -3.07,
+          "instEok": 2.17
         },
         {
           "date": "2026.12.16",
-          "close": 11840,
-          "foreignEok": 11.25,
-          "instEok": -9.43
+          "close": 26150,
+          "foreignEok": 0.33,
+          "instEok": -0.92
         },
         {
           "date": "2026.12.17",
-          "close": 12160,
-          "foreignEok": -2.76,
-          "instEok": 3.68
+          "close": 25750,
+          "foreignEok": -0.81,
+          "instEok": -0.07
         },
         {
           "date": "2026.12.18",
-          "close": 11990,
-          "foreignEok": -15.53,
-          "instEok": 17.03
+          "close": 25500,
+          "foreignEok": -0.66,
+          "instEok": -0.92
         },
         {
           "date": "2026.12.21",
-          "close": 12330,
-          "foreignEok": 4.29,
-          "instEok": 3.13
+          "close": 26250,
+          "foreignEok": 1.3,
+          "instEok": -1.2
         },
         {
           "date": "2026.12.22",
-          "close": 12210,
-          "foreignEok": -2.5,
-          "instEok": 2.59
+          "close": 26350,
+          "foreignEok": 0.95,
+          "instEok": 0.85
         },
         {
           "date": "2026.12.23",
-          "close": 12470,
-          "foreignEok": 3.53,
-          "instEok": 5.76
+          "close": 26700,
+          "foreignEok": 1.17,
+          "instEok": 0.74
         },
         {
           "date": "2026.12.24",
-          "close": 12450,
-          "foreignEok": 1.05,
-          "instEok": 3.58
+          "close": 26800,
+          "foreignEok": -0.13,
+          "instEok": 2.3
+        },
+        {
+          "date": "2026.12.28",
+          "close": 26600,
+          "foreignEok": -1.4,
+          "instEok": 0.56
         }
       ],
-      "launchSimPct": 61.2,
-      "baseDeepScore": 33.9
+      "launchSimPct": 65.3,
+      "baseDeepScore": 42.2
     },
     {
       "code": "240810",
@@ -5094,32 +4451,32 @@
       "market": "코스닥",
       "poolSource": "hypothesis",
       "indexKey": "KOSDAQ",
-      "price": 69700,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "price": 67800,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": -1.27,
-      "ret5d": -12.22,
-      "ret20d": 0.0,
-      "rs5d": -11.38,
-      "rs20d": -3.98,
+      "changePct": -2.73,
+      "ret5d": -10.32,
+      "ret20d": -8.5,
+      "rs5d": -9.09,
+      "rs20d": -8.66,
       "downDayBuyHits": 1,
-      "downDays10": 3,
+      "downDays10": 2,
       "pctFromLow": 10.42,
-      "pctFromLow60d": 12.97,
+      "pctFromLow60d": 9.89,
       "low60dPrice": 61700,
       "low60dDate": "2026.11.25",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 446.0,
-      "volSurgeRatio": 0.74,
-      "recent5dForeignEok": -52.03,
-      "recent5dInstEok": -70.25,
-      "recent5dDualIntensity": -7.36,
-      "recent20dDualIntensity": -0.29,
+      "avgTradingValue20dEok": 433.1,
+      "volSurgeRatio": 0.66,
+      "recent5dForeignEok": 6.19,
+      "recent5dInstEok": -64.63,
+      "recent5dDualIntensity": -4.11,
+      "recent20dDualIntensity": -0.78,
       "recent5dRealBuyDays": {
-        "foreign": 2,
+        "foreign": 3,
         "inst": 2
       },
       "verifiedMetrics": {
@@ -5136,15 +4493,15 @@
         "deltaDualIntensity": 3.9
       },
       "launchProfile": {
-        "realForeignDays10d": 5,
+        "realForeignDays10d": 6,
         "realInstDays10d": 6,
-        "foreignRate10d": 50.0,
+        "foreignRate10d": 60.0,
         "instRate10d": 60.0,
-        "dualIntensity10d": 1.42,
-        "last5DualIntensity": -7.36,
-        "deltaIntensity5v5": -14.66,
-        "volRatio5v5": 0.67,
-        "ret10d": 1.31
+        "dualIntensity10d": 2.88,
+        "last5DualIntensity": -4.11,
+        "deltaIntensity5v5": -11.16,
+        "volRatio5v5": 0.6,
+        "ret10d": 1.04
       },
       "safety": {
         "hardDrop": false,
@@ -5154,15 +4511,14 @@
         "grade": "SAFE"
       },
       "isDivergence": false,
-      "flowDumpPenalty": 9.9,
+      "flowDumpPenalty": 0.0,
       "passCount": 1,
       "ruleCount": 1,
       "matchedActiveRules": [
         "저점 전 수급강도 ≥ 0.22"
       ],
-      "deepScore": 32.3,
+      "deepScore": 46.0,
       "sparkline": [
-        69700,
         74100,
         74900,
         72500,
@@ -5181,15 +4537,10 @@
         77200,
         71500,
         70600,
-        69700
+        69700,
+        67800
       ],
       "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 68800,
-          "foreignEok": -138.25,
-          "instEok": 120.31
-        },
         {
           "date": "2026.12.14",
           "close": 67100,
@@ -5243,76 +4594,559 @@
           "close": 69700,
           "foreignEok": 3.39,
           "instEok": -1.27
+        },
+        {
+          "date": "2026.12.28",
+          "close": 67800,
+          "foreignEok": 22.78,
+          "instEok": 10.18
         }
       ],
-      "launchSimPct": 72.7,
-      "baseDeepScore": 27.8
+      "launchSimPct": 74.0,
+      "baseDeepScore": 39.0
     },
     {
-      "code": "035420",
-      "name": "NAVER",
+      "code": "003690",
+      "name": "코리안리",
       "market": "코스피",
-      "poolSource": "low52_live_flow",
+      "poolSource": "pullback_flow",
       "indexKey": "KOSPI",
-      "price": 158800,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "price": 12480,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [
+        "2026.12.14",
+        "2026.12.15"
+      ],
+      "rebalanceFlag": true,
+      "eventPinned": false,
+      "changePct": 0.24,
+      "ret5d": 4.09,
+      "ret20d": 4.7,
+      "rs5d": 4.31,
+      "rs20d": 6.27,
+      "downDayBuyHits": 1,
+      "downDays10": 3,
+      "pctFromLow": null,
+      "pctFromLow60d": 8.24,
+      "low60dPrice": 11530,
+      "low60dDate": "2026.11.25",
+      "windowType": "low_turn",
+      "avgTradingValue20dEok": 47.6,
+      "volSurgeRatio": 0.4,
+      "recent5dForeignEok": 10.47,
+      "recent5dInstEok": 16.93,
+      "recent5dDualIntensity": 28.55,
+      "recent20dDualIntensity": -6.0,
+      "recent5dRealBuyDays": {
+        "foreign": 4,
+        "inst": 5
+      },
+      "verifiedMetrics": {
+        "preForeignRate": 20.0,
+        "preInstRate": 100.0,
+        "preCombinedRate": 60.0,
+        "preDualIntensity": -3.84,
+        "postForeignRate": 33.33,
+        "postInstRate": 16.67,
+        "postCombinedRate": 25.0,
+        "postDualIntensity": -20.98,
+        "deltaForeignRate": 13.33,
+        "deltaInstRate": -83.33,
+        "deltaDualIntensity": -17.14
+      },
+      "launchProfile": {
+        "realForeignDays10d": 7,
+        "realInstDays10d": 7,
+        "foreignRate10d": 70.0,
+        "instRate10d": 70.0,
+        "dualIntensity10d": -2.6,
+        "last5DualIntensity": 28.55,
+        "deltaIntensity5v5": 38.78,
+        "volRatio5v5": 0.3,
+        "ret10d": 3.06
+      },
+      "safety": {
+        "hardDrop": false,
+        "hardReasons": [],
+        "softWarnings": [],
+        "penalty": 0.0,
+        "grade": "SAFE"
+      },
+      "isDivergence": false,
+      "flowDumpPenalty": 0.0,
+      "passCount": 0,
+      "ruleCount": 1,
+      "matchedActiveRules": [],
+      "deepScore": 45.9,
+      "sparkline": [
+        11920,
+        11860,
+        11950,
+        12010,
+        11810,
+        12180,
+        12670,
+        12920,
+        12800,
+        12430,
+        12110,
+        11740,
+        11840,
+        12160,
+        11990,
+        12330,
+        12210,
+        12470,
+        12450,
+        12480
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.14",
+          "close": 12110,
+          "foreignEok": 52.39,
+          "instEok": -73.17
+        },
+        {
+          "date": "2026.12.15",
+          "close": 11740,
+          "foreignEok": 79.53,
+          "instEok": -103.1
+        },
+        {
+          "date": "2026.12.16",
+          "close": 11840,
+          "foreignEok": 11.25,
+          "instEok": -9.43
+        },
+        {
+          "date": "2026.12.17",
+          "close": 12160,
+          "foreignEok": -2.76,
+          "instEok": 3.68
+        },
+        {
+          "date": "2026.12.18",
+          "close": 11990,
+          "foreignEok": -15.53,
+          "instEok": 17.03
+        },
+        {
+          "date": "2026.12.21",
+          "close": 12330,
+          "foreignEok": 4.29,
+          "instEok": 3.13
+        },
+        {
+          "date": "2026.12.22",
+          "close": 12210,
+          "foreignEok": -2.5,
+          "instEok": 2.59
+        },
+        {
+          "date": "2026.12.23",
+          "close": 12470,
+          "foreignEok": 3.53,
+          "instEok": 5.76
+        },
+        {
+          "date": "2026.12.24",
+          "close": 12450,
+          "foreignEok": 1.05,
+          "instEok": 3.58
+        },
+        {
+          "date": "2026.12.28",
+          "close": 12480,
+          "foreignEok": 4.1,
+          "instEok": 1.86
+        }
+      ],
+      "launchSimPct": 60.0,
+      "baseDeepScore": 42.4
+    },
+    {
+      "code": "039420",
+      "name": "케이엘넷",
+      "market": "코스닥",
+      "poolSource": "low52_live_flow",
+      "indexKey": "KOSDAQ",
+      "price": 2635,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": 0.89,
-      "ret5d": 6.22,
-      "ret20d": -3.17,
-      "rs5d": 4.42,
-      "rs20d": -9.9,
+      "changePct": -1.86,
+      "ret5d": -2.77,
+      "ret20d": -3.83,
+      "rs5d": -1.54,
+      "rs20d": -3.99,
       "downDayBuyHits": 1,
-      "downDays10": 3,
-      "pctFromLow": 6.28,
-      "pctFromLow60d": 6.65,
-      "low60dPrice": 148900,
-      "low60dDate": "2026.12.16",
+      "downDays10": 2,
+      "pctFromLow": 14.07,
+      "pctFromLow60d": 12.13,
+      "low60dPrice": 2350,
+      "low60dDate": "2026.11.06",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 1101.3,
-      "volSurgeRatio": 1.0,
-      "recent5dForeignEok": 417.57,
-      "recent5dInstEok": 425.25,
-      "recent5dDualIntensity": 15.27,
-      "recent20dDualIntensity": -4.54,
+      "avgTradingValue20dEok": 5.5,
+      "volSurgeRatio": 0.16,
+      "recent5dForeignEok": 0.79,
+      "recent5dInstEok": 0.07,
+      "recent5dDualIntensity": 20.0,
+      "recent20dDualIntensity": 2.03,
       "recent5dRealBuyDays": {
         "foreign": 5,
         "inst": 5
       },
       "verifiedMetrics": {
         "preForeignRate": 40.0,
-        "preInstRate": 60.0,
-        "preCombinedRate": 50.0,
-        "preDualIntensity": -11.65,
+        "preInstRate": 0.0,
+        "preCombinedRate": 20.0,
+        "preDualIntensity": -11.68,
         "postForeignRate": 83.33,
         "postInstRate": 83.33,
         "postCombinedRate": 83.33,
-        "postDualIntensity": 9.35,
+        "postDualIntensity": 27.57,
         "deltaForeignRate": 43.33,
-        "deltaInstRate": 23.33,
-        "deltaDualIntensity": 21.0
+        "deltaInstRate": 83.33,
+        "deltaDualIntensity": 39.25
       },
       "launchProfile": {
-        "realForeignDays10d": 5,
-        "realInstDays10d": 7,
-        "foreignRate10d": 50.0,
-        "instRate10d": 70.0,
-        "dualIntensity10d": -7.97,
-        "last5DualIntensity": 15.27,
-        "deltaIntensity5v5": 42.19,
-        "volRatio5v5": 0.82,
-        "ret10d": -0.94
+        "realForeignDays10d": 8,
+        "realInstDays10d": 8,
+        "foreignRate10d": 80.0,
+        "instRate10d": 80.0,
+        "dualIntensity10d": 1.34,
+        "last5DualIntensity": 20.0,
+        "deltaIntensity5v5": 19.5,
+        "volRatio5v5": 0.3,
+        "ret10d": -5.72
+      },
+      "safety": {
+        "hardDrop": false,
+        "hardReasons": [],
+        "softWarnings": [],
+        "penalty": 0.0,
+        "grade": "SAFE"
+      },
+      "isDivergence": true,
+      "flowDumpPenalty": 0.0,
+      "passCount": 0,
+      "ruleCount": 1,
+      "matchedActiveRules": [],
+      "deepScore": 45.5,
+      "sparkline": [
+        2740,
+        2660,
+        2640,
+        2660,
+        2730,
+        2735,
+        2770,
+        2750,
+        2685,
+        2670,
+        2795,
+        2765,
+        2735,
+        2715,
+        2710,
+        2695,
+        2640,
+        2650,
+        2685,
+        2635
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.14",
+          "close": 2795,
+          "foreignEok": -1.62,
+          "instEok": -0.08
+        },
+        {
+          "date": "2026.12.15",
+          "close": 2765,
+          "foreignEok": 0.94,
+          "instEok": 0.05
+        },
+        {
+          "date": "2026.12.16",
+          "close": 2735,
+          "foreignEok": -0.27,
+          "instEok": 0.3
+        },
+        {
+          "date": "2026.12.17",
+          "close": 2715,
+          "foreignEok": 0.99,
+          "instEok": 0.02
+        },
+        {
+          "date": "2026.12.18",
+          "close": 2710,
+          "foreignEok": 0.16,
+          "instEok": 0.0
+        },
+        {
+          "date": "2026.12.21",
+          "close": 2695,
+          "foreignEok": 0.14,
+          "instEok": 0.02
+        },
+        {
+          "date": "2026.12.22",
+          "close": 2640,
+          "foreignEok": 0.26,
+          "instEok": 0.01
+        },
+        {
+          "date": "2026.12.23",
+          "close": 2650,
+          "foreignEok": 0.24,
+          "instEok": 0.01
+        },
+        {
+          "date": "2026.12.24",
+          "close": 2685,
+          "foreignEok": 0.13,
+          "instEok": 0.02
+        },
+        {
+          "date": "2026.12.28",
+          "close": 2635,
+          "foreignEok": 0.02,
+          "instEok": 0.02
+        }
+      ],
+      "launchSimPct": 57.5,
+      "baseDeepScore": 42.5
+    },
+    {
+      "code": "055550",
+      "name": "신한지주",
+      "market": "코스피",
+      "poolSource": "pullback_flow",
+      "indexKey": "KOSPI",
+      "price": 86300,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [],
+      "rebalanceFlag": false,
+      "eventPinned": false,
+      "changePct": 0.47,
+      "ret5d": 3.85,
+      "ret20d": 0.94,
+      "rs5d": 4.07,
+      "rs20d": 2.51,
+      "downDayBuyHits": 2,
+      "downDays10": 3,
+      "pctFromLow": null,
+      "pctFromLow60d": 7.34,
+      "low60dPrice": 80400,
+      "low60dDate": "2026.12.15",
+      "windowType": "low_turn",
+      "avgTradingValue20dEok": 903.5,
+      "volSurgeRatio": 0.46,
+      "recent5dForeignEok": 73.41,
+      "recent5dInstEok": 142.82,
+      "recent5dDualIntensity": 10.43,
+      "recent20dDualIntensity": -1.25,
+      "recent5dRealBuyDays": {
+        "foreign": 3,
+        "inst": 5
+      },
+      "verifiedMetrics": {
+        "preForeignRate": 20.0,
+        "preInstRate": 100.0,
+        "preCombinedRate": 60.0,
+        "preDualIntensity": -2.2,
+        "postForeignRate": 50.0,
+        "postInstRate": 100.0,
+        "postCombinedRate": 75.0,
+        "postDualIntensity": 3.46,
+        "deltaForeignRate": 30.0,
+        "deltaInstRate": 0.0,
+        "deltaDualIntensity": 5.66
+      },
+      "launchProfile": {
+        "realForeignDays10d": 4,
+        "realInstDays10d": 10,
+        "foreignRate10d": 40.0,
+        "instRate10d": 100.0,
+        "dualIntensity10d": -1.54,
+        "last5DualIntensity": 10.43,
+        "deltaIntensity5v5": 16.41,
+        "volRatio5v5": 0.37,
+        "ret10d": 0.35
+      },
+      "safety": {
+        "hardDrop": false,
+        "hardReasons": [],
+        "softWarnings": [],
+        "penalty": 0.0,
+        "grade": "SAFE"
+      },
+      "isDivergence": false,
+      "flowDumpPenalty": 0.0,
+      "passCount": 0,
+      "ruleCount": 1,
+      "matchedActiveRules": [],
+      "deepScore": 45.2,
+      "sparkline": [
+        85500,
+        87700,
+        87900,
+        87500,
+        87700,
+        89000,
+        91400,
+        92900,
+        92000,
+        86700,
+        86000,
+        80400,
+        81000,
+        82300,
+        83100,
+        83600,
+        83800,
+        85900,
+        85900,
+        86300
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.14",
+          "close": 86000,
+          "foreignEok": -467.08,
+          "instEok": 421.3
+        },
+        {
+          "date": "2026.12.15",
+          "close": 80400,
+          "foreignEok": -462.16,
+          "instEok": 134.18
+        },
+        {
+          "date": "2026.12.16",
+          "close": 81000,
+          "foreignEok": -128.94,
+          "instEok": 121.48
+        },
+        {
+          "date": "2026.12.17",
+          "close": 82300,
+          "foreignEok": 17.46,
+          "instEok": 13.71
+        },
+        {
+          "date": "2026.12.18",
+          "close": 83100,
+          "foreignEok": -97.71,
+          "instEok": 113.68
+        },
+        {
+          "date": "2026.12.21",
+          "close": 83600,
+          "foreignEok": -4.41,
+          "instEok": 9.66
+        },
+        {
+          "date": "2026.12.22",
+          "close": 83800,
+          "foreignEok": 42.27,
+          "instEok": 0.25
+        },
+        {
+          "date": "2026.12.23",
+          "close": 85900,
+          "foreignEok": 19.95,
+          "instEok": 30.16
+        },
+        {
+          "date": "2026.12.24",
+          "close": 85900,
+          "foreignEok": -34.67,
+          "instEok": 41.99
+        },
+        {
+          "date": "2026.12.28",
+          "close": 86300,
+          "foreignEok": 50.26,
+          "instEok": 60.76
+        }
+      ],
+      "launchSimPct": 58.3,
+      "baseDeepScore": 41.9
+    },
+    {
+      "code": "002240",
+      "name": "고려제강",
+      "market": "코스피",
+      "poolSource": "low52_live_flow",
+      "indexKey": "KOSPI",
+      "price": 16670,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [],
+      "rebalanceFlag": false,
+      "eventPinned": false,
+      "changePct": -0.48,
+      "ret5d": 4.84,
+      "ret20d": 19.07,
+      "rs5d": 5.06,
+      "rs20d": 20.64,
+      "downDayBuyHits": 1,
+      "downDays10": 3,
+      "pctFromLow": 28.03,
+      "pctFromLow60d": 27.15,
+      "low60dPrice": 13110,
+      "low60dDate": "2026.11.26",
+      "windowType": "low_turn",
+      "avgTradingValue20dEok": 26.2,
+      "volSurgeRatio": 0.26,
+      "recent5dForeignEok": 6.81,
+      "recent5dInstEok": 1.86,
+      "recent5dDualIntensity": 25.48,
+      "recent20dDualIntensity": -0.09,
+      "recent5dRealBuyDays": {
+        "foreign": 4,
+        "inst": 3
+      },
+      "verifiedMetrics": {
+        "preForeignRate": 40.0,
+        "preInstRate": 20.0,
+        "preCombinedRate": 30.0,
+        "preDualIntensity": -10.41,
+        "postForeignRate": 33.33,
+        "postInstRate": 16.67,
+        "postCombinedRate": 25.0,
+        "postDualIntensity": -4.8,
+        "deltaForeignRate": -6.67,
+        "deltaInstRate": -3.33,
+        "deltaDualIntensity": 5.61
+      },
+      "launchProfile": {
+        "realForeignDays10d": 6,
+        "realInstDays10d": 4,
+        "foreignRate10d": 60.0,
+        "instRate10d": 40.0,
+        "dualIntensity10d": 5.44,
+        "last5DualIntensity": 25.48,
+        "deltaIntensity5v5": 25.51,
+        "volRatio5v5": 0.3,
+        "ret10d": 2.21
       },
       "safety": {
         "hardDrop": false,
         "hardReasons": [],
         "softWarnings": [
-          "오버행주의:유상증자(11.26)"
+          "최근분기적자"
         ],
-        "penalty": 10.0,
+        "penalty": 8.0,
         "grade": "CAUTION"
       },
       "isDivergence": false,
@@ -5320,93 +5154,93 @@
       "passCount": 0,
       "ruleCount": 1,
       "matchedActiveRules": [],
-      "deepScore": 32.0,
+      "deepScore": 44.2,
       "sparkline": [
-        164000,
-        164400,
-        165300,
-        164500,
-        169200,
-        162600,
-        161800,
-        162900,
-        163500,
-        164800,
-        160300,
-        159200,
-        155700,
-        148900,
-        149500,
-        150700,
-        157300,
-        154900,
-        157400,
-        158800
+        14000,
+        14050,
+        16020,
+        15480,
+        16720,
+        16390,
+        16690,
+        16200,
+        16150,
+        15610,
+        16310,
+        16020,
+        16290,
+        15930,
+        15900,
+        16340,
+        16590,
+        16920,
+        16750,
+        16670
       ],
       "recentDailyFlows": [
         {
-          "date": "2026.12.11",
-          "close": 160300,
-          "foreignEok": -366.81,
-          "instEok": 227.19
-        },
-        {
           "date": "2026.12.14",
-          "close": 159200,
-          "foreignEok": -125.03,
-          "instEok": 9.08
+          "close": 16310,
+          "foreignEok": 2.3,
+          "instEok": -0.48
         },
         {
           "date": "2026.12.15",
-          "close": 155700,
-          "foreignEok": -204.91,
-          "instEok": -175.42
+          "close": 16020,
+          "foreignEok": -1.81,
+          "instEok": 0.07
         },
         {
           "date": "2026.12.16",
-          "close": 148900,
-          "foreignEok": -231.65,
-          "instEok": -740.69
+          "close": 16290,
+          "foreignEok": 0.45,
+          "instEok": -0.03
         },
         {
           "date": "2026.12.17",
-          "close": 149500,
-          "foreignEok": -49.68,
-          "instEok": -163.8
+          "close": 15930,
+          "foreignEok": -0.52,
+          "instEok": 0.63
         },
         {
           "date": "2026.12.18",
-          "close": 150700,
-          "foreignEok": 96.42,
-          "instEok": 70.24
+          "close": 15900,
+          "foreignEok": -0.61,
+          "instEok": -0.03
         },
         {
           "date": "2026.12.21",
-          "close": 157300,
-          "foreignEok": 227.25,
-          "instEok": 96.31
+          "close": 16340,
+          "foreignEok": 2.34,
+          "instEok": -0.0
         },
         {
           "date": "2026.12.22",
-          "close": 154900,
-          "foreignEok": 35.54,
-          "instEok": 21.15
+          "close": 16590,
+          "foreignEok": 2.23,
+          "instEok": 0.59
         },
         {
           "date": "2026.12.23",
-          "close": 157400,
-          "foreignEok": 27.22,
-          "instEok": 128.58
+          "close": 16920,
+          "foreignEok": 2.63,
+          "instEok": 1.14
         },
         {
           "date": "2026.12.24",
-          "close": 158800,
-          "foreignEok": 31.14,
-          "instEok": 108.97
+          "close": 16750,
+          "foreignEok": -0.47,
+          "instEok": 0.11
+        },
+        {
+          "date": "2026.12.28",
+          "close": 16670,
+          "foreignEok": 0.07,
+          "instEok": 0.01
         }
       ],
-      "launchSimPct": 60.9,
-      "baseDeepScore": 28.8
+      "launchSimPct": 67.0,
+      "baseDeepScore": 38.5
     },
     {
       "code": "018670",
@@ -5414,33 +5248,33 @@
       "market": "코스피",
       "poolSource": "low52_live_flow",
       "indexKey": "KOSPI",
-      "price": 207500,
-      "flowLatestDate": "2026.12.24",
-      "flowLagTradingDays": 1,
+      "price": 208000,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
       "rebalanceSpikeDates": [],
       "rebalanceFlag": false,
       "eventPinned": false,
-      "changePct": -0.24,
-      "ret5d": 2.72,
-      "ret20d": -5.47,
-      "rs5d": 0.92,
-      "rs20d": -12.2,
-      "downDayBuyHits": 0,
+      "changePct": 0.24,
+      "ret5d": 3.48,
+      "ret20d": -5.24,
+      "rs5d": 3.7,
+      "rs20d": -3.67,
+      "downDayBuyHits": 1,
       "downDays10": 3,
       "pctFromLow": 8.0,
-      "pctFromLow60d": 5.12,
+      "pctFromLow60d": 5.37,
       "low60dPrice": 197400,
       "low60dDate": "2026.12.16",
       "windowType": "low_turn",
-      "avgTradingValue20dEok": 20.7,
-      "volSurgeRatio": 0.59,
-      "recent5dForeignEok": 9.24,
-      "recent5dInstEok": -0.85,
-      "recent5dDualIntensity": 13.65,
-      "recent20dDualIntensity": -10.28,
+      "avgTradingValue20dEok": 20.4,
+      "volSurgeRatio": 0.63,
+      "recent5dForeignEok": 11.14,
+      "recent5dInstEok": 1.83,
+      "recent5dDualIntensity": 20.27,
+      "recent20dDualIntensity": -9.85,
       "recent5dRealBuyDays": {
         "foreign": 5,
-        "inst": 2
+        "inst": 3
       },
       "verifiedMetrics": {
         "preForeignRate": 40.0,
@@ -5456,15 +5290,15 @@
         "deltaDualIntensity": 45.38
       },
       "launchProfile": {
-        "realForeignDays10d": 6,
-        "realInstDays10d": 3,
-        "foreignRate10d": 60.0,
-        "instRate10d": 30.0,
-        "dualIntensity10d": -18.67,
-        "last5DualIntensity": 13.65,
-        "deltaIntensity5v5": 44.69,
-        "volRatio5v5": 0.38,
-        "ret10d": -1.66
+        "realForeignDays10d": 7,
+        "realInstDays10d": 4,
+        "foreignRate10d": 70.0,
+        "instRate10d": 40.0,
+        "dualIntensity10d": -11.87,
+        "last5DualIntensity": 20.27,
+        "deltaIntensity5v5": 46.22,
+        "volRatio5v5": 0.44,
+        "ret10d": 0.0
       },
       "safety": {
         "hardDrop": false,
@@ -5478,9 +5312,8 @@
       "passCount": 0,
       "ruleCount": 1,
       "matchedActiveRules": [],
-      "deepScore": 27.0,
+      "deepScore": 41.9,
       "sparkline": [
-        219500,
         219500,
         221000,
         216000,
@@ -5499,15 +5332,10 @@
         204500,
         203500,
         208000,
-        207500
+        207500,
+        208000
       ],
       "recentDailyFlows": [
-        {
-          "date": "2026.12.11",
-          "close": 211000,
-          "foreignEok": -5.76,
-          "instEok": -5.89
-        },
         {
           "date": "2026.12.14",
           "close": 208000,
@@ -5561,10 +5389,174 @@
           "close": 207500,
           "foreignEok": 0.53,
           "instEok": -1.07
+        },
+        {
+          "date": "2026.12.28",
+          "close": 208000,
+          "foreignEok": 2.18,
+          "instEok": 2.68
         }
       ],
-      "launchSimPct": 54.4,
-      "baseDeepScore": 24.0
+      "launchSimPct": 57.2,
+      "baseDeepScore": 38.1
+    },
+    {
+      "code": "093320",
+      "name": "케이아이엔엑스",
+      "market": "코스닥",
+      "poolSource": "pullback_flow",
+      "indexKey": "KOSDAQ",
+      "price": 176100,
+      "flowLatestDate": "2026.12.28",
+      "flowLagTradingDays": 0,
+      "rebalanceSpikeDates": [],
+      "rebalanceFlag": false,
+      "eventPinned": false,
+      "changePct": -0.4,
+      "ret5d": 1.27,
+      "ret20d": 2.62,
+      "rs5d": 2.5,
+      "rs20d": 2.46,
+      "downDayBuyHits": 2,
+      "downDays10": 2,
+      "pctFromLow": null,
+      "pctFromLow60d": 46.26,
+      "low60dPrice": 120400,
+      "low60dDate": "2026.10.27",
+      "windowType": "low_turn",
+      "avgTradingValue20dEok": 9.6,
+      "volSurgeRatio": 0.74,
+      "recent5dForeignEok": 8.85,
+      "recent5dInstEok": 12.39,
+      "recent5dDualIntensity": 59.43,
+      "recent20dDualIntensity": 17.75,
+      "recent5dRealBuyDays": {
+        "foreign": 5,
+        "inst": 5
+      },
+      "verifiedMetrics": {
+        "preForeignRate": 20.0,
+        "preInstRate": 20.0,
+        "preCombinedRate": 20.0,
+        "preDualIntensity": -8.18,
+        "postForeignRate": 16.67,
+        "postInstRate": 100.0,
+        "postCombinedRate": 58.33,
+        "postDualIntensity": 33.06,
+        "deltaForeignRate": -3.33,
+        "deltaInstRate": 80.0,
+        "deltaDualIntensity": 41.24
+      },
+      "launchProfile": {
+        "realForeignDays10d": 8,
+        "realInstDays10d": 8,
+        "foreignRate10d": 80.0,
+        "instRate10d": 80.0,
+        "dualIntensity10d": 36.22,
+        "last5DualIntensity": 59.43,
+        "deltaIntensity5v5": 51.37,
+        "volRatio5v5": 1.21,
+        "ret10d": 0.63
+      },
+      "safety": {
+        "hardDrop": false,
+        "hardReasons": [],
+        "softWarnings": [],
+        "penalty": 0.0,
+        "grade": "SAFE"
+      },
+      "isDivergence": false,
+      "flowDumpPenalty": 0.0,
+      "passCount": 0,
+      "ruleCount": 1,
+      "matchedActiveRules": [],
+      "deepScore": 41.4,
+      "sparkline": [
+        171600,
+        172200,
+        172600,
+        173300,
+        173900,
+        173800,
+        174100,
+        175000,
+        173500,
+        175400,
+        175000,
+        174500,
+        173600,
+        175000,
+        173900,
+        174500,
+        175300,
+        176500,
+        176800,
+        176100
+      ],
+      "recentDailyFlows": [
+        {
+          "date": "2026.12.14",
+          "close": 175000,
+          "foreignEok": 0.58,
+          "instEok": 0.49
+        },
+        {
+          "date": "2026.12.15",
+          "close": 174500,
+          "foreignEok": -1.2,
+          "instEok": 0.7
+        },
+        {
+          "date": "2026.12.16",
+          "close": 173600,
+          "foreignEok": 0.84,
+          "instEok": 0.12
+        },
+        {
+          "date": "2026.12.17",
+          "close": 175000,
+          "foreignEok": 1.83,
+          "instEok": -0.36
+        },
+        {
+          "date": "2026.12.18",
+          "close": 173900,
+          "foreignEok": -0.36,
+          "instEok": -0.26
+        },
+        {
+          "date": "2026.12.21",
+          "close": 174500,
+          "foreignEok": 0.39,
+          "instEok": 2.9
+        },
+        {
+          "date": "2026.12.22",
+          "close": 175300,
+          "foreignEok": 1.9,
+          "instEok": 2.3
+        },
+        {
+          "date": "2026.12.23",
+          "close": 176500,
+          "foreignEok": 0.79,
+          "instEok": 1.55
+        },
+        {
+          "date": "2026.12.24",
+          "close": 176800,
+          "foreignEok": 3.47,
+          "instEok": 2.13
+        },
+        {
+          "date": "2026.12.28",
+          "close": 176100,
+          "foreignEok": 2.31,
+          "instEok": 3.51
+        }
+      ],
+      "launchSimPct": 54.0,
+      "baseDeepScore": 38.3
     }
   ]
 }
