@@ -242,8 +242,12 @@ jobs:
             echo "No data changes to commit."
           else
             git commit -m "Update all stocks flow, deep flow, Track A/B, and ledgers"
-            git pull --rebase --autostash origin HEAD
-            git push
+            # The trader may push at the same moment; without a retry tonight's data would be lost.
+            for attempt in 1 2 3; do
+              git pull --rebase --autostash origin HEAD && git push && exit 0
+              sleep 5
+            done
+            exit 1
           fi
 
 
