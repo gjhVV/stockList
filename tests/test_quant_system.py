@@ -1113,6 +1113,26 @@ class TestRankingAndReport(unittest.TestCase):
         self.assertFalse(is_done("2026-12-24 21:33:00 KST", late))
         self.assertFalse(is_done(None, late))
 
+    def test_kis_login_retries_connect_timeouts_but_orders_do_not(self):
+        import requests
+        from unittest.mock import Mock, patch
+
+        timeout = requests.exceptions.ConnectTimeout("down")
+        ok = Mock(json=Mock(return_value={"access_token": "t"}))
+        client = kat.KISClient("k", "s", "1", "01", env="VTS")
+        with patch.object(kat.time, "sleep"), patch("builtins.print"):
+            client.sess = Mock(post=Mock(side_effect=[timeout, timeout, ok]))
+            self.assertEqual(client.authenticate(), "t")
+            client.sess = Mock(post=Mock(side_effect=timeout))
+            with self.assertRaises(requests.exceptions.ConnectTimeout):
+                client.authenticate()
+            self.assertEqual(client.sess.post.call_count, kat.CONNECT_ATTEMPTS)
+
+            client.sess = Mock(post=Mock(side_effect=timeout))
+            with patch.object(client, "get_hashkey", return_value=""):
+                self.assertFalse(client.place_cash_order("sell", "000001", 1, order_type="01")["ok"])
+            self.assertEqual(client.sess.post.call_count, 1)
+
     def test_external_scheduler_cannot_change_the_dry_run_default(self):
         with open(os.path.join(ROOT_DIR, ".github", "workflows", "kis_paper_trader.yml"), encoding="utf-8") as f:
             text = f.read()
