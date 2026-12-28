@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-29 05:16:22 KST",
+  "updatedAt": "2026-12-29 05:40:19 KST",
   "unifiedCore": "quant_execution_core",
   "env": "VTS",
   "dryRun": false,
-  "runMode": "sync_only",
+  "runMode": "sell_only",
   "marketOpenNow": false,
   "isKrxHoliday": false,
-  "connectionStatus": "API_ERROR: HTTPSConnectionPool(host='openapivts.koreainvestment.com', port=29443): Max retries exceeded with url: /oauth2/tokenP (C",
+  "connectionStatus": "CONNECTED_VTS_DRY_OR_CLOSED",
   "lastNotifiedSlot": "2026-12-29_AM",
   "portfolioRisk": {
     "peakEquity": 10013390,
@@ -24,8 +24,8 @@
     },
     "maxPerSector": 2,
     "sectorCounts": {
-      "다각화된통신서비스": 1,
-      "우주항공과국방": 1
+      "우주항공과국방": 1,
+      "다각화된통신서비스": 1
     },
     "atrTargetPct": 3.0,
     "maxPortfolioCorr": 0.72,
