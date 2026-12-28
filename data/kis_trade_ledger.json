@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-28 23:15:22 KST",
+  "updatedAt": "2026-12-28 23:50:00 KST",
   "unifiedCore": "quant_execution_core",
   "env": "VTS",
   "dryRun": false,
   "runMode": "full",
   "marketOpenNow": false,
   "isKrxHoliday": false,
-  "connectionStatus": "CONNECTED_VTS_DRY_OR_CLOSED",
+  "connectionStatus": "API_ERROR: HTTPSConnectionPool(host='openapivts.koreainvestment.com', port=29443): Max retries exceeded with url: /oauth2/tokenP (C",
   "lastNotifiedSlot": "2026-12-28_PM",
   "portfolioRisk": {
     "peakEquity": 10013390,
@@ -35,37 +35,37 @@
     "staleCanceled": [],
     "riskAnalytics": {
       "holdingsCount": 3,
-      "sharedSessions": 69,
+      "sharedSessions": 89,
       "effHoldingsByWeight": 3.0,
-      "effHoldingsByRisk": 2.07,
-      "portVolAnnualPct": 32.79,
-      "var95Pct": 3.85,
-      "cvar95Pct": 4.92,
+      "effHoldingsByRisk": 2.12,
+      "portVolAnnualPct": 30.54,
+      "var95Pct": 3.55,
+      "cvar95Pct": 4.64,
       "portBeta": null,
       "topRiskDriver": {
         "code": "214430",
         "name": "아이쓰리시스템",
         "weightPct": 32.8,
-        "varianceSharePct": 62.4
+        "varianceSharePct": 61.7
       },
       "holdings": [
         {
           "code": "214430",
           "name": "아이쓰리시스템",
           "weightPct": 32.8,
-          "varianceSharePct": 62.4
+          "varianceSharePct": 61.7
         },
         {
           "code": "138930",
           "name": "BNK금융지주",
           "weightPct": 33.8,
-          "varianceSharePct": 29.3
+          "varianceSharePct": 28.7
         },
         {
           "code": "030200",
           "name": "KT",
           "weightPct": 33.4,
-          "varianceSharePct": 8.3
+          "varianceSharePct": 9.6
         }
       ]
     }
@@ -363,60 +363,7 @@
       "sqzState": "RELEASE_UP"
     }
   },
-  "lastPlannedOrders": [
-    {
-      "time": "2026-12-28 23:15:22 KST",
-      "date": "2026-12-28",
-      "env": "VTS",
-      "action": "BUY",
-      "side": "buy",
-      "code": "011210",
-      "name": "현대위아",
-      "sectorName": "자동차부품",
-      "qty": 15,
-      "refPrice": 53500,
-      "orderType": "01",
-      "orderPrice": 0,
-      "spreadPct": null,
-      "bidAskVolRatio": null,
-      "maxCorr60d": 0.372,
-      "estAmount": 802500,
-      "volSizeMult": 0.91,
-      "pyramidStage": 1,
-      "aiDuoConsensus": false,
-      "aiDriversTxt": "60일 상대강도(%)(+4.4%p), 20일 변동폭(%)(-3.1%p)",
-      "reason": "A_DOUBLE_PASS 1차60%(AI 미검증, 종합 86.1, ATR 0.91x, 시장가)",
-      "aiWinProbPct": null,
-      "actionScore": 86.1,
-      "status": "DRY_RUN"
-    },
-    {
-      "time": "2026-12-28 23:15:22 KST",
-      "date": "2026-12-28",
-      "env": "VTS",
-      "action": "BUY",
-      "side": "buy",
-      "code": "001680",
-      "name": "대상",
-      "sectorName": "식품",
-      "qty": 54,
-      "refPrice": 16760,
-      "orderType": "01",
-      "orderPrice": 0,
-      "spreadPct": null,
-      "bidAskVolRatio": null,
-      "maxCorr60d": 0.497,
-      "estAmount": 905040,
-      "volSizeMult": 1.01,
-      "pyramidStage": 1,
-      "aiDuoConsensus": false,
-      "aiDriversTxt": "저점 전 10일 수급 변화(20일 대비)(-3.2%p), 20일 변동폭(%)(-2.8%p)",
-      "reason": "A_DOUBLE_PASS 1차60%(AI 미검증, 종합 84.2, ATR 1.01x, 시장가)",
-      "aiWinProbPct": null,
-      "actionScore": 84.2,
-      "status": "DRY_RUN"
-    }
-  ],
+  "lastPlannedOrders": [],
   "orders": [
     {
       "time": "2026-12-23 10:20:34 KST",
