@@ -69,17 +69,40 @@ def load_json(path, default=None, strict=False):
         return default
 
 
-def save_json(path, data, indent=2, separators=None):
+def save_text(path, text):
     """Write atomically, so an interrupted run never leaves a truncated file."""
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     tmp = f"{path}.tmp"
     try:
         with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=indent, separators=separators)
+            f.write(text)
         os.replace(tmp, path)
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)
+
+
+def save_json(path, data, indent=2, separators=None):
+    save_text(path, json.dumps(data, ensure_ascii=False, indent=indent, separators=separators))
+
+
+def send_telegram(text):
+    """Send plain text. Returns False when not configured or failed. Never raises."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        return False
+    try:
+        resp = requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={"chat_id": chat_id, "text": text[:3900], "disable_web_page_preview": True},
+            timeout=10,
+        )
+        resp.raise_for_status()
+        return True
+    except requests.RequestException as exc:
+        note_failure("telegram", exc)  # logs no message: the URL contains the bot token
+        return False
 
 
 class _CappedRetry(Retry):

@@ -6,10 +6,11 @@ from pathlib import Path
 from statistics import mean, median
 
 from quant_execution_core import KST, compute_net_return_pct, latest_closed_session, session_of
+from stock_ranker import rank
 
 DATA = Path("data")
 CORE = ("A_DOUBLE_PASS", "B_PRICE_READY", "B_WAIT_PULLBACK")
-STRATEGIES = ("baseline", "growth", "lagging")
+STRATEGIES = ("baseline", "growth", "lagging", "weighted")
 HORIZON = 60
 TOP = 5
 
@@ -93,7 +94,9 @@ def signal(rows, research, day):
     growth = sorted((c for c in pool if research[c]["score"] is not None),
                     key=lambda c: (-research[c]["score"], c))
     lagging = [c for c in growth if research[c]["lagging"]]
-    return dict(baseline=base[:TOP], growth=growth[:TOP], lagging=lagging[:TOP],
+    weighted = sorted((c for c in pool if (research[c].get("weighted") or {}).get("score") is not None),
+                      key=lambda c: (-research[c]["weighted"]["score"], c))
+    return dict(baseline=base[:TOP], growth=growth[:TOP], lagging=lagging[:TOP], weighted=weighted[:TOP],
                 universe={c: [pool[c]["name"], research[c]["sector"], research[c]["reasons"]]
                           for c in pool})
 
@@ -121,11 +124,30 @@ def advance(book, sessions, prices, today, cohort):
         book.setdefault(today, cohort)
 
 
+class _Comparison:
+    """Return differences per strategy, overall and for holding periods that do not overlap."""
+
+    def __init__(self):
+        self.every, self.distinct, self.last_exit = defaultdict(list), defaultdict(list), {}
+
+    def add(self, key, day, exit_date, delta):
+        self.every[key].append(delta)
+        if day >= self.last_exit.get(key, ""):
+            self.distinct[key].append(delta)
+            self.last_exit[key] = exit_date
+
+    def summary(self, key):
+        every, distinct = self.every[key], self.distinct[key]
+        return {
+            "days": len(every), "excess": round(mean(every), 2) if every else None,
+            "distinct": len(distinct), "distinctExcess": round(mean(distinct), 2) if distinct else None,
+            "wins": sum(v > 0 for v in distinct),
+        }
+
+
 def review(book):
     """Compare equal-sized portfolios only on dates with all matched prices."""
-    pairs = defaultdict(list)
-    independent = defaultdict(list)
-    last_exit = {}
+    against_baseline, against_pool = _Comparison(), _Comparison()
     missed = defaultdict(set)
     memories = defaultdict(list)
     examples = []
@@ -136,14 +158,16 @@ def review(book):
         ret = r["returns"]
         missing += len(r["universe"]) - len(ret)
         for key in STRATEGIES[1:]:
-            n = min(len(r[key]), len(r["baseline"]))
-            selected, control = r[key][:n], r["baseline"][:n]
+            n = min(len(r.get(key, [])), len(r["baseline"]))
+            selected, control = r.get(key, [])[:n], r["baseline"][:n]
             if n and all(c in ret for c in selected + control):
-                delta = mean(ret[c] for c in selected) - mean(ret[c] for c in control)
-                pairs[key].append(delta)
-                if day >= last_exit.get(key, ""):
-                    independent[key].append(delta)
-                    last_exit[key] = r["exitDate"]
+                against_baseline.add(key, day, r["exitDate"],
+                                     mean(ret[c] for c in selected) - mean(ret[c] for c in control))
+        # The average of every candidate is what picking at random would earn.
+        for key in STRATEGIES:
+            selected = r.get(key, [])
+            if selected and all(c in ret for c in selected):
+                against_pool.add(key, day, r["exitDate"], mean(ret[c] for c in selected) - mean(ret.values()))
         for c, value in ret.items():
             name, sector, reasons = r["universe"][c]
             selected = c in r["growth"]
@@ -156,15 +180,8 @@ def review(book):
                 category = ("성공" if value > 0 else "실패") if selected else "놓친 상승"
                 examples.append(dict(day=day, code=c, name=name, net=value, category=category,
                                      reason=" · ".join(reasons) or ("상위 선정" if selected else "순위 밖")))
-    comparisons = {}
-    for key in STRATEGIES[1:]:
-        distinct = independent[key]
-        comparisons[key] = {
-            "days": len(pairs[key]), "excess": round(mean(pairs[key]), 2) if pairs[key] else None,
-            "distinct": len(distinct), "distinctExcess": round(mean(distinct), 2) if distinct else None,
-            "wins": sum(v > 0 for v in distinct),
-        }
-    return dict(comparisons=comparisons, missedReasons={k: len(v) for k, v in missed.items()},
+    return dict(comparisons={k: against_baseline.summary(k) for k in STRATEGIES[1:]},
+                vsPool={k: against_pool.summary(k) for k in STRATEGIES}, missedReasons={k: len(v) for k, v in missed.items()},
                 sectors={k: dict(count=len(v), avg=round(mean(v), 2)) for k, v in memories.items()},
                 examples=[x for label in ("성공", "실패", "놓친 상승")
                           for x in [e for e in examples if e["category"] == label][-3:]],
@@ -200,6 +217,9 @@ def main():
     covered = sum(filings.get(c, {}).get("valueGrowthScore") is not None for c in core)
     aligned = aligned and (not core or covered > 0)
     research = discover(rows, filings, market_map)
+    ranked = rank([r for r in rows if eligible(r)], filings)
+    for code, item in research.items():
+        item["weighted"] = ranked.get(code) or {"score": None, "rank": None, "reason": "등급·위험·유동성·가격 조건 미달"}
     if aligned:
         aligned = all(r.get("priceDate") and r["priceDate"] <= track["sessions"][-1] for r in rows)
     if not rows or len(research) != len(rows):

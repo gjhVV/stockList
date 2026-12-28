@@ -204,6 +204,14 @@ jobs:
         continue-on-error: true
         run: python scripts/check_pipeline_health.py
 
+      - name: Write the daily report and send the Telegram summary
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/daily_report.py --send
+
       - name: Commit and push updated data files
         run: |
           git config user.name "github-actions[bot]"

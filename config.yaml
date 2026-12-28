@@ -25,3 +25,21 @@ health:                       # 파일이 최근 마감 거래일보다 이 일�
   default_max_lag_days: 0
   max_lag_days:
     data/blueprint_52w_report.json: 14
+
+ranking:                      # 저평가 성장주 종합 랭킹(연구용, 매수에 쓰지 않음). 합계 1
+  weights:
+    growth: 0.30              # 매출·영업이익 성장
+    value: 0.25               # PBR·이익 대비 가격
+    quality: 0.15             # 이익률·부채
+    flow: 0.15                # 외국인·기관 5일 순매수
+    rebound: 0.15             # 20일선 회복·저점 근접
+
+backtest:
+  signal_offset_days: 10      # 신저가 며칠 뒤에 점수를 매길지
+  hold_days: 50               # 보유 거래일 수. 두 값의 합은 62 이하
+  top_pct: 20                 # 매달 점수 상위 몇 %를 고를지
+  min_month_events: 10        # 후보가 이보다 적은 달은 제외
+  random_draws: 2000          # 무작위 선정과 비교하는 횟수
+
+report:
+  url: ""                     # 텔레그램 요약 끝에 붙일 대시보드 주소(선택)

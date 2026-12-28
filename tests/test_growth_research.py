@@ -76,6 +76,10 @@ class GrowthTests(unittest.TestCase):
         result = research.review(book)
         self.assertEqual(result["comparisons"]["growth"]["excess"],20)
         self.assertEqual(result["missedReasons"],{"순위 밖":1})
+        # Selected A (+10%) and baseline B (-10%) against the average of all three candidates (+8.33%).
+        self.assertEqual(result["vsPool"]["growth"]["excess"],1.67)
+        self.assertEqual(result["vsPool"]["baseline"]["excess"],-18.33)
+        self.assertEqual(result["vsPool"]["weighted"]["days"],0)
 
     def test_contract_evidence_and_reverse_match(self):
         doc = "<table><tr><td>3. 계약상대방</td><td>주식회사 고객기업</td></tr></table>"

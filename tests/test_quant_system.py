@@ -638,7 +638,7 @@ class TestPipelineStability(unittest.TestCase):
     def test_config_has_no_trading_or_model_floor_switches(self):
         import quant_common as qc
 
-        self.assertEqual(set(qc.load_config()), {"collection", "low52", "high52", "health"})
+        self.assertEqual(set(qc.load_config()), {"collection", "low52", "high52", "health", "ranking", "backtest", "report"})
 
 
 class TestAiDuoBridge(unittest.TestCase):
@@ -952,6 +952,120 @@ class TestAutonomousResearchLab(unittest.TestCase):
         self.assertTrue(res["ran"])
         self.assertEqual(res["windowMode"], "WEEKEND")
         self.assertGreaterEqual(res["state"]["stats"]["totalExperiments"], 2)
+
+
+class TestRankingAndReport(unittest.TestCase):
+    FILING = {"valueGrowthScore": 70, "valueGrowthParts": {"growth": 80, "value": 60, "quality": 40, "operatingMarginPct": 9}}
+
+    @staticmethod
+    def row(code, **changes):
+        return {"code": code, "name": code, "flow": {"recent5dDualIntensity": 0}, "ma20ReclaimPct": 0, "ret5dPct": 0,
+                "pctFromT0": 10, **changes}
+
+    def test_ranking_never_scores_missing_or_loss_making_companies(self):
+        import stock_ranker as sr
+
+        loss = {"valueGrowthScore": 50, "valueGrowthParts": {**self.FILING["valueGrowthParts"], "operatingMarginPct": -1}}
+        rows = [self.row("A"), self.row("B", flow={"recent5dDualIntensity": 10}), self.row("C"), self.row("D"), self.row("E", flow=None)]
+        out = sr.rank(rows, {"A": self.FILING, "B": self.FILING, "C": loss, "E": self.FILING})
+        self.assertEqual([out[c]["rank"] for c in "ABCDE"], [2, 1, None, None, None])
+        # growth 80*.30 + value 60*.25 + quality 40*.15 + flow 50*.15 + rebound 65*.15
+        self.assertEqual(out["A"]["score"], 62.2)
+        self.assertEqual(out["C"]["reason"], "영업적자")
+
+    def test_backtest_uses_only_filings_already_due_and_enters_after_the_signal(self):
+        import backtest as bt
+
+        self.assertEqual([bt.filed_year(d) for d in ("2026.03.31", "2026.04.01", "2026.12.28")], [2024, 2025, 2025])
+        rows = [{"d": f"d{i:03d}", "c": 100.0, "v": 10, "fq": 1, "iq": 0} for i in range(131)]
+        rows[76]["v"] = 0       # first session after the signal is halted
+        rows[77]["c"] = 110.0   # real entry
+        rows[127]["c"] = 121.0  # 50 sessions later
+        stock = {"code": "1", "t0Pos": 65, "rows": rows}
+        index = {r["d"]: 100.0 for r in rows}
+        event = bt.observe(stock, index, 10, 50)
+        self.assertEqual((event["date"], event["net"]), ("d075", 9.65))
+        for r in rows[76:]:
+            r.update(c=r["c"] * 3, fq=999)
+        self.assertEqual(bt.observe(stock, index, 10, 50)["parts"], event["parts"])
+
+    def test_backtest_finds_a_real_edge_and_rejects_noise(self):
+        import random
+        import backtest as bt
+
+        cfg = {"min_month_events": 10, "top_pct": 20, "random_draws": 1000}
+
+        def events(edge, seed):
+            rng = random.Random(seed)
+            out = []
+            for i in range(400):
+                score = rng.uniform(0, 100)
+                net = rng.gauss(0, 20) + edge * (score - 50) / 50
+                out.append({"code": str(i), "date": f"2026.{i % 10 + 1:02d}.01", "net": net, "alpha": net, "parts": {"flow": score}})
+            return out
+
+        real = bt.compare(events(15, 1), {"flow": 1.0}, cfg)
+        self.assertEqual((real["status"], real["trades"]), ("무작위보다 우위", 80))
+        noise = [bt.compare(events(0, seed), {"flow": 1.0}, cfg, tests=3)["status"] for seed in range(40)]
+        self.assertLessEqual(noise.count("무작위보다 우위"), 3)
+
+    def test_backtest_refuses_hindsight_samples(self):
+        import gzip
+        import json
+        import tempfile
+        from unittest.mock import patch
+        import backtest as bt
+
+        with tempfile.TemporaryDirectory() as d:
+            raw, out = os.path.join(d, "raw.gz"), os.path.join(d, "out.json")
+            with gzip.open(raw, "wt") as f:
+                json.dump({"targetVersion": "t0_forward_60d_v2", "stocks": []}, f)
+            with patch.object(bt, "OUT_RAW_GZ", raw), patch.object(bt, "OUT_REPORT", out), patch.object(bt.log, "warning"):
+                bt.main()
+            with open(out, encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["status"], "needs_new_data")
+
+    def test_report_escapes_text_and_flags_stale_data(self):
+        import daily_report as dr
+        import stock_ranker as sr
+
+        row = self.row("1", name="<b>A|B", tier="B_PRICE_READY", actionScore=50, riskBlocked=False, currClose=1000)
+        stamp = "2026-12-24 23:00:00 KST"
+        growth = {"aligned": True, "trackUpdatedAt": stamp, "items": {"1": {"weighted": sr.rank([row], {"1": self.FILING})["1"]}}}
+        report = dr.build({"updatedAt": stamp, "items": [row]}, growth, {}, {}, {"alerts": ["STALE: data/x.json"]},
+                          datetime(2026, 12, 28, 9, 0, tzinfo=kat.KST))
+        self.assertEqual(report["warnings"], ["STALE: data/x.json"])
+        self.assertNotIn("<b>", dr.to_html(report, "now"))
+        self.assertIn("&lt;b&gt;A|B", dr.to_html(report, "now"))
+        self.assertIn("A\\|B", dr.to_markdown(report, "now"))
+        self.assertIn("STALE: data/x.json", dr.to_telegram(report))
+        self.assertIn("아직 못 함", dr.to_telegram(report))
+        # A ranking built from other candidates must not be shown as today's.
+        growth["trackUpdatedAt"] = "2026-12-23 23:00:00 KST"
+        self.assertEqual(dr.build({"updatedAt": stamp, "items": [row]}, growth, {}, {}, {})["top"], [])
+        empty = dr.build({}, {}, {}, {}, {})
+        self.assertEqual(empty["top"], [])
+        self.assertIn("오래됨", empty["warnings"][0])
+
+    def test_telegram_failure_never_logs_the_token(self):
+        import requests
+        from unittest.mock import patch
+        import quant_common as qc
+
+        qc._failures.clear()
+        self.addCleanup(qc._failures.clear)
+        error = requests.ConnectionError("https://api.telegram.org/botTOKEN123/sendMessage")
+        with patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "TOKEN123", "TELEGRAM_CHAT_ID": "1"}), \
+                patch.object(qc.requests, "post", side_effect=error), self.assertLogs("stocklist.common", "WARNING") as logs:
+            self.assertFalse(qc.send_telegram("hi"))
+        self.assertNotIn("TOKEN123", "".join(logs.output))
+
+    def test_research_ranking_is_not_wired_to_orders(self):
+        for name in ("kis_auto_trader", "match_t0_similarity", "evolve_quant_loop"):
+            with open(os.path.join(ROOT_DIR, "scripts", f"{name}.py"), encoding="utf-8") as f:
+                text = f.read()
+            for source in ("stock_ranker", "backtest_report", "growth_research", "daily_report"):
+                self.assertNotIn(source, text, name)
 
 
 if __name__ == "__main__":

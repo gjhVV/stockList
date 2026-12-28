@@ -8,7 +8,7 @@ import requests
 
 # scripts/ 내부 모듈 import 지원
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from quant_common import load_env, load_json, save_json  # noqa: E402
+from quant_common import load_env, load_json, save_json, send_telegram  # noqa: E402
 from evolve_quant_loop import (  # noqa: E402
     PARTIAL_1_ACTIVATE_PCT,
     PARTIAL_1_RATIO,
@@ -91,27 +91,6 @@ def parse_account_no(raw):
     if len(digits) == 8:
         return digits, "01"
     return "", ""
-
-
-def send_telegram(text):
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not token or not chat_id:
-        return False
-    try:
-        res = requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            json={"chat_id": chat_id, "text": text[:3900], "disable_web_page_preview": True},
-            timeout=10,
-        )
-        if res.ok:
-            print("[TELEGRAM] Notification sent successfully.")
-            return True
-        print(f"[TELEGRAM] Delivery failed: HTTP {res.status_code} {res.text[:200]}")
-        return False
-    except Exception as exc:
-        print(f"[TELEGRAM] Delivery error: {exc}")
-        return False
 
 
 def format_krw_short(amount):

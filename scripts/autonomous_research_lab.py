@@ -23,10 +23,9 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
-import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from quant_common import load_env, load_json, save_json  # noqa: E402
+from quant_common import load_env, load_json, save_json, send_telegram  # noqa: E402
 import ai_self_evolver as ae  # noqa: E402
 from quant_execution_core import (  # noqa: E402
     EXECUTION_POLICY,
@@ -372,22 +371,6 @@ def build_discovery_brief(sim_data, duo_bridge, news_snap, trade_memory):
     return picks[:8]
 
 
-def send_telegram_research(text):
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not token or not chat_id:
-        return False
-    try:
-        res = requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            json={"chat_id": chat_id, "text": text[:3900], "disable_web_page_preview": True},
-            timeout=10,
-        )
-        return bool(res.ok)
-    except Exception:
-        return False
-
-
 def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=True):
     """Execute one off-hours autonomous research session.
     Strictly blocks during KRX market hours (08:50~15:39 KST on trading weekdays).
@@ -584,7 +567,7 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
             + "\n".join(f"✅ {line}" for line in session_promoted)
             + f"\n📌 다음 훈련(ai_self_evolver)에 자동 반영됩니다. (발굴 후보 {len(discovery_brief)}종목)"
         )
-        send_telegram_research(msg)
+        send_telegram(msg)
 
     return {
         "ran": True,

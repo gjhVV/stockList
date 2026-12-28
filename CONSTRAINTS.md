@@ -30,6 +30,7 @@ Every threshold below is enforced by `tests/test_quant_system.py` and GitHub Act
 - Bootstrap labels MUST use the versioned 60-trading-day forward outcome; variable-horizon or stale label snapshots cannot validate or activate AI scores.
 - T0 lows MUST be chosen with prices known on that day. Never drop or relabel an event because its low was later broken.
 - Simulated ledgers MUST enter at the first tradable close after the signal session, never at the signal session's own close.
+- The weighted ranking and its backtest are research only: `kis_auto_trader.py`, `match_t0_similarity.py` and `evolve_quant_loop.py` MUST NOT read them. Do not tune its weights on the backtest sample.
 - `IsolationForest` OOD detector MUST flag extreme out-of-distribution inputs (`predict == -1`) and pass median in-distribution samples (`predict == 1`).
 - Value-Trap kill switch MUST block capital-impaired / high-debt negative-ROE stocks (`verdict == "AVOID_TRAP"`).
 - Portfolio Risk Engine (`compute_portfolio_risk_summary`) MUST report 1-day 95% VaR, 95% CVaR, variance shares summing to 100%, and Effective Holdings (`N_eff`).
