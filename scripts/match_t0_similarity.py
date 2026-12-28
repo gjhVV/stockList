@@ -9,9 +9,10 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
-import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from naver_market import fetch_api_json, fetch_fchart  # noqa: E402
+from quant_common import load_json, save_json  # noqa: E402
 from quant_indicators import (  # noqa: E402
     calc_kalman_trend,
     calc_squeeze_momentum,
@@ -164,17 +165,6 @@ def pick_val(dicts, keys):
             if k in d and d[k] is not None and d[k] != "":
                 return d[k]
     return None
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
 
 
 def is_excluded_instrument(raw, code_override=""):
@@ -491,42 +481,8 @@ def mean_safe(vals):
     return sum(vals) / len(vals) if vals else 0.0
 
 
-def fetch_json_api(url, referer="https://m.stock.naver.com/"):
-    hdrs = dict(HEADERS)
-    hdrs["Referer"] = referer
-    try:
-        res = requests.get(url, headers=hdrs, timeout=8)
-        if res.status_code != 200 or res.text.lstrip().startswith("<"):
-            return None
-        return res.json()
-    except Exception:
-        return None
-
-
 def fetch_ohlcv(symbol, count=FCHART_COUNT):
-    url = f"https://fchart.stock.naver.com/sise.nhn?symbol={symbol}&timeframe=day&count={count}&requestType=0"
-    try:
-        res = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
-        if res.status_code != 200:
-            return []
-        rows = []
-        for m in FCHART_ROW_RE.finditer(res.text):
-            d8, o_s, h_s, l_s, c_s, v_s = m.groups()
-            c = float(c_s)
-            if c <= 0:
-                continue
-            rows.append({
-                "d": f"{d8[:4]}.{d8[4:6]}.{d8[6:8]}",
-                "o": float(o_s),
-                "h": float(h_s),
-                "l": float(l_s),
-                "c": c,
-                "v": max(0, int(float(v_s))),
-            })
-        rows.sort(key=lambda x: x["d"])
-        return rows
-    except Exception:
-        return []
+    return fetch_fchart(symbol, count, ".")
 
 
 def fetch_stock_trend_window(code, start_dot, now_kst, max_pages=3):
@@ -539,9 +495,9 @@ def fetch_stock_trend_window(code, start_dot, now_kst, max_pages=3):
 
     for attempt in range(max_pages):
         url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60&bizdate={bizdate}"
-        data = fetch_json_api(url, referer=ref)
+        data = fetch_api_json(url, referer=ref)
         if data is None and attempt == 0:
-            data = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60", referer=ref)
+            data = fetch_api_json(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60", referer=ref)
         if data is None:
             break
 
@@ -625,7 +581,7 @@ def check_safety_ondemand(code, now_kst):
     penalty = 0.0
     ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
 
-    basic = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/basic", referer=ref)
+    basic = fetch_api_json(f"https://m.stock.naver.com/api/stock/{code}/basic", referer=ref)
     if isinstance(basic, dict):
         stop_info = basic.get("tradeStopType")
         if isinstance(stop_info, dict):
@@ -642,7 +598,7 @@ def check_safety_ondemand(code, now_kst):
                     hard_reasons.append(f"시장경보:{tag}")
 
     fin_ratios = {}
-    annual = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/finance/annual", referer=ref)
+    annual = fetch_api_json(f"https://m.stock.naver.com/api/stock/{code}/finance/annual", referer=ref)
     if isinstance(annual, dict):
         op_a = extract_finance_values(annual, "영업이익")
         opm_a = extract_finance_values(annual, "영업이익률")
@@ -668,7 +624,7 @@ def check_safety_ondemand(code, now_kst):
             soft_warnings.append("가치함정주의")
             penalty += 5.0
 
-    quarter = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/finance/quarter", referer=ref)
+    quarter = fetch_api_json(f"https://m.stock.naver.com/api/stock/{code}/finance/quarter", referer=ref)
     if isinstance(quarter, dict):
         op_q = extract_finance_values(quarter, "영업이익")
         if op_q and op_q[-1] < 0:
@@ -677,7 +633,7 @@ def check_safety_ondemand(code, now_kst):
 
     hard_cutoff = now_kst.date() - timedelta(days=DISCLOSURE_LOOKBACK_DAYS)
     warn_cutoff = now_kst.date() - timedelta(days=OVERHANG_WARN_DAYS)
-    disc_data = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/disclosure?pageSize=40&page=1", referer=ref)
+    disc_data = fetch_api_json(f"https://m.stock.naver.com/api/stock/{code}/disclosure?pageSize=40&page=1", referer=ref)
     raw_list = []
     if isinstance(disc_data, list):
         raw_list = disc_data
@@ -729,7 +685,7 @@ def fetch_industry_name_map():
     """네이버 업종 코드 -> 한글 업종명 전체 79개 매핑표 (pageSize=60 페이징, 원시 업종#코드 노출 방지)"""
     out = {}
     for page in range(1, 4):
-        data = fetch_json_api(f"https://m.stock.naver.com/api/stocks/industry?page={page}&pageSize=60")
+        data = fetch_api_json(f"https://m.stock.naver.com/api/stocks/industry?page={page}&pageSize=60")
         if not isinstance(data, dict):
             break
         grps = data.get("groups") or []
@@ -751,7 +707,7 @@ def _parse_num_suffix(raw):
 def fetch_valuation_and_sector(code, industry_map, latest_flow_map, stock_ret20_pct, fin_ratios=None):
     """종목별 PER/PBR/외인소진율/한글업종명 + 업종 시총 1위 대장주 대비 키맞추기 갭 산출"""
     ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
-    integ = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/integration", referer=ref)
+    integ = fetch_api_json(f"https://m.stock.naver.com/api/stock/{code}/integration", referer=ref)
     out = dict(fin_ratios or {})
     if not isinstance(integ, dict):
         return out
@@ -1661,6 +1617,8 @@ def main():
 
     payload = {
         "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
+        # Age of the underlying low52 scan: rescoring old candidates must not make them look new.
+        "sourceUpdatedAt": (load_json(LOW52_SIG_JSON, {}).get("summary") or {}).get("updatedAt"),
         "sessions": sessions,
         "chartWindowDays": SPARK_LEN,
         "lookback52wDays": LOOKBACK_52W,
@@ -1701,8 +1659,7 @@ def main():
     }
 
     os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
-    with open(OUT_JSON, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
+    save_json(OUT_JSON, payload)
 
     print(
         f"[T0 SIMILARITY] saved {OUT_JSON} | success={len(success_profiles)}(flowProf={len(success_flow_profiles)}) | "

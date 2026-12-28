@@ -7,6 +7,8 @@ import random
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 
+from quant_common import save_json
+
 RAW_GZ_PATH = "data/raw_52w_daily.json.gz"
 OUT_REPORT_JSON = "data/blueprint_52w_report.json"
 OUT_FEATURES_CSV = "data/blueprint_52w_features.csv"
@@ -508,8 +510,7 @@ def main():
         "allMetricsCount": len(results),
     }
 
-    with open(OUT_REPORT_JSON, "w", encoding="utf-8") as f:
-        json.dump(report, f, ensure_ascii=False, indent=2)
+    save_json(OUT_REPORT_JSON, report)
 
     # GitHub Actions 로그 요약 출력
     print("=" * 72)

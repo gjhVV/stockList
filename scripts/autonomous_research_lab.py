@@ -26,6 +26,7 @@ import numpy as np
 import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quant_common import load_env, load_json, save_json  # noqa: E402
 import ai_self_evolver as ae  # noqa: E402
 from quant_execution_core import (  # noqa: E402
     EXECUTION_POLICY,
@@ -48,17 +49,6 @@ DEFAULT_EXIT_POLICY = {
     "atrTrailMult": float(EXECUTION_POLICY["atrTrailMult"]),
     "zombieCheckDays": int(EXECUTION_POLICY["zombieCheckDays"]),
 }
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
 
 
 def config_signature(cfg):
@@ -579,8 +569,7 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
 
     if save_state:
         os.makedirs(os.path.dirname(RESEARCH_STATE_JSON), exist_ok=True)
-        with open(RESEARCH_STATE_JSON, "w", encoding="utf-8") as f:
-            json.dump(state_out, f, ensure_ascii=False, indent=2)
+        save_json(RESEARCH_STATE_JSON, state_out)
 
     print(
         f"[AUTONOMOUS LAB] cycle={cycle_no} mode={window_mode} | "
@@ -607,6 +596,7 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
 
 
 def main():
+    load_env()
     parser = argparse.ArgumentParser(description="Autonomous Off-Hours Quant Research Lab")
     parser.add_argument("--rounds", type=int, default=3, help="Challenger experiments per domain")
     args = parser.parse_args()

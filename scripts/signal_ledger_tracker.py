@@ -1,16 +1,16 @@
 import html as html_lib
-import json
 import math
 import os
 import re
 import sys
 import time
-import urllib.error
-import urllib.request
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from quant_execution_core import latest_closed_session, next_close_fill  # noqa: E402
+import requests
+
+from quant_common import http_get, load_json, note_failure, save_json  # noqa: E402
+from quant_execution_core import is_current_session, latest_closed_session, next_close_fill  # noqa: E402
 
 DEEP_PICKS_PATH = "data/deep_flow_picks.json"
 LEDGER_PATH = "data/signal_ledger.json"
@@ -72,17 +72,6 @@ def strip_html(raw):
     return " ".join(html_lib.unescape(TAG_RE.sub(" ", raw or "")).split())
 
 
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            raw = f.read().strip()
-        return json.loads(raw) if raw else default
-    except (OSError, json.JSONDecodeError):
-        return default
-
-
 def count_recent_consec_dual_sell(flows):
     consec = 0
     for f in reversed((flows or [])[-5:]):
@@ -106,9 +95,7 @@ def fetch_latest_stock_snapshot(code, now_kst):
         f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=10",
     ):
         try:
-            req = urllib.request.Request(url, headers=hdrs)
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            data = http_get(url, headers=hdrs).json()
             items = data if isinstance(data, list) else (data.get("dealTrendInfos") or data.get("result") or [])
             for row in items:
                 if not isinstance(row, dict):
@@ -128,7 +115,8 @@ def fetch_latest_stock_snapshot(code, now_kst):
                     })
             if daily:
                 break
-        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+        except (requests.RequestException, ValueError) as exc:
+            note_failure("ledger price", exc)
             continue
 
     if not daily:
@@ -136,9 +124,7 @@ def fetch_latest_stock_snapshot(code, now_kst):
             url_pc = f"https://finance.naver.com/item/frgn.naver?code={code}&page=1"
             hdrs_pc = dict(HEADERS)
             hdrs_pc["Referer"] = f"https://finance.naver.com/item/frgn.naver?code={code}"
-            req = urllib.request.Request(url_pc, headers=hdrs_pc)
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                html = resp.read().decode("cp949", errors="replace")
+            html = http_get(url_pc, headers=hdrs_pc).content.decode("cp949", errors="replace")
             for tr_inner in TR_RE.findall(html):
                 tds = [strip_html(c) for c in TD_RE.findall(tr_inner)]
                 if len(tds) < 7 or not DATE_DOT_RE.match(tds[0]):
@@ -155,7 +141,8 @@ def fetch_latest_stock_snapshot(code, now_kst):
                         "tradingValue": close_p * vol,
                         "dualVal": (inst_q + frgn_q) * close_p,
                     })
-        except (urllib.error.URLError, TimeoutError, OSError):
+        except requests.RequestException as exc:
+            note_failure("ledger price", exc)
             return None
 
     if not daily:
@@ -284,7 +271,7 @@ def main():
         print("[SKIP] deep_flow_picks.json not found.")
         return
 
-    ledger = load_json(LEDGER_PATH, {"trades": []})
+    ledger = load_json(LEDGER_PATH, {"trades": []}, strict=True)
     trades = list(ledger.get("trades") or [])
 
     mkt = deep.get("marketContext") or {}
@@ -410,8 +397,13 @@ def main():
     top_score = max((to_num(p.get("deepScore"), 0.0) for p in picks), default=0.0)
     pos_net5_cnt = sum(1 for p in picks if (to_num(p.get("recent5dForeignEok")) + to_num(p.get("recent5dInstEok"))) > 0)
 
+    # Old picks would be booked as if they were chosen today.
+    picks_fresh = all(is_current_session(deep.get(k), now_kst) for k in ("updatedAt", "latestFlowUpdatedAt"))
+    if not picks_fresh:
+        print("[WARN] deep flow picks are older than the last session; no new signals recorded")
+
     added_today = 0
-    for p in picks:
+    for p in picks if picks_fresh else []:
         if len(open_codes) >= max_open or added_today >= max_new:
             break
         code = p.get("code")
@@ -519,8 +511,7 @@ def main():
     }
 
     os.makedirs(os.path.dirname(LEDGER_PATH), exist_ok=True)
-    with open(LEDGER_PATH, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=2)
+    save_json(LEDGER_PATH, out)
 
     print(
         f"[OK] {LEDGER_PATH} saved | picks={len(picks)}(topScore={top_score}, posNet5={pos_net5_cnt}) | "

@@ -1,9 +1,12 @@
 # Local secrets & caches (never commit)
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 data/.kis_token*
 __pycache__/
 *.pyc
 .DS_Store
+.cache/
+*.json.tmp

@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 from statistics import mean, median
 
-from quant_execution_core import KST, compute_net_return_pct, latest_closed_session
+from quant_execution_core import KST, compute_net_return_pct, latest_closed_session, session_of
 
 DATA = Path("data")
 CORE = ("A_DOUBLE_PASS", "B_PRICE_READY", "B_WAIT_PULLBACK")
@@ -176,11 +176,6 @@ def save(name, data):
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8")
     tmp.replace(path)
-
-
-def session_of(stamp):
-    """Closed session described by an 'YYYY-MM-DD HH:MM:SS KST' snapshot time."""
-    return latest_closed_session(datetime.strptime(stamp[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=KST))
 
 
 def load(name):

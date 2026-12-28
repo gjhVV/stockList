@@ -17,6 +17,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quant_common import load_json  # noqa: E402
 from quant_execution_core import EXECUTION_POLICY  # noqa: E402
 
 LATEST_FLOW_PATHS = ("data/latest_flow.json", "data/flow_latest.json", "data/stocks_flow.json")
@@ -189,17 +190,6 @@ def normalize_date_dot(raw):
 
 def strip_html(raw):
     return " ".join(html_lib.unescape(TAG_RE.sub(" ", raw or "")).split())
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
 
 
 def load_cached_flows():

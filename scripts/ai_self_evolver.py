@@ -18,6 +18,7 @@ from sklearn.preprocessing import RobustScaler, StandardScaler
 from sklearn.svm import SVC
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quant_common import load_json, save_json  # noqa: E402
 from quant_indicators import build_bull_bear_verdict, calc_kalman_trend, calc_squeeze_momentum  # noqa: E402
 
 KST = timezone(timedelta(hours=9))
@@ -119,17 +120,6 @@ def make_calib_svc(c_val=0.8):
         ("sc", StandardScaler()),
         ("clf", CalibratedClassifierCV(SVC(C=float(c_val), kernel="rbf", random_state=42), cv=3, method="sigmoid", ensemble=False)),
     ])
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
 
 
 def to_float(v):
@@ -803,8 +793,7 @@ def main():
         sim_data["aiModelOosAuc"] = cv_metrics["purgedAuc"]
         sim_data["aiModelScoreValidated"] = validation_ready
         sim_data["aiModelTargetVersion"] = training_target_version
-        with open(SIM_JSON, "w", encoding="utf-8") as f:
-            json.dump(sim_data, f, ensure_ascii=False, indent=2)
+        save_json(SIM_JSON, sim_data)
 
     tier_prio = {"A_DOUBLE_PASS": 0, "B_PRICE_READY": 1}
     scored_picks.sort(key=lambda x: (
@@ -854,8 +843,7 @@ def main():
     }
 
     os.makedirs(os.path.dirname(OUT_REPORT_JSON), exist_ok=True)
-    with open(OUT_REPORT_JSON, "w", encoding="utf-8") as f:
-        json.dump(report, f, ensure_ascii=False, indent=2)
+    save_json(OUT_REPORT_JSON, report)
 
     print(
         f"[AI EVOLVER] gen={generation} | status={report['status']} | "

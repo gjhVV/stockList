@@ -13,6 +13,8 @@ from xml.etree import ElementTree
 from io import BytesIO
 import requests
 
+from quant_common import load_env
+
 
 def _num(value):
     try:
@@ -189,6 +191,7 @@ def candidates_for_page(signals, track, market):
 
 
 def main():
+    load_env()
     started = time.monotonic()
     source = "data/low52_signals.json"
     target = "data/low52_value_growth.json"

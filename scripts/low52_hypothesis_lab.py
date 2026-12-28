@@ -1,8 +1,9 @@
-import json
 import math
 import os
 import statistics
 from datetime import datetime, timedelta, timezone
+
+from quant_common import load_json, save_json
 
 HIGH52_BACKTEST_PATH = "data/high52_backtest.json"
 LOW52_SIGNALS_PATH = "data/low52_signals.json"
@@ -37,17 +38,6 @@ def to_num(val, default=None):
         n = float(val)
         return n if math.isfinite(n) else default
     except (TypeError, ValueError):
-        return default
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            raw = f.read().strip()
-        return json.loads(raw) if raw else default
-    except (OSError, json.JSONDecodeError):
         return default
 
 
@@ -417,8 +407,7 @@ def main():
     }
 
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
-    with open(OUT_PATH, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
+    save_json(OUT_PATH, payload)
 
     top_m = overall_metrics[0] if overall_metrics else None
     top_desc = f"{top_m['key']} AUC={top_m['auc']} d={top_m['cohenD']}" if top_m else "none"

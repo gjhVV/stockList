@@ -215,6 +215,22 @@ def latest_closed_session(now_kst=None):
     return day.strftime("%Y-%m-%d")
 
 
+def session_of(stamp):
+    """Closed session described by a snapshot time: 'YYYY-MM-DD HH:MM:SS KST' or ISO 8601 with an offset."""
+    text = str(stamp)
+    if text.endswith(" KST"):
+        return latest_closed_session(datetime.strptime(text[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=KST))
+    return latest_closed_session(datetime.fromisoformat(text))
+
+
+def is_current_session(stamp, now_kst=None):
+    """True when a snapshot covers the latest closed session. A missing or malformed time counts as old."""
+    try:
+        return session_of(stamp) >= latest_closed_session(now_kst)
+    except ValueError:
+        return False
+
+
 def next_close_fill(bars, signal_date, closed_through):
     """First finished, actually traded close after the signal date.
     bars: ascending (date, close, volume). Returns (YYYY-MM-DD, close) or None while still pending."""

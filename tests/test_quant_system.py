@@ -478,6 +478,169 @@ class TestReliability(unittest.TestCase):
         self.assertTrue(state["validationNote"])
 
 
+class TestPipelineStability(unittest.TestCase):
+    def setUp(self):
+        import quant_common as qc
+
+        qc._failures.clear()
+        qc._outages.clear()
+        self.addCleanup(qc._failures.clear)
+        self.addCleanup(qc._outages.clear)
+
+    def serve(self, statuses):
+        """Local server that answers with the given statuses in order, then 200."""
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+
+        hits = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                status = statuses[len(hits)] if len(hits) < len(statuses) else 200
+                hits.append(status)
+                body = b'{"ok": true}'
+                self.send_response(status)
+                if status == 429:
+                    self.send_header("Retry-After", "0")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_port}/?crtfc_key=SECRETKEY", hits
+
+    def test_get_retries_rate_limits_but_not_missing_pages(self):
+        import requests
+        import quant_common as qc
+
+        url, hits = self.serve([429, 429])
+        self.assertEqual(qc.http_get(url).json(), {"ok": True})
+        self.assertEqual(hits, [429, 429, 200])
+
+        url, hits = self.serve([404])
+        with self.assertRaises(requests.HTTPError) as ctx:
+            qc.http_get(url)
+        self.assertEqual(hits, [404])
+        with self.assertLogs("stocklist.common", "WARNING") as logs:
+            qc.note_failure("dart", ctx.exception)
+        self.assertIn("HTTP 404", logs.output[0])
+        self.assertNotIn("SECRETKEY", logs.output[0])
+
+    def test_outage_stops_further_requests(self):
+        import requests
+        from unittest.mock import Mock, patch
+        import quant_common as qc
+
+        session = Mock()
+        session.get.side_effect = requests.ConnectionError()
+        with patch.object(qc, "_session", return_value=session), patch.object(qc.log, "error"):
+            for _ in range(qc.OUTAGE_LIMIT + 25):
+                self.assertRaises(requests.ConnectionError, qc.http_get, "https://example.test/x")
+        self.assertEqual(session.get.call_count, qc.OUTAGE_LIMIT)
+
+    def test_order_requests_are_never_retried(self):
+        import quant_common as qc
+
+        retry = qc._session().get_adapter("https://x").max_retries
+        self.assertEqual(set(retry.allowed_methods), {"GET"})
+        with open(os.path.join(ROOT_DIR, "scripts", "kis_auto_trader.py"), encoding="utf-8") as f:
+            self.assertNotIn("max_retries", f.read())
+
+    def test_too_many_failures_abort_before_saving(self):
+        import quant_common as qc
+
+        qc._failures["candles"] = 5
+        qc.require_complete("candles", 100, 5)
+        qc._failures["candles"] = 6
+        self.assertRaises(SystemExit, qc.require_complete, "candles", 100, 5)
+        self.assertRaises(SystemExit, qc.require_complete, "nothing listed", 0, 5)
+
+    def test_interrupted_save_keeps_the_old_file(self):
+        import tempfile
+        import quant_common as qc
+
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "ledger.json")
+            qc.save_json(path, {"trades": [1]})
+            self.assertRaises(TypeError, qc.save_json, path, {"trades": [1, object()]})
+            self.assertEqual(qc.load_json(path), {"trades": [1]})
+            self.assertEqual(os.listdir(d), ["ledger.json"])
+            with open(path, "w") as f:
+                f.write('{"trades": [1')
+            with self.assertLogs("stocklist.common", "WARNING"):
+                self.assertEqual(qc.load_json(path, {}), {})
+            self.assertRaises(ValueError, qc.load_json, path, {}, strict=True)
+
+    def test_snapshot_age_is_measured_in_sessions(self):
+        import check_pipeline_health as health
+
+        monday_open = datetime(2026, 12, 28, 9, 17, tzinfo=kat.KST)
+        for stamp, fresh in (
+            ("2026-12-24 23:50:00 KST", True), ("2026-12-25 04:11:17 KST", True),
+            ("2026-12-24T14:52:19.191254+00:00", True), ("2026-12-24 03:55:00 KST", False),
+            ("", False), (None, False), ("-", False),
+        ):
+            self.assertEqual(qec.is_current_session(stamp, monday_open), fresh, stamp)
+        self.assertEqual(health.lag_days("2026-12-24 03:55:00 KST", monday_open), 1)
+        self.assertIsNone(health.lag_days("-", monday_open))
+        # Rescoring old candidates must not make them look new.
+        self.assertEqual(health.snapshot_time({"updatedAt": "new", "sourceUpdatedAt": "old"}), "old")
+
+    def test_old_candidates_or_unknown_orders_halt_buys(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from unittest.mock import patch
+
+        now = datetime(2026, 12, 28, 10, 0, tzinfo=kat.KST)
+
+        class Clock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return now
+
+        def run(source_time, ledger_text=None):
+            with tempfile.TemporaryDirectory() as d, contextlib.ExitStack() as stack:
+                def put(name, text):
+                    path = os.path.join(d, name)
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write(text)
+                    return path
+
+                sim = put("sim.json", json.dumps({
+                    "updatedAt": "2026-12-28 05:00:00 KST", "sourceUpdatedAt": source_time, "items": []}))
+                ledger = os.path.join(d, "kis.json")
+                if ledger_text is not None:
+                    put("kis.json", ledger_text)
+                picked = []
+                stack.enter_context(patch.dict(os.environ, {"KIS_APP_KEY": "", "KIS_APP_SECRET": "", "KIS_ACCOUNT_NO": ""}))
+                for name, value in (
+                    ("SIM_JSON", sim), ("KIS_LEDGER_JSON", ledger), ("datetime", Clock), ("load_env", lambda: None),
+                    ("send_telegram", lambda *a, **k: False),
+                    ("select_buy_candidates", lambda *a, **k: picked.append(1) or []),
+                ):
+                    stack.enter_context(patch.object(kat, name, value))
+                stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+                kat.main()
+                return bool(picked)
+
+        self.assertTrue(run("2026-12-25 04:00:00 KST"))
+        self.assertFalse(run("2026-12-24 04:00:00 KST"))
+        self.assertFalse(run("2026-12-25 04:00:00 KST", '{"orders": ['))
+
+    def test_config_has_no_trading_or_model_floor_switches(self):
+        import quant_common as qc
+
+        self.assertEqual(set(qc.load_config()), {"collection", "low52", "high52", "health"})
+
+
 class TestAiDuoBridge(unittest.TestCase):
     def test_bridge_consensus_filters_rejects_and_builds_scoreboard(self):
         from datetime import datetime, timedelta, timezone

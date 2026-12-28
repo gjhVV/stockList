@@ -8,6 +8,8 @@ from typing import Dict, List, Tuple
 import pandas as pd
 import requests
 
+from quant_common import get_logger, http_get, load_config, note_failure, require_complete, save_json
+
 OUTPUT_PATH = os.path.join("data", "latest_flow.json")
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
@@ -15,7 +17,9 @@ HEADERS = {
     "Accept": "application/json, text/plain, */*",
 }
 
-MAX_WORKERS = 12
+COLLECTION = load_config()["collection"]
+MAX_WORKERS = COLLECTION["workers"]
+log = get_logger("flow")
 TREND_PAGE_SIZE = 20  # 최근 20거래일(약 1개월)
 
 
@@ -82,8 +86,6 @@ def _load_existing_enrichment() -> Dict[str, dict]:
 
 
 def _fetch_market_json(market_code: str, market_label: str) -> List[dict]:
-    session = requests.Session()
-    session.headers.update(HEADERS)
     rows: List[dict] = []
     seen = set()
     page = 1
@@ -93,15 +95,10 @@ def _fetch_market_json(market_code: str, market_label: str) -> List[dict]:
     while page <= max_pages:
         url = f"https://m.stock.naver.com/api/stocks/marketValue/{market_code}?page={page}&pageSize={page_size}"
         try:
-            res = session.get(url, timeout=15)
-            res.raise_for_status()
-            if res.text.lstrip().startswith("<"):
-                print(f"[WARN] {market_code} page={page}: HTML response received, stop API loop.")
-                break
-            payload = res.json()
-        except Exception as exc:
-            print(f"[WARN] {market_code} page={page} fetch failed: {exc}")
-            break
+            payload = http_get(url, headers=HEADERS, timeout=15).json()
+        except (requests.RequestException, ValueError) as exc:
+            note_failure("market list", exc)
+            raise SystemExit("[ABORT] market list is incomplete. Previous data kept.") from None
 
         items = []
         if isinstance(payload, dict):
@@ -176,11 +173,9 @@ def _fetch_stock_trend(code: str) -> dict:
     """
     url = f"https://m.stock.naver.com/api/stock/{code}/trend?page=1&pageSize={TREND_PAGE_SIZE}"
     try:
-        res = requests.get(url, headers=HEADERS, timeout=10)
-        if res.status_code != 200 or res.text.lstrip().startswith("<"):
-            return {}
-        data = res.json()
-    except Exception:
+        data = http_get(url, headers=HEADERS).json()
+    except (requests.RequestException, ValueError) as exc:
+        note_failure("investor flow", exc)
         return {}
 
     if not isinstance(data, list) or not data:
@@ -233,25 +228,10 @@ def main() -> None:
     kosdaq = _fetch_market_json("KOSDAQ", "코스닥")
     combined = kospi + kosdaq
 
-    if not combined:
-        print("[WARN] marketValue API empty; falling back to existing 52W JSONs.")
-        for code, extra in enrich.items():
-            mkt_raw = str(extra.get("market", "KOSPI")).upper()
-            is_kq = "KQ" in mkt_raw or "코스닥" in mkt_raw or "KOSDAQ" in mkt_raw
-            combined.append(
-                {
-                    "code": code,
-                    "name": extra.get("name", ""),
-                    "market": "코스닥" if is_kq else "코스피",
-                    "marketCode": "KOSDAQ" if is_kq else "KOSPI",
-                    "price": extra.get("price", 0.0),
-                    "diff": 0.0,
-                    "changePct": extra.get("changePct", 0.0),
-                    "marketValue": 0.0,
-                }
-            )
+    if len(combined) < COLLECTION["min_universe"]:
+        raise SystemExit(f"[ABORT] only {len(combined)} stocks listed. Previous data kept.")
 
-    print(f"Fetching trend (sparkline + investor flow) for {len(combined)} stocks...")
+    log.info(f"Fetching trend (sparkline + investor flow) for {len(combined)} stocks...")
     trend_map: Dict[str, dict] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         future_to_code = {executor.submit(_fetch_stock_trend, item["code"]): item["code"] for item in combined}
@@ -264,7 +244,9 @@ def main() -> None:
             except Exception:
                 trend_map[code] = {}
             if done_cnt % 500 == 0:
-                print(f"  progress: {done_cnt}/{len(combined)}")
+                log.info(f"progress: {done_cnt}/{len(combined)}")
+
+    require_complete("investor flow", len(combined), COLLECTION["max_failure_pct"])
 
     stocks = []
     for idx, item in enumerate(combined, start=1):
@@ -310,12 +292,11 @@ def main() -> None:
         "stocks": stocks,
     }
 
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False)
+    save_json(OUTPUT_PATH, payload, indent=None)
 
     has_chart = sum(1 for s in stocks if len(s["sparkline"]) >= 2)
     has_flow = sum(1 for s in stocks if s["foreignNet"] != 0 or s["instNet"] != 0)
-    print(f"Saved {len(stocks)} stocks (charts: {has_chart}, flow: {has_flow}) -> {OUTPUT_PATH}")
+    log.info(f"Saved {len(stocks)} stocks (charts: {has_chart}, flow: {has_flow}) -> {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":

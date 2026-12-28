@@ -1,5 +1,4 @@
 import html as html_lib
-import json
 import os
 import re
 from datetime import datetime, timedelta, timezone
@@ -7,6 +6,8 @@ from datetime import datetime, timedelta, timezone
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+
+from quant_common import load_json, save_json
 
 HIGH52_BT_PATH = "data/high52_backtest.json"
 HIGH52_SIG_PATH = "data/high52_signals.json"
@@ -66,17 +67,6 @@ def decode_html(raw_bytes, default_enc="cp949"):
 
 def strip_html(raw):
     return " ".join(html_lib.unescape(TAG_RE.sub(" ", raw or "")).split())
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
 
 
 def is_excluded_stock(code, name, raw=None):
@@ -264,8 +254,7 @@ def main():
     }
 
     os.makedirs(os.path.dirname(OUT_LOG_PATH), exist_ok=True)
-    with open(OUT_LOG_PATH, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    save_json(OUT_LOG_PATH, out, indent=None, separators=(",", ":"))
 
     size_kb = round(os.path.getsize(OUT_LOG_PATH) / 1024.0, 1)
     print(

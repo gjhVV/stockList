@@ -12,8 +12,9 @@ at least MIN_SAMPLES_FOR_ACTION (3) closed trades; until then it stays OBSERVING
 
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
-import json
 import os
+
+from quant_common import load_json, save_json
 
 KST = timezone(timedelta(hours=9))
 
@@ -23,17 +24,6 @@ SIM_JSON = "data/low52_t0_similarity.json"
 OUT_MEMORY_JSON = "data/trade_reflection_memory.json"
 
 MIN_SAMPLES_FOR_ACTION = 3
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
 
 
 def _to_float(v, default=0.0):
@@ -225,8 +215,7 @@ def main():
     mem = build_reflection_memory(t0_led, kis_led, sim_data)
 
     os.makedirs(os.path.dirname(OUT_MEMORY_JSON), exist_ok=True)
-    with open(OUT_MEMORY_JSON, "w", encoding="utf-8") as f:
-        json.dump(mem, f, ensure_ascii=False, indent=2)
+    save_json(OUT_MEMORY_JSON, mem)
 
     s = mem["summary"]
     print(

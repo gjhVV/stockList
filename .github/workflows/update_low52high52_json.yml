@@ -82,7 +82,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests numpy pandas scikit-learn beautifulsoup4 lxml
+          pip install -r requirements.txt
 
       # ── 1단계: 전종목 수급 · low52/high52 기본 수집 · 스냅샷 · AI 모멘텀 ──
       - name: Fetch all stocks flow (latest_flow.json)
@@ -199,7 +199,8 @@ jobs:
         continue-on-error: true
         run: python scripts/growth_research.py
 
-      - name: Check pipeline health & sample bias
+      - name: Check pipeline health, data age & sample bias
+        id: health
         continue-on-error: true
         run: python scripts/check_pipeline_health.py
 
@@ -217,6 +218,6 @@ jobs:
           fi
 
 
-      - name: Report growth or contract collection failure after preserving other updates
-        if: ${{ steps.growth.outcome == 'failure' || steps.contracts.outcome == 'failure' }}
+      - name: Report stale data or collection failure after preserving other updates
+        if: ${{ steps.growth.outcome == 'failure' || steps.contracts.outcome == 'failure' || (steps.health.outcome == 'failure' && !inputs.skip_daily) }}
         run: exit 1

@@ -15,6 +15,8 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from quant_common import load_json, save_json
+
 LOW52_SIG_PATH = "data/low52_signals.json"
 LATEST_FLOW_PATHS = ("data/latest_flow.json", "data/flow_latest.json", "data/stocks_flow.json")
 BLUEPRINT_REPORT_PATH = "data/blueprint_52w_report.json"
@@ -187,17 +189,6 @@ def normalize_date_dot(raw):
 
 def strip_html(raw):
     return " ".join(html_lib.unescape(TAG_RE.sub(" ", raw or "")).split())
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
 
 
 def fetch_bytes(url, referer="https://m.stock.naver.com/"):
@@ -1066,8 +1057,7 @@ def main():
             "watchlist": watching,
             "recentArchive": merged_archive,
         }
-        with open(OUT_PUBLIC_JSON, "w", encoding="utf-8") as f:
-            json.dump(public_payload, f, ensure_ascii=False, indent=2)
+        save_json(OUT_PUBLIC_JSON, public_payload)
 
         elapsed_s = round(time.time() - t_start, 1)
         gz_kb = round(os.path.getsize(OUT_STATE_GZ) / 1024.0, 1)

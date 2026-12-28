@@ -8,13 +8,15 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
-import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from naver_market import fetch_api_json, fetch_fchart  # noqa: E402
+from quant_common import load_json, save_json  # noqa: E402
 from quant_execution_core import (  # noqa: E402
     EXECUTION_POLICY,
     calc_position_gauge,
     evaluate_stoploss_guard,
+    is_current_session,
     latest_closed_session,
     next_close_fill,
 )
@@ -110,20 +112,9 @@ def parse_int(v):
     return int(round(to_float(v, 0.0)))
 
 
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
-
-
 def load_t0_ledger(now_str):
     if os.path.exists(LEDGER_JSON):
-        data = load_json(LEDGER_JSON, {"updatedAt": now_str, "positions": []})
+        data = load_json(LEDGER_JSON, {"updatedAt": now_str, "positions": []}, strict=True)
         if not isinstance(data.get("positions"), list):
             data["positions"] = []
         return data, False
@@ -149,48 +140,14 @@ def median(vals):
     return float(s[m]) if n % 2 == 1 else (s[m - 1] + s[m]) / 2.0
 
 
-def fetch_json_api(url, referer="https://m.stock.naver.com/"):
-    hdrs = dict(HEADERS)
-    hdrs["Referer"] = referer
-    try:
-        res = requests.get(url, headers=hdrs, timeout=8)
-        if res.status_code != 200 or res.text.lstrip().startswith("<"):
-            return None
-        return res.json()
-    except Exception:
-        return None
-
-
 def fetch_ohlcv(symbol, count=90):
-    url = f"https://fchart.stock.naver.com/sise.nhn?symbol={symbol}&timeframe=day&count={count}&requestType=0"
-    try:
-        res = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
-        if res.status_code != 200:
-            return []
-        rows = []
-        for m in FCHART_ROW_RE.finditer(res.text):
-            d8, o_s, h_s, l_s, c_s, v_s = m.groups()
-            c = float(c_s)
-            if c <= 0:
-                continue
-            rows.append({
-                "d": f"{d8[:4]}-{d8[4:6]}-{d8[6:8]}",
-                "o": float(o_s),
-                "h": float(h_s),
-                "l": float(l_s),
-                "c": c,
-                "v": max(0, int(float(v_s))),
-            })
-        rows.sort(key=lambda x: x["d"])
-        return rows
-    except Exception:
-        return []
+    return fetch_fchart(symbol, count, "-")
 
 
 def fetch_live_flow_and_disclosure(code, now_kst):
     """오픈 포지션의 최근 10거래일 외인·기관·개인 수급과 14일 위험공시 점검"""
     ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
-    trend_data = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=12", referer=ref)
+    trend_data = fetch_api_json(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=12", referer=ref)
     items = []
     if isinstance(trend_data, list):
         items = trend_data
@@ -252,7 +209,7 @@ def fetch_live_flow_and_disclosure(code, now_kst):
     # 최근 14일 위험공시 점검
     danger_disclosures = []
     cutoff = now_kst.date() - timedelta(days=DISCLOSURE_DANGER_DAYS)
-    disc_data = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/disclosure?pageSize=20&page=1", referer=ref)
+    disc_data = fetch_api_json(f"https://m.stock.naver.com/api/stock/{code}/disclosure?pageSize=20&page=1", referer=ref)
     raw_list = []
     if isinstance(disc_data, list):
         raw_list = disc_data
@@ -1144,7 +1101,21 @@ def main():
     added_per_track = {t: 0 for t in TRACKS}
     kosdaq_per_track = {t: 0 for t in TRACKS}
 
+    # Old candidates would be booked as if they were chosen today. Open positions are still managed.
+    candidates_fresh = {
+        t: is_current_session(
+            pb_data.get("updatedAt") if t == "TRACK_B_PULLBACK" else sim_data.get("sourceUpdatedAt") or sim_data.get("updatedAt"),
+            now_kst,
+        )
+        for t in TRACKS
+    }
+    for t in TRACKS:
+        if not candidates_fresh[t]:
+            print(f"[WARN] {t}: candidates are older than the last session; no new entries")
+
     def try_add(row, track, require_flow=False):
+        if not candidates_fresh[track]:
+            return False
         code = str(row.get("code") or "")
         if not code or (code, track) in open_keys or code in codes_entered_today:
             return False
@@ -1288,8 +1259,7 @@ def main():
     ledger["rules"] = rules_dict
     ledger["positions"] = positions
     os.makedirs(os.path.dirname(LEDGER_JSON), exist_ok=True)
-    with open(LEDGER_JSON, "w", encoding="utf-8") as f:
-        json.dump(ledger, f, ensure_ascii=False, indent=2)
+    save_json(LEDGER_JSON, ledger)
 
     stats_by_track = {t: calc_group_stats([p for p in positions if p.get("track") == t]) for t in TRACKS}
     closed_all = [p for p in positions if p.get("status") == "CLOSED"]
@@ -1369,8 +1339,7 @@ def main():
         "promotionAdvice": advice,
     }
 
-    with open(OUT_REPORT, "w", encoding="utf-8") as f:
-        json.dump(report, f, ensure_ascii=False, indent=2)
+    save_json(OUT_REPORT, report)
 
     print(
         f"[EVOLVE] ledger={LEDGER_JSON} | marketDate={market_date} | regime={regime} | "

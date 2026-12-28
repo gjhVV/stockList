@@ -1,10 +1,16 @@
-import json
 import os
 from datetime import datetime, timedelta, timezone
+
+from quant_common import load_config, load_json, save_json
+from quant_execution_core import latest_closed_session, session_of
 
 KST = timezone(timedelta(hours=9))
 
 FILES = {
+    "latest_flow": "data/latest_flow.json",
+    "low52": "data/low52_signals.json",
+    "high52": "data/high52_backtest.json",
+    "value_growth": "data/low52_value_growth.json",
     "high52_log": "data/high52_history_log.json",
     "watchlist": "data/low52_watchlist.json",
     "similarity": "data/low52_t0_similarity.json",
@@ -18,28 +24,37 @@ FILES = {
 OUT_HEALTH = "data/pipeline_health.json"
 
 
-def load_json(path):
-    if not os.path.exists(path):
-        return None
+def snapshot_time(data):
+    """Age of the data itself: a file rebuilt from old input reports the input's time."""
+    return data.get("sourceUpdatedAt") or data.get("updatedAt") or (data.get("summary") or {}).get("updatedAt")
+
+
+def lag_days(stamp, now_kst):
+    """Calendar days between a snapshot's session and the latest closed one. None when the time is unusable."""
     try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else None
-    except (OSError, json.JSONDecodeError):
+        covered = datetime.strptime(session_of(stamp), "%Y-%m-%d")
+    except ValueError:
         return None
+    return max(0, (datetime.strptime(latest_closed_session(now_kst), "%Y-%m-%d") - covered).days)
 
 
 def main():
-    now_str = datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST")
+    now_kst = datetime.now(KST)
+    now_str = now_kst.strftime("%Y-%m-%d %H:%M:%S KST")
+    limits = load_config()["health"]
     report = {"checkedAt": now_str, "files": {}, "alerts": []}
 
     for key, path in FILES.items():
         data = load_json(path)
         exists = data is not None
-        updated = data.get("updatedAt", "-") if isinstance(data, dict) else "-"
-        report["files"][key] = {"path": path, "ok": exists, "updatedAt": updated}
+        updated = (snapshot_time(data) if isinstance(data, dict) else None) or "-"
+        lag = lag_days(updated, now_kst)
+        fresh = lag is not None and lag <= limits["max_lag_days"].get(path, limits["default_max_lag_days"])
+        report["files"][key] = {"path": path, "ok": exists and fresh, "updatedAt": updated, "lagDays": lag}
         if not exists:
             report["alerts"].append(f"MISSING: {path}")
+        elif not fresh:
+            report["alerts"].append(f"STALE: {path} (updatedAt={updated}, lagDays={lag})")
 
     # 1) 유사도 + 관찰 풀 교집합 점검 (Track A)
     sim = load_json(FILES["similarity"]) or {}
@@ -138,8 +153,7 @@ def main():
         report["alerts"].append(f"RISK_REVIEW_OPEN: {', '.join(risk_review_open)}")
 
     os.makedirs(os.path.dirname(OUT_HEALTH), exist_ok=True)
-    with open(OUT_HEALTH, "w", encoding="utf-8") as f:
-        json.dump(report, f, ensure_ascii=False, indent=2)
+    save_json(OUT_HEALTH, report)
 
     print(
         f"[HEALTH] checkedAt={now_str} | success={success_cnt} | cands={len(items)} | overlap={len(wl_overlap)} | "
@@ -148,6 +162,8 @@ def main():
     )
     for a in report["alerts"]:
         print(f"  [ALERT] {a}")
+    if any(a.startswith(("MISSING", "STALE")) for a in report["alerts"]):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
