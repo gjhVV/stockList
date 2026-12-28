@@ -1025,16 +1025,18 @@ class TestRankingAndReport(unittest.TestCase):
 
         with patch.object(bt.dart, "_corporations", return_value={e["code"]: str(int(e["code"]) + 1) for e in events}), \
                 patch.object(bt.dart, "_statements", side_effect=statements), \
-                patch.object(bt, "DART_MIN_INTERVAL_SEC", 0.01), patch.object(bt.log, "warning") as warning:
+                patch.object(bt.dart, "MIN_INTERVAL_SEC", 0.01), patch.object(bt.log, "warning") as warning:
             fail, accounts = True, {}
             bt.collect_fundamentals(events, "k", accounts)
             self.assertEqual(len(accounts), 10)
             self.assertLess(len(calls), 30)
             warning.assert_called_once()
+            with patch.object(bt, "DART_BUDGET_SEC", 1e-9):
+                self.assertEqual(bt.collect_fundamentals(events, "k", accounts), 20)
 
             fail = False
             calls.clear()
-            bt.collect_fundamentals(events, "k", accounts)
+            self.assertEqual(bt.collect_fundamentals(events, "k", accounts), 0)
         self.assertEqual(len(calls), 20)  # only what was missing
         self.assertGreaterEqual(max(calls) - min(calls), 0.01 * 18)
         self.assertEqual({k: v["revenue"] for k, v in accounts.items()}, {f"{i:06d}:2025": float(i + 1) for i in range(30)})

@@ -7,8 +7,10 @@ import datetime
 import json
 import math
 import os
+import threading
 import time
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from xml.etree import ElementTree
 from io import BytesIO
 import requests
@@ -62,6 +64,8 @@ def score_fundamentals(financials, market_cap_krw):
 
 BASE = "https://opendart.fss.or.kr/api/"
 CACHE_TTL = datetime.timedelta(days=3)
+WORKERS = 6
+MIN_INTERVAL_SEC = 0.08  # at most 750 calls a minute; DART can block a key that calls too fast
 
 
 def _corporations(session, key):
@@ -125,13 +129,47 @@ def _statements(session, params, corp_code, fs_div):
         return data.get("list") or []
 
 
+def fetch_annual(jobs, api_key, out, budget_sec=None):
+    """Fill out[key] = (year or None, accounts) for jobs {key: (corp_code, years)} and return the request count.
+    Jobs left when the time budget ends are skipped. A DART error stops the run; finished jobs stay in out."""
+    deadline = time.monotonic() + budget_sec if budget_sec else math.inf
+    local, lock, state = threading.local(), threading.Lock(), {"next": 0.0, "requests": 0}
+
+    def fetch(job):
+        key, (corp_code, years) = job
+        if time.monotonic() > deadline:
+            return
+        if not hasattr(local, "session"):
+            local.session = requests.Session()
+        for year in years:
+            for scope in ("CFS", "OFS"):
+                with lock:
+                    start = max(time.monotonic(), state["next"])
+                    state["next"] = start + MIN_INTERVAL_SEC
+                    state["requests"] += 1
+                time.sleep(max(0.0, start - time.monotonic()))
+                params = {"crtfc_key": api_key, "reprt_code": "11011", "bsns_year": year}
+                rows = _statements(local.session, params, corp_code=corp_code, fs_div=scope)
+                if rows:
+                    out[key] = (year, _accounts(rows))
+                    return
+        out[key] = (None, {})
+
+    pool = ThreadPoolExecutor(max_workers=WORKERS)
+    try:
+        for _ in pool.map(fetch, jobs.items()):
+            pass
+    finally:
+        pool.shutdown(cancel_futures=True)
+    return state["requests"]
+
+
 def collect_dart_scores(candidates, api_key, previous=None):
     """Reuse annual accounts only. Market values and scores are refreshed every run."""
     if not api_key:
         return {"provider": "DART", "status": "api_key_missing", "items": {}}
     now = datetime.datetime.now(datetime.timezone.utc)
     year = now.astimezone(datetime.timezone(datetime.timedelta(hours=9))).year - 1
-    params = {"crtfc_key": api_key, "reprt_code": "11011"}
     # Annual reports are filed about three months after year end, so fall back one year until then.
     years = (year, year - 1)
     stocks = {str(s["code"]).zfill(6): s for s in candidates}
@@ -147,34 +185,25 @@ def collect_dart_scores(candidates, api_key, previous=None):
         if datetime.timedelta(0) <= age < ttl:
             cached[code] = row
     missing = [code for code in stocks if code not in cached]
-    items = {}
-    singles = 0
-    with requests.Session() as session:
-        corp = _corporations(session, api_key) if missing else {}
-        for code, stock in stocks.items():
-            if code in cached:
-                accounts = cached[code]["annualAccounts"]
-                used_year = cached[code]["financialYear"]
-                fetched = cached[code]["fetchedAt"]
-            elif corp.get(code):
-                for used_year, scope in ((y, s) for y in years for s in ("CFS", "OFS")):
-                    singles += 1
-                    rows = _statements(session, dict(params, bsns_year=used_year), corp_code=corp[code], fs_div=scope)
-                    if rows:
-                        break
-                accounts = _accounts(rows)
-                if not rows:
-                    used_year = year
-                fetched = datetime.datetime.now(datetime.timezone.utc).isoformat()
-                time.sleep(0.08)
-            else:
-                accounts = {}
-                used_year = year
-                fetched = now.isoformat()
-            cap = (_num(stock.get("marketValue")) or 0) * 100_000_000
-            score = score_fundamentals(accounts or None, cap)
-            score.update(schema=2, financialYear=used_year, source="DART", fetchedAt=fetched, annualAccounts=accounts)
-            items[code] = score
+    items, found, singles = {}, {}, 0
+    if missing:
+        with requests.Session() as session:
+            corp = _corporations(session, api_key)
+        singles = fetch_annual({c: (corp[c], years) for c in missing if corp.get(c)}, api_key, found)
+    fetched_now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    for code, stock in stocks.items():
+        if code in cached:
+            accounts = cached[code]["annualAccounts"]
+            used_year = cached[code]["financialYear"]
+            fetched = cached[code]["fetchedAt"]
+        else:
+            used_year, accounts = found.get(code, (None, {}))
+            used_year = used_year or year
+            fetched = fetched_now
+        cap = (_num(stock.get("marketValue")) or 0) * 100_000_000
+        score = score_fundamentals(accounts or None, cap)
+        score.update(schema=2, financialYear=used_year, source="DART", fetchedAt=fetched, annualAccounts=accounts)
+        items[code] = score
     return {"provider": "DART", "status": "ok", "financialYear": year, "items": items,
             "cacheHits": len(cached), "singleRequests": singles}
 
