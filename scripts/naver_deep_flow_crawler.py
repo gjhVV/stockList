@@ -10,7 +10,9 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
+from naver_market import trend_url
 from quant_common import http_get, load_json, note_failure, save_json
+from quant_execution_core import latest_closed_session
 
 HYPOTHESIS_REPORT_PATH = "data/low52_hypothesis_report.json"
 LOW52_SIGNALS_PATH = "data/low52_signals.json"
@@ -589,17 +591,14 @@ def count_lag_trading_days(idx_series, stock_latest_date):
 
 def fetch_stock_daily_flows_mobile(code, target_days, now_kst):
     by_date = {}
-    bizdate = now_kst.strftime("%Y%m%d")
+    before, closed = "", latest_closed_session(now_kst).replace("-", ".")
     last_err = ""
 
     for attempt in range(4):
         if len(by_date) >= target_days:
             break
-        url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize={target_days}&bizdate={bizdate}"
+        url = trend_url(code, target_days, before)
         data, err = fetch_json_api(url, referer=f"https://m.stock.naver.com/domestic/stock/{code}/total")
-        if data is None and attempt == 0:
-            url2 = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize={target_days}"
-            data, err = fetch_json_api(url2, referer=f"https://m.stock.naver.com/domestic/stock/{code}/total")
         if err:
             last_err = err
         if data is None:
@@ -628,6 +627,9 @@ def fetch_stock_daily_flows_mobile(code, target_days, now_kst):
             if close_p <= 0 or d_dot in by_date:
                 continue
 
+            if d_dot > closed:  # flows are not final during the session
+                continue
+
             chg_pct = parse_float_or_none(row.get("fluctuationsRatio"))
             by_date[d_dot] = {
                 "date": d_dot,
@@ -644,11 +646,7 @@ def fetch_stock_daily_flows_mobile(code, target_days, now_kst):
 
         if added == 0 or not oldest_d8 or len(by_date) >= target_days:
             break
-        try:
-            prev_day = datetime.strptime(oldest_d8, "%Y%m%d").date() - timedelta(days=1)
-            bizdate = prev_day.strftime("%Y%m%d")
-        except ValueError:
-            break
+        before = oldest_d8
         time.sleep(REQUEST_DELAY_SEC)
 
     chron = sorted(by_date.values(), key=lambda x: x["date"])

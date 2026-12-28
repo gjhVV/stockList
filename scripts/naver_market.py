@@ -4,6 +4,7 @@ import math
 import os
 import re
 import time
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
 import requests
@@ -190,6 +191,20 @@ def fetch_api_json(url, referer="https://m.stock.naver.com/"):
     except (requests.RequestException, ValueError) as exc:
         note_failure("naver api", exc)
         return None
+
+
+def trend_url(code, size, before=""):
+    """Daily investor flow, newest first. Naver returns sessions before `before` (YYYYMMDD) and leaves that
+    session out, so page back with the oldest date received. Without `before` the latest session is included."""
+    url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize={size}"
+    return f"{url}&bizdate={before}" if before else url
+
+
+def trend_before(end_d8, today=None):
+    """`before` value whose page still includes end_d8, across the longest market holiday."""
+    today = today or datetime.now(timezone(timedelta(hours=9))).date()
+    after = datetime.strptime(end_d8, "%Y%m%d").date() + timedelta(days=12)
+    return after.strftime("%Y%m%d") if after < today else ""
 
 
 def _parse_trend_items(items, seen_dates, out_rows):

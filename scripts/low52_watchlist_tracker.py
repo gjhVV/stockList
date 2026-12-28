@@ -15,6 +15,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from naver_market import trend_before, trend_url
 from quant_common import load_json, save_json
 
 LOW52_SIG_PATH = "data/low52_signals.json"
@@ -388,17 +389,17 @@ def load_blueprint_config():
 def fetch_flows_mobile_window(code, stop_dot, end_dot):
     by_date = {}
     seen_dates = set()
-    bizdate = end_dot.replace(".", "")
+    before = trend_before(end_dot.replace(".", ""))
     stop_d8 = stop_dot.replace(".", "")
     end_d8 = end_dot.replace(".", "")
     ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
     last_err = ""
 
     for attempt in range(MAX_TREND_PAGES):
-        url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60&bizdate={bizdate}"
+        url = trend_url(code, 60, before)
         data, err = fetch_json_api(url, referer=ref)
         if data is None and attempt == 0:
-            data, err = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60", referer=ref)
+            data, err = fetch_json_api(trend_url(code, 60), referer=ref)
         if err:
             last_err = err
         if data is None:
@@ -441,10 +442,7 @@ def fetch_flows_mobile_window(code, stop_dot, end_dot):
 
         if not added_any or not oldest_d8 or oldest_d8 <= stop_d8:
             break
-        try:
-            bizdate = (datetime.strptime(oldest_d8, "%Y%m%d").date() - timedelta(days=1)).strftime("%Y%m%d")
-        except ValueError:
-            break
+        before = oldest_d8
         time.sleep(TREND_PAGE_DELAY_SEC + random.uniform(0.0, 0.03))
 
     return by_date, last_err
@@ -768,7 +766,8 @@ def process_stock_worker(args):
 
     # 증분 수집 또는 전체 백필
     if valid_prior and min(valid_prior.keys()) <= start_dot:
-        stop_dot = max(valid_prior.keys())
+        # Start from the first gap so days missed by earlier runs are filled in.
+        stop_dot = next((r["date"] for r in slice_rows if r["date"] not in valid_prior), max(valid_prior))
         fetch_tag = "inc_api"
     else:
         stop_dot = start_dot
