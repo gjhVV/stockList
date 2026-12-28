@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-29 05:40:19 KST",
+  "updatedAt": "2026-12-29 05:46:56 KST",
   "unifiedCore": "quant_execution_core",
   "env": "VTS",
   "dryRun": false,
-  "runMode": "sell_only",
+  "runMode": "sync_only",
   "marketOpenNow": false,
   "isKrxHoliday": false,
-  "connectionStatus": "CONNECTED_VTS_DRY_OR_CLOSED",
+  "connectionStatus": "API_ERROR: HTTPSConnectionPool(host='openapivts.koreainvestment.com', port=29443): Max retries exceeded with url: /oauth2/tokenP (C",
   "lastNotifiedSlot": "2026-12-29_AM",
   "portfolioRisk": {
     "peakEquity": 10013390,
