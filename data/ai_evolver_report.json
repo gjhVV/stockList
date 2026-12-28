@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27 23:50:50 KST",
+  "updatedAt": "2026-12-28 17:16:03 KST",
   "generation": 33,
   "status": "UNVALIDATED",
   "promotionNote": "학습 정답 버전 불일치 — 고정 60일 결과 데이터 재수집 전까지 AI 확률 비활성",
@@ -600,8 +600,8 @@
           "value": 5.92
         }
       ],
-      "bullBearVerdict": "BUY",
-      "bullBearSummary": "강세 1 vs 경계 1 · 분할 진입 적합",
+      "bullBearVerdict": "HOLD_WATCH",
+      "bullBearSummary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 10.99,
       "deltaDualIntensity": 15.5,
@@ -960,8 +960,8 @@
           "value": 0.12
         }
       ],
-      "bullBearVerdict": "HOLD_WATCH",
-      "bullBearSummary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
+      "bullBearVerdict": "BUY",
+      "bullBearSummary": "강세 2 vs 경계 2 · 분할 진입 적합",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 5.42,
       "deltaDualIntensity": 14.77,
@@ -1043,14 +1043,6 @@
     }
   ],
   "history": [
-    {
-      "date": "2026-12-24",
-      "generation": 8,
-      "bootstrapSamples": 167,
-      "realClosedSamples": 4,
-      "ensembleAuc": 0.6713,
-      "promoted": true
-    },
     {
       "date": "2026-12-24",
       "generation": 9,
@@ -1280,6 +1272,15 @@
     },
     {
       "date": "2026-12-27",
+      "generation": 33,
+      "bootstrapSamples": 167,
+      "realClosedSamples": 6,
+      "ensembleAuc": 0.6978,
+      "purgedAuc": 0.7001,
+      "promoted": false
+    },
+    {
+      "date": "2026-12-28",
       "generation": 33,
       "bootstrapSamples": 167,
       "realClosedSamples": 6,
