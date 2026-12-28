@@ -1,0 +1,77 @@
+{
+  "updatedAt": "2026-12-28 23:04:04 KST",
+  "status": "ok",
+  "settings": {
+    "signal_offset_days": 10,
+    "hold_days": 50,
+    "top_pct": 20,
+    "min_month_events": 10,
+    "random_draws": 2000
+  },
+  "weights": {
+    "growth": 0.3,
+    "value": 0.25,
+    "quality": 0.15,
+    "flow": 0.15,
+    "rebound": 0.15
+  },
+  "events": 497,
+  "withFundamentals": 331,
+  "from": "2024.12.11",
+  "to": "2026.10.08",
+  "strategies": {
+    "weighted": {
+      "trades": 56,
+      "avgNetPct": 3.3,
+      "medianNetPct": -1.36,
+      "winRatePct": 46.4,
+      "avgAlphaPct": 9.78,
+      "profitFactor": 1.54,
+      "worstPct": -29.24,
+      "candidates": 274,
+      "months": 7,
+      "monthsAheadOfPool": 5,
+      "randomAvgNetPct": 3.9,
+      "excessPct": -0.6,
+      "pValue": 0.5572,
+      "status": "우위 확인 안 됨"
+    },
+    "fundamentals": {
+      "trades": 56,
+      "avgNetPct": 5.12,
+      "medianNetPct": 0.59,
+      "winRatePct": 51.8,
+      "avgAlphaPct": 10.55,
+      "profitFactor": 2.06,
+      "worstPct": -29.24,
+      "candidates": 274,
+      "months": 7,
+      "monthsAheadOfPool": 3,
+      "randomAvgNetPct": 3.9,
+      "excessPct": 1.22,
+      "pValue": 0.3448,
+      "status": "우위 확인 안 됨"
+    },
+    "priceFlow": {
+      "trades": 88,
+      "avgNetPct": 0.64,
+      "medianNetPct": -3.08,
+      "winRatePct": 46.6,
+      "avgAlphaPct": 6.06,
+      "profitFactor": 1.08,
+      "worstPct": -53.34,
+      "candidates": 440,
+      "months": 10,
+      "monthsAheadOfPool": 4,
+      "randomAvgNetPct": 2.34,
+      "excessPct": -1.7,
+      "pValue": 0.7271,
+      "status": "우위 확인 안 됨"
+    }
+  },
+  "limits": [
+    "현재 상장 종목만 포함해 상장폐지 손실이 빠져 있음",
+    "과거 시가총액은 현재 주식 수로 추정",
+    "정정된 사업보고서는 최초 공시와 다를 수 있음"
+  ]
+}
