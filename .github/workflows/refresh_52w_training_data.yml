@@ -41,7 +41,7 @@ jobs:
 
           with gzip.open("data/raw_52w_daily.json.gz", "rt", encoding="utf-8") as f:
               data = json.load(f)
-          assert data.get("targetVersion") == "t0_forward_60d_v2", "unexpected label target version"
+          assert data.get("targetVersion") == "t0_pit_next_close_60d_v3", "unexpected label target version"
           stocks = data.get("stocks") or []
           labels = collections.Counter(int(s.get("label", -1)) for s in stocks)
           assert labels.get(0, 0) > 0 and labels.get(1, 0) > 0, f"both classes required: {labels}"

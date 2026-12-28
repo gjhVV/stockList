@@ -341,55 +341,135 @@ class TestAiSelfEvolver(unittest.TestCase):
 
 
 class TestHistoricalBootstrapLabels(unittest.TestCase):
-    def test_outcome_label_uses_only_fixed_60_day_window(self):
+    SEED = {"code": "123456", "name": "가상종목", "market": "KOSPI", "source": "test"}
+
+    @staticmethod
+    def bars(closes):
+        return [{
+            "date": (datetime(2024, 1, 1) + timedelta(days=i)).strftime("%Y.%m.%d"),
+            "open": c, "high": c, "low": c, "close": c, "volume": 10_000_000,
+        } for i, c in enumerate(closes)]
+
+    def test_low_and_label_ignore_everything_after_the_outcome(self):
         import collect_52w_history as c52
 
-        chron = []
-        for i in range(380):
-            close = 100.0
-            if 200 < i <= 260:
-                close = 85.0
-            elif i > 260:
-                close = 100.0
-            if i == 200:
-                close = 50.0
-            chron.append({
-                "date": (datetime(2025, 1, 1) + timedelta(days=i)).strftime("%Y.%m.%d"),
-                "open": close, "high": close, "low": close, "close": close, "volume": 10_000_000,
-            })
-        changed_after_horizon = [dict(row) for row in chron]
-        for row in changed_after_horizon[261:]:
-            row["close"] = row["open"] = row["high"] = row["low"] = 70.0
-        seed = {"code": "123456", "name": "가상종목", "market": "KOSPI", "source": "test"}
+        closes = [100.0 + (i % 3) for i in range(700)]
+        t0 = 634  # the last start day this length allows
+        closes[t0] = 50.0
+        closes[t0 + 1:] = [80.0] * c52.POST_BUF
+        idx = {b["date"]: 1000.0 for b in self.bars(closes)}
+        base, reason = c52.evaluate_ohlcv_event(self.SEED, self.bars(closes), idx)
+        self.assertEqual(reason, "ok")
+        self.assertEqual(base["t0Date"], self.bars(closes)[t0]["date"])
+        self.assertEqual(base["outcomeDate"], self.bars(closes)[t0 + 61]["date"])
+        self.assertEqual(base["labelVersion"], c52.TARGET_VERSION)
+        self.assertEqual(base["labelHorizonDays"], 60)
+        # Flat after a next-close entry: the T0-day bounce is not earned, only the cost is.
+        self.assertEqual(base["netRet60dPct"], -0.35)
+        self.assertEqual(base["label"], 0)
 
-        result_a, reason_a = c52.evaluate_ohlcv_event(seed, chron, mode="high52")
-        result_b, reason_b = c52.evaluate_ohlcv_event(seed, changed_after_horizon, mode="high52")
-        self.assertEqual(reason_a, "ok")
-        self.assertEqual(reason_b, "ok")
-        self.assertEqual(result_a["labelVersion"], c52.TARGET_VERSION)
-        self.assertEqual(result_a["labelHorizonDays"], 60)
-        self.assertEqual(result_a["outcomeDate"], chron[260]["date"])
-        self.assertEqual(result_a["label"], result_b["label"])
-        self.assertEqual(result_a["maxRallyPct"], result_b["maxRallyPct"])
-        self.assertEqual(result_a["pctFromHigh52"], result_b["pctFromHigh52"])
+        tail_changed = list(closes)
+        tail_changed[t0 + 62:] = [500.0] * len(tail_changed[t0 + 62:])
+        other, _ = c52.evaluate_ohlcv_event(self.SEED, self.bars(tail_changed), idx)
+        self.assertEqual((base["t0Date"], base["label"], base["maxRallyPct"]), (other["t0Date"], other["label"], other["maxRallyPct"]))
+
+    def test_broken_low_stays_in_the_sample(self):
+        import collect_52w_history as c52
+
+        closes = [100.0 + (i % 3) for i in range(700)]
+        closes[640:] = [60.0 - 0.5 * i for i in range(60)]
+        closes += [30.0] * 20
+        idx = {b["date"]: 1000.0 for b in self.bars(closes)}
+        ev, reason = c52.evaluate_ohlcv_event(self.SEED, self.bars(closes), idx)
+        self.assertEqual(reason, "ok")
+        self.assertLess(ev["outcomeClose"], ev["t0Close"])
+        self.assertEqual(ev["label"], 0)
 
     def test_unmatured_event_is_not_labeled(self):
         import collect_52w_history as c52
 
-        chron = []
-        for i in range(300):
-            close = 50.0 if i == 280 else 100.0
-            chron.append({
-                "date": (datetime(2025, 1, 1) + timedelta(days=i)).strftime("%Y.%m.%d"),
-                "open": close, "high": close, "low": close, "close": close, "volume": 10_000_000,
-            })
-        event, reason = c52.evaluate_ohlcv_event(
-            {"code": "123456", "name": "가상종목", "market": "KOSPI", "source": "test"},
-            chron,
-            mode="both",
-        )
+        closes = [50.0 if i == 280 else 100.0 for i in range(300)]
+        event, reason = c52.evaluate_ohlcv_event(self.SEED, self.bars(closes), {})
         self.assertIsNone(event)
         self.assertEqual(reason, "t0_no_post")
+
+    def test_random_prices_show_no_backtest_edge(self):
+        import random
+        import autonomous_research_lab as arl
+        import collect_52w_history as c52
+
+        rng = random.Random(3)
+        stocks = []
+        for k in range(300):
+            closes, price = [], 10_000.0
+            for _ in range(500):
+                price *= 1.0 + rng.gauss(0, 0.025)
+                closes.append(price)
+            chron = self.bars(closes)
+            t0 = c52.find_pit_low(chron, f"{k:06d}")
+            if t0 is None or len(chron) - 1 - t0 < c52.POST_BUF:
+                continue
+            rows = [{"h": r["high"], "l": r["low"], "c": r["close"]} for r in chron[t0 - 65:t0 + 66]]
+            stocks.append({"t0Pos": 65, "rows": rows})
+        result = arl.evaluate_exit_policy_subset(stocks, arl.DEFAULT_EXIT_POLICY)
+        self.assertGreater(result["trades"], 100)
+        self.assertLess(result["avgRetPct"], 1.0)
+        self.assertLess(result["profitFactor"], 1.3)
+
+
+class TestReliability(unittest.TestCase):
+    def test_closed_session_survives_midnight_weekend_and_holiday(self):
+        for stamp, expected in (
+            ((2026, 12, 24, 3, 55), "2026-12-23"), ((2026, 12, 24, 15, 0), "2026-12-23"),
+            ((2026, 12, 24, 16, 0), "2026-12-24"), ((2026, 12, 27, 23, 0), "2026-12-24"),
+            ((2026, 7, 18, 2, 0), "2026-07-16"),
+        ):
+            self.assertEqual(qec.latest_closed_session(datetime(*stamp, tzinfo=kat.KST)), expected)
+
+    def test_signals_fill_only_at_a_later_finished_close(self):
+        import evolve_quant_loop as evo
+        import signal_ledger_tracker as slt
+
+        rows = [{"d": "2026-12-22", "c": 100.0, "v": 5}, {"d": "2026-12-23", "c": 105.0, "v": 0},
+                {"d": "2026-12-24", "c": 110.0, "v": 5}]
+        pos = {"signalDate": "2026-12-22", "status": "PENDING"}
+        self.assertFalse(evo.fill_pending_position(pos, rows, {}, "2026-12-23"))
+        self.assertEqual(pos["status"], "PENDING")
+        self.assertTrue(evo.fill_pending_position(pos, rows, {"2026-12-24": 900.0}, "2026-12-24"))
+        self.assertEqual((pos["status"], pos["entryDate"], pos["entryPrice"], pos["entryIndexClose"]), ("OPEN", "2026-12-24", 110, 900.0))
+        self.assertEqual(evo.signal_day(pos), "2026-12-22")
+
+        trade = {"signalDate": "2026.12.22", "status": "PENDING"}
+        bars = [("2026.12.22", 100, 5), ("2026.12.24", 110, 5)]
+        self.assertTrue(slt.fill_pending_trade(trade, bars, [{"date": "2026.12.24", "close": 900}], "2026-12-24"))
+        self.assertEqual((trade["entryDate"], trade["entryPrice"], trade["entryIndexClose"]), ("2026.12.24", 110.0, 900.0))
+
+    def test_walk_forward_embargo_covers_the_outcome_window(self):
+        import ai_self_evolver as ae
+
+        dates = ["2026.01.02", "2026.03.20", "2026.03.25", "2026.07.01", "2026.07.10"]
+        self.assertEqual(ae.embargo_train_indices(dates, [0, 1, 2], [3, 4]).tolist(), [0, 1])
+
+    def test_probability_must_beat_the_base_rate(self):
+        import ai_self_evolver as ae
+
+        m = {"ensembleAuc": 0.70, "purgedAuc": 0.66, "brierScore": 0.10, "purgedBrier": 0.10,
+             "purgedBaseBrier": 0.09, "walkForwardFolds": [1, 2, 3]}
+        self.assertFalse(ae.model_validation_ready(m, ae.BOOTSTRAP_TARGET_VERSION))
+
+    def test_lab_does_not_experiment_on_hindsight_labels(self):
+        from unittest.mock import patch
+        import ai_self_evolver as ae
+        import autonomous_research_lab as arl
+
+        with patch.object(ae, "get_bootstrap_target_version", return_value="t0_forward_60d_v2"):
+            res = arl.run_research_session(now_kst=datetime(2026, 12, 26, 11, 0, tzinfo=kat.KST), save_state=False)
+        state = res["state"]
+        self.assertEqual(res["promotedCount"], 0)
+        self.assertEqual(state["championExitMetrics"], {})
+        self.assertEqual(state["activeChampionModel"], ae.DEFAULT_MODEL_CFG)
+        self.assertTrue(state["validationNote"])
+
 
 class TestAiDuoBridge(unittest.TestCase):
     def test_bridge_consensus_filters_rejects_and_builds_scoreboard(self):

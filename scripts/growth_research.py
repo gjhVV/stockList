@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 from statistics import mean, median
 
-from quant_execution_core import KST, compute_net_return_pct
+from quant_execution_core import KST, compute_net_return_pct, latest_closed_session
 
 DATA = Path("data")
 CORE = ("A_DOUBLE_PASS", "B_PRICE_READY", "B_WAIT_PULLBACK")
@@ -178,6 +178,11 @@ def save(name, data):
     tmp.replace(path)
 
 
+def session_of(stamp):
+    """Closed session described by an 'YYYY-MM-DD HH:MM:SS KST' snapshot time."""
+    return latest_closed_session(datetime.strptime(stamp[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=KST))
+
+
 def load(name):
     return json.loads((DATA / name).read_text(encoding="utf-8"))
 
@@ -187,12 +192,13 @@ def main():
     dart = load("low52_value_growth.json")
     market = load("latest_flow.json")
     rows = track["items"]
-    today = datetime.now(KST).date().isoformat()
+    # Scheduled runs often start after midnight; key everything to the closed session, not the calendar day.
+    today = latest_closed_session(datetime.now(KST))
     core = [r["code"] for r in rows if r["tier"] in CORE]
     aligned = (dart.get("trackUpdatedAt") == track["updatedAt"]
                and bool(track.get("sessions"))
                and track["latestFlowUpdatedAt"] == market["updatedAt"]
-               and track["updatedAt"][:10] == market["updatedAt"][:10]
+               and session_of(track["updatedAt"]) == session_of(market["updatedAt"])
                and all(r["code"] in dart["items"] for r in rows))
     filings = dart["items"] if aligned else {}
     market_map = {r["code"]: r for r in market["stocks"]}
@@ -210,13 +216,13 @@ def main():
             raise ValueError(f"Invalid growth score for {code}")
     book = load("growth_cohorts.json") if (DATA / "growth_cohorts.json").exists() else {}
     sessions = track.get("sessions") or []
-    if sessions and sessions[-1] == today and market["updatedAt"][:10] == today and datetime.now(KST).hour >= 16:
+    if sessions and sessions[-1] == today and session_of(market["updatedAt"]) == today:
         prices = {r["code"]: r["price"] for r in market["stocks"]
                   if r.get("priceDate") == today.replace("-", "") and (r.get("price") or 0) > 0}
         if not prices:
             raise ValueError("No dated market prices for current trading session")
         aligned = aligned and all(c in prices for c in core if research[c]["score"] is not None)
-        cohort = signal(rows, research, today) if aligned and track["updatedAt"][:10] == today else None
+        cohort = signal(rows, research, today) if aligned and session_of(track["updatedAt"]) == today else None
         advance(book, sessions, prices, today, cohort)
         save("growth_cohorts.json", book)
     save("growth_research.json", dict(trackUpdatedAt=track["updatedAt"], aligned=aligned,

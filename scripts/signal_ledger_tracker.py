@@ -3,10 +3,14 @@ import json
 import math
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quant_execution_core import latest_closed_session, next_close_fill  # noqa: E402
 
 DEEP_PICKS_PATH = "data/deep_flow_picks.json"
 LEDGER_PATH = "data/signal_ledger.json"
@@ -175,7 +179,21 @@ def fetch_latest_stock_snapshot(code, now_kst):
         "close": chron[-1]["close"],
         "dualIntensity5d": round(dual_int5, 2),
         "consecDualSellDays": consec_sell,
+        "bars": [(x["date"], x["close"], x["volume"]) for x in chron],
     }
+
+
+def fill_pending_trade(trade, bars, index_series, closed_through):
+    """Enter at the first close after the signal; the signal day's own close is not tradable."""
+    fill = next_close_fill(bars, trade["signalDate"], closed_through)
+    if not fill:
+        return False
+    day = fill[0].replace("-", ".")
+    trade.update(
+        status="OPEN", entryDate=day, entryPrice=fill[1], lastDate=day, lastPrice=fill[1], maxPrice=fill[1],
+        entryIndexClose=next((to_num(x.get("close")) for x in index_series if x.get("date") == day), 0.0),
+    )
+    return True
 
 
 def date_diff_calendar(d1_str, d2_str):
@@ -242,6 +260,7 @@ def calc_summary(trades):
     return {
         "totalCount": len(trades),
         "openCount": len(open_trades),
+        "pendingCount": sum(1 for t in trades if t.get("status") == "PENDING"),
         "closedCount": len(closed_trades),
         "winRatePct": win_rate,
         "avgNetReturnPct": avg_ret,
@@ -287,6 +306,13 @@ def main():
 
     picks = list(deep.get("picks") or [])
     picks_by_code = {p["code"]: p for p in picks if p.get("code")}
+
+    closed_through = latest_closed_session(now_kst)
+    for t in trades:
+        if t.get("status") == "PENDING":
+            snap = fetch_latest_stock_snapshot(t["code"], now_kst)
+            time.sleep(REQUEST_DELAY_SEC)
+            fill_pending_trade(t, (snap or {}).get("bars") or [], idx_series.get(t["indexKey"]) or [], closed_through)
 
     updated_open = 0
     closed_today = 0
@@ -373,7 +399,7 @@ def main():
             t["exitReason"] = exit_reason
             closed_today += 1
 
-    open_codes = {t["code"] for t in trades if t.get("status") == "OPEN"}
+    open_codes = {t["code"] for t in trades if t.get("status") in ("OPEN", "PENDING")}
     recent_closed_codes = {
         t["code"]
         for t in trades
@@ -413,30 +439,33 @@ def main():
             continue
 
         idx_key = p.get("indexKey") or ("KOSDAQ" if "닥" in str(p.get("market") or "") else "KOSPI")
-        entry_idx = to_num((idx_latest.get(idx_key) or {}).get("close"), 0.0)
-        entry_price = to_num(p.get("price"), 0.0)
-        if entry_price <= 0:
+        signal_price = to_num(p.get("price"), 0.0)
+        if signal_price <= 0:
             continue
 
-        entry_date = flows[-1]["date"] if flows else latest_market_date
+        # Flow rows can lag the index; dating the signal by the newer one prevents a fill in the past.
+        signal_date = max(flows[-1]["date"], latest_market_date) if flows else latest_market_date
         vm = p.get("verifiedMetrics") or {}
 
         trades.append({
-            "id": f"{entry_date.replace('.', '')}-{code}",
+            "id": f"{signal_date.replace('.', '')}-{code}",
             "code": code,
             "name": p.get("name", ""),
             "market": p.get("market", ""),
             "indexKey": idx_key,
-            "status": "OPEN",
-            "entryDate": entry_date,
-            "entryPrice": entry_price,
-            "entryIndexClose": entry_idx,
+            "status": "PENDING",
+            "signalDate": signal_date,
+            "signalPrice": signal_price,
+            "entryRule": "NEXT_SESSION_CLOSE",
+            "entryDate": None,
+            "entryPrice": None,
+            "entryIndexClose": None,
             "entryRegime": regime,
             "stopLow60d": to_num(p.get("low60dPrice"), 0.0),
             "maxHoldDays": DEFAULT_MAX_HOLD_DAYS,
-            "lastDate": entry_date,
-            "lastPrice": entry_price,
-            "maxPrice": entry_price,
+            "lastDate": signal_date,
+            "lastPrice": signal_price,
+            "maxPrice": None,
             "maxReturnPct": 0.0,
             "holdTradingDays": 0,
             "grossReturnPct": 0.0,
@@ -463,7 +492,7 @@ def main():
         open_codes.add(code)
         added_today += 1
 
-    open_list = [t for t in trades if t.get("status") == "OPEN"]
+    open_list = [t for t in trades if t.get("status") in ("OPEN", "PENDING")]
     closed_list = sorted(
         [t for t in trades if t.get("status") == "CLOSED"],
         key=lambda x: x.get("exitDate") or "",

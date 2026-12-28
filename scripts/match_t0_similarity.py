@@ -31,6 +31,7 @@ KST = timezone(timedelta(hours=9))
 FCHART_COUNT = 340
 LOOKBACK_52W = 240
 SPARK_LEN = 60
+MIN_PROFILE_RALLY_PCT = 40.0
 MAX_DAYS_FROM_T0 = 45
 MAX_BASE_DAYS_FROM_T0 = 120             # 바닥 다지기(T0 대비 +25% 이내 또는 52주 레인지 하위 35%) 허용 상한
 MAX_LOW_RANGE_POS_PCT = 35.0
@@ -1348,7 +1349,8 @@ def main():
     success_profiles = []
     success_flow_profiles = []
     for st in (raw.get("stocks") or []):
-        if st.get("label") != 1:
+        # Big rallies define the price pattern; the ML label is a separate after-cost return target.
+        if (to_float(st.get("maxRallyPct")) or 0.0) < MIN_PROFILE_RALLY_PCT:
             continue
         rows = st.get("rows") or []
         t0_pos = int(st.get("t0Pos", 65))

@@ -1780,7 +1780,7 @@
         const day = kstNow.getUTCDay(); // 0=Sun, 6=Sat
         const isoDate = kstNow.toISOString().slice(0, 10);
         const hm = kstNow.getUTCHours() * 100 + kstNow.getUTCMinutes();
-        const holidays = new Set(["2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-03-02","2026-05-01","2026-05-05","2026-05-25","2026-06-03","2026-08-17","2026-09-24","2026-09-25","2026-10-05","2026-10-09","2026-12-25","2026-12-31","2027-01-01","2027-02-08","2027-02-09","2027-03-01","2027-05-05","2027-05-13","2027-06-07","2027-08-16","2027-09-14","2027-09-15","2027-09-16","2027-10-04","2027-10-11","2027-12-27","2027-12-31"]);
+        const holidays = new Set(["2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-03-02","2026-05-01","2026-05-05","2026-05-25","2026-06-03","2026-07-17","2026-08-17","2026-09-24","2026-09-25","2026-10-05","2026-10-09","2026-12-25","2026-12-31","2027-01-01","2027-02-08","2027-02-09","2027-03-01","2027-05-03","2027-05-05","2027-05-13","2027-07-19","2027-08-16","2027-09-14","2027-09-15","2027-09-16","2027-10-04","2027-10-11","2027-12-27","2027-12-31"]);
         if (day === 0 || day === 6) return { allowed: true, label: "🟢 현재 주말 — 자율 연구 가동 시간대", cls: "pill-a" };
         if (holidays.has(isoDate)) return { allowed: true, label: "🟢 현재 KRX 휴장일 — 자율 연구 가동 시간대", cls: "pill-a" };
         if (hm >= 850 && hm < 1540) return { allowed: false, label: "🔒 현재 정규장(08:50~15:40) — 연구 자동 차단 · 매매 전용", cls: "pill-warn" };
@@ -1860,7 +1860,7 @@
         const memSum = (tradeMem && tradeMem.summary) || {};
         document.getElementById("cnt-research").textContent = `C${researchLab.cycleCount ?? 0}`;
         document.getElementById("rl-meta").textContent =
-          `최근 완료: Cycle #${researchLab.cycleCount ?? 0} (${researchLab.windowMode || "-"} · ${researchLab.updatedAt || "-"}) · 누적 실험 ${st.totalExperiments ?? 0}건 중 ${st.totalPromoted ?? 0}건 승격`;
+          `최근 완료: Cycle #${researchLab.cycleCount ?? 0} (${researchLab.windowMode || "-"} · ${researchLab.updatedAt || "-"}) · 누적 실험 ${st.totalExperiments ?? 0}건 중 ${st.totalPromoted ?? 0}건 승격${researchLab.validationNote ? " · ⚠️ " + researchLab.validationNote : ""}`;
         document.getElementById("rl-kpi-mode").textContent = researchLab.windowMode || "-";
         document.getElementById("rl-kpi-cycle").textContent = `Cycle #${researchLab.cycleCount ?? 0}`;
         document.getElementById("rl-kpi-exp").textContent = `누적 실험 ${st.totalExperiments ?? 0}건 · 승격 ${st.totalPromoted ?? 0}건`;

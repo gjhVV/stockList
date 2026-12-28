@@ -1,10 +1,12 @@
 import gzip
+import hashlib
 import html as html_lib
 import json
 import math
 import os
 import random
 import re
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -14,10 +16,9 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-HIGH52_BT_PATH = "data/high52_backtest.json"
-HIGH52_SIG_PATH = "data/high52_signals.json"
-HIGH52_LOG_PATH = "data/high52_history_log.json"
-HIGH52_PB_PATH = "data/high52_pullback.json"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quant_execution_core import EXECUTION_POLICY  # noqa: E402
+
 LATEST_FLOW_PATHS = ("data/latest_flow.json", "data/flow_latest.json", "data/stocks_flow.json")
 OUT_RAW_GZ = "data/raw_52w_daily.json.gz"
 
@@ -32,38 +33,23 @@ TREND_PAGE_DELAY_SEC = 0.03 # 같은 종목의 연속 페이지 호출 간 최�
 THROTTLE_COOLDOWN_SEC = 1.8 # 429/403/5xx 감지 시 공통 쿨다운
 MAX_THROTTLE_SLEEP_SEC = 4.0
 
-FCHART_COUNT = 380          # ~18개월 (52주 탐색 250일 + 사전 여유 130일)
+FCHART_COUNT = 760          # ~3년 (52주 탐색 250일 + 시점 표본 구간 + 결과 65일)
 LOOKBACK_52W = 250
 PRE_BUF = 65                # T0 이전 최대 65거래일 저장
-POST_BUF = 60               # 고정 60거래일 결과 구간 저장
-MIN_PRE_REQUIRED = 65
-MIN_POST_REQUIRED = 60
-OUTCOME_HORIZON_DAYS = 60
-TARGET_VERSION = "t0_forward_60d_v2"
+OUTCOME_HORIZON_DAYS = 60   # 진입(T0 다음 종가) 이후 60거래일
+POST_BUF = 65               # T0+5 진입 청산 시뮬레이션의 60거래일까지 저장
+TARGET_VERSION = "t0_pit_next_close_60d_v3"
+ROUND_TRIP_COST_PCT = EXECUTION_POLICY["roundTripCostPct"]
 
-MIN_RECENT_VAL_20D_KRW = 500_000_000        # 성공군 최근 20일 평균 거래대금 최소 5억 원
-CTRL_MIN_RECENT_VAL_20D_KRW = 200_000_000   # 비교군 최근 20일 평균 거래대금 최소 2억 원
-PRE_MIN_VAL_KRW = 150_000_000               # latest_flow.json 사전 컷오프 (정보 있을 때만)
-MIN_T0_VAL_20D_KRW = 200_000_000            # 성공군 저점(T0) 전후 20일 평균 거래대금 최소 2억 원
-CTRL_MIN_T0_VAL_20D_KRW = 100_000_000       # 비교군 저점(T0) 전후 20일 평균 거래대금 최소 1억 원
-
-MIN_SUCCESS_RALLY_PCT = 40.0                # 성공군: T0 종가 대비 이후 최고 +40% 이상
-MAX_SUCCESS_FROM_HIGH_PCT = -18.0           # 성공군: 현재가 52주 최고 종가 대비 -18% 이내
-MAX_CTRL_RALLY_PCT = 35.0                   # 비교군: T0 종가 대비 이후 최고 +35% 미만
-MAX_CTRL_CURR_PCT = 25.0                    # 비교군: 현재가 T0 종가 대비 +25% 미만
-
-MAX_SUCCESS_STOCKS = 120
-MAX_CONTROL_STOCKS = 150
-MAX_CONTROL_SCREEN = 2200
-MAX_CONTROL_RAW_POOL = 320
-CTRL_POOL_MULT = 2.0
-CTRL_BATCH_SIZE = 60
+MIN_T0_VAL_20D_KRW = 200_000_000            # T0 직전 20일 평균 거래대금 최소 2억 원
+MAX_EVENTS = 500                            # 수급까지 수집할 사건 상한 (결과와 무관하게 선착순)
+MIN_DATASET = 200                           # 미만이면 기존 스냅샷 보존
+SCREEN_BATCH_SIZE = 60
 MAX_TREND_PAGES = 14
 HTML_FALLBACK_MAX_PAGES = 12
 MIN_FLOW_COVERAGE_RATIO = 0.70
 
 FCHART_ROW_RE = re.compile(r'data="(\d{8})\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|([^"]+)"')
-NAVER_LINK_RE = re.compile(r'href="/item/main\.(?:naver|nhn)\?code=(\d{6})"[^>]*>([^<]+)</a>', re.IGNORECASE)
 DATE_DOT_RE = re.compile(r"^\d{4}\.\d{2}\.\d{2}$")
 DATE_ANY_RE = re.compile(r"(\d{4})[.\-]?(\d{2})[.\-]?(\d{2})")
 TR_RE = re.compile(r"<tr[^>]*>(.*?)</tr>", re.IGNORECASE | re.DOTALL)
@@ -344,27 +330,6 @@ def fetch_fchart_ohlcv(symbol, count=FCHART_COUNT):
     return rows, ""
 
 
-def scrape_naver_sise_high():
-    url = "https://finance.naver.com/sise/sise_high.naver"
-    html_txt, _ = fetch_text(
-        url,
-        referer="https://finance.naver.com/sise/",
-        encoding="cp949",
-        auto_html_charset=True,
-    )
-    if not html_txt:
-        return []
-    found = []
-    seen = set()
-    for code, raw_name in NAVER_LINK_RE.findall(html_txt):
-        name = strip_html(raw_name)
-        if code in seen or not name or is_excluded_stock(code, name):
-            continue
-        seen.add(code)
-        found.append({"code": code, "name": name, "market": "", "source": "sise_high"})
-    return found
-
-
 def load_latest_flow_list():
     for path in LATEST_FLOW_PATHS:
         data = load_json(path, None)
@@ -376,253 +341,102 @@ def load_latest_flow_list():
     return []
 
 
-def load_high52_seeds(flow_mkt_map):
+def load_universe_seeds(flow_rows):
+    """Every listed common stock. Current price, volume or 52-week highs must not decide who is sampled.
+    # shortcut: delisted stocks are absent from Naver's list, upgrade when a delisting-inclusive source exists
+    """
     seeds = {}
-    src_counts = {"high52_bt": 0, "high52_sig": 0, "high52_log": 0, "high52_pb": 0, "sise_high": 0, "universe_high52": 0}
-
-    def add_seed(raw, source_tag):
-        code = str(raw.get("code") or raw.get("itemCode") or "").strip().zfill(6)
-        name = str(raw.get("name") or raw.get("stockName") or "").strip()
-        if not name or is_excluded_stock(code, name, raw):
-            return
-        mkt_raw = raw.get("market") or raw.get("marketName") or raw.get("marketCode") or flow_mkt_map.get(code, "")
-        if code not in seeds:
-            seeds[code] = {
-                "code": code,
-                "name": name,
-                "market": normalize_market(mkt_raw),
-                "source": source_tag,
-            }
-            src_counts[source_tag] = src_counts.get(source_tag, 0) + 1
-
-    bt = load_json(HIGH52_BT_PATH, {})
-    for r in (bt.get("items") or []):
-        if isinstance(r, dict):
-            add_seed(r, "high52_bt")
-
-    sig = load_json(HIGH52_SIG_PATH, {})
-    for key in ("items", "leaders", "breakouts", "candidates"):
-        for r in (sig.get(key) or []):
-            if isinstance(r, dict):
-                add_seed(r, "high52_sig")
-
-    hlog = load_json(HIGH52_LOG_PATH, {})
-    for code, info in (hlog.get("stocks") or {}).items():
-        if isinstance(info, dict):
-            add_seed({
-                "code": code,
-                "name": info.get("name"),
-                "market": info.get("market"),
-            }, "high52_log")
-
-    pb = load_json(HIGH52_PB_PATH, {})
-    for r in (pb.get("items") or []):
-        if not isinstance(r, dict):
-            continue
-        dd = to_num(r.get("drawdownFromHigh240Pct"), -999.0)
-        if dd >= MAX_SUCCESS_FROM_HIGH_PCT:
-            add_seed(r, "high52_pb")
-
-    for r in scrape_naver_sise_high():
-        add_seed(r, "sise_high")
-
-    return list(seeds.values()), src_counts
-
-
-def load_control_seeds(flow_rows, exclude_codes):
-    out = []
-    seen = set(exclude_codes)
-    prefiltered = 0
     for r in flow_rows:
         if not isinstance(r, dict):
             continue
         code = str(r.get("code") or r.get("itemCode") or r.get("ticker") or "").strip().zfill(6)
         name = str(r.get("name") or r.get("stockName") or "").strip()
-        if code in seen or not name or is_excluded_stock(code, name, r):
-            continue
-        price = to_num(r.get("price") or r.get("closePrice") or r.get("currentPrice") or r.get("close"), 0.0)
-        if price < 1000:
-            prefiltered += 1
-            continue
-
-        sp = [to_num(x, 0.0) for x in (r.get("sparkline") or []) if to_num(x, 0.0) > 0]
-        if len(sp) >= 5 and min(sp) == max(sp):
-            prefiltered += 1
-            continue
-
-        raw_vol = r.get("volume", r.get("vol", r.get("tradingVolume", r.get("accVolume", r.get("trdVol")))))
-        has_vol = raw_vol is not None and str(raw_vol).strip() != ""
-        vol = to_num(raw_vol, -1.0) if has_vol else -1.0
-        if has_vol and vol == 0:
-            prefiltered += 1
-            continue
-
-        raw_tval = r.get("tradingValue", r.get("trading_value", r.get("avgTradingValue")))
-        if raw_tval is not None and to_num(raw_tval, 0.0) > 0:
-            est_val = to_num(raw_tval, 0.0)
-        elif has_vol and vol > 0 and price > 0:
-            est_val = price * vol
-        else:
-            est_val = None
-        if est_val is not None and est_val < PRE_MIN_VAL_KRW:
-            prefiltered += 1
-            continue
-
-        seen.add(code)
-        out.append({
-            "code": code,
-            "name": name,
-            "market": normalize_market(r.get("market") or r.get("marketName") or r.get("marketCode")),
-            "source": "latest_flow_ctrl",
-        })
-    return out, prefiltered
+        if name and not is_excluded_stock(code, name, r):
+            seeds[code] = {
+                "code": code,
+                "name": name,
+                "market": normalize_market(r.get("market") or r.get("marketName") or r.get("marketCode")),
+                "source": "universe_pit",
+            }
+    return [seeds[c] for c in sorted(seeds)]
 
 
-def evaluate_ohlcv_event(seed, chron, mode):
+def find_pit_low(chron, code):
+    """First new 52-week closing low on or after a start day fixed by the stock code.
+
+    Whether a day is a new low uses only earlier closes, so later lows, rallies or crashes
+    can neither move nor remove the event (the old rule kept only lows that were never broken).
+    """
+    first = LOOKBACK_52W - 1
+    span = max(1, len(chron) - POST_BUF - first)
+    start = first + int(hashlib.sha1(code.encode()).hexdigest(), 16) % span
+    for i in range(start, len(chron)):
+        if chron[i]["close"] < min(r["close"] for r in chron[i - first:i]):
+            return i
+    return None
+
+
+def evaluate_ohlcv_event(seed, chron, idx_map):
+    """Label the event by the after-cost, market-relative return of a next-close entry held 60 sessions."""
     n = len(chron)
-    if n < LOOKBACK_52W + 10:
+    if n < LOOKBACK_52W:
         return None, "short_history"
-
-    zero_vol_5 = sum(1 for r in chron[-5:] if r["volume"] <= 0)
-    if chron[-1]["volume"] <= 0 or zero_vol_5 >= 2:
-        return None, "halted_recent"
-
-    recent20 = chron[-20:]
-    avg_val_20d = sum(r["close"] * r["volume"] for r in recent20) / len(recent20)
-    min_recent_val = MIN_RECENT_VAL_20D_KRW if mode == "high52" else CTRL_MIN_RECENT_VAL_20D_KRW
-    if avg_val_20d < min_recent_val:
-        return None, "low_liq_recent"
-
-    w_start = n - LOOKBACK_52W
-    t0_idx = min(range(w_start, n), key=lambda i: chron[i]["close"])
-    if t0_idx < MIN_PRE_REQUIRED:
-        return None, "t0_no_pre"
-    if (n - 1 - t0_idx) < MIN_POST_REQUIRED:
+    t0_idx = find_pit_low(chron, seed["code"])
+    if t0_idx is None:
+        return None, "no_new_low"
+    if n - 1 - t0_idx < POST_BUF:
         return None, "t0_no_post"
 
-    t0_slice_20 = chron[max(0, t0_idx - 20):t0_idx]
-    avg_val_t0 = sum(r["close"] * r["volume"] for r in t0_slice_20) / max(1, len(t0_slice_20))
-    min_t0_val = MIN_T0_VAL_20D_KRW if mode == "high52" else CTRL_MIN_T0_VAL_20D_KRW
-    if avg_val_t0 < min_t0_val:
+    pre20 = chron[t0_idx - 20:t0_idx]
+    avg_val_t0 = sum(r["close"] * r["volume"] for r in pre20) / len(pre20)
+    if avg_val_t0 < MIN_T0_VAL_20D_KRW:
         return None, "low_liq_t0"
-
-    t0_close = chron[t0_idx]["close"]
-    if t0_close <= 0:
-        return None, "bad_price"
-
-    outcome_end_idx = t0_idx + OUTCOME_HORIZON_DAYS
-    outcome_rows = chron[t0_idx + 1:outcome_end_idx + 1]
-    if len(outcome_rows) != OUTCOME_HORIZON_DAYS:
-        return None, "t0_no_post"
-    max_post_close = max(r["close"] for r in outcome_rows)
-    max_rally_pct = ((max_post_close - t0_close) / t0_close) * 100.0
-    outcome_close = outcome_rows[-1]["close"]
-    curr_from_t0_pct = ((outcome_close - t0_close) / t0_close) * 100.0
-    outcome_w_start = max(0, outcome_end_idx - LOOKBACK_52W + 1)
-    high52_close = max(r["close"] for r in chron[outcome_w_start:outcome_end_idx + 1])
-    pct_from_high52 = ((outcome_close - high52_close) / high52_close) * 100.0 if high52_close > 0 else -100.0
-
-    zero_vol_around_t0 = sum(1 for r in chron[t0_idx:min(n, t0_idx + 20)] if r["volume"] <= 0)
-    if zero_vol_around_t0 >= 2:
+    if sum(1 for r in chron[t0_idx - 4:t0_idx + 1] if r["volume"] <= 0) >= 2:
         return None, "halted_t0"
 
-    source_out = seed["source"]
-    if mode == "high52":
-        if max_rally_pct < MIN_SUCCESS_RALLY_PCT or pct_from_high52 < MAX_SUCCESS_FROM_HIGH_PCT:
-            return None, "not_strong_winner"
-        label = 1
-        tag = "ok"
-    elif mode == "both":
-        is_success = (
-            avg_val_t0 >= MIN_T0_VAL_20D_KRW
-            and max_rally_pct >= MIN_SUCCESS_RALLY_PCT
-            and pct_from_high52 >= MAX_SUCCESS_FROM_HIGH_PCT
-        )
-        is_control = (
-            max_rally_pct < MAX_CTRL_RALLY_PCT
-            and curr_from_t0_pct < MAX_CTRL_CURR_PCT
-        )
-        if is_success:
-            label = 1
-            tag = "ok_success"
-            source_out = "universe_high52"
-        elif is_control:
-            label = 0
-            tag = "ok_control"
-        else:
-            return None, "rallied_too_much"
-    else:
-        if max_rally_pct >= MAX_CTRL_RALLY_PCT or curr_from_t0_pct >= MAX_CTRL_CURR_PCT:
-            return None, "rallied_too_much"
-        label = 0
-        tag = "ok"
+    entry, outcome = chron[t0_idx + 1], chron[t0_idx + 1 + OUTCOME_HORIZON_DAYS]
+    idx_in, idx_out = idx_map.get(entry["date"]), idx_map.get(outcome["date"])
+    if not idx_in or not idx_out:
+        return None, "no_index"
+    held = chron[t0_idx + 2:t0_idx + 2 + OUTCOME_HORIZON_DAYS]
+    net_ret = (outcome["close"] / entry["close"] - 1.0) * 100.0 - ROUND_TRIP_COST_PCT
+    alpha = net_ret - (idx_out / idx_in - 1.0) * 100.0
+    max_rally = (max(r["close"] for r in held) / entry["close"] - 1.0) * 100.0
+    high52 = max(r["close"] for r in chron[:t0_idx + 2 + OUTCOME_HORIZON_DAYS][-LOOKBACK_52W:])
 
     return {
         "code": seed["code"],
         "name": seed["name"],
         "market": seed["market"],
-        "source": source_out,
-        "label": label,
+        "source": seed["source"],
+        "label": int(net_ret > 0 and alpha >= 0),
         "labelVersion": TARGET_VERSION,
         "labelHorizonDays": OUTCOME_HORIZON_DAYS,
         "t0Date": chron[t0_idx]["date"],
-        "outcomeDate": chron[outcome_end_idx]["date"],
+        "outcomeDate": outcome["date"],
         "t0Idx": t0_idx,
         "daysAfterT0": n - 1 - t0_idx,
-        "t0Close": t0_close,
+        "t0Close": chron[t0_idx]["close"],
         "currClose": chron[-1]["close"],
-        "outcomeClose": outcome_close,
-        "maxRallyPct": round(max_rally_pct, 2),
-        "currFromT0Pct": round(curr_from_t0_pct, 2),
-        "pctFromHigh52": round(pct_from_high52, 2),
-        "avgVal20dEok": round(avg_val_20d / 1e8, 2),
+        "outcomeClose": outcome["close"],
+        "netRet60dPct": round(net_ret, 2),
+        "alpha60dPct": round(alpha, 2),
+        "maxRallyPct": round(max_rally, 2),
+        "currFromT0Pct": round((outcome["close"] / chron[t0_idx]["close"] - 1.0) * 100.0, 2),
+        "pctFromHigh52": round((outcome["close"] / high52 - 1.0) * 100.0, 2),
+        "avgVal20dEok": round(sum(r["close"] * r["volume"] for r in chron[-20:]) / 20 / 1e8, 2),
         "avgValT0Eok": round(avg_val_t0 / 1e8, 2),
         "chron": chron,
-    }, tag
+    }, "ok"
 
 
 def screen_seed_worker(args):
-    seed, mode = args
+    seed, idx_maps = args
     time.sleep(random.uniform(*FCHART_JITTER_RANGE))
     chron, err = fetch_fchart_ohlcv(seed["code"], count=FCHART_COUNT)
     if not chron:
         return None, f"fetch_fail:{err[:24]}" if err else "fetch_empty"
-    return evaluate_ohlcv_event(seed, chron, mode=mode)
-
-
-def match_controls_to_success(success_list, control_list, max_ctrl):
-    if not control_list:
-        return []
-    target_n = min(len(control_list), max_ctrl, max(len(success_list), int(len(success_list) * 1.3)))
-    if not success_list:
-        return control_list[:target_n]
-
-    used = set()
-    picked = []
-    while len(picked) < target_n and len(used) < len(control_list):
-        added_round = 0
-        for s in success_list:
-            if len(picked) >= target_n:
-                break
-            s_log = math.log10(max(1.0, s["avgValT0Eok"]))
-            s_age = s["daysAfterT0"]
-            best_c = None
-            best_dist = 1e9
-            for c in control_list:
-                if c["code"] in used:
-                    continue
-                c_log = math.log10(max(1.0, c["avgValT0Eok"]))
-                dist = abs(c_log - s_log) * 0.7 + (abs(c["daysAfterT0"] - s_age) / 30.0) * 0.3
-                if dist < best_dist:
-                    best_dist = dist
-                    best_c = c
-            if best_c is not None:
-                used.add(best_c["code"])
-                picked.append(best_c)
-                added_round += 1
-        if added_round == 0:
-            break
-    return picked
+    return evaluate_ohlcv_event(seed, chron, idx_maps[seed["market"]])
 
 
 def fetch_flows_mobile_window(code, start_dot, end_dot):
@@ -788,6 +602,8 @@ def build_stock_record(ev, slice_rows, flow_map, cov):
         "t0Close": ev["t0Close"],
         "currClose": ev["currClose"],
         "outcomeClose": ev["outcomeClose"],
+        "netRet60dPct": ev["netRet60dPct"],
+        "alpha60dPct": ev["alpha60dPct"],
         "maxRallyPct": ev["maxRallyPct"],
         "currFromT0Pct": ev["currFromT0Pct"],
         "pctFromHigh52": ev["pctFromHigh52"],
@@ -837,123 +653,49 @@ def attach_flow_worker(args):
 def main():
     t_start = time.time()
     now_kst = datetime.now(KST)
-    stats = {
-        "mobile_api": 0,
-        "pc_html": 0,
-        "cache_hit": 0,
-        "low_cov_drop": 0,
-        "failed": 0,
-        "throttled": 0,
-        "ctrl_prefiltered": 0,
-        "first_err": "",
-    }
+    stats = {"mobile_api": 0, "pc_html": 0, "cache_hit": 0, "low_cov_drop": 0, "failed": 0, "throttled": 0, "first_err": ""}
 
     try:
-        print("[1/4] Fetching KOSPI/KOSDAQ index series (420d)...")
-        with ThreadPoolExecutor(max_workers=2) as ex:
-            f_ks = ex.submit(fetch_fchart_ohlcv, "KOSPI", 420)
-            f_kq = ex.submit(fetch_fchart_ohlcv, "KOSDAQ", 420)
-            kospi, _ = f_ks.result()
-            kosdaq, _ = f_kq.result()
+        print("[1/4] Fetching KOSPI/KOSDAQ index series...")
+        index_rows = {m: fetch_fchart_ohlcv(m, FCHART_COUNT)[0] for m in ("KOSPI", "KOSDAQ")}
+        if not all(index_rows.values()):
+            raise SystemExit("Index series unavailable. Previous snapshot retained.")
+        idx_maps = {m: {r["date"]: r["close"] for r in rows} for m, rows in index_rows.items()}
 
-        flow_rows = load_latest_flow_list()
-        flow_mkt_map = {}
-        for r in flow_rows:
-            if isinstance(r, dict):
-                c = str(r.get("code") or r.get("itemCode") or "").strip().zfill(6)
-                if c:
-                    flow_mkt_map[c] = r.get("market") or r.get("marketName") or r.get("marketCode") or ""
-
-        high52_seeds, high52_src_counts = load_high52_seeds(flow_mkt_map)
-        high52_codes = {s["code"] for s in high52_seeds}
-        ctrl_seeds, ctrl_prefiltered = load_control_seeds(flow_rows, exclude_codes=high52_codes)
-        stats["ctrl_prefiltered"] = ctrl_prefiltered
-        random.Random(42).shuffle(ctrl_seeds)
-
-        print(
-            f"[2/4] Pre-screening OHLCV (workers={FCHART_WORKERS}, high52_seeds={len(high52_seeds)} "
-            f"{high52_src_counts}, ctrl_pool={len(ctrl_seeds)}, ctrl_prefiltered={ctrl_prefiltered})..."
-        )
-
-        success_events = []
-        success_codes = set()
-        s_drops = {}
+        seeds = load_universe_seeds(load_latest_flow_list())
+        random.Random(42).shuffle(seeds)
+        print(f"[2/4] Screening point-in-time lows (universe={len(seeds)}, workers={FCHART_WORKERS})...")
+        events, drops, screened = [], {}, 0
         with ThreadPoolExecutor(max_workers=FCHART_WORKERS) as ex:
-            for ev, reason in ex.map(screen_seed_worker, [(s, "high52") for s in high52_seeds]):
-                if ev is None:
-                    key = reason.split(":")[0]
-                    s_drops[key] = s_drops.get(key, 0) + 1
-                elif ev["code"] not in success_codes:
-                    success_codes.add(ev["code"])
-                    success_events.append(ev)
-
-        success_events = success_events[:MAX_SUCCESS_STOCKS]
-
-        ctrl_candidates = ctrl_seeds[:MAX_CONTROL_SCREEN]
-        control_events = []
-        c_drops = {}
-        ctrl_screened = 0
-        target_ctrl_pool = MAX_CONTROL_RAW_POOL
-
-        with ThreadPoolExecutor(max_workers=FCHART_WORKERS) as ex:
-            for start_i in range(0, len(ctrl_candidates), CTRL_BATCH_SIZE):
-                batch = ctrl_candidates[start_i:start_i + CTRL_BATCH_SIZE]
-                ctrl_screened += len(batch)
-                need_more_success = len(success_events) < MAX_SUCCESS_STOCKS
-                batch_mode = "both" if need_more_success else "control"
-                for ev, reason in ex.map(screen_seed_worker, [(s, batch_mode) for s in batch]):
+            for start in range(0, len(seeds), SCREEN_BATCH_SIZE):
+                if len(events) >= MAX_EVENTS:
+                    break
+                batch = seeds[start:start + SCREEN_BATCH_SIZE]
+                screened += len(batch)
+                for ev, reason in ex.map(screen_seed_worker, [(s, idx_maps) for s in batch]):
                     if ev is None:
                         key = reason.split(":")[0]
-                        c_drops[key] = c_drops.get(key, 0) + 1
-                    elif reason == "ok_success":
-                        if len(success_events) < MAX_SUCCESS_STOCKS and ev["code"] not in success_codes:
-                            success_codes.add(ev["code"])
-                            success_events.append(ev)
-                            high52_src_counts["universe_high52"] = high52_src_counts.get("universe_high52", 0) + 1
+                        drops[key] = drops.get(key, 0) + 1
                     else:
-                        control_events.append(ev)
-
-                target_match = min(MAX_CONTROL_STOCKS, max(len(success_events), int(len(success_events) * 1.3)))
-                target_ctrl_pool = min(MAX_CONTROL_RAW_POOL, max(80, int(target_match * CTRL_POOL_MULT)))
-                if len(success_events) >= MAX_SUCCESS_STOCKS and len(control_events) >= target_ctrl_pool:
-                    break
-
-        if not success_events:
-            print(f"[ERROR] No valid success events after OHLCV screening (drops={s_drops}).")
-            return
-
-        control_events.sort(key=lambda x: x["code"])
-        matched_controls = match_controls_to_success(success_events, control_events, MAX_CONTROL_STOCKS)
-        print(
-            f"      OHLCV screened | success={len(success_events)} (sources={high52_src_counts}, drops={s_drops}) | "
-            f"control_valid={len(control_events)}/{ctrl_screened} (target_pool={target_ctrl_pool}) "
-            f"-> matched={len(matched_controls)} (drops={c_drops})"
-        )
-
-        if not matched_controls:
-            print("[ERROR] Insufficient matched control candidates after OHLCV screening.")
-            return
+                        events.append(ev)
+        events = events[:MAX_EVENTS]
+        print(f"      events={len(events)}/{screened} drops={drops}")
 
         cached_flows = load_cached_flows()
-        targets = success_events + matched_controls
-        print(
-            f"[3/4] Collecting Naver daily investor flows (workers={TREND_WORKERS}, "
-            f"targets={len(targets)}, cache_entries={len(cached_flows)})..."
-        )
-
+        print(f"[3/4] Collecting Naver daily investor flows (workers={TREND_WORKERS}, targets={len(events)})...")
         dataset = []
         with ThreadPoolExecutor(max_workers=TREND_WORKERS) as ex:
-            for rec, tag, err_msg in ex.map(attach_flow_worker, [(ev, cached_flows) for ev in targets]):
+            for rec, tag, err_msg in ex.map(attach_flow_worker, [(ev, cached_flows) for ev in events]):
                 stats[tag] = stats.get(tag, 0) + 1
                 if err_msg and not stats["first_err"]:
                     stats["first_err"] = err_msg
                 if rec is not None:
                     dataset.append(rec)
-
         stats["throttled"] = get_throttled_count()
-        s_final = sum(1 for x in dataset if x["label"] == 1)
-        c_final = sum(1 for x in dataset if x["label"] == 0)
+        if len(dataset) < MIN_DATASET:
+            raise SystemExit(f"Only {len(dataset)} usable events ({stats}). Previous snapshot retained.")
 
+        positives = sum(x["label"] for x in dataset)
         payload = {
             "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M:%S KST"),
             "targetVersion": TARGET_VERSION,
@@ -963,37 +705,27 @@ def main():
                 "preBuf": PRE_BUF,
                 "postBuf": POST_BUF,
                 "outcomeHorizonDays": OUTCOME_HORIZON_DAYS,
-                "minRecentVal20dEok": MIN_RECENT_VAL_20D_KRW / 1e8,
-                "ctrlMinRecentVal20dEok": CTRL_MIN_RECENT_VAL_20D_KRW / 1e8,
                 "minT0Val20dEok": MIN_T0_VAL_20D_KRW / 1e8,
-                "ctrlMinT0Val20dEok": CTRL_MIN_T0_VAL_20D_KRW / 1e8,
-                "minSuccessRallyPct": MIN_SUCCESS_RALLY_PCT,
-                "maxCtrlRallyPct": MAX_CTRL_RALLY_PCT,
+                "roundTripCostPct": ROUND_TRIP_COST_PCT,
             },
             "counts": {
-                "high52Seeds": len(high52_seeds),
-                "high52Sources": high52_src_counts,
-                "ctrlScreened": ctrl_screened,
-                "successFinal": s_final,
-                "controlFinal": c_final,
+                "universe": len(seeds),
+                "screened": screened,
+                "drops": drops,
+                "positiveFinal": positives,
+                "negativeFinal": len(dataset) - positives,
                 "fetchStats": stats,
             },
-            "indexSeries": {
-                "KOSPI": [{"d": x["date"], "c": x["close"]} for x in kospi],
-                "KOSDAQ": [{"d": x["date"], "c": x["close"]} for x in kosdaq],
-            },
+            "indexSeries": {m: [{"d": x["date"], "c": x["close"]} for x in rows] for m, rows in index_rows.items()},
             "stocks": dataset,
         }
-
         os.makedirs(os.path.dirname(OUT_RAW_GZ), exist_ok=True)
-        with gzip.open(OUT_RAW_GZ, "wt", encoding="utf-8") as f:
+        with gzip.open(OUT_RAW_GZ + ".tmp", "wt", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False)
-
-        elapsed = round(time.time() - t_start, 1)
-        size_kb = round(os.path.getsize(OUT_RAW_GZ) / 1024.0, 1)
+        os.replace(OUT_RAW_GZ + ".tmp", OUT_RAW_GZ)
         print(
-            f"[4/4] Saved {OUT_RAW_GZ} ({size_kb} KB) in {elapsed}s | "
-            f"success={s_final}, control={c_final} | fetch={stats}"
+            f"[4/4] Saved {OUT_RAW_GZ} ({os.path.getsize(OUT_RAW_GZ) / 1024:.1f} KB) in {time.time() - t_start:.1f}s | "
+            f"positive={positives}/{len(dataset)} | fetch={stats}"
         )
     finally:
         close_all_sessions()

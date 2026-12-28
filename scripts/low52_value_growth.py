@@ -129,11 +129,13 @@ def collect_dart_scores(candidates, api_key, previous=None):
         return {"provider": "DART", "status": "api_key_missing", "items": {}}
     now = datetime.datetime.now(datetime.timezone.utc)
     year = now.astimezone(datetime.timezone(datetime.timedelta(hours=9))).year - 1
-    params = {"crtfc_key": api_key, "bsns_year": year, "reprt_code": "11011"}
+    params = {"crtfc_key": api_key, "reprt_code": "11011"}
+    # Annual reports are filed about three months after year end, so fall back one year until then.
+    years = (year, year - 1)
     stocks = {str(s["code"]).zfill(6): s for s in candidates}
     cached = {}
     for code, row in (previous or {}).get("items", {}).items():
-        if code not in stocks or row.get("schema") != 2 or row.get("financialYear") != year or "annualAccounts" not in row:
+        if code not in stocks or row.get("schema") != 2 or row.get("financialYear") not in years or "annualAccounts" not in row:
             continue
         try:
             age = now - datetime.datetime.fromisoformat(row["fetchedAt"])
@@ -150,22 +152,26 @@ def collect_dart_scores(candidates, api_key, previous=None):
         for code, stock in stocks.items():
             if code in cached:
                 accounts = cached[code]["annualAccounts"]
+                used_year = cached[code]["financialYear"]
                 fetched = cached[code]["fetchedAt"]
             elif corp.get(code):
-                for scope in ("CFS", "OFS"):
+                for used_year, scope in ((y, s) for y in years for s in ("CFS", "OFS")):
                     singles += 1
-                    rows = _statements(session, params, corp_code=corp[code], fs_div=scope)
+                    rows = _statements(session, dict(params, bsns_year=used_year), corp_code=corp[code], fs_div=scope)
                     if rows:
                         break
                 accounts = _accounts(rows)
+                if not rows:
+                    used_year = year
                 fetched = datetime.datetime.now(datetime.timezone.utc).isoformat()
                 time.sleep(0.08)
             else:
                 accounts = {}
+                used_year = year
                 fetched = now.isoformat()
             cap = (_num(stock.get("marketValue")) or 0) * 100_000_000
             score = score_fundamentals(accounts or None, cap)
-            score.update(schema=2, financialYear=year, source="DART", fetchedAt=fetched, annualAccounts=accounts)
+            score.update(schema=2, financialYear=used_year, source="DART", fetchedAt=fetched, annualAccounts=accounts)
             items[code] = score
     return {"provider": "DART", "status": "ok", "financialYear": year, "items": items,
             "cacheHits": len(cached), "singleRequests": singles}

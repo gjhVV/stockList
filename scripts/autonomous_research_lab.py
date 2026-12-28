@@ -7,7 +7,7 @@ Strict Trading-Window Isolation:
 - Weekday After-Hours (15:40 ~ 08:49 KST), Weekends (Sat/Sun all day), and KRX Holidays (all day):
   Runs closed-loop scientific research:
     1) ML Ensemble Hyperparameter Evolution (Purged Date-Grouped CV + 5-Fold OOS AUC + Brier gate)
-    2) Trading Strategy Exit-Policy Walk-Forward Backtest (60% Train / 40% Purged OOS across 167 stocks)
+    2) Trading Strategy Exit-Policy Walk-Forward Backtest (60% Train / 40% OOS, outcome-window embargo)
     3) Multi-Signal Candidate Discovery Brief (Track A + AI-Duo + News Catalysts + Trade Memory)
     4) Persistent Experiment Ledger (testedSignatures avoid repeats) -> Next Training Auto-Apply
 """
@@ -41,11 +41,6 @@ AI_DUO_JSON = "data/ai_duo_bridge.json"
 NEWS_JSON = "data/news_sentiment_snapshot.json"
 MEMORY_JSON = "data/trade_reflection_memory.json"
 RESEARCH_STATE_JSON = "data/research_lab_state.json"
-
-# Safety floors matching CONSTRAINTS.md (never weaken!)
-FLOOR_OOS_AUC = 0.69
-FLOOR_PURGED_AUC = 0.65
-CEIL_BRIER = 0.225
 
 DEFAULT_EXIT_POLICY = {
     "stopLossPct": float(EXECUTION_POLICY["stopLossPct"]),
@@ -225,7 +220,9 @@ def backtest_exit_policy_walkforward(stocks, exit_policy):
         full = evaluate_exit_policy_subset(stocks, exit_policy)
         return full, full
     split_idx = int(len(stocks) * 0.60)
-    train_res = evaluate_exit_policy_subset(stocks[:split_idx], exit_policy)
+    dates = [s.get("t0Date") for s in stocks]
+    train_idx = ae.embargo_train_indices(dates, range(split_idx), range(split_idx, len(stocks)))
+    train_res = evaluate_exit_policy_subset([stocks[i] for i in train_idx], exit_policy)
     oos_res = evaluate_exit_policy_subset(stocks[split_idx:], exit_policy)
     return train_res, oos_res
 
@@ -428,6 +425,11 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
     cycle_no = int(prev.get("cycleCount") or 0) + 1
     rng = random.Random(int(dt.strftime("%Y%m%d%H")) + cycle_no * 37)
 
+    # Never compare or promote on labels that condition on the future (any older target version).
+    data_valid = ae.get_bootstrap_target_version() == ae.BOOTSTRAP_TARGET_VERSION
+    if prev.get("targetVersion") != ae.BOOTSTRAP_TARGET_VERSION:
+        prev = {k: prev[k] for k in ("cycleCount", "experimentHistory") if k in prev}
+
     champ_model = ae.normalize_model_cfg(prev.get("activeChampionModel"))
     champ_exit = dict(DEFAULT_EXIT_POLICY)
     if isinstance(prev.get("activeChampionExitPolicy"), dict):
@@ -446,7 +448,7 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
     # ── 1) ML Model Evolution Lab (Purged Date-Grouped CV + OOS AUC + Brier) ──
     X_boot, y_boot, w_boot, d_boot = ae.extract_bootstrap_dataset()
     champ_model_metrics = prev.get("championModelMetrics") or {}
-    if len(X_boot) >= 30:
+    if data_valid and len(X_boot) >= 30:
         X_np = np.array(X_boot, dtype=float)
         y_np = np.array(y_boot, dtype=int)
         w_np = np.array(w_boot, dtype=float)
@@ -460,11 +462,7 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
             tested_model_sigs.append(sig)
             cand_cv = ae.evaluate_ensemble_cv(X_np, y_np, w_np, dates=d_boot, model_cfg=cand_cfg)
             cand_score = model_composite_score(cand_cv)
-            passes_floors = (
-                (cand_cv.get("ensembleAuc") or 0.0) >= FLOOR_OOS_AUC
-                and (cand_cv.get("purgedAuc") or 0.0) >= FLOOR_PURGED_AUC
-                and (cand_cv.get("brierScore") or 1.0) < CEIL_BRIER
-            )
+            passes_floors = ae.model_validation_ready(cand_cv, ae.BOOTSTRAP_TARGET_VERSION)
             delta = round(cand_score - champ_m_score, 5)
             promoted = bool(passes_floors and delta >= 0.0015)
 
@@ -502,7 +500,7 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
     # ── 2) Walk-Forward Exit-Policy Strategy Lab (60% Train / 40% Purged OOS) ──
     stocks = load_historical_stocks()
     champ_exit_metrics = prev.get("championExitMetrics") or {}
-    if len(stocks) >= 30:
+    if data_valid and len(stocks) >= 30:
         tr_c, oos_c = backtest_exit_policy_walkforward(stocks, champ_exit)
         champ_exit_metrics = {"train": tr_c, "oos": oos_c}
 
@@ -558,6 +556,8 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
         "cycleCount": cycle_no,
         "windowMode": window_mode,
         "windowNote": window_note,
+        "targetVersion": ae.BOOTSTRAP_TARGET_VERSION,
+        "validationNote": None if data_valid else "과거 표본이 사후 확정 저점 기준이라 성과 검증·승격을 중단했습니다. 당시 시점 기준 데이터로 재수집되면 재개합니다.",
         "tradingHoursBlocked": "08:50~15:40 KST (평일 정규장)",
         "stats": {
             "totalExperiments": total_exp,
