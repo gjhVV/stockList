@@ -1,93 +1,124 @@
 {
-  "checkedAt": "2026-12-27 23:52:19 KST",
+  "checkedAt": "2026-12-28 22:56:46 KST",
   "files": {
+    "latest_flow": {
+      "path": "data/latest_flow.json",
+      "ok": true,
+      "updatedAt": "2026-12-28 22:52:25 KST",
+      "lagDays": 0
+    },
+    "low52": {
+      "path": "data/low52_signals.json",
+      "ok": true,
+      "updatedAt": "2026-12-28 22:52:26 KST",
+      "lagDays": 0
+    },
+    "high52": {
+      "path": "data/high52_backtest.json",
+      "ok": true,
+      "updatedAt": "2026-12-28 22:53:34 KST",
+      "lagDays": 0
+    },
+    "value_growth": {
+      "path": "data/low52_value_growth.json",
+      "ok": true,
+      "updatedAt": "2026-12-28T13:56:46.329828+00:00",
+      "lagDays": 0
+    },
     "high52_log": {
       "path": "data/high52_history_log.json",
       "ok": true,
-      "updatedAt": "2026-12-27 23:47:59 KST"
+      "updatedAt": "2026-12-28 22:54:07 KST",
+      "lagDays": 0
     },
     "watchlist": {
       "path": "data/low52_watchlist.json",
       "ok": true,
-      "updatedAt": "2026-12-27 23:48:01 KST"
+      "updatedAt": "2026-12-28 22:54:08 KST",
+      "lagDays": 0
     },
     "similarity": {
       "path": "data/low52_t0_similarity.json",
       "ok": true,
-      "updatedAt": "2026-12-27 23:48:27 KST"
+      "updatedAt": "2026-12-28 22:52:26 KST",
+      "lagDays": 0
     },
     "pullback": {
       "path": "data/high52_pullback.json",
       "ok": true,
-      "updatedAt": "2026-12-27 23:50:35 KST"
+      "updatedAt": "2026-12-28 22:54:54 KST",
+      "lagDays": 0
     },
     "deep_flow": {
       "path": "data/deep_flow_picks.json",
       "ok": true,
-      "updatedAt": "2026-12-27 23:43:51 KST"
+      "updatedAt": "2026-12-28 22:53:49 KST",
+      "lagDays": 0
     },
     "blueprint": {
       "path": "data/blueprint_52w_report.json",
       "ok": true,
-      "updatedAt": "2026-12-22 15:11:59 KST"
+      "updatedAt": "2026-12-22 15:11:59 KST",
+      "lagDays": 7
     },
     "ledger": {
       "path": "data/signal_ledger.json",
       "ok": true,
-      "updatedAt": "2026-12-27 23:47:49 KST"
+      "updatedAt": "2026-12-28 22:54:03 KST",
+      "lagDays": 0
     },
     "t0_ledger": {
       "path": "data/t0_sim_ledger.json",
       "ok": true,
-      "updatedAt": "2026-12-27 23:50:35 KST"
+      "updatedAt": "2026-12-28 22:54:54 KST",
+      "lagDays": 0
     },
     "evolution": {
       "path": "data/evolution_report.json",
       "ok": true,
-      "updatedAt": "2026-12-27 23:50:35 KST"
+      "updatedAt": "2026-12-28 22:54:54 KST",
+      "lagDays": 0
     }
   },
-  "alerts": [
-    "EXIT_NOW_OPEN: 042660(CHAMPION_SIM)"
-  ],
+  "alerts": [],
   "similarity": {
-    "successCount": 88,
-    "candidateCount": 316,
-    "droppedLowLiq": 33,
-    "watchlistOverlap": 149,
-    "topScore": 56.5,
-    "doublePassCount": 15
+    "successCount": 100,
+    "candidateCount": 333,
+    "droppedLowLiq": 26,
+    "watchlistOverlap": 143,
+    "topScore": 55.0,
+    "doublePassCount": 18
   },
   "pullback": {
-    "matchedCount": 51,
+    "matchedCount": 54,
     "doublePassCount": 0,
-    "deepFlowJoinedCount": 9,
-    "summaryFlowJoinedCount": 42
+    "deepFlowJoinedCount": 8,
+    "summaryFlowJoinedCount": 46
   },
   "high52Log": {
-    "accumulatedDays": 4,
-    "uniqueCodesCount": 55,
-    "latestTradingDate": "2026-12-24"
+    "accumulatedDays": 5,
+    "uniqueCodesCount": 62,
+    "latestTradingDate": "2026-12-28"
   },
   "ledger": {
-    "totalRecords": 15,
-    "openPositions": 15,
-    "closedPositions": 0
+    "totalRecords": 16,
+    "openPositions": 14,
+    "closedPositions": 1
   },
   "t0Ledger": {
-    "totalRecords": 30,
-    "openPositions": 24,
-    "closedPositions": 6,
+    "totalRecords": 36,
+    "openPositions": 22,
+    "closedPositions": 8,
     "byTrackOpen": {
-      "CHAMPION_SIM": 10,
+      "CHAMPION_SIM": 8,
       "CHALLENGER_HYBRID": 11,
       "TRACK_B_PULLBACK": 3
     },
     "exitSignalCounts": {
-      "EXIT_NOW": 1,
+      "EXIT_NOW": 0,
       "HEAT_WARN": 0,
       "TAKE_1ST": 0,
-      "HOLD": 23
+      "HOLD": 22
     },
     "riskReviewOpenPositions": []
   }
