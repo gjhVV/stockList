@@ -61,7 +61,7 @@ jobs:
         if: steps.window.outputs.allowed == 'true'
         run: |
           python -m pip install --upgrade pip
-          pip install requests numpy scikit-learn
+          pip install -r requirements.txt scikit-learn
 
       - name: Run security & regression test gates
         if: steps.window.outputs.allowed == 'true'
