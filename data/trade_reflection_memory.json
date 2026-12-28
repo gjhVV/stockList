@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-28 17:16:12 KST",
+  "updatedAt": "2026-12-28 22:55:05 KST",
   "minSamplesForAction": 3,
   "summary": {
-    "totalEpisodes": 5,
+    "totalEpisodes": 7,
     "kisEpisodes": 0,
-    "simEpisodes": 5,
+    "simEpisodes": 7,
     "overallWinRatePct": 0.0,
     "activeCautionCount": 3,
     "activeEdgeCount": 0,
@@ -19,15 +19,15 @@
     },
     {
       "key": "market:KOSDAQ",
-      "count": 5,
+      "count": 6,
       "winRatePct": 0.0,
-      "avgRetPct": -4.46
+      "avgRetPct": -5.17
     },
     {
       "key": "tier:CHAMPION_SIM",
-      "count": 3,
+      "count": 5,
       "winRatePct": 0.0,
-      "avgRetPct": -4.52
+      "avgRetPct": -5.33
     }
   ],
   "activeEdges": [],
@@ -39,19 +39,33 @@
       "avgRetPct": -6.41,
       "status": "CAUTION"
     },
-    "entryZone:SWEET_SPOT": {
+    "entryZone:OVERHEATED": {
       "count": 1,
       "wins": 0,
       "winRatePct": 0.0,
-      "avgRetPct": -1.07,
+      "avgRetPct": -4.38,
+      "status": "OBSERVING"
+    },
+    "entryZone:SWEET_SPOT": {
+      "count": 2,
+      "wins": 0,
+      "winRatePct": 0.0,
+      "avgRetPct": -4.9,
       "status": "OBSERVING"
     },
     "market:KOSDAQ": {
-      "count": 5,
+      "count": 6,
       "wins": 0,
       "winRatePct": 0.0,
-      "avgRetPct": -4.46,
+      "avgRetPct": -5.17,
       "status": "CAUTION"
+    },
+    "market:KOSPI": {
+      "count": 1,
+      "wins": 0,
+      "winRatePct": 0.0,
+      "avgRetPct": -4.38,
+      "status": "OBSERVING"
     },
     "tier:CHALLENGER_HYBRID": {
       "count": 2,
@@ -61,14 +75,46 @@
       "status": "OBSERVING"
     },
     "tier:CHAMPION_SIM": {
-      "count": 3,
+      "count": 5,
       "wins": 0,
       "winRatePct": 0.0,
-      "avgRetPct": -4.52,
+      "avgRetPct": -5.33,
       "status": "CAUTION"
     }
   },
   "recentLessons": [
+    {
+      "source": "SIM_T0",
+      "code": "255220",
+      "name": "SG",
+      "market": "KOSDAQ",
+      "tier": "CHAMPION_SIM",
+      "entryZone": "SWEET_SPOT",
+      "sector": "UNKNOWN",
+      "entryDate": "2026-12-22",
+      "exitDate": "2026-12-28",
+      "holdDays": 3,
+      "finalRetPct": -8.72,
+      "exitReason": "STOP_LOSS(-7.0%)",
+      "outcome": "LOSS",
+      "lesson": "손절이탈(-8.7%, 3일) — SWEET_SPOT 구간 변동성/수급 재점검 필요"
+    },
+    {
+      "source": "SIM_T0",
+      "code": "042660",
+      "name": "한화오션",
+      "market": "KOSPI",
+      "tier": "CHAMPION_SIM",
+      "entryZone": "OVERHEATED",
+      "sector": "UNKNOWN",
+      "entryDate": "2026-12-24",
+      "exitDate": "2026-12-28",
+      "holdDays": 1,
+      "finalRetPct": -4.38,
+      "exitReason": "DISCLOSURE_DROP(전환사채(12.23))",
+      "outcome": "LOSS",
+      "lesson": "손실청산(-4.4%, 1일, DISCLOSURE_DROP(전환사채(12.23))) — 진입 타이밍 보수화 필요"
+    },
     {
       "source": "SIM_T0",
       "code": "213420",
