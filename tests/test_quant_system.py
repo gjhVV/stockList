@@ -1060,6 +1060,7 @@ class TestRankingAndReport(unittest.TestCase):
         import low52_watchlist_tracker as watch
         import match_t0_similarity as t0
         import naver_deep_flow_crawler as deep
+        import naver_market
         import signal_ledger_tracker as ledger
 
         now = datetime(2026, 12, 28, 21, 0, tzinfo=kat.KST)
@@ -1077,7 +1078,11 @@ class TestRankingAndReport(unittest.TestCase):
         def dotted(d8):
             return f"{d8[:4]}.{d8[4:6]}.{d8[6:]}"
 
-        with patch.object(hist, "fetch_json_api", lambda u, **k: (naver(u), "")), \
+        def trend_before(end_d8):
+            return naver_market.trend_before(end_d8, now.date())
+
+        with patch.object(hist, "trend_before", trend_before), patch.object(watch, "trend_before", trend_before), \
+                patch.object(hist, "fetch_json_api", lambda u, **k: (naver(u), "")), \
                 patch.object(watch, "fetch_json_api", lambda u, **k: (naver(u), "")), \
                 patch.object(deep, "fetch_json_api", lambda u, **k: (naver(u), "")), \
                 patch.object(t0, "fetch_api_json", naver):
