@@ -325,13 +325,20 @@ class TestAiSelfEvolver(unittest.TestCase):
         X_np, y_np, w_np = np.array(X, dtype=float), np.array(y, dtype=int), np.array(w, dtype=float)
         cv = ae.evaluate_ensemble_cv(X_np, y_np, w_np, dates=d)
         target_version = ae.get_bootstrap_target_version()
-        if target_version == ae.BOOTSTRAP_TARGET_VERSION:
-            self.assertGreaterEqual(cv["ensembleAuc"], 0.69)
-            self.assertGreaterEqual(cv["purgedAuc"], 0.65)
-            self.assertLess(cv["brierScore"], 0.225)
-            self.assertTrue(ae.model_validation_ready(cv, target_version))
-        else:
-            self.assertFalse(ae.model_validation_ready(cv, target_version))
+        # A weak model must switch AI scores off, not fail the pre-trade gate and block stop-loss sells.
+        # The floors are repeated as literals so lowering them in the code still fails here.
+        meets_floors = (
+            target_version == ae.BOOTSTRAP_TARGET_VERSION
+            and cv["ensembleAuc"] >= 0.69
+            and (cv["purgedAuc"] or 0.0) >= 0.65
+            and cv["brierScore"] < 0.225
+            and cv["purgedBrier"] is not None
+            and cv["purgedBrier"] < min(0.225, cv["purgedBaseBrier"])
+            and len(cv["walkForwardFolds"]) >= 3
+        )
+        self.assertEqual(ae.model_validation_ready(cv, target_version), meets_floors)
+        if not meets_floors:
+            self.assertEqual(ae.calc_candidate_rank_score(70, 99, ae.model_validation_ready(cv, target_version)), 70.0)
 
         imp, lr, et, svc, ood_pipe, _ = ae.fit_final_ensemble(X_np, y_np, w_np)
         med = imp.statistics_.reshape(1, -1)
@@ -341,55 +348,298 @@ class TestAiSelfEvolver(unittest.TestCase):
 
 
 class TestHistoricalBootstrapLabels(unittest.TestCase):
-    def test_outcome_label_uses_only_fixed_60_day_window(self):
+    SEED = {"code": "123456", "name": "가상종목", "market": "KOSPI", "source": "test"}
+
+    @staticmethod
+    def bars(closes):
+        return [{
+            "date": (datetime(2024, 1, 1) + timedelta(days=i)).strftime("%Y.%m.%d"),
+            "open": c, "high": c, "low": c, "close": c, "volume": 10_000_000,
+        } for i, c in enumerate(closes)]
+
+    def test_low_and_label_ignore_everything_after_the_outcome(self):
         import collect_52w_history as c52
 
-        chron = []
-        for i in range(380):
-            close = 100.0
-            if 200 < i <= 260:
-                close = 85.0
-            elif i > 260:
-                close = 100.0
-            if i == 200:
-                close = 50.0
-            chron.append({
-                "date": (datetime(2025, 1, 1) + timedelta(days=i)).strftime("%Y.%m.%d"),
-                "open": close, "high": close, "low": close, "close": close, "volume": 10_000_000,
-            })
-        changed_after_horizon = [dict(row) for row in chron]
-        for row in changed_after_horizon[261:]:
-            row["close"] = row["open"] = row["high"] = row["low"] = 70.0
-        seed = {"code": "123456", "name": "가상종목", "market": "KOSPI", "source": "test"}
+        closes = [100.0 + (i % 3) for i in range(700)]
+        t0 = 634  # the last start day this length allows
+        closes[t0] = 50.0
+        closes[t0 + 1:] = [80.0] * c52.POST_BUF
+        idx = {b["date"]: 1000.0 for b in self.bars(closes)}
+        base, reason = c52.evaluate_ohlcv_event(self.SEED, self.bars(closes), idx)
+        self.assertEqual(reason, "ok")
+        self.assertEqual(base["t0Date"], self.bars(closes)[t0]["date"])
+        self.assertEqual(base["outcomeDate"], self.bars(closes)[t0 + 61]["date"])
+        self.assertEqual(base["labelVersion"], c52.TARGET_VERSION)
+        self.assertEqual(base["labelHorizonDays"], 60)
+        # Flat after a next-close entry: the T0-day bounce is not earned, only the cost is.
+        self.assertEqual(base["netRet60dPct"], -0.35)
+        self.assertEqual(base["label"], 0)
 
-        result_a, reason_a = c52.evaluate_ohlcv_event(seed, chron, mode="high52")
-        result_b, reason_b = c52.evaluate_ohlcv_event(seed, changed_after_horizon, mode="high52")
-        self.assertEqual(reason_a, "ok")
-        self.assertEqual(reason_b, "ok")
-        self.assertEqual(result_a["labelVersion"], c52.TARGET_VERSION)
-        self.assertEqual(result_a["labelHorizonDays"], 60)
-        self.assertEqual(result_a["outcomeDate"], chron[260]["date"])
-        self.assertEqual(result_a["label"], result_b["label"])
-        self.assertEqual(result_a["maxRallyPct"], result_b["maxRallyPct"])
-        self.assertEqual(result_a["pctFromHigh52"], result_b["pctFromHigh52"])
+        tail_changed = list(closes)
+        tail_changed[t0 + 62:] = [500.0] * len(tail_changed[t0 + 62:])
+        other, _ = c52.evaluate_ohlcv_event(self.SEED, self.bars(tail_changed), idx)
+        self.assertEqual((base["t0Date"], base["label"], base["maxRallyPct"]), (other["t0Date"], other["label"], other["maxRallyPct"]))
+
+    def test_broken_low_stays_in_the_sample(self):
+        import collect_52w_history as c52
+
+        closes = [100.0 + (i % 3) for i in range(700)]
+        closes[640:] = [60.0 - 0.5 * i for i in range(60)]
+        closes += [30.0] * 20
+        idx = {b["date"]: 1000.0 for b in self.bars(closes)}
+        ev, reason = c52.evaluate_ohlcv_event(self.SEED, self.bars(closes), idx)
+        self.assertEqual(reason, "ok")
+        self.assertLess(ev["outcomeClose"], ev["t0Close"])
+        self.assertEqual(ev["label"], 0)
 
     def test_unmatured_event_is_not_labeled(self):
         import collect_52w_history as c52
 
-        chron = []
-        for i in range(300):
-            close = 50.0 if i == 280 else 100.0
-            chron.append({
-                "date": (datetime(2025, 1, 1) + timedelta(days=i)).strftime("%Y.%m.%d"),
-                "open": close, "high": close, "low": close, "close": close, "volume": 10_000_000,
-            })
-        event, reason = c52.evaluate_ohlcv_event(
-            {"code": "123456", "name": "가상종목", "market": "KOSPI", "source": "test"},
-            chron,
-            mode="both",
-        )
+        closes = [50.0 if i == 280 else 100.0 for i in range(300)]
+        event, reason = c52.evaluate_ohlcv_event(self.SEED, self.bars(closes), {})
         self.assertIsNone(event)
         self.assertEqual(reason, "t0_no_post")
+
+    def test_random_prices_show_no_backtest_edge(self):
+        import random
+        import autonomous_research_lab as arl
+        import collect_52w_history as c52
+
+        rng = random.Random(3)
+        stocks = []
+        for k in range(300):
+            closes, price = [], 10_000.0
+            for _ in range(500):
+                price *= 1.0 + rng.gauss(0, 0.025)
+                closes.append(price)
+            chron = self.bars(closes)
+            t0 = c52.find_pit_low(chron, f"{k:06d}")
+            if t0 is None or len(chron) - 1 - t0 < c52.POST_BUF:
+                continue
+            rows = [{"h": r["high"], "l": r["low"], "c": r["close"]} for r in chron[t0 - 65:t0 + 66]]
+            stocks.append({"t0Pos": 65, "rows": rows})
+        result = arl.evaluate_exit_policy_subset(stocks, arl.DEFAULT_EXIT_POLICY)
+        self.assertGreater(result["trades"], 100)
+        self.assertLess(result["avgRetPct"], 1.0)
+        self.assertLess(result["profitFactor"], 1.3)
+
+
+class TestReliability(unittest.TestCase):
+    def test_closed_session_survives_midnight_weekend_and_holiday(self):
+        for stamp, expected in (
+            ((2026, 12, 24, 3, 55), "2026-12-23"), ((2026, 12, 24, 15, 0), "2026-12-23"),
+            ((2026, 12, 24, 16, 0), "2026-12-24"), ((2026, 12, 27, 23, 0), "2026-12-24"),
+            ((2026, 7, 18, 2, 0), "2026-07-16"),
+        ):
+            self.assertEqual(qec.latest_closed_session(datetime(*stamp, tzinfo=kat.KST)), expected)
+
+    def test_signals_fill_only_at_a_later_finished_close(self):
+        import evolve_quant_loop as evo
+        import signal_ledger_tracker as slt
+
+        rows = [{"d": "2026-12-22", "c": 100.0, "v": 5}, {"d": "2026-12-23", "c": 105.0, "v": 0},
+                {"d": "2026-12-24", "c": 110.0, "v": 5}]
+        pos = {"signalDate": "2026-12-22", "status": "PENDING"}
+        self.assertFalse(evo.fill_pending_position(pos, rows, {}, "2026-12-23"))
+        self.assertEqual(pos["status"], "PENDING")
+        self.assertTrue(evo.fill_pending_position(pos, rows, {"2026-12-24": 900.0}, "2026-12-24"))
+        self.assertEqual((pos["status"], pos["entryDate"], pos["entryPrice"], pos["entryIndexClose"]), ("OPEN", "2026-12-24", 110, 900.0))
+        self.assertEqual(evo.signal_day(pos), "2026-12-22")
+
+        trade = {"signalDate": "2026.12.22", "status": "PENDING"}
+        bars = [("2026.12.22", 100, 5), ("2026.12.24", 110, 5)]
+        self.assertTrue(slt.fill_pending_trade(trade, bars, [{"date": "2026.12.24", "close": 900}], "2026-12-24"))
+        self.assertEqual((trade["entryDate"], trade["entryPrice"], trade["entryIndexClose"]), ("2026.12.24", 110.0, 900.0))
+
+    def test_walk_forward_embargo_covers_the_outcome_window(self):
+        import ai_self_evolver as ae
+
+        dates = ["2026.01.02", "2026.03.20", "2026.03.25", "2026.07.01", "2026.07.10"]
+        self.assertEqual(ae.embargo_train_indices(dates, [0, 1, 2], [3, 4]).tolist(), [0, 1])
+
+    def test_probability_must_beat_the_base_rate(self):
+        import ai_self_evolver as ae
+
+        m = {"ensembleAuc": 0.70, "purgedAuc": 0.66, "brierScore": 0.10, "purgedBrier": 0.10,
+             "purgedBaseBrier": 0.09, "walkForwardFolds": [1, 2, 3]}
+        self.assertFalse(ae.model_validation_ready(m, ae.BOOTSTRAP_TARGET_VERSION))
+
+    def test_lab_does_not_experiment_on_hindsight_labels(self):
+        from unittest.mock import patch
+        import ai_self_evolver as ae
+        import autonomous_research_lab as arl
+
+        with patch.object(ae, "get_bootstrap_target_version", return_value="t0_forward_60d_v2"):
+            res = arl.run_research_session(now_kst=datetime(2026, 12, 26, 11, 0, tzinfo=kat.KST), save_state=False)
+        state = res["state"]
+        self.assertEqual(res["promotedCount"], 0)
+        self.assertEqual(state["championExitMetrics"], {})
+        self.assertEqual(state["activeChampionModel"], ae.DEFAULT_MODEL_CFG)
+        self.assertTrue(state["validationNote"])
+
+
+class TestPipelineStability(unittest.TestCase):
+    def setUp(self):
+        import quant_common as qc
+
+        qc._failures.clear()
+        qc._outages.clear()
+        self.addCleanup(qc._failures.clear)
+        self.addCleanup(qc._outages.clear)
+
+    def serve(self, statuses):
+        """Local server that answers with the given statuses in order, then 200."""
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+
+        hits = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                status = statuses[len(hits)] if len(hits) < len(statuses) else 200
+                hits.append(status)
+                body = b'{"ok": true}'
+                self.send_response(status)
+                if status == 429:
+                    self.send_header("Retry-After", "0")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_port}/?crtfc_key=SECRETKEY", hits
+
+    def test_get_retries_rate_limits_but_not_missing_pages(self):
+        import requests
+        import quant_common as qc
+
+        url, hits = self.serve([429, 429])
+        self.assertEqual(qc.http_get(url).json(), {"ok": True})
+        self.assertEqual(hits, [429, 429, 200])
+
+        url, hits = self.serve([404])
+        with self.assertRaises(requests.HTTPError) as ctx:
+            qc.http_get(url)
+        self.assertEqual(hits, [404])
+        with self.assertLogs("stocklist.common", "WARNING") as logs:
+            qc.note_failure("dart", ctx.exception)
+        self.assertIn("HTTP 404", logs.output[0])
+        self.assertNotIn("SECRETKEY", logs.output[0])
+
+    def test_outage_stops_further_requests(self):
+        import requests
+        from unittest.mock import Mock, patch
+        import quant_common as qc
+
+        session = Mock()
+        session.get.side_effect = requests.ConnectionError()
+        with patch.object(qc, "_session", return_value=session), patch.object(qc.log, "error"):
+            for _ in range(qc.OUTAGE_LIMIT + 25):
+                self.assertRaises(requests.ConnectionError, qc.http_get, "https://example.test/x")
+        self.assertEqual(session.get.call_count, qc.OUTAGE_LIMIT)
+
+    def test_order_requests_are_never_retried(self):
+        import quant_common as qc
+
+        retry = qc._session().get_adapter("https://x").max_retries
+        self.assertEqual(set(retry.allowed_methods), {"GET"})
+        with open(os.path.join(ROOT_DIR, "scripts", "kis_auto_trader.py"), encoding="utf-8") as f:
+            self.assertNotIn("max_retries", f.read())
+
+    def test_too_many_failures_abort_before_saving(self):
+        import quant_common as qc
+
+        qc._failures["candles"] = 5
+        qc.require_complete("candles", 100, 5)
+        qc._failures["candles"] = 6
+        self.assertRaises(SystemExit, qc.require_complete, "candles", 100, 5)
+        self.assertRaises(SystemExit, qc.require_complete, "nothing listed", 0, 5)
+
+    def test_interrupted_save_keeps_the_old_file(self):
+        import tempfile
+        import quant_common as qc
+
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "ledger.json")
+            qc.save_json(path, {"trades": [1]})
+            self.assertRaises(TypeError, qc.save_json, path, {"trades": [1, object()]})
+            self.assertEqual(qc.load_json(path), {"trades": [1]})
+            self.assertEqual(os.listdir(d), ["ledger.json"])
+            with open(path, "w") as f:
+                f.write('{"trades": [1')
+            with self.assertLogs("stocklist.common", "WARNING"):
+                self.assertEqual(qc.load_json(path, {}), {})
+            self.assertRaises(ValueError, qc.load_json, path, {}, strict=True)
+
+    def test_snapshot_age_is_measured_in_sessions(self):
+        import check_pipeline_health as health
+
+        monday_open = datetime(2026, 12, 28, 9, 17, tzinfo=kat.KST)
+        for stamp, fresh in (
+            ("2026-12-24 23:50:00 KST", True), ("2026-12-25 04:11:17 KST", True),
+            ("2026-12-24T14:52:19.191254+00:00", True), ("2026-12-24 03:55:00 KST", False),
+            ("", False), (None, False), ("-", False),
+        ):
+            self.assertEqual(qec.is_current_session(stamp, monday_open), fresh, stamp)
+        self.assertEqual(health.lag_days("2026-12-24 03:55:00 KST", monday_open), 1)
+        self.assertIsNone(health.lag_days("-", monday_open))
+        # Rescoring old candidates must not make them look new.
+        self.assertEqual(health.snapshot_time({"updatedAt": "new", "sourceUpdatedAt": "old"}), "old")
+
+    def test_old_candidates_or_unknown_orders_halt_buys(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from unittest.mock import patch
+
+        now = datetime(2026, 12, 28, 10, 0, tzinfo=kat.KST)
+
+        class Clock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return now
+
+        def run(source_time, ledger_text=None):
+            with tempfile.TemporaryDirectory() as d, contextlib.ExitStack() as stack:
+                def put(name, text):
+                    path = os.path.join(d, name)
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write(text)
+                    return path
+
+                sim = put("sim.json", json.dumps({
+                    "updatedAt": "2026-12-28 05:00:00 KST", "sourceUpdatedAt": source_time, "items": []}))
+                ledger = os.path.join(d, "kis.json")
+                if ledger_text is not None:
+                    put("kis.json", ledger_text)
+                picked = []
+                stack.enter_context(patch.dict(os.environ, {"KIS_APP_KEY": "", "KIS_APP_SECRET": "", "KIS_ACCOUNT_NO": ""}))
+                for name, value in (
+                    ("SIM_JSON", sim), ("KIS_LEDGER_JSON", ledger), ("datetime", Clock), ("load_env", lambda: None),
+                    ("send_telegram", lambda *a, **k: False),
+                    ("select_buy_candidates", lambda *a, **k: picked.append(1) or []),
+                ):
+                    stack.enter_context(patch.object(kat, name, value))
+                stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+                kat.main()
+                return bool(picked)
+
+        self.assertTrue(run("2026-12-25 04:00:00 KST"))
+        self.assertFalse(run("2026-12-24 04:00:00 KST"))
+        self.assertFalse(run("2026-12-25 04:00:00 KST", '{"orders": ['))
+
+    def test_config_has_no_trading_or_model_floor_switches(self):
+        import quant_common as qc
+
+        self.assertEqual(set(qc.load_config()), {"collection", "low52", "high52", "health", "ranking", "backtest", "report"})
+
 
 class TestAiDuoBridge(unittest.TestCase):
     def test_bridge_consensus_filters_rejects_and_builds_scoreboard(self):
@@ -702,6 +952,120 @@ class TestAutonomousResearchLab(unittest.TestCase):
         self.assertTrue(res["ran"])
         self.assertEqual(res["windowMode"], "WEEKEND")
         self.assertGreaterEqual(res["state"]["stats"]["totalExperiments"], 2)
+
+
+class TestRankingAndReport(unittest.TestCase):
+    FILING = {"valueGrowthScore": 70, "valueGrowthParts": {"growth": 80, "value": 60, "quality": 40, "operatingMarginPct": 9}}
+
+    @staticmethod
+    def row(code, **changes):
+        return {"code": code, "name": code, "flow": {"recent5dDualIntensity": 0}, "ma20ReclaimPct": 0, "ret5dPct": 0,
+                "pctFromT0": 10, **changes}
+
+    def test_ranking_never_scores_missing_or_loss_making_companies(self):
+        import stock_ranker as sr
+
+        loss = {"valueGrowthScore": 50, "valueGrowthParts": {**self.FILING["valueGrowthParts"], "operatingMarginPct": -1}}
+        rows = [self.row("A"), self.row("B", flow={"recent5dDualIntensity": 10}), self.row("C"), self.row("D"), self.row("E", flow=None)]
+        out = sr.rank(rows, {"A": self.FILING, "B": self.FILING, "C": loss, "E": self.FILING})
+        self.assertEqual([out[c]["rank"] for c in "ABCDE"], [2, 1, None, None, None])
+        # growth 80*.30 + value 60*.25 + quality 40*.15 + flow 50*.15 + rebound 65*.15
+        self.assertEqual(out["A"]["score"], 62.2)
+        self.assertEqual(out["C"]["reason"], "영업적자")
+
+    def test_backtest_uses_only_filings_already_due_and_enters_after_the_signal(self):
+        import backtest as bt
+
+        self.assertEqual([bt.filed_year(d) for d in ("2026.03.31", "2026.04.01", "2026.12.28")], [2024, 2025, 2025])
+        rows = [{"d": f"d{i:03d}", "c": 100.0, "v": 10, "fq": 1, "iq": 0} for i in range(131)]
+        rows[76]["v"] = 0       # first session after the signal is halted
+        rows[77]["c"] = 110.0   # real entry
+        rows[127]["c"] = 121.0  # 50 sessions later
+        stock = {"code": "1", "t0Pos": 65, "rows": rows}
+        index = {r["d"]: 100.0 for r in rows}
+        event = bt.observe(stock, index, 10, 50)
+        self.assertEqual((event["date"], event["net"]), ("d075", 9.65))
+        for r in rows[76:]:
+            r.update(c=r["c"] * 3, fq=999)
+        self.assertEqual(bt.observe(stock, index, 10, 50)["parts"], event["parts"])
+
+    def test_backtest_finds_a_real_edge_and_rejects_noise(self):
+        import random
+        import backtest as bt
+
+        cfg = {"min_month_events": 10, "top_pct": 20, "random_draws": 1000}
+
+        def events(edge, seed):
+            rng = random.Random(seed)
+            out = []
+            for i in range(400):
+                score = rng.uniform(0, 100)
+                net = rng.gauss(0, 20) + edge * (score - 50) / 50
+                out.append({"code": str(i), "date": f"2026.{i % 10 + 1:02d}.01", "net": net, "alpha": net, "parts": {"flow": score}})
+            return out
+
+        real = bt.compare(events(15, 1), {"flow": 1.0}, cfg)
+        self.assertEqual((real["status"], real["trades"]), ("무작위보다 우위", 80))
+        noise = [bt.compare(events(0, seed), {"flow": 1.0}, cfg, tests=3)["status"] for seed in range(40)]
+        self.assertLessEqual(noise.count("무작위보다 우위"), 3)
+
+    def test_backtest_refuses_hindsight_samples(self):
+        import gzip
+        import json
+        import tempfile
+        from unittest.mock import patch
+        import backtest as bt
+
+        with tempfile.TemporaryDirectory() as d:
+            raw, out = os.path.join(d, "raw.gz"), os.path.join(d, "out.json")
+            with gzip.open(raw, "wt") as f:
+                json.dump({"targetVersion": "t0_forward_60d_v2", "stocks": []}, f)
+            with patch.object(bt, "OUT_RAW_GZ", raw), patch.object(bt, "OUT_REPORT", out), patch.object(bt.log, "warning"):
+                bt.main()
+            with open(out, encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["status"], "needs_new_data")
+
+    def test_report_escapes_text_and_flags_stale_data(self):
+        import daily_report as dr
+        import stock_ranker as sr
+
+        row = self.row("1", name="<b>A|B", tier="B_PRICE_READY", actionScore=50, riskBlocked=False, currClose=1000)
+        stamp = "2026-12-24 23:00:00 KST"
+        growth = {"aligned": True, "trackUpdatedAt": stamp, "items": {"1": {"weighted": sr.rank([row], {"1": self.FILING})["1"]}}}
+        report = dr.build({"updatedAt": stamp, "items": [row]}, growth, {}, {}, {"alerts": ["STALE: data/x.json"]},
+                          datetime(2026, 12, 28, 9, 0, tzinfo=kat.KST))
+        self.assertEqual(report["warnings"], ["STALE: data/x.json"])
+        self.assertNotIn("<b>", dr.to_html(report, "now"))
+        self.assertIn("&lt;b&gt;A|B", dr.to_html(report, "now"))
+        self.assertIn("A\\|B", dr.to_markdown(report, "now"))
+        self.assertIn("STALE: data/x.json", dr.to_telegram(report))
+        self.assertIn("아직 못 함", dr.to_telegram(report))
+        # A ranking built from other candidates must not be shown as today's.
+        growth["trackUpdatedAt"] = "2026-12-23 23:00:00 KST"
+        self.assertEqual(dr.build({"updatedAt": stamp, "items": [row]}, growth, {}, {}, {})["top"], [])
+        empty = dr.build({}, {}, {}, {}, {})
+        self.assertEqual(empty["top"], [])
+        self.assertIn("오래됨", empty["warnings"][0])
+
+    def test_telegram_failure_never_logs_the_token(self):
+        import requests
+        from unittest.mock import patch
+        import quant_common as qc
+
+        qc._failures.clear()
+        self.addCleanup(qc._failures.clear)
+        error = requests.ConnectionError("https://api.telegram.org/botTOKEN123/sendMessage")
+        with patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "TOKEN123", "TELEGRAM_CHAT_ID": "1"}), \
+                patch.object(qc.requests, "post", side_effect=error), self.assertLogs("stocklist.common", "WARNING") as logs:
+            self.assertFalse(qc.send_telegram("hi"))
+        self.assertNotIn("TOKEN123", "".join(logs.output))
+
+    def test_research_ranking_is_not_wired_to_orders(self):
+        for name in ("kis_auto_trader", "match_t0_similarity", "evolve_quant_loop"):
+            with open(os.path.join(ROOT_DIR, "scripts", f"{name}.py"), encoding="utf-8") as f:
+                text = f.read()
+            for source in ("stock_ranker", "backtest_report", "growth_research", "daily_report"):
+                self.assertNotIn(source, text, name)
 
 
 if __name__ == "__main__":

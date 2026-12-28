@@ -1,0 +1,45 @@
+# 종목 발굴 설정. 매매 규칙과 AI 통과 기준은 CONSTRAINTS.md에 따라 코드에 두며 여기서 바꿀 수 없습니다.
+# API 키는 여기에 적지 말고 .env(로컬) 또는 GitHub Secrets에 넣으세요.
+
+collection:
+  workers: 16                 # 동시 요청 수
+  min_universe: 2000          # 전 종목이 이보다 적게 잡히면 저장하지 않고 중단
+  max_failure_pct: 5          # 종목별 조회 실패율(%)이 이보다 높으면 저장하지 않고 중단
+  candle_cache_minutes: 30    # 저가·신고가 수집이 같은 일봉을 다시 받지 않도록 보관하는 시간
+
+low52:                        # 52주 저가권 후보
+  sample_lookback_days: 4     # 급등 표본을 찾는 최근 거래일 수
+  top_surge_extra_count: 5
+  max_pct_from_low: 25.0      # 52주 저점 대비 상승률 상한(%)
+  max_range_pos_pct: 30.0     # 52주 가격 범위에서 하위 몇 %까지 볼지
+  core_low_pct: 15.0
+  min_avg_val_20d_krw: 300000000   # 20일 평균 거래대금 하한(원)
+  min_similarity_score: 35.0
+
+high52:                       # 52주 신고가 표본
+  high_lookback_days: 3
+  high_proximity_pct: 0.5
+  max_pct_from_low: 25.0
+
+health:                       # 파일이 최근 마감 거래일보다 이 일수(달력)를 넘게 늦으면 경고
+  default_max_lag_days: 0
+  max_lag_days:
+    data/blueprint_52w_report.json: 14
+
+ranking:                      # 저평가 성장주 종합 랭킹(연구용, 매수에 쓰지 않음). 합계 1
+  weights:
+    growth: 0.30              # 매출·영업이익 성장
+    value: 0.25               # PBR·이익 대비 가격
+    quality: 0.15             # 이익률·부채
+    flow: 0.15                # 외국인·기관 5일 순매수
+    rebound: 0.15             # 20일선 회복·저점 근접
+
+backtest:
+  signal_offset_days: 10      # 신저가 며칠 뒤에 점수를 매길지
+  hold_days: 50               # 보유 거래일 수. 두 값의 합은 62 이하
+  top_pct: 20                 # 매달 점수 상위 몇 %를 고를지
+  min_month_events: 10        # 후보가 이보다 적은 달은 제외
+  random_draws: 2000          # 무작위 선정과 비교하는 횟수
+
+report:
+  url: ""                     # 텔레그램 요약 끝에 붙일 대시보드 주소(선택)

@@ -18,6 +18,7 @@ from sklearn.preprocessing import RobustScaler, StandardScaler
 from sklearn.svm import SVC
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quant_common import load_json, save_json  # noqa: E402
 from quant_indicators import build_bull_bear_verdict, calc_kalman_trend, calc_squeeze_momentum  # noqa: E402
 
 KST = timezone(timedelta(hours=9))
@@ -58,8 +59,9 @@ DEFAULT_MODEL_CFG = {
 }
 REAL_MIN_CLOSED_FOR_BLEND = 15
 PROMOTION_MIN_AUC_DELTA = 0.005
-VALIDATION_VERSION = "walk_forward_pre_t0_flow_fixed60d_v3"
-BOOTSTRAP_TARGET_VERSION = "t0_forward_60d_v2"
+VALIDATION_VERSION = "walk_forward_embargoed_pit60d_v4"
+BOOTSTRAP_TARGET_VERSION = "t0_pit_next_close_60d_v3"
+LABEL_EMBARGO_DAYS = 100  # calendar days covering T0 plus 65 sessions, including long holidays
 MIN_ENSEMBLE_AUC = 0.69
 MIN_WALK_FORWARD_AUC = 0.65
 MAX_OOS_BRIER = 0.225
@@ -88,7 +90,10 @@ def normalize_model_cfg(raw_cfg=None):
 
 def load_promoted_model_config():
     state = load_json(RESEARCH_STATE_JSON, {})
-    champ = (state or {}).get("activeChampionModel")
+    # A champion chosen on another label version was selected on other (possibly biased) data.
+    if (state or {}).get("targetVersion") != BOOTSTRAP_TARGET_VERSION:
+        return dict(DEFAULT_MODEL_CFG)
+    champ = state.get("activeChampionModel")
     return normalize_model_cfg(champ) if isinstance(champ, dict) else dict(DEFAULT_MODEL_CFG)
 
 
@@ -115,17 +120,6 @@ def make_calib_svc(c_val=0.8):
         ("sc", StandardScaler()),
         ("clf", CalibratedClassifierCV(SVC(C=float(c_val), kernel="rbf", random_state=42), cv=3, method="sigmoid", ensemble=False)),
     ])
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
 
 
 def to_float(v):
@@ -392,6 +386,7 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None, model_cfg=None):
     n_samples = len(y)
     purged_auc = None
     purged_brier = None
+    purged_base_brier = None  # Brier of always predicting the base rate
     walk_forward_folds = []
     if dates is not None and len(dates) == n_samples:
         def _date_bucket(ds):
@@ -408,6 +403,7 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None, model_cfg=None):
             for fold_idx, (tr_idx, va_idx) in enumerate(
                 walk_forward_group_splits(groups, n_splits=WALK_FORWARD_FOLDS), start=1
             ):
+                tr_idx = embargo_train_indices(dates, tr_idx, va_idx)
                 if (
                     len(tr_idx) < 20 or len(va_idx) < 20 or len(set(y[tr_idx])) < 2
                     or min(np.bincount(y[tr_idx], minlength=2)) < 3
@@ -434,6 +430,7 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None, model_cfg=None):
                     walk_forward_folds.append({
                         "fold": fold_idx,
                         "trainThrough": str(max(groups[tr_idx])),
+                        "trainSamples": int(len(tr_idx)),
                         "validFrom": str(min(groups[va_idx])),
                         "validThrough": str(max(groups[va_idx])),
                         "samples": int(len(va_idx)),
@@ -446,6 +443,7 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None, model_cfg=None):
                 purged_auc = round(float(np.mean(fold_aucs)), 4)
             if int(np.sum(valid_p)) >= 20:
                 purged_brier = round(float(brier_score_loss(y[valid_p], oof_purged[valid_p])), 4)
+                purged_base_brier = round(float(np.var(y[valid_p])), 4)
 
     return {
         "modelFamily": "RobustLR + ExtraTrees + CalibSVC",
@@ -459,9 +457,17 @@ def evaluate_ensemble_cv(X, y, sample_w, dates=None, model_cfg=None):
         "top30Lift": top_lift,
         "purgedAuc": purged_auc,
         "purgedBrier": purged_brier,
+        "purgedBaseBrier": purged_base_brier,
         "walkForwardFolds": walk_forward_folds,
         "validationVersion": VALIDATION_VERSION,
     }
+
+
+def embargo_train_indices(dates, train_idx, valid_idx):
+    """Drop training events whose outcome window reaches into the validation period."""
+    days = [datetime.strptime(str(d).replace(".", "-")[:10], "%Y-%m-%d") for d in dates]
+    cutoff = min(days[i] for i in valid_idx) - timedelta(days=LABEL_EMBARGO_DAYS)
+    return np.array([i for i in train_idx if days[i] < cutoff], dtype=int)
 
 
 def walk_forward_group_splits(groups, n_splits=5):
@@ -488,12 +494,14 @@ def model_validation_ready(metrics, target_version):
     walk_forward_auc = to_float(metrics.get("purgedAuc"))
     brier = to_float(metrics.get("brierScore"))
     walk_forward_brier = to_float(metrics.get("purgedBrier"))
+    base_brier = to_float(metrics.get("purgedBaseBrier"))
     return bool(
         target_version == BOOTSTRAP_TARGET_VERSION
         and ensemble_auc is not None and ensemble_auc >= MIN_ENSEMBLE_AUC
         and walk_forward_auc is not None and walk_forward_auc >= MIN_WALK_FORWARD_AUC
         and brier is not None and brier < MAX_OOS_BRIER
         and walk_forward_brier is not None and walk_forward_brier < MAX_OOS_BRIER
+        and (base_brier is None or walk_forward_brier < base_brier)
         and len(metrics.get("walkForwardFolds") or []) >= WALK_FORWARD_FOLDS
     )
 
@@ -684,7 +692,7 @@ def main():
     if promoted:
         promo_note = "초기 검증 통과 모델 활성화"
     elif training_target_version != BOOTSTRAP_TARGET_VERSION:
-        promo_note = "학습 정답 버전 불일치 — 고정 60일 결과 데이터 재수집 전까지 AI 확률 비활성"
+        promo_note = "학습 정답 버전 불일치 — 당시 시점 기준(PIT) 데이터 재수집 전까지 AI 확률 비활성"
     else:
         promo_note = "검증 성능 바닥 미달 — AI 확률 비활성, 규칙 점수만 사용"
     if validation_ready and prev_gen > 0 and prev_auc is not None:
@@ -785,8 +793,7 @@ def main():
         sim_data["aiModelOosAuc"] = cv_metrics["purgedAuc"]
         sim_data["aiModelScoreValidated"] = validation_ready
         sim_data["aiModelTargetVersion"] = training_target_version
-        with open(SIM_JSON, "w", encoding="utf-8") as f:
-            json.dump(sim_data, f, ensure_ascii=False, indent=2)
+        save_json(SIM_JSON, sim_data)
 
     tier_prio = {"A_DOUBLE_PASS": 0, "B_PRICE_READY": 1}
     scored_picks.sort(key=lambda x: (
@@ -836,8 +843,7 @@ def main():
     }
 
     os.makedirs(os.path.dirname(OUT_REPORT_JSON), exist_ok=True)
-    with open(OUT_REPORT_JSON, "w", encoding="utf-8") as f:
-        json.dump(report, f, ensure_ascii=False, indent=2)
+    save_json(OUT_REPORT_JSON, report)
 
     print(
         f"[AI EVOLVER] gen={generation} | status={report['status']} | "

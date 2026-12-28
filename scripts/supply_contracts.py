@@ -10,6 +10,7 @@ import requests
 from lxml import etree, html
 
 from growth_research import DATA, KST, load, save
+from quant_common import load_env
 
 DART = "https://opendart.fss.or.kr/api/"
 SITE = "https://dart.fss.or.kr/"
@@ -113,6 +114,7 @@ def index_contracts(contracts, market):
 
 
 def main():
+    load_env()
     key = os.environ.get("OPENDART_API_KEY")
     if not key:
         raise SystemExit("DART key missing")

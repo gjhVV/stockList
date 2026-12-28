@@ -2,7 +2,7 @@ import sys
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import growth_research as research
@@ -17,6 +17,28 @@ class GrowthTests(unittest.TestCase):
                                         {"stocks": [{"code": "2", "marketValue": 800}]})
         self.assertEqual(len(data), 2)
         self.assertEqual(data[1]["marketValue"], 800)
+
+    def test_dart_falls_back_to_last_filed_year(self):
+        year = datetime.now().astimezone(research.KST).year - 1
+        filed = [dict(account_nm=n, thstrm_amount=a, frmtrm_amount=b) for n, a, b in (
+            ("매출액", "120", "100"), ("영업이익", "20", "15"), ("자본총계", "200", ""), ("부채총계", "50", ""))]
+        asked = []
+
+        def statements(session, params, corp_code, fs_div):
+            asked.append(params["bsns_year"])
+            return filed if params["bsns_year"] == year - 1 else []
+
+        with patch.object(dart, "_corporations", return_value={"000001": "x"}), patch.object(dart, "_statements", statements):
+            first = dart.collect_dart_scores([dict(code="1", marketValue=1)], "mock")
+            again = dart.collect_dart_scores([dict(code="1", marketValue=1)], "mock", first)
+        row = first["items"]["000001"]
+        self.assertEqual((row["financialYear"], asked), (year - 1, [year, year, year - 1]))
+        self.assertIsNotNone(row["valueGrowthScore"])
+        self.assertEqual((again["cacheHits"], again["items"]["000001"]["financialYear"]), (1, year - 1))
+
+    def test_snapshots_across_midnight_share_a_session(self):
+        self.assertEqual(research.session_of("2026-12-23 23:50:00 KST"), "2026-12-23")
+        self.assertEqual(research.session_of("2026-12-24 04:10:00 KST"), "2026-12-23")
 
     def test_growth_requires_cash_and_safety(self):
         r = dict(code="1", tier="C_WATCH", liqPass10Eok=True, riskBlocked=False,
@@ -54,6 +76,10 @@ class GrowthTests(unittest.TestCase):
         result = research.review(book)
         self.assertEqual(result["comparisons"]["growth"]["excess"],20)
         self.assertEqual(result["missedReasons"],{"순위 밖":1})
+        # Selected A (+10%) and baseline B (-10%) against the average of all three candidates (+8.33%).
+        self.assertEqual(result["vsPool"]["growth"]["excess"],1.67)
+        self.assertEqual(result["vsPool"]["baseline"]["excess"],-18.33)
+        self.assertEqual(result["vsPool"]["weighted"]["days"],0)
 
     def test_contract_evidence_and_reverse_match(self):
         doc = "<table><tr><td>3. 계약상대방</td><td>주식회사 고객기업</td></tr></table>"

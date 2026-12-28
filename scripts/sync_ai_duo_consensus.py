@@ -9,11 +9,12 @@ Connects gjhVV/stockList (Champion) with gjhVV/ai-duo (Challenger) via public Gi
    - Tracks apples-to-apples ML calibration, live ledger progress, and daily history over 1-3 months.
 """
 
-import json
 import os
 from datetime import datetime, timedelta, timezone
 
 import requests
+
+from quant_common import http_get, load_json, note_failure, save_json
 
 KST = timezone(timedelta(hours=9))
 AI_DUO_BASE = os.environ.get("AI_DUO_BASE_URL", "https://gjhvv.github.io/ai-duo").rstrip("/")
@@ -26,26 +27,12 @@ KIS_LEDGER_JSON = "data/kis_trade_ledger.json"
 OUT_BRIDGE_JSON = "data/ai_duo_bridge.json"
 
 
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
-
-
 def fetch_remote_json(rel_path, timeout=10):
     url = f"{AI_DUO_BASE}/{rel_path.lstrip('/')}"
     try:
-        res = requests.get(url, timeout=timeout, headers={"User-Agent": "stockList-ai-duo-bridge/1.0"})
-        if res.ok:
-            return res.json()
-        print(f"[AI-DUO BRIDGE] HTTP {res.status_code} for {url}")
-    except Exception as exc:
-        print(f"[AI-DUO BRIDGE] Fetch failed for {url}: {exc}")
+        return http_get(url, timeout=timeout, headers={"User-Agent": "stockList-ai-duo-bridge/1.0"}).json()
+    except (requests.RequestException, ValueError) as exc:
+        note_failure("AI-Duo bridge", exc)
     return None
 
 
@@ -256,8 +243,7 @@ def main():
     )
 
     os.makedirs(os.path.dirname(OUT_BRIDGE_JSON), exist_ok=True)
-    with open(OUT_BRIDGE_JSON, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
+    save_json(OUT_BRIDGE_JSON, payload)
 
     # Non-destructively annotate Track A items with aiDuoConsensus & aiDuoPeakExit
     if isinstance(sim_data.get("items"), list):
@@ -273,8 +259,7 @@ def main():
                 it["aiDuoPeakExit"] = peak_map[code]
             else:
                 it.pop("aiDuoPeakExit", None)
-        with open(SIM_JSON, "w", encoding="utf-8") as f:
-            json.dump(sim_data, f, ensure_ascii=False, indent=2)
+        save_json(SIM_JSON, sim_data)
 
     c = payload["counts"]
     print(

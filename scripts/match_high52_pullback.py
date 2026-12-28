@@ -1,11 +1,12 @@
-import json
 import math
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
-import requests
+
+from naver_market import fetch_fchart
+from quant_common import load_json, save_json
 
 DATA_DIR = "data"
 DEEP_FLOW_JSON = "data/deep_flow_picks.json"
@@ -77,17 +78,6 @@ def pick_val(dicts, keys):
             if k in d and d[k] is not None and d[k] != "":
                 return d[k]
     return None
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
 
 
 def mean_safe(vals):
@@ -349,29 +339,7 @@ def is_event_pinned(rows, vol_dry_ratio):
 
 
 def fetch_ohlcv(symbol, count=FCHART_COUNT):
-    url = f"https://fchart.stock.naver.com/sise.nhn?symbol={symbol}&timeframe=day&count={count}&requestType=0"
-    try:
-        res = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
-        if res.status_code != 200:
-            return []
-        rows = []
-        for m in FCHART_ROW_RE.finditer(res.text):
-            d8, o_s, h_s, l_s, c_s, v_s = m.groups()
-            c = float(c_s)
-            if c <= 0:
-                continue
-            rows.append({
-                "d": f"{d8[:4]}.{d8[4:6]}.{d8[6:8]}",
-                "o": float(o_s),
-                "h": float(h_s),
-                "l": float(l_s),
-                "c": c,
-                "v": max(0, int(float(v_s))),
-            })
-        rows.sort(key=lambda x: x["d"])
-        return rows
-    except Exception:
-        return []
+    return fetch_fchart(symbol, count, ".")
 
 
 def collect_candidates(deep_flow_map, latest_flow_map):
@@ -634,8 +602,7 @@ def main():
     }
 
     os.makedirs(DATA_DIR, exist_ok=True)
-    with open(OUT_JSON, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
+    save_json(OUT_JSON, payload)
 
     print(
         f"[HIGH52 PULLBACK] saved {OUT_JSON} | pool={len(candidates)} | matched={len(results)} | "

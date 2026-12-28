@@ -1,12 +1,16 @@
 import html as html_lib
-import json
 import math
 import os
 import re
+import sys
 import time
-import urllib.error
-import urllib.request
 from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import requests
+
+from quant_common import http_get, load_json, note_failure, save_json  # noqa: E402
+from quant_execution_core import is_current_session, latest_closed_session, next_close_fill  # noqa: E402
 
 DEEP_PICKS_PATH = "data/deep_flow_picks.json"
 LEDGER_PATH = "data/signal_ledger.json"
@@ -68,17 +72,6 @@ def strip_html(raw):
     return " ".join(html_lib.unescape(TAG_RE.sub(" ", raw or "")).split())
 
 
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            raw = f.read().strip()
-        return json.loads(raw) if raw else default
-    except (OSError, json.JSONDecodeError):
-        return default
-
-
 def count_recent_consec_dual_sell(flows):
     consec = 0
     for f in reversed((flows or [])[-5:]):
@@ -102,9 +95,7 @@ def fetch_latest_stock_snapshot(code, now_kst):
         f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=10",
     ):
         try:
-            req = urllib.request.Request(url, headers=hdrs)
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            data = http_get(url, headers=hdrs).json()
             items = data if isinstance(data, list) else (data.get("dealTrendInfos") or data.get("result") or [])
             for row in items:
                 if not isinstance(row, dict):
@@ -124,7 +115,8 @@ def fetch_latest_stock_snapshot(code, now_kst):
                     })
             if daily:
                 break
-        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+        except (requests.RequestException, ValueError) as exc:
+            note_failure("ledger price", exc)
             continue
 
     if not daily:
@@ -132,9 +124,7 @@ def fetch_latest_stock_snapshot(code, now_kst):
             url_pc = f"https://finance.naver.com/item/frgn.naver?code={code}&page=1"
             hdrs_pc = dict(HEADERS)
             hdrs_pc["Referer"] = f"https://finance.naver.com/item/frgn.naver?code={code}"
-            req = urllib.request.Request(url_pc, headers=hdrs_pc)
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                html = resp.read().decode("cp949", errors="replace")
+            html = http_get(url_pc, headers=hdrs_pc).content.decode("cp949", errors="replace")
             for tr_inner in TR_RE.findall(html):
                 tds = [strip_html(c) for c in TD_RE.findall(tr_inner)]
                 if len(tds) < 7 or not DATE_DOT_RE.match(tds[0]):
@@ -151,7 +141,8 @@ def fetch_latest_stock_snapshot(code, now_kst):
                         "tradingValue": close_p * vol,
                         "dualVal": (inst_q + frgn_q) * close_p,
                     })
-        except (urllib.error.URLError, TimeoutError, OSError):
+        except requests.RequestException as exc:
+            note_failure("ledger price", exc)
             return None
 
     if not daily:
@@ -175,7 +166,21 @@ def fetch_latest_stock_snapshot(code, now_kst):
         "close": chron[-1]["close"],
         "dualIntensity5d": round(dual_int5, 2),
         "consecDualSellDays": consec_sell,
+        "bars": [(x["date"], x["close"], x["volume"]) for x in chron],
     }
+
+
+def fill_pending_trade(trade, bars, index_series, closed_through):
+    """Enter at the first close after the signal; the signal day's own close is not tradable."""
+    fill = next_close_fill(bars, trade["signalDate"], closed_through)
+    if not fill:
+        return False
+    day = fill[0].replace("-", ".")
+    trade.update(
+        status="OPEN", entryDate=day, entryPrice=fill[1], lastDate=day, lastPrice=fill[1], maxPrice=fill[1],
+        entryIndexClose=next((to_num(x.get("close")) for x in index_series if x.get("date") == day), 0.0),
+    )
+    return True
 
 
 def date_diff_calendar(d1_str, d2_str):
@@ -242,6 +247,7 @@ def calc_summary(trades):
     return {
         "totalCount": len(trades),
         "openCount": len(open_trades),
+        "pendingCount": sum(1 for t in trades if t.get("status") == "PENDING"),
         "closedCount": len(closed_trades),
         "winRatePct": win_rate,
         "avgNetReturnPct": avg_ret,
@@ -265,7 +271,7 @@ def main():
         print("[SKIP] deep_flow_picks.json not found.")
         return
 
-    ledger = load_json(LEDGER_PATH, {"trades": []})
+    ledger = load_json(LEDGER_PATH, {"trades": []}, strict=True)
     trades = list(ledger.get("trades") or [])
 
     mkt = deep.get("marketContext") or {}
@@ -287,6 +293,13 @@ def main():
 
     picks = list(deep.get("picks") or [])
     picks_by_code = {p["code"]: p for p in picks if p.get("code")}
+
+    closed_through = latest_closed_session(now_kst)
+    for t in trades:
+        if t.get("status") == "PENDING":
+            snap = fetch_latest_stock_snapshot(t["code"], now_kst)
+            time.sleep(REQUEST_DELAY_SEC)
+            fill_pending_trade(t, (snap or {}).get("bars") or [], idx_series.get(t["indexKey"]) or [], closed_through)
 
     updated_open = 0
     closed_today = 0
@@ -373,7 +386,7 @@ def main():
             t["exitReason"] = exit_reason
             closed_today += 1
 
-    open_codes = {t["code"] for t in trades if t.get("status") == "OPEN"}
+    open_codes = {t["code"] for t in trades if t.get("status") in ("OPEN", "PENDING")}
     recent_closed_codes = {
         t["code"]
         for t in trades
@@ -384,8 +397,13 @@ def main():
     top_score = max((to_num(p.get("deepScore"), 0.0) for p in picks), default=0.0)
     pos_net5_cnt = sum(1 for p in picks if (to_num(p.get("recent5dForeignEok")) + to_num(p.get("recent5dInstEok"))) > 0)
 
+    # Old picks would be booked as if they were chosen today.
+    picks_fresh = all(is_current_session(deep.get(k), now_kst) for k in ("updatedAt", "latestFlowUpdatedAt"))
+    if not picks_fresh:
+        print("[WARN] deep flow picks are older than the last session; no new signals recorded")
+
     added_today = 0
-    for p in picks:
+    for p in picks if picks_fresh else []:
         if len(open_codes) >= max_open or added_today >= max_new:
             break
         code = p.get("code")
@@ -413,30 +431,33 @@ def main():
             continue
 
         idx_key = p.get("indexKey") or ("KOSDAQ" if "닥" in str(p.get("market") or "") else "KOSPI")
-        entry_idx = to_num((idx_latest.get(idx_key) or {}).get("close"), 0.0)
-        entry_price = to_num(p.get("price"), 0.0)
-        if entry_price <= 0:
+        signal_price = to_num(p.get("price"), 0.0)
+        if signal_price <= 0:
             continue
 
-        entry_date = flows[-1]["date"] if flows else latest_market_date
+        # Flow rows can lag the index; dating the signal by the newer one prevents a fill in the past.
+        signal_date = max(flows[-1]["date"], latest_market_date) if flows else latest_market_date
         vm = p.get("verifiedMetrics") or {}
 
         trades.append({
-            "id": f"{entry_date.replace('.', '')}-{code}",
+            "id": f"{signal_date.replace('.', '')}-{code}",
             "code": code,
             "name": p.get("name", ""),
             "market": p.get("market", ""),
             "indexKey": idx_key,
-            "status": "OPEN",
-            "entryDate": entry_date,
-            "entryPrice": entry_price,
-            "entryIndexClose": entry_idx,
+            "status": "PENDING",
+            "signalDate": signal_date,
+            "signalPrice": signal_price,
+            "entryRule": "NEXT_SESSION_CLOSE",
+            "entryDate": None,
+            "entryPrice": None,
+            "entryIndexClose": None,
             "entryRegime": regime,
             "stopLow60d": to_num(p.get("low60dPrice"), 0.0),
             "maxHoldDays": DEFAULT_MAX_HOLD_DAYS,
-            "lastDate": entry_date,
-            "lastPrice": entry_price,
-            "maxPrice": entry_price,
+            "lastDate": signal_date,
+            "lastPrice": signal_price,
+            "maxPrice": None,
             "maxReturnPct": 0.0,
             "holdTradingDays": 0,
             "grossReturnPct": 0.0,
@@ -463,7 +484,7 @@ def main():
         open_codes.add(code)
         added_today += 1
 
-    open_list = [t for t in trades if t.get("status") == "OPEN"]
+    open_list = [t for t in trades if t.get("status") in ("OPEN", "PENDING")]
     closed_list = sorted(
         [t for t in trades if t.get("status") == "CLOSED"],
         key=lambda x: x.get("exitDate") or "",
@@ -490,8 +511,7 @@ def main():
     }
 
     os.makedirs(os.path.dirname(LEDGER_PATH), exist_ok=True)
-    with open(LEDGER_PATH, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=2)
+    save_json(LEDGER_PATH, out)
 
     print(
         f"[OK] {LEDGER_PATH} saved | picks={len(picks)}(topScore={top_score}, posNet5={pos_net5_cnt}) | "

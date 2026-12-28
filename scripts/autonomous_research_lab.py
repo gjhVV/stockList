@@ -7,7 +7,7 @@ Strict Trading-Window Isolation:
 - Weekday After-Hours (15:40 ~ 08:49 KST), Weekends (Sat/Sun all day), and KRX Holidays (all day):
   Runs closed-loop scientific research:
     1) ML Ensemble Hyperparameter Evolution (Purged Date-Grouped CV + 5-Fold OOS AUC + Brier gate)
-    2) Trading Strategy Exit-Policy Walk-Forward Backtest (60% Train / 40% Purged OOS across 167 stocks)
+    2) Trading Strategy Exit-Policy Walk-Forward Backtest (60% Train / 40% OOS, outcome-window embargo)
     3) Multi-Signal Candidate Discovery Brief (Track A + AI-Duo + News Catalysts + Trade Memory)
     4) Persistent Experiment Ledger (testedSignatures avoid repeats) -> Next Training Auto-Apply
 """
@@ -23,9 +23,9 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
-import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quant_common import load_env, load_json, save_json, send_telegram  # noqa: E402
 import ai_self_evolver as ae  # noqa: E402
 from quant_execution_core import (  # noqa: E402
     EXECUTION_POLICY,
@@ -42,28 +42,12 @@ NEWS_JSON = "data/news_sentiment_snapshot.json"
 MEMORY_JSON = "data/trade_reflection_memory.json"
 RESEARCH_STATE_JSON = "data/research_lab_state.json"
 
-# Safety floors matching CONSTRAINTS.md (never weaken!)
-FLOOR_OOS_AUC = 0.69
-FLOOR_PURGED_AUC = 0.65
-CEIL_BRIER = 0.225
-
 DEFAULT_EXIT_POLICY = {
     "stopLossPct": float(EXECUTION_POLICY["stopLossPct"]),
     "partial1ActivatePct": float(EXECUTION_POLICY["partial1ActivatePct"]),
     "atrTrailMult": float(EXECUTION_POLICY["atrTrailMult"]),
     "zombieCheckDays": int(EXECUTION_POLICY["zombieCheckDays"]),
 }
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
 
 
 def config_signature(cfg):
@@ -225,7 +209,9 @@ def backtest_exit_policy_walkforward(stocks, exit_policy):
         full = evaluate_exit_policy_subset(stocks, exit_policy)
         return full, full
     split_idx = int(len(stocks) * 0.60)
-    train_res = evaluate_exit_policy_subset(stocks[:split_idx], exit_policy)
+    dates = [s.get("t0Date") for s in stocks]
+    train_idx = ae.embargo_train_indices(dates, range(split_idx), range(split_idx, len(stocks)))
+    train_res = evaluate_exit_policy_subset([stocks[i] for i in train_idx], exit_policy)
     oos_res = evaluate_exit_policy_subset(stocks[split_idx:], exit_policy)
     return train_res, oos_res
 
@@ -385,22 +371,6 @@ def build_discovery_brief(sim_data, duo_bridge, news_snap, trade_memory):
     return picks[:8]
 
 
-def send_telegram_research(text):
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not token or not chat_id:
-        return False
-    try:
-        res = requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            json={"chat_id": chat_id, "text": text[:3900], "disable_web_page_preview": True},
-            timeout=10,
-        )
-        return bool(res.ok)
-    except Exception:
-        return False
-
-
 def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=True):
     """Execute one off-hours autonomous research session.
     Strictly blocks during KRX market hours (08:50~15:39 KST on trading weekdays).
@@ -428,6 +398,11 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
     cycle_no = int(prev.get("cycleCount") or 0) + 1
     rng = random.Random(int(dt.strftime("%Y%m%d%H")) + cycle_no * 37)
 
+    # Never compare or promote on labels that condition on the future (any older target version).
+    data_valid = ae.get_bootstrap_target_version() == ae.BOOTSTRAP_TARGET_VERSION
+    if prev.get("targetVersion") != ae.BOOTSTRAP_TARGET_VERSION:
+        prev = {k: prev[k] for k in ("cycleCount", "experimentHistory") if k in prev}
+
     champ_model = ae.normalize_model_cfg(prev.get("activeChampionModel"))
     champ_exit = dict(DEFAULT_EXIT_POLICY)
     if isinstance(prev.get("activeChampionExitPolicy"), dict):
@@ -446,7 +421,7 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
     # ── 1) ML Model Evolution Lab (Purged Date-Grouped CV + OOS AUC + Brier) ──
     X_boot, y_boot, w_boot, d_boot = ae.extract_bootstrap_dataset()
     champ_model_metrics = prev.get("championModelMetrics") or {}
-    if len(X_boot) >= 30:
+    if data_valid and len(X_boot) >= 30:
         X_np = np.array(X_boot, dtype=float)
         y_np = np.array(y_boot, dtype=int)
         w_np = np.array(w_boot, dtype=float)
@@ -460,11 +435,7 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
             tested_model_sigs.append(sig)
             cand_cv = ae.evaluate_ensemble_cv(X_np, y_np, w_np, dates=d_boot, model_cfg=cand_cfg)
             cand_score = model_composite_score(cand_cv)
-            passes_floors = (
-                (cand_cv.get("ensembleAuc") or 0.0) >= FLOOR_OOS_AUC
-                and (cand_cv.get("purgedAuc") or 0.0) >= FLOOR_PURGED_AUC
-                and (cand_cv.get("brierScore") or 1.0) < CEIL_BRIER
-            )
+            passes_floors = ae.model_validation_ready(cand_cv, ae.BOOTSTRAP_TARGET_VERSION)
             delta = round(cand_score - champ_m_score, 5)
             promoted = bool(passes_floors and delta >= 0.0015)
 
@@ -502,7 +473,7 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
     # ── 2) Walk-Forward Exit-Policy Strategy Lab (60% Train / 40% Purged OOS) ──
     stocks = load_historical_stocks()
     champ_exit_metrics = prev.get("championExitMetrics") or {}
-    if len(stocks) >= 30:
+    if data_valid and len(stocks) >= 30:
         tr_c, oos_c = backtest_exit_policy_walkforward(stocks, champ_exit)
         champ_exit_metrics = {"train": tr_c, "oos": oos_c}
 
@@ -558,6 +529,8 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
         "cycleCount": cycle_no,
         "windowMode": window_mode,
         "windowNote": window_note,
+        "targetVersion": ae.BOOTSTRAP_TARGET_VERSION,
+        "validationNote": None if data_valid else "과거 표본이 사후 확정 저점 기준이라 성과 검증·승격을 중단했습니다. 당시 시점 기준 데이터로 재수집되면 재개합니다.",
         "tradingHoursBlocked": "08:50~15:40 KST (평일 정규장)",
         "stats": {
             "totalExperiments": total_exp,
@@ -579,8 +552,7 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
 
     if save_state:
         os.makedirs(os.path.dirname(RESEARCH_STATE_JSON), exist_ok=True)
-        with open(RESEARCH_STATE_JSON, "w", encoding="utf-8") as f:
-            json.dump(state_out, f, ensure_ascii=False, indent=2)
+        save_json(RESEARCH_STATE_JSON, state_out)
 
     print(
         f"[AUTONOMOUS LAB] cycle={cycle_no} mode={window_mode} | "
@@ -595,7 +567,7 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
             + "\n".join(f"✅ {line}" for line in session_promoted)
             + f"\n📌 다음 훈련(ai_self_evolver)에 자동 반영됩니다. (발굴 후보 {len(discovery_brief)}종목)"
         )
-        send_telegram_research(msg)
+        send_telegram(msg)
 
     return {
         "ran": True,
@@ -607,6 +579,7 @@ def run_research_session(now_kst=None, rounds=3, force_allow=False, save_state=T
 
 
 def main():
+    load_env()
     parser = argparse.ArgumentParser(description="Autonomous Off-Hours Quant Research Lab")
     parser.add_argument("--rounds", type=int, default=3, help="Challenger experiments per domain")
     args = parser.parse_args()

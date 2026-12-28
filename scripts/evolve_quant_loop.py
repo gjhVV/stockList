@@ -8,13 +8,17 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
-import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from naver_market import fetch_api_json, fetch_fchart  # noqa: E402
+from quant_common import load_json, save_json  # noqa: E402
 from quant_execution_core import (  # noqa: E402
     EXECUTION_POLICY,
     calc_position_gauge,
     evaluate_stoploss_guard,
+    is_current_session,
+    latest_closed_session,
+    next_close_fill,
 )
 from quant_indicators import (  # noqa: E402
     compute_quantstats_tearsheet,
@@ -108,20 +112,9 @@ def parse_int(v):
     return int(round(to_float(v, 0.0)))
 
 
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
-
-
 def load_t0_ledger(now_str):
     if os.path.exists(LEDGER_JSON):
-        data = load_json(LEDGER_JSON, {"updatedAt": now_str, "positions": []})
+        data = load_json(LEDGER_JSON, {"updatedAt": now_str, "positions": []}, strict=True)
         if not isinstance(data.get("positions"), list):
             data["positions"] = []
         return data, False
@@ -147,48 +140,14 @@ def median(vals):
     return float(s[m]) if n % 2 == 1 else (s[m - 1] + s[m]) / 2.0
 
 
-def fetch_json_api(url, referer="https://m.stock.naver.com/"):
-    hdrs = dict(HEADERS)
-    hdrs["Referer"] = referer
-    try:
-        res = requests.get(url, headers=hdrs, timeout=8)
-        if res.status_code != 200 or res.text.lstrip().startswith("<"):
-            return None
-        return res.json()
-    except Exception:
-        return None
-
-
 def fetch_ohlcv(symbol, count=90):
-    url = f"https://fchart.stock.naver.com/sise.nhn?symbol={symbol}&timeframe=day&count={count}&requestType=0"
-    try:
-        res = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
-        if res.status_code != 200:
-            return []
-        rows = []
-        for m in FCHART_ROW_RE.finditer(res.text):
-            d8, o_s, h_s, l_s, c_s, v_s = m.groups()
-            c = float(c_s)
-            if c <= 0:
-                continue
-            rows.append({
-                "d": f"{d8[:4]}-{d8[4:6]}-{d8[6:8]}",
-                "o": float(o_s),
-                "h": float(h_s),
-                "l": float(l_s),
-                "c": c,
-                "v": max(0, int(float(v_s))),
-            })
-        rows.sort(key=lambda x: x["d"])
-        return rows
-    except Exception:
-        return []
+    return fetch_fchart(symbol, count, "-")
 
 
 def fetch_live_flow_and_disclosure(code, now_kst):
     """오픈 포지션의 최근 10거래일 외인·기관·개인 수급과 14일 위험공시 점검"""
     ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
-    trend_data = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=12", referer=ref)
+    trend_data = fetch_api_json(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=12", referer=ref)
     items = []
     if isinstance(trend_data, list):
         items = trend_data
@@ -250,7 +209,7 @@ def fetch_live_flow_and_disclosure(code, now_kst):
     # 최근 14일 위험공시 점검
     danger_disclosures = []
     cutoff = now_kst.date() - timedelta(days=DISCLOSURE_DANGER_DAYS)
-    disc_data = fetch_json_api(f"https://m.stock.naver.com/api/stock/{code}/disclosure?pageSize=20&page=1", referer=ref)
+    disc_data = fetch_api_json(f"https://m.stock.naver.com/api/stock/{code}/disclosure?pageSize=20&page=1", referer=ref)
     raw_list = []
     if isinstance(disc_data, list):
         raw_list = disc_data
@@ -674,6 +633,25 @@ def check_market_regime():
     return regime, detail, idx_maps
 
 
+def signal_day(pos):
+    """Day the signal was produced (older ledger rows used the same day as entry)."""
+    return str(pos.get("signalDate") or pos.get("entryDate") or "").replace(".", "-")
+
+
+def fill_pending_position(pos, rows, idx_map, closed_through):
+    """Enter at the first close after the signal; the signal day's own close is not tradable."""
+    fill = next_close_fill(((r["d"], r["c"], r["v"]) for r in rows), pos["signalDate"], closed_through)
+    if not fill:
+        return False
+    day, price = fill
+    idx_e = lookup_idx_close(idx_map, day)
+    pos.update(
+        status="OPEN", entryDate=day, entryPrice=int(price), lastPrice=int(price), maxClose=int(price),
+        entryIndexClose=round(idx_e, 2) if idx_e else None, lastCheckedDate=day,
+    )
+    return True
+
+
 def lookup_idx_close(idx_map, target_date):
     if not idx_map:
         return None
@@ -855,7 +833,7 @@ def main():
     open_codes = sorted({
         str(p.get("code") or "")
         for p in positions
-        if str(p.get("status") or "").upper() == "OPEN" and p.get("code")
+        if str(p.get("status") or "").upper() in ("OPEN", "PENDING") and p.get("code")
     })
     ohlcv_cache = {}
     live_flow_cache = {}
@@ -872,7 +850,7 @@ def main():
     partial_events_today = 0
     risk_watch_codes = []
 
-    def evaluate_open_position(pos, allow_auto_close=True):
+    def evaluate_open_position(pos):
         nonlocal closed_today, partial_events_today
         code = str(pos.get("code") or "")
         mkt = str(pos.get("market") or "KOSPI").upper()
@@ -1079,7 +1057,7 @@ def main():
                     risk_watch_codes.append(tag)
 
             # MY_HOLDING은 자동 강제 청산하지 않고 EXIT_NOW 신호만 표시(사용자가 직접 매도 판단)
-            if allow_auto_close and track != "MY_HOLDING" and radar["hardExitReason"]:
+            if track != "MY_HOLDING" and radar["hardExitReason"]:
                 pos["status"] = "CLOSED"
                 pos["exitDate"] = last_trade_date
                 pos["exitPrice"] = int(curr_price)
@@ -1089,36 +1067,55 @@ def main():
                 closed_today += 1
                 break
 
+    closed_through = latest_closed_session(now_kst)
     for pos in positions:
-        if str(pos.get("status") or "").upper() != "OPEN":
+        status = str(pos.get("status") or "").upper()
+        if status == "PENDING":
+            idx_map = idx_maps.get(str(pos.get("market") or "KOSPI").upper())
+            if not fill_pending_position(pos, ohlcv_cache.get(str(pos.get("code"))) or [], idx_map, closed_through):
+                continue
+        elif status != "OPEN":
             continue
-        evaluate_open_position(pos, allow_auto_close=True)
+        evaluate_open_position(pos)
 
     # ── 2) 신규 진입 (트랙별 일일 가드 & 레짐 쿼터) ──
     guard_dates = {market_date, today_str}
     entered_tracks_today = {
         str(p.get("track") or "")
         for p in positions
-        if str(p.get("entryDate") or "").replace(".", "-") in guard_dates
+        if signal_day(p) in guard_dates
     }
     skipped_tracks = sorted(t for t in TRACKS if t in entered_tracks_today)
 
     open_keys = {
         (str(p.get("code")), str(p.get("track") or "CHALLENGER_HYBRID"))
         for p in positions
-        if str(p.get("status") or "").upper() == "OPEN"
+        if str(p.get("status") or "").upper() in ("OPEN", "PENDING")
     }
     codes_entered_today = {
         str(p.get("code"))
         for p in positions
-        if str(p.get("entryDate") or "").replace(".", "-") in guard_dates
+        if signal_day(p) in guard_dates
     }
 
     added_per_track = {t: 0 for t in TRACKS}
     kosdaq_per_track = {t: 0 for t in TRACKS}
-    newly_added_positions = []
+
+    # Old candidates would be booked as if they were chosen today. Open positions are still managed.
+    candidates_fresh = {
+        t: is_current_session(
+            pb_data.get("updatedAt") if t == "TRACK_B_PULLBACK" else sim_data.get("sourceUpdatedAt") or sim_data.get("updatedAt"),
+            now_kst,
+        )
+        for t in TRACKS
+    }
+    for t in TRACKS:
+        if not candidates_fresh[t]:
+            print(f"[WARN] {t}: candidates are older than the last session; no new entries")
 
     def try_add(row, track, require_flow=False):
+        if not candidates_fresh[track]:
+            return False
         code = str(row.get("code") or "")
         if not code or (code, track) in open_keys or code in codes_entered_today:
             return False
@@ -1144,18 +1141,20 @@ def main():
         if entry_px <= 0:
             return False
 
-        idx_e = lookup_idx_close(idx_maps.get(mkt), market_date)
         feats = row.get("features") or {}
         entry_rec = {
             "code": code,
             "name": row.get("name") or code,
             "market": mkt,
             "track": track,
-            "status": "OPEN",
-            "entryDate": market_date,
+            "status": "PENDING",
+            "signalDate": market_date,
+            "signalPrice": int(entry_px),
+            "entryRule": "NEXT_SESSION_CLOSE",
+            "entryDate": None,
             "entryRegime": mkt_regime,
-            "entryPrice": int(entry_px),
-            "entryIndexClose": round(idx_e, 2) if idx_e else None,
+            "entryPrice": None,
+            "entryIndexClose": None,
             "entryTier": row.get("tier") or "",
             "entryZone": row.get("entryZone") or row.get("pullbackZone") or "",
             "doublePass": bool(row.get("doublePass")),
@@ -1198,7 +1197,6 @@ def main():
             entry_rec["entryT0Price"] = int(infer_t0_price(row))
 
         positions.append(entry_rec)
-        newly_added_positions.append(entry_rec)
         open_keys.add((code, track))
         codes_entered_today.add(code)
         added_per_track[track] += 1
@@ -1234,19 +1232,6 @@ def main():
         for r in eligible_b:
             try_add(r, "TRACK_B_PULLBACK", require_flow=True)
 
-    # 당일 신규 편입 종목도 초기 매도 레이더(ATR 방어선·1차 목표가·수급) 즉시 계산
-    new_codes = sorted({p["code"] for p in newly_added_positions if p["code"] not in ohlcv_cache})
-    if new_codes:
-        with ThreadPoolExecutor(max_workers=6) as ex:
-            for code, rows in zip(new_codes, ex.map(lambda c: fetch_ohlcv(c, count=90), new_codes)):
-                if rows:
-                    ohlcv_cache[code] = rows
-        with ThreadPoolExecutor(max_workers=4) as ex:
-            for code, fl in zip(new_codes, ex.map(lambda c: fetch_live_flow_and_disclosure(c, now_kst), new_codes)):
-                live_flow_cache[code] = fl
-    for p in newly_added_positions:
-        evaluate_open_position(p, allow_auto_close=False)
-
     added_today = sum(added_per_track.values())
 
     rules_dict = {
@@ -1274,8 +1259,7 @@ def main():
     ledger["rules"] = rules_dict
     ledger["positions"] = positions
     os.makedirs(os.path.dirname(LEDGER_JSON), exist_ok=True)
-    with open(LEDGER_JSON, "w", encoding="utf-8") as f:
-        json.dump(ledger, f, ensure_ascii=False, indent=2)
+    save_json(LEDGER_JSON, ledger)
 
     stats_by_track = {t: calc_group_stats([p for p in positions if p.get("track") == t]) for t in TRACKS}
     closed_all = [p for p in positions if p.get("status") == "CLOSED"]
@@ -1350,12 +1334,12 @@ def main():
         "trackBStats": stats_by_track["TRACK_B_PULLBACK"],
         "quantStats": compute_quantstats_tearsheet(closed_all),
         "openPositions": len(open_positions),
+        "pendingEntries": sum(1 for p in positions if p.get("status") == "PENDING"),
         "featureComparison": feature_comparison,
         "promotionAdvice": advice,
     }
 
-    with open(OUT_REPORT, "w", encoding="utf-8") as f:
-        json.dump(report, f, ensure_ascii=False, indent=2)
+    save_json(OUT_REPORT, report)
 
     print(
         f"[EVOLVE] ledger={LEDGER_JSON} | marketDate={market_date} | regime={regime} | "

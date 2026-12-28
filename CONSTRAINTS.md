@@ -16,16 +16,21 @@ Every threshold below is enforced by `tests/test_quant_system.py` and GitHub Act
 - `KIS_ENV` default MUST remain `"VTS"` (paper trading).
 - `KIS_DRY_RUN` default MUST remain `True`.
 - KIS API outage or missing credentials MUST preserve existing `liveHoldings` in `data/kis_trade_ledger.json` and halt new buy orders (never overwrite with empty holdings).
+- Candidate data older than the latest closed session, or an unreadable KIS ledger, MUST halt new buys while sells continue.
+- Order POSTs MUST NOT be retried automatically (duplicate order risk).
 - Unfilled buy limit orders MUST be canceled before the next slot (`VTTC8036R`/`VTTC0803U`), and `cashAvailable` refreshed afterward.
 - Never hardcode or print KIS `APP_KEY`, `APP_SECRET`, `ACCOUNT_NO`, Telegram tokens, or `/opt/antigravity/tokens` contents.
 - External sidecar bridges (`scripts/sync_ai_duo_consensus.py`) MUST remain strictly non-fatal (`continue-on-error: true` + offline snapshot preservation).
 
 ## 2. Quantitative & ML Calibration Bar
 - 3-Family Ensemble (`RobustLR + ExtraTrees + CalibSVC`) 5-Fold OOS AUC `>= 0.69`.
-- Date-Grouped Purged CV AUC `>= 0.65` using expanding-window validation where every validation period is later than its training data (zero look-ahead across bi-weekly date clusters).
-- Probability Calibration Brier Score `< 0.225` on both shuffled OOS and forward-only predictions.
+- Date-Grouped Purged CV AUC `>= 0.65` using expanding-window validation where every validation period is later than its training data, with a 100-calendar-day embargo so no training outcome reaches into validation.
+- Probability Calibration Brier Score `< 0.225` on both shuffled OOS and forward-only predictions, and forward-only Brier MUST beat always predicting the base rate.
 - AI probabilities MUST be excluded from ranking and buy qualification until all model validation floors pass.
 - Bootstrap labels MUST use the versioned 60-trading-day forward outcome; variable-horizon or stale label snapshots cannot validate or activate AI scores.
+- T0 lows MUST be chosen with prices known on that day. Never drop or relabel an event because its low was later broken.
+- Simulated ledgers MUST enter at the first tradable close after the signal session, never at the signal session's own close.
+- The weighted ranking and its backtest are research only: `kis_auto_trader.py`, `match_t0_similarity.py` and `evolve_quant_loop.py` MUST NOT read them. Do not tune its weights on the backtest sample.
 - `IsolationForest` OOD detector MUST flag extreme out-of-distribution inputs (`predict == -1`) and pass median in-distribution samples (`predict == 1`).
 - Value-Trap kill switch MUST block capital-impaired / high-debt negative-ROE stocks (`verdict == "AVOID_TRAP"`).
 - Portfolio Risk Engine (`compute_portfolio_risk_summary`) MUST report 1-day 95% VaR, 95% CVaR, variance shares summing to 100%, and Effective Holdings (`N_eff`).

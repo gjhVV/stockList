@@ -4,10 +4,12 @@ import math
 import os
 import re
 import time
-import urllib.error
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+
+import requests
+
+from quant_common import http_get, load_json, note_failure, save_json
 
 HYPOTHESIS_REPORT_PATH = "data/low52_hypothesis_report.json"
 LOW52_SIGNALS_PATH = "data/low52_signals.json"
@@ -141,17 +143,6 @@ def strip_html(raw):
     return " ".join(html_lib.unescape(TAG_RE.sub(" ", raw or "")).split())
 
 
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            raw = f.read().strip()
-        return json.loads(raw) if raw else default
-    except (OSError, json.JSONDecodeError):
-        return default
-
-
 def load_latest_flow_map():
     for path in LATEST_FLOW_PATHS:
         data = load_json(path, None)
@@ -234,13 +225,12 @@ def load_latest_flow_map():
 def fetch_text(url, referer="https://m.stock.naver.com/", encoding="utf-8"):
     hdrs = dict(HEADERS)
     hdrs["Referer"] = referer
-    req = urllib.request.Request(url, headers=hdrs)
     try:
-        with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_SEC) as resp:
-            raw = resp.read()
+        raw = http_get(url, headers=hdrs, timeout=REQUEST_TIMEOUT_SEC).content
         return raw.decode(encoding, errors="replace"), ""
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
-        return "", str(e)
+    except requests.RequestException as exc:
+        note_failure("naver page", exc)
+        return "", type(exc).__name__
 
 
 def fetch_json_api(url, referer="https://m.stock.naver.com/"):
@@ -1549,8 +1539,7 @@ def main():
     }
 
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
-    with open(OUT_PATH, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
+    save_json(OUT_PATH, payload)
 
     print(
         f"[OK] {OUT_PATH} saved | regime={market_ctx['regime']} | flowMap={len(flow_map)}/{latest_flow_raw_count} | "

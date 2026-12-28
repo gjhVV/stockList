@@ -1,177 +1,24 @@
 import concurrent.futures
-import json
 import math
 import os
-import re
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urlencode
-import requests
-from requests.adapters import HTTPAdapter
+
+from naver_market import calc_z_score, clear_stale_candles, cosine_similarity, fetch_1y_candles, fetch_all_stocks, fetch_trend_for_low52
+from quant_common import get_logger, load_config, require_complete, save_json
 
 KST = timezone(timedelta(hours=9))
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-    ),
-    "Referer": "https://m.stock.naver.com/",
-}
 OUT_PATH = os.path.join("data", "low52_signals.json")
 
-SAMPLE_LOOKBACK_DAYS = 4  # D-3, D-2, D-1, 오늘
-TOP_SURGE_EXTRA_COUNT = 5
-MAX_PCT_FROM_LOW = 25.0
-MAX_RANGE_POS_PCT = 30.0  # 52주 가격 레인지 하위 30% 저가권 포함
-CORE_LOW_PCT = 15.0
-MIN_AVG_VAL_20D_KRW = 300_000_000  # 최근 20일 평균 거래대금 3억 미만 저유동성 종목 제외
-MIN_SIMILARITY_SCORE = 35.0
-TREND_PAGE_SIZE = 60
-MAX_TREND_PAGES = 6
-
-ETF_BRAND_RE = re.compile(
-    r"^(KODEX|TIGER|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|TIMEFOLIO|KIWOOM|BNK|FOCUS|HERO|WOORI|KBSTAR|WON|1Q|KoAct|VITA|TREX|SMART|TRUSTON|KINDEX|UNICORN|MIGHTY|ITF|마이티|마이다스|에셋플러스|파워|히어로즈)\b|\b(ETF|ETN)\b",
-    re.IGNORECASE,
-)
-
-
-def build_session(pool_size=40):
-    session = requests.Session()
-    session.headers.update(HEADERS)
-    adapter = HTTPAdapter(pool_connections=pool_size, pool_maxsize=pool_size, max_retries=1)
-    session.mount("https://", adapter)
-    session.mount("http://", adapter)
-    return session
-
-
-SESSION = build_session(pool_size=40)
-
-
-def parse_num(val):
-    if val is None:
-        return 0.0
-    if isinstance(val, (int, float)):
-        return float(val)
-    cleaned = re.sub(r"[^\d.\-]", "", str(val).replace(",", ""))
-    try:
-        return float(cleaned)
-    except ValueError:
-        return 0.0
-
-
-def classify_stock_type(code, name):
-    n = str(name or "").strip()
-    c = str(code or "").strip().upper()
-    is_spac = bool(re.search(r"(스팩|기업인수|SPAC)", n, re.IGNORECASE))
-    is_reit = bool(re.search(r"(리츠|REIT)", n, re.IGNORECASE))
-    is_etf = bool(ETF_BRAND_RE.search(n))
-    is_preferred = (
-        not is_spac
-        and not is_reit
-        and not is_etf
-        and (
-            bool(re.search(r"(\d*우[A-Z]?|우\(전환\)|우선주)$", n))
-            or (len(c) == 6 and c[-1] != "0" and c.isdigit())
-            or (len(c) == 6 and c[-1] in ("K", "L", "M", "G", "H"))
-        )
-    )
-    return is_spac, is_preferred, is_etf, is_reit
-
-
-def fetch_json(url, timeout=6):
-    resp = SESSION.get(url, timeout=timeout)
-    resp.raise_for_status()
-    return resp.json()
-
-
-def fetch_market_page(market, page, page_size=100):
-    url = f"https://m.stock.naver.com/api/stocks/marketValue/{market}?page={page}&pageSize={page_size}"
-    data = fetch_json(url, timeout=6)
-    rows = []
-    for s in data.get("stocks", []):
-        if s.get("stockEndType") and s.get("stockEndType") != "stock":
-            continue
-        code = str(s.get("itemCode", "")).strip().zfill(6)
-        name = str(s.get("stockName", "")).strip()
-        price = parse_num(s.get("closePrice"))
-        if not code or not name or price <= 0:
-            continue
-        diff = parse_num(s.get("compareToPreviousClosePrice"))
-        ratio = parse_num(s.get("fluctuationsRatio"))
-        dir_code = (s.get("compareToPreviousPrice") or {}).get("code")
-        if dir_code in ("4", "5") and ratio > 0:
-            ratio = -ratio
-            diff = -diff
-        is_spac, is_preferred, is_etf, is_reit = classify_stock_type(code, name)
-        rows.append({
-            "code": code,
-            "name": name,
-            "market": "코스피" if market == "KOSPI" else "코스닥",
-            "marketCode": market,
-            "price": int(price),
-            "diff": int(diff),
-            "changePct": round(ratio, 2),
-            "marketValue": parse_num(s.get("marketValue")),
-            "volume": int(parse_num(s.get("accumulatedTradingVolume"))),
-            "isSpac": is_spac,
-            "isPreferred": is_preferred,
-            "isEtf": is_etf,
-            "isReit": is_reit,
-        })
-    return rows, int(data.get("totalCount", 0))
-
-
-def fetch_all_stocks():
-    page_size = 100
-    page_tasks = []
-    items = []
-
-    for market in ("KOSPI", "KOSDAQ"):
-        try:
-            first_rows, total_count = fetch_market_page(market, 1, page_size)
-        except Exception:
-            continue
-        items.extend(first_rows)
-        total_pages = max(1, (int(total_count) + page_size - 1) // page_size)
-        for page in range(2, min(total_pages, 50) + 1):
-            page_tasks.append((market, page))
-
-    if page_tasks:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
-            futures = [ex.submit(fetch_market_page, mkt, pg, page_size) for mkt, pg in page_tasks]
-            for fut in concurrent.futures.as_completed(futures):
-                try:
-                    rows, _ = fut.result()
-                    items.extend(rows)
-                except Exception:
-                    continue
-
-    dedup = {}
-    for it in items:
-        dedup[it["code"]] = it
-    return list(dedup.values())
-
-
-def fetch_1y_candles(code, start_str, end_str):
-    params = {
-        "startDateTime": f"{start_str}0000",
-        "endDateTime": f"{end_str}2359",
-    }
-    url = f"https://api.stock.naver.com/chart/domestic/item/{code}/day?{urlencode(params)}"
-    try:
-        data = fetch_json(url, timeout=6)
-        rows = data if isinstance(data, list) else data.get("priceInfos", [])
-        candles = []
-        for r in rows:
-            dt = re.sub(r"\D", "", str(r.get("localDate") or r.get("date") or ""))[:8]
-            close = parse_num(r.get("closePrice") or r.get("close"))
-            high = parse_num(r.get("highPrice") or r.get("high") or close)
-            low = parse_num(r.get("lowPrice") or r.get("low") or close)
-            vol = parse_num(r.get("accumulatedTradingVolume") or r.get("volume"))
-            if len(dt) == 8 and close > 0:
-                candles.append({"date": dt, "close": close, "high": high, "low": low, "vol": vol})
-        return candles
-    except Exception:
-        return []
+COLLECTION = load_config()["collection"]
+CFG = load_config()["low52"]
+SAMPLE_LOOKBACK_DAYS = CFG["sample_lookback_days"]
+TOP_SURGE_EXTRA_COUNT = CFG["top_surge_extra_count"]
+MAX_PCT_FROM_LOW = CFG["max_pct_from_low"]
+MAX_RANGE_POS_PCT = CFG["max_range_pos_pct"]
+CORE_LOW_PCT = CFG["core_low_pct"]
+MIN_AVG_VAL_20D_KRW = CFG["min_avg_val_20d_krw"]
+MIN_SIMILARITY_SCORE = CFG["min_similarity_score"]
+log = get_logger("low52")
 
 
 def inspect_window_metrics(candles, today_change_pct, lookback_days=SAMPLE_LOOKBACK_DAYS):
@@ -197,68 +44,6 @@ def inspect_window_metrics(candles, today_change_pct, lookback_days=SAMPLE_LOOKB
     last_close = candles[-1]["close"]
     ret_window = ((last_close - base_close) / base_close) * 100.0 if base_close > 0 else 0.0
     return has_upper, upper_date, round(ret_window, 2)
-
-
-def _parse_trend_items(items, seen_dates, out_rows):
-    oldest_dt = None
-    for r in items:
-        dt = re.sub(r"\D", "", str(r.get("bizdate") or r.get("localTradedAt") or ""))[:8]
-        if len(dt) != 8 or dt in seen_dates:
-            continue
-        seen_dates.add(dt)
-        if oldest_dt is None or dt < oldest_dt:
-            oldest_dt = dt
-        f_buy = int(parse_num(r.get("foreignerPureBuyQuant")))
-        i_buy = int(parse_num(r.get("organPureBuyQuant")))
-        p_raw = r.get("individualPureBuyQuant")
-        p_buy = int(parse_num(p_raw)) if p_raw is not None else -(f_buy + i_buy)
-        out_rows.append({"date": dt, "foreign": f_buy, "inst": i_buy, "indiv": p_buy})
-    return oldest_dt
-
-
-def fetch_trend_for_low52(code, low52_date_str, candles):
-    all_rows = []
-    seen_dates = set()
-
-    for page in range(1, MAX_TREND_PAGES + 1):
-        url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize={TREND_PAGE_SIZE}&page={page}"
-        try:
-            data = fetch_json(url, timeout=6)
-        except Exception:
-            break
-        items = data if isinstance(data, list) else data.get("trends", data.get("items", []))
-        if not items:
-            break
-        oldest_dt = _parse_trend_items(items, seen_dates, all_rows)
-        if oldest_dt and low52_date_str and oldest_dt <= low52_date_str:
-            break
-
-    if low52_date_str and not any(r["date"] <= low52_date_str for r in all_rows):
-        anchor_dt = low52_date_str
-        for idx, c in enumerate(candles):
-            if c["date"] == low52_date_str:
-                post_idx = min(len(candles) - 1, idx + 12)
-                anchor_dt = candles[post_idx]["date"]
-                break
-        url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=40&bizdate={anchor_dt}"
-        try:
-            data = fetch_json(url, timeout=6)
-            items = data if isinstance(data, list) else data.get("trends", data.get("items", []))
-            if items:
-                _parse_trend_items(items, seen_dates, all_rows)
-        except Exception:
-            pass
-
-    all_rows.sort(key=lambda x: x["date"], reverse=True)
-    return all_rows
-
-
-def calc_z_score(success_count, total_count, p0=0.50):
-    if total_count <= 0:
-        return 0.0
-    p_hat = success_count / total_count
-    denom = math.sqrt(p0 * (1.0 - p0) / total_count)
-    return round((p_hat - p0) / denom, 2) if denom > 0 else 0.0
 
 
 def summarize_low52_event_window(candles, trend, low_idx):
@@ -357,26 +142,18 @@ def build_flow_vector(rec):
     ]
 
 
-def cosine_similarity(vec_a, vec_b):
-    dot = sum(a * b for a, b in zip(vec_a, vec_b))
-    norm_a = math.sqrt(sum(a * a for a in vec_a))
-    norm_b = math.sqrt(sum(b * b for b in vec_b))
-    if norm_a <= 1e-9 or norm_b <= 1e-9:
-        return 0.0
-    return max(0.0, min(1.0, dot / (norm_a * norm_b)))
-
-
 def main():
     now_kst = datetime.now(KST)
     start_str = (now_kst - timedelta(days=366)).strftime("%Y%m%d")
     end_str = now_kst.strftime("%Y%m%d")
 
+    clear_stale_candles()
     all_stocks = fetch_all_stocks()
     clean_stocks = [
         s for s in all_stocks
         if not s["isSpac"] and not s["isPreferred"] and not s["isEtf"] and not s["isReit"]
     ]
-    print(f"[INFO] Loaded {len(all_stocks)} stocks -> {len(clean_stocks)} clean equities")
+    log.info(f"Loaded {len(all_stocks)} stocks -> {len(clean_stocks)} clean equities")
 
     scanned_meta = []
 
@@ -424,10 +201,11 @@ def main():
             "sparkline": sparkline,
         }
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=32) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=COLLECTION["workers"]) as ex:
         for meta in ex.map(scan_stock, clean_stocks):
             if meta:
                 scanned_meta.append(meta)
+    require_complete("daily candles", len(clean_stocks), COLLECTION["max_failure_pct"])
 
     non_upper_pool = [m for m in scanned_meta if not m["isUpperLimit"]]
     non_upper_pool.sort(key=lambda m: (m["retWindow"], m["stock"]["changePct"]), reverse=True)
@@ -534,11 +312,12 @@ def main():
             "eventWindow": event_win,
         }
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=20) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=COLLECTION["workers"]) as ex:
         for res in ex.map(enrich_record, target_meta):
             if res and res["code"] not in seen_codes:
                 seen_codes.add(res["code"])
                 raw_records.append(res)
+    require_complete("investor flow", len(target_meta), COLLECTION["max_failure_pct"])
 
     upper_samples = [x for x in raw_records if x["isUpperLimit"]]
     extra5_samples = [x for x in raw_records if not x["isUpperLimit"] and x["isTop5Surge"]]
@@ -617,10 +396,9 @@ def main():
     }
 
     os.makedirs("data", exist_ok=True)
-    with open(OUT_PATH, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
-    print(
-        f"[INFO] Saved {OUT_PATH} (ref={len(ref_samples)}, upper={len(upper_samples)}, "
+    save_json(OUT_PATH, payload)
+    log.info(
+        f"Saved {OUT_PATH} (ref={len(ref_samples)}, upper={len(upper_samples)}, "
         f"extra5={len(extra5_samples)}, candidates={len(candidates)}, dropped_illiquid={dropped_illiquid})"
     )
 

@@ -12,11 +12,12 @@ and annotates data/low52_t0_similarity.json + data/news_sentiment_snapshot.json.
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 import html
-import json
 import os
 import re
 
 import requests
+
+from quant_common import http_get, load_json, note_failure, save_json
 
 KST = timezone(timedelta(hours=9))
 
@@ -51,17 +52,6 @@ POSITIVE_CATALYST_TERMS = [
 RISK_RELIEF_TERMS = [
     "해소", "해제", "탈출", "무혐의", "철회", "반박", "사실무근", "축소", "완화", "벗어나",
 ]
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
 
 
 def parse_naver_datetime(raw_dt):
@@ -163,10 +153,7 @@ def classify_headlines(articles, now_kst=None, fresh_days=14):
 def fetch_stock_news(code, timeout=8):
     url = NAVER_NEWS_URL.format(code=code)
     try:
-        res = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=timeout)
-        if not res.ok:
-            return []
-        data = res.json()
+        data = http_get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=timeout).json()
         if not isinstance(data, list):
             return []
         articles = []
@@ -176,7 +163,8 @@ def fetch_stock_news(code, timeout=8):
                     if isinstance(it, dict):
                         articles.append(it)
         return articles
-    except Exception:
+    except (requests.RequestException, ValueError) as exc:
+        note_failure("stock news", exc)
         return []
 
 
@@ -251,8 +239,7 @@ def main():
         "byCode": by_code,
     }
     os.makedirs(os.path.dirname(OUT_NEWS_JSON), exist_ok=True)
-    with open(OUT_NEWS_JSON, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
+    save_json(OUT_NEWS_JSON, payload)
 
     # Non-destructively annotate Track A items
     if isinstance(sim_data.get("items"), list):
@@ -260,8 +247,7 @@ def main():
             code = str(it.get("code") or "").strip().upper()
             if code in by_code:
                 it["newsSentiment"] = by_code[code]
-        with open(SIM_JSON, "w", encoding="utf-8") as f:
-            json.dump(sim_data, f, ensure_ascii=False, indent=2)
+        save_json(SIM_JSON, sim_data)
 
     print(
         f"[NEWS SENTIMENT] scanned={len(by_code)} withNews={fetched_ok} | "

@@ -1,0 +1,166 @@
+"""Daily summary of the screener as Markdown, HTML and an optional Telegram message. Reads saved data only."""
+import argparse
+import html
+from datetime import datetime
+
+from quant_common import get_logger, load_config, load_env, load_json, save_text, send_telegram
+from quant_execution_core import KST, is_current_session, session_of
+from stock_ranker import LABELS
+
+OUT_MD = "data/daily_report.md"
+OUT_HTML = "data/daily_report.html"
+TOP = 10
+log = get_logger("report")
+
+STRATEGY_NAMES = {"weighted": "종합 랭킹", "fundamentals": "재무만(성장·가치·건전성)", "priceFlow": "수급·반등만",
+                  "baseline": "기존 A·B 순위", "growth": "우량 성장", "lagging": "업종 상승 소외"}
+
+
+def pct(value, digits=1):
+    return "-" if value is None else f"{value:+.{digits}f}%"
+
+
+def build(track, growth, backtest, ledger, health, now=None):
+    """List of (title, paragraphs, header, rows) sections shared by every output format."""
+    rows = track.get("items") or []
+    names = {r["code"]: r["name"] for r in rows}
+    by_code = {r["code"]: r for r in rows}
+    warnings = [a for a in health.get("alerts") or [] if a.startswith(("MISSING", "STALE"))]
+    if not is_current_session(track.get("sourceUpdatedAt") or track.get("updatedAt"), now):
+        warnings.insert(0, "후보 데이터가 최근 마감 거래일보다 오래됨")
+    usable = bool(growth.get("aligned")) and growth.get("trackUpdatedAt") == track.get("updatedAt")
+    if not usable:
+        warnings.append("재무 점수가 오늘 후보와 맞지 않아 종합 랭킹을 표시하지 않음")
+    ranked = {c: x["weighted"] for c, x in (growth.get("items") or {}).items() if x.get("weighted")} if usable else {}
+    top = sorted((c for c, x in ranked.items() if x["rank"]), key=lambda c: ranked[c]["rank"])[:TOP]
+    current = [r["code"] for r in rows if r.get("riskBlocked") is False][:TOP]
+    current_rank = {r["code"]: i for i, r in enumerate((r for r in rows if r.get("riskBlocked") is False), 1)}
+
+    sections = []
+    if warnings:
+        sections.append(("데이터 경고", warnings, None, []))
+    sections.append((
+        f"저평가 성장주 종합 랭킹 TOP {TOP}",
+        ["성장·가치·건전성·수급·반등을 가중 평균한 연구용 순위입니다. 자동매매에 쓰지 않습니다."] if top else ["표시할 종목이 없습니다."],
+        ["순위", "종목", "종합", *LABELS.values(), "현재가", "기존 순위"],
+        [[ranked[c]["rank"], f"{names[c]} ({c})", ranked[c]["score"], *(ranked[c]["parts"][k] for k in LABELS),
+          f"{by_code[c].get('currClose') or 0:,.0f}", current_rank.get(c, "-")] for c in top],
+    ))
+    sections.append((
+        f"기존 순위 TOP {TOP}", [f"두 순위에 함께 오른 종목은 {len(set(top) & set(current))}개입니다."] if top else [],
+        ["순위", "종목", "등급", "종합점수", "저점 대비", "종합 랭킹"],
+        [[i, f"{names[c]} ({c})", by_code[c].get("tier"), by_code[c].get("actionScore"), pct(by_code[c].get("pctFromT0")),
+          (ranked.get(c) or {}).get("rank") or (ranked.get(c) or {}).get("reason") or "-"] for i, c in enumerate(current, 1)],
+    ))
+
+    positions = ledger.get("positions") or []
+    held = [p for p in positions if p.get("status") == "OPEN"]
+    waiting = sum(p.get("status") == "PENDING" for p in positions)
+    exits = [p for p in held if p.get("exitSignal") == "EXIT_NOW"]
+    sections.append((
+        "모의 원장", [f"보유 {len(held)}건, 체결 대기 {waiting}건, 매도 신호 {len(exits)}건"],
+        ["종목", "진입일", "수익률", "신호"] if exits else None,
+        [[f"{p.get('name')} ({p.get('code')})", p.get("entryDate"), pct(p.get("netRetPct")), "매도"] for p in exits],
+    ))
+
+    if backtest.get("status") == "ok":
+        cfg = backtest["settings"]
+        note = [f"신저가 {cfg['signal_offset_days']}거래일 뒤 점수 상위 {cfg['top_pct']}%를 다음 거래일 종가에 사서 "
+                f"{cfg['hold_days']}거래일 보유. 비용 차감. 같은 달 후보에서 무작위로 고른 결과와 비교.",
+                "한계: " + ". ".join(backtest["limits"]) + "."]
+        table = [[STRATEGY_NAMES[k], s["trades"], pct(s.get("avgNetPct"), 2), pct(s.get("randomAvgNetPct"), 2),
+                  "-" if s.get("winRatePct") is None else f"{s['winRatePct']}%", s.get("profitFactor") or "-",
+                  "-" if s.get("pValue") is None else f"{s['pValue']:.3f}", s["status"]]
+                 for k, s in backtest["strategies"].items()]
+        sections.append(("과거 검증", note, ["순위 방식", "거래", "평균", "무작위 평균", "승률", "PF", "p값", "판정"], table))
+    else:
+        sections.append(("과거 검증", ["새 방식의 학습 데이터가 아직 없어 검증하지 못했습니다. 이 랭킹의 효과는 확인되지 않았습니다."], None, []))
+
+    forward = (growth.get("review") or {}).get("vsPool") or {}
+    table = [[STRATEGY_NAMES[k], v["days"], pct(v["excess"], 2), f"{v['wins']}/{v['distinct']}"]
+             for k, v in forward.items() if v["days"]]
+    sections.append((
+        "실시간 관찰", ["신호 다음 거래일 종가에 진입해 60거래일 뒤 성과를 전체 후보 평균과 비교합니다."
+                    + ("" if table else " 아직 만기가 된 기록이 없습니다.")],
+        ["순위 방식", "비교일", "후보 평균 대비", "기간 겹침 제외 우위"] if table else None, table,
+    ))
+    session = session_of(track["updatedAt"]) if track.get("updatedAt") else "-"
+    return {"session": session, "warnings": warnings, "sections": sections, "top": top, "ranked": ranked, "names": names,
+            "exits": exits, "verdict": ((backtest.get("strategies") or {}).get("weighted") or {}).get("status")}
+
+
+def to_markdown(report, now):
+    out = [f"# 종목 발굴 리포트 ({report['session']})", "", f"생성: {now}", ""]
+    cell = lambda v: str(v).replace("|", "\\|").replace("\n", " ")  # noqa: E731
+    for title, notes, header, rows in report["sections"]:
+        out += [f"## {title}", ""]
+        for note in notes:
+            out += [cell(note), ""]
+        if header and rows:
+            out += ["| " + " | ".join(header) + " |", "|" + " --- |" * len(header)]
+            out += ["| " + " | ".join(cell(v) for v in row) + " |" for row in rows] + [""]
+    return "\n".join(out + ["투자 판단의 참고 자료이며 수익을 보장하지 않습니다.", ""])
+
+
+CSS = """
+:root{color-scheme:light dark;--bg:#f7f8fa;--card:#fff;--text:#1b1f27;--sub:#5b6472;--line:#e2e6ec;--warn:#a13b00}
+@media(prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--text:#e8ebf0;--sub:#a2abba;--line:#2e3542;--warn:#ffb27a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+p{margin:0 0 8px;color:var(--sub)}.warn,.warn p{color:var(--warn)}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--sub);font-weight:600}
+"""
+
+
+def to_html(report, now):
+    e = lambda v: html.escape(str(v))  # noqa: E731
+    body = []
+    for title, notes, header, rows in report["sections"]:
+        table = ""
+        if header and rows:
+            table = ("<div class='scroll'><table><thead><tr>" + "".join(f"<th>{e(h)}</th>" for h in header) + "</tr></thead><tbody>"
+                     + "".join("<tr>" + "".join(f"<td>{e(v)}</td>" for v in row) + "</tr>" for row in rows)
+                     + "</tbody></table></div>")
+        cls = " class='warn'" if title == "데이터 경고" else ""
+        body.append(f"<section{cls}><h2>{e(title)}</h2>" + "".join(f"<p>{e(n)}</p>" for n in notes) + table + "</section>")
+    return (f"<!DOCTYPE html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+            f"<title>종목 발굴 리포트 {e(report['session'])}</title><style>{CSS}</style></head><body><main>"
+            f"<h1>종목 발굴 리포트</h1><p>기준 거래일 {e(report['session'])} · 생성 {e(now)}</p>{''.join(body)}"
+            "<p style='margin-top:16px'>투자 판단의 참고 자료이며 수익을 보장하지 않습니다.</p></main></body></html>\n")
+
+
+def to_telegram(report):
+    out = [f"📋 종목 발굴 리포트 ({report['session']})"]
+    if report["warnings"]:
+        out += ["", f"⚠️ 데이터 경고 {len(report['warnings'])}건"] + [f"- {w}" for w in report["warnings"][:3]]
+    if report["top"]:
+        out += ["", "저평가 성장주 종합 랭킹 (연구용)"]
+        for c in report["top"][:5]:
+            x = report["ranked"][c]
+            detail = " ".join(f"{LABELS[k]}{x['parts'][k]:.0f}" for k in LABELS)
+            out.append(f"{x['rank']}. {report['names'][c]} {x['score']}점 ({detail})")
+    if report["exits"]:
+        out += ["", "모의 원장 매도 신호: " + ", ".join(str(p.get("name")) for p in report["exits"][:8])]
+    out += ["", f"과거 검증: {report['verdict'] or '아직 못 함'}"]
+    url = load_config()["report"]["url"]
+    return "\n".join(out + ([url] if url else []))
+
+
+def main(send=False):
+    load_env()
+    now = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
+    report = build(*(load_json(f"data/{name}.json", {}) for name in
+                     ("low52_t0_similarity", "growth_research", "backtest_report", "t0_sim_ledger", "pipeline_health")))
+    save_text(OUT_MD, to_markdown(report, now))
+    save_text(OUT_HTML, to_html(report, now))
+    log.info("saved %s and %s", OUT_MD, OUT_HTML)
+    if send:
+        log.info("Telegram: %s", "sent" if send_telegram(to_telegram(report)) else "not sent")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--send", action="store_true", help="also send the summary to Telegram")
+    main(parser.parse_args().send)

@@ -1,4 +1,3 @@
-import json
 import math
 import os
 import sys
@@ -9,6 +8,7 @@ import requests
 
 # scripts/ 내부 모듈 import 지원
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quant_common import load_env, load_json, save_json, send_telegram  # noqa: E402
 from evolve_quant_loop import (  # noqa: E402
     PARTIAL_1_ACTIVATE_PCT,
     PARTIAL_1_RATIO,
@@ -22,6 +22,7 @@ from evolve_quant_loop import (  # noqa: E402
     infer_t0_price,
 )
 from quant_execution_core import (  # noqa: E402
+    is_current_session,
     EXECUTION_POLICY,
     KRX_HOLIDAYS,
     calc_vol_targeted_budget,
@@ -69,17 +70,6 @@ PORTFOLIO_DD_REDUCE_PCT = EXECUTION_POLICY["portfolioDdReducePct"]
 PORTFOLIO_DD_HALT_PCT = EXECUTION_POLICY["portfolioDdHaltPct"]
 
 
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            txt = f.read().strip()
-        return json.loads(txt) if txt else default
-    except (OSError, json.JSONDecodeError):
-        return default
-
-
 def parse_bool(val, default=True):
     if val is None or str(val).strip() == "":
         return default
@@ -101,27 +91,6 @@ def parse_account_no(raw):
     if len(digits) == 8:
         return digits, "01"
     return "", ""
-
-
-def send_telegram(text):
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not token or not chat_id:
-        return False
-    try:
-        res = requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            json={"chat_id": chat_id, "text": text[:3900], "disable_web_page_preview": True},
-            timeout=10,
-        )
-        if res.ok:
-            print("[TELEGRAM] Notification sent successfully.")
-            return True
-        print(f"[TELEGRAM] Delivery failed: HTTP {res.status_code} {res.text[:200]}")
-        return False
-    except Exception as exc:
-        print(f"[TELEGRAM] Delivery error: {exc}")
-        return False
 
 
 def format_krw_short(amount):
@@ -691,6 +660,7 @@ def select_buy_candidates(
 
 
 def main():
+    load_env()
     now_kst = datetime.now(KST)
     today_str = now_kst.strftime("%Y-%m-%d")
     now_str = now_kst.strftime("%Y-%m-%d %H:%M:%S KST")
@@ -725,6 +695,7 @@ def main():
     news_snap = load_json(NEWS_SENTIMENT_JSON, {})
     trade_memory = load_json(TRADE_MEMORY_JSON, {})
 
+    ledger_unreadable = os.path.exists(KIS_LEDGER_JSON) and load_json(KIS_LEDGER_JSON) is None
     ledger = load_json(KIS_LEDGER_JSON, {
         "env": kis_env,
         "accountSummary": {},
@@ -1033,7 +1004,14 @@ def main():
     }
     remaining_slots = max(0, max_open_holdings - len(live_codes))
     remaining_buys = max(0, max_new_buys - buys_today)
-    buys_halted = api_failed or (cb_state in ("HALT_NEW_BUYS", "STOPLOSS_GUARD"))
+    stale_candidates = not is_current_session(sim_data.get("sourceUpdatedAt") or sim_data.get("updatedAt"), now_kst)
+    if stale_candidates:
+        print("[WARN] Candidate data is older than the last session: new buys halted, sells continue")
+    if ledger_unreadable:
+        print("[WARN] KIS ledger is unreadable, so past orders are unknown: new buys halted, sells continue")
+    buys_halted = (
+        api_failed or stale_candidates or ledger_unreadable or (cb_state in ("HALT_NEW_BUYS", "STOPLOSS_GUARD"))
+    )
     pick_limit = 0 if buys_halted else min(remaining_slots, remaining_buys)
 
     corr_ohlcv_cache = {}
@@ -1312,6 +1290,7 @@ def main():
         "spreadBlockedCount": len(spread_blocked),
         "intradayBlockedCount": len(intraday_blocked),
         "staleCanceledCount": len(stale_canceled),
+        "staleCandidateData": stale_candidates,
     }
 
     port_risk_analytics = None
@@ -1405,8 +1384,7 @@ def main():
     }
 
     os.makedirs(os.path.dirname(KIS_LEDGER_JSON), exist_ok=True)
-    with open(KIS_LEDGER_JSON, "w", encoding="utf-8") as f:
-        json.dump(out_ledger, f, ensure_ascii=False, indent=2)
+    save_json(KIS_LEDGER_JSON, out_ledger)
 
     print(
         f"[KIS TRADER] env={kis_env} dryRun={dry_run} mode={run_mode} marketOpen={market_open_now} | "
