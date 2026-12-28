@@ -11,8 +11,9 @@ from datetime import datetime, timedelta, timezone
 
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from naver_market import fetch_api_json, fetch_fchart  # noqa: E402
+from naver_market import fetch_api_json, fetch_fchart, trend_url  # noqa: E402
 from quant_common import load_json, save_json  # noqa: E402
+from quant_execution_core import latest_closed_session  # noqa: E402
 from quant_indicators import (  # noqa: E402
     calc_kalman_trend,
     calc_squeeze_momentum,
@@ -489,15 +490,13 @@ def fetch_stock_trend_window(code, start_dot, now_kst, max_pages=3):
     """후보 종목의 T0 전후 일별 외인·기관 순매수 조회 (네이버 모바일 API)"""
     by_date = {}
     seen = set()
-    bizdate = now_kst.strftime("%Y%m%d")
+    before, closed = "", latest_closed_session(now_kst).replace("-", ".")
     start_d8 = start_dot.replace(".", "")
     ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
 
     for attempt in range(max_pages):
-        url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60&bizdate={bizdate}"
+        url = trend_url(code, 60, before)
         data = fetch_api_json(url, referer=ref)
-        if data is None and attempt == 0:
-            data = fetch_api_json(f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60", referer=ref)
         if data is None:
             break
 
@@ -519,6 +518,8 @@ def fetch_stock_trend_window(code, start_dot, now_kst, max_pages=3):
             if d_dot in seen:
                 continue
             seen.add(d_dot)
+            if d_dot > closed:  # flows are not final during the session
+                continue
 
             close_p = parse_int(row.get("closePrice"))
             vol = parse_int(row.get("accumulatedTradingVolume"))
@@ -540,10 +541,7 @@ def fetch_stock_trend_window(code, start_dot, now_kst, max_pages=3):
 
         if added == 0 or not oldest_d8 or oldest_d8 <= start_d8:
             break
-        try:
-            bizdate = (datetime.strptime(oldest_d8, "%Y%m%d").date() - timedelta(days=1)).strftime("%Y%m%d")
-        except ValueError:
-            break
+        before = oldest_d8
         time.sleep(REQUEST_DELAY_SEC)
 
     return by_date

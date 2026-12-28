@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import requests
 
+from naver_market import trend_url  # noqa: E402
 from quant_common import http_get, load_json, note_failure, save_json  # noqa: E402
 from quant_execution_core import is_current_session, latest_closed_session, next_close_fill  # noqa: E402
 
@@ -85,14 +86,13 @@ def count_recent_consec_dual_sell(flows):
 def fetch_latest_stock_snapshot(code, now_kst):
     """OPEN 보유 종목의 최신 종가·최근 5일 수급 조회 (모바일 API 우선 + 정규식 폴백)"""
     daily = []
-    bizdate = now_kst.strftime("%Y%m%d")
+    closed = latest_closed_session(now_kst).replace("-", ".")
     ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
     hdrs = dict(HEADERS)
     hdrs["Referer"] = ref
 
     for url in (
-        f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=10&bizdate={bizdate}",
-        f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=10",
+        trend_url(code, 10),
     ):
         try:
             data = http_get(url, headers=hdrs).json()
@@ -105,7 +105,7 @@ def fetch_latest_stock_snapshot(code, now_kst):
                 vol = parse_int(row.get("accumulatedTradingVolume"))
                 inst_q = parse_int(row.get("organPureBuyQuant"))
                 frgn_q = parse_int(row.get("foreignerPureBuyQuant"))
-                if d_dot and close_p > 0:
+                if d_dot and d_dot <= closed and close_p > 0:
                     daily.append({
                         "date": d_dot,
                         "close": close_p,

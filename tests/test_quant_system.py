@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from datetime import datetime, timedelta
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1025,19 +1026,68 @@ class TestRankingAndReport(unittest.TestCase):
 
         with patch.object(bt.dart, "_corporations", return_value={e["code"]: str(int(e["code"]) + 1) for e in events}), \
                 patch.object(bt.dart, "_statements", side_effect=statements), \
-                patch.object(bt, "DART_MIN_INTERVAL_SEC", 0.01), patch.object(bt.log, "warning") as warning:
+                patch.object(bt.dart, "MIN_INTERVAL_SEC", 0.01), patch.object(bt.log, "warning") as warning:
             fail, accounts = True, {}
             bt.collect_fundamentals(events, "k", accounts)
             self.assertEqual(len(accounts), 10)
             self.assertLess(len(calls), 30)
             warning.assert_called_once()
+            with patch.object(bt, "DART_BUDGET_SEC", 1e-9):
+                self.assertEqual(bt.collect_fundamentals(events, "k", accounts), 20)
 
             fail = False
             calls.clear()
-            bt.collect_fundamentals(events, "k", accounts)
+            self.assertEqual(bt.collect_fundamentals(events, "k", accounts), 0)
         self.assertEqual(len(calls), 20)  # only what was missing
         self.assertGreaterEqual(max(calls) - min(calls), 0.01 * 18)
         self.assertEqual({k: v["revenue"] for k, v in accounts.items()}, {f"{i:06d}:2025": float(i + 1) for i in range(30)})
+
+    def test_investor_flow_has_no_missing_sessions(self):
+        import re
+        from datetime import date, timedelta
+        from unittest.mock import patch
+        import collect_52w_history as hist
+        import low52_watchlist_tracker as watch
+        import match_t0_similarity as t0
+        import naver_deep_flow_crawler as deep
+        import signal_ledger_tracker as ledger
+
+        now = datetime(2026, 12, 28, 21, 0, tzinfo=kat.KST)
+        days = [date(2026, 12, 28) - timedelta(days=i) for i in range(500)]
+        sessions = [d.strftime("%Y%m%d") for d in days if d.weekday() < 5 and d != date(2026, 12, 25)]
+
+        def naver(url, **_):
+            # Observed behaviour: the date snaps to the last session and that session is left out.
+            size = int(re.search(r"pageSize=(\d+)", url).group(1))
+            before = re.search(r"bizdate=(\d+)", url)
+            known = sessions if not before else [d for d in sessions if d <= before.group(1)][1:]
+            return [{"bizdate": d, "closePrice": "100", "accumulatedTradingVolume": "10", "organPureBuyQuant": "1",
+                     "foreignerPureBuyQuant": "1", "fluctuationsRatio": "0"} for d in known[:size]]
+
+        def dotted(d8):
+            return f"{d8[:4]}.{d8[4:6]}.{d8[6:]}"
+
+        with patch.object(hist, "fetch_json_api", lambda u, **k: (naver(u), "")), \
+                patch.object(watch, "fetch_json_api", lambda u, **k: (naver(u), "")), \
+                patch.object(deep, "fetch_json_api", lambda u, **k: (naver(u), "")), \
+                patch.object(t0, "fetch_api_json", naver):
+            for newest in (0, 1, 8, 60):
+                window = [dotted(d) for d in sessions[newest:newest + 131]]
+                for module in (hist, watch):
+                    flows, _ = module.fetch_flows_mobile_window("1", window[-1], window[0])
+                    self.assertEqual(sorted(flows, reverse=True), window, (module.__name__, newest))
+            chron, _ = deep.fetch_stock_daily_flows_mobile("1", 130, now)
+            self.assertEqual([r["date"] for r in chron][::-1][:130], [dotted(d) for d in sessions[:130]])
+            rows = t0.fetch_stock_trend_window("1", dotted(sessions[100]), now)
+            self.assertEqual(sorted(rows, reverse=True)[:101], [dotted(d) for d in sessions[:101]])
+            # Before the close the unfinished session is not used.
+            rows = t0.fetch_stock_trend_window("1", dotted(sessions[10]), now.replace(hour=11))
+            self.assertEqual(max(rows), dotted(sessions[1]))
+        response = unittest.mock.Mock()
+        response.json.return_value = naver("pageSize=10")
+        with patch.object(ledger, "http_get", return_value=response) as get:
+            ledger.fetch_latest_stock_snapshot("000001", now)
+        self.assertNotIn("bizdate", get.call_args.args[0])
 
     def test_backtest_refuses_hindsight_samples(self):
         import gzip

@@ -74,7 +74,7 @@ def build(track, growth, backtest, ledger, health, now=None):
                  for k, s in backtest["strategies"].items()]
         sections.append(("과거 검증", note, ["순위 방식", "거래", "평균", "무작위 평균", "승률", "PF", "p값", "판정"], table))
     else:
-        sections.append(("과거 검증", ["새 방식의 학습 데이터가 아직 없어 검증하지 못했습니다. 이 랭킹의 효과는 확인되지 않았습니다."], None, []))
+        sections.append(("과거 검증", ["백테스트 결과가 아직 없어 검증하지 못했습니다. 이 랭킹의 효과는 확인되지 않았습니다."], None, []))
 
     forward = (growth.get("review") or {}).get("vsPool") or {}
     table = [[STRATEGY_NAMES[k], v["days"], pct(v["excess"], 2), f"{v['wins']}/{v['distinct']}"]

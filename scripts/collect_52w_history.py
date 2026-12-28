@@ -17,6 +17,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from naver_market import trend_before, trend_url  # noqa: E402
 from quant_common import load_json  # noqa: E402
 from quant_execution_core import EXECUTION_POLICY  # noqa: E402
 
@@ -432,17 +433,17 @@ def screen_seed_worker(args):
 def fetch_flows_mobile_window(code, start_dot, end_dot):
     by_date = {}
     seen_dates = set()
-    bizdate = end_dot.replace(".", "")
+    before = trend_before(end_dot.replace(".", ""))
     start_d8 = start_dot.replace(".", "")
     end_d8 = end_dot.replace(".", "")
     last_err = ""
     ref = f"https://m.stock.naver.com/domestic/stock/{code}/total"
 
     for attempt in range(MAX_TREND_PAGES):
-        url = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60&bizdate={bizdate}"
+        url = trend_url(code, 60, before)
         data, err = fetch_json_api(url, referer=ref)
         if data is None and attempt == 0:
-            url2 = f"https://m.stock.naver.com/api/stock/{code}/trend?pageSize=60"
+            url2 = trend_url(code, 60)
             data, err = fetch_json_api(url2, referer=ref)
         if err:
             last_err = err
@@ -489,11 +490,7 @@ def fetch_flows_mobile_window(code, start_dot, end_dot):
 
         if not added_any or not oldest_d8 or oldest_d8 <= start_d8:
             break
-        try:
-            prev_day = datetime.strptime(oldest_d8, "%Y%m%d").date() - timedelta(days=1)
-            bizdate = prev_day.strftime("%Y%m%d")
-        except ValueError:
-            break
+        before = oldest_d8
         time.sleep(TREND_PAGE_DELAY_SEC + random.uniform(0.0, 0.03))
 
     return by_date, last_err
@@ -618,7 +615,7 @@ def attach_flow_worker(args):
         price_diff_ratio = abs(c_t0_close - ev["t0Close"]) / max(ev["t0Close"], 1e-6)
         if c_t0_date == ev["t0Date"] and price_diff_ratio < 0.005:
             cov_c = sum(1 for r in slice_rows if r["date"] in c_flow_map) / len(slice_rows)
-            if cov_c >= MIN_FLOW_COVERAGE_RATIO:
+            if cov_c == 1:  # refetch samples saved with gaps
                 return build_stock_record(ev, slice_rows, c_flow_map, cov_c), "cache_hit", ""
 
     time.sleep(random.uniform(0.01, 0.04))

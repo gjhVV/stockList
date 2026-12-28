@@ -8,11 +8,8 @@ import argparse
 import gzip
 import json
 import os
-import threading
-import time
 import zipfile
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from xml.etree import ElementTree
 
@@ -28,8 +25,7 @@ from stock_ranker import fundamental_parts, load_weights, price_flow_parts, weig
 OUT_REPORT = "data/backtest_report.json"
 FUNDAMENTALS = "data/backtest_fundamentals.json"
 MIN_TRADES = 30
-DART_WORKERS = 6
-DART_MIN_INTERVAL_SEC = 0.08  # at most 750 calls a minute; DART can block a key that calls too fast
+DART_BUDGET_SEC = 15 * 60  # the workflow step stops at 25 minutes and would lose everything
 log = get_logger("backtest")
 
 
@@ -85,40 +81,25 @@ def add_fundamentals(events, accounts, market):
 
 
 def collect_fundamentals(events, api_key, accounts):
-    """Fetch annual accounts that are not cached yet. A DART failure keeps what was collected so far."""
+    """Fetch annual accounts that are not cached yet and return how many are still missing.
+    A DART failure or the time limit keeps what was collected, and the next run fetches the rest."""
     wanted = {(e["code"], filed_year(e["date"])) for e in events}
     missing = sorted((c, y) for c, y in wanted if f"{c}:{y}" not in accounts)
     if not missing or not api_key:
-        return
-    local, pace, next_call = threading.local(), threading.Lock(), [0.0]
-
-    def fetch(item):
-        code, year = item
-        if not hasattr(local, "session"):
-            local.session = requests.Session()
-        rows = []
-        for scope in ("CFS", "OFS") if corp.get(code) else ():
-            with pace:
-                start = max(time.monotonic(), next_call[0])
-                next_call[0] = start + DART_MIN_INTERVAL_SEC
-            time.sleep(max(0.0, start - time.monotonic()))
-            params = {"crtfc_key": api_key, "reprt_code": "11011", "bsns_year": year}
-            rows = dart._statements(local.session, params, corp_code=corp[code], fs_div=scope)
-            if rows:
-                break
-        accounts[f"{code}:{year}"] = dart._accounts(rows)
-
-    pool = ThreadPoolExecutor(max_workers=DART_WORKERS)
+        return len(missing)
+    found = {}
     try:
         with requests.Session() as session:
             corp = dart._corporations(session, api_key)
-        for _ in pool.map(fetch, missing):
-            pass
+        accounts.update({f"{c}:{y}": {} for c, y in missing if not corp.get(c)})
+        dart.fetch_annual({f"{c}:{y}": (corp[c], (y,)) for c, y in missing if corp.get(c)}, api_key, found, DART_BUDGET_SEC)
     except (requests.RequestException, RuntimeError, ValueError, zipfile.BadZipFile, ElementTree.ParseError) as exc:
         # The message is left out because request URLs carry the API key.
-        log.warning("DART stopped (%s); continuing with %d cached reports", type(exc).__name__, len(accounts))
-    finally:
-        pool.shutdown(cancel_futures=True)
+        log.warning("DART stopped (%s)", type(exc).__name__)
+    accounts.update({key: values for key, (_, values) in found.items()})
+    left = sum(f"{c}:{y}" not in accounts for c, y in missing)
+    log.info("DART reports: %d fetched, %d left for the next run", len(missing) - left, left)
+    return left
 
 
 def summarize(events):
@@ -179,7 +160,7 @@ def run(raw, accounts, market, api_key=""):
     index = {m: {x["d"]: x["c"] for x in rows} for m, rows in raw["indexSeries"].items()}
     events = [observe(s, index.get(s["market"], {}), cfg["signal_offset_days"], cfg["hold_days"]) for s in raw["stocks"]]
     events = [e for e in events if e]
-    collect_fundamentals(events, api_key, accounts)
+    left = collect_fundamentals(events, api_key, accounts)
     add_fundamentals(events, accounts, market)
     strategies = {
         "weighted": weights,
@@ -193,7 +174,8 @@ def run(raw, accounts, market, api_key=""):
         "from": min((e["date"] for e in events), default=None), "to": max((e["date"] for e in events), default=None),
         "strategies": {name: compare(events, w, cfg, len(strategies)) for name, w in strategies.items()},
         "limits": ["현재 상장 종목만 포함해 상장폐지 손실이 빠져 있음",
-                   "과거 시가총액은 현재 주식 수로 추정", "정정된 사업보고서는 최초 공시와 다를 수 있음"],
+                   "과거 시가총액은 현재 주식 수로 추정", "정정된 사업보고서는 최초 공시와 다를 수 있음"]
+        + ([f"재무자료 {left}건을 아직 받지 못한 중간 결과"] if left else []),
     }
 
 
