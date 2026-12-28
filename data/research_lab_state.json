@@ -1,76 +1,102 @@
 {
-  "updatedAt": "2026-12-28 17:15:55 KST",
-  "cycleCount": 7,
+  "updatedAt": "2026-12-29 02:54:10 KST",
+  "cycleCount": 8,
   "windowMode": "AFTER_HOURS",
   "windowNote": "장 마감 후·야간 자율 연구 가동",
+  "targetVersion": "t0_pit_next_close_60d_v3",
+  "validationNote": null,
   "tradingHoursBlocked": "08:50~15:40 KST (평일 정규장)",
   "stats": {
-    "totalExperiments": 42,
+    "totalExperiments": 48,
     "totalPromoted": 4,
-    "testedModelConfigs": 22,
-    "testedExitConfigs": 22,
+    "testedModelConfigs": 4,
+    "testedExitConfigs": 4,
     "sessionPromotedCount": 0
   },
   "activeChampionModel": {
     "weights": [
-      0.4,
-      0.4,
-      0.2
+      0.45,
+      0.3,
+      0.25
     ],
-    "lrAlpha": 7.5,
-    "etMaxDepth": 5,
-    "etMinLeaf": 5,
+    "lrAlpha": 5.0,
+    "etMaxDepth": 4,
+    "etMinLeaf": 4,
     "svcC": 0.8
   },
   "championModelMetrics": {
     "modelFamily": "RobustLR + ExtraTrees + CalibSVC",
-    "ensembleAuc": 0.6978,
-    "lrAuc": 0.7033,
-    "etAuc": 0.6989,
-    "svcAuc": 0.6418,
-    "brierScore": 0.2197,
-    "top30HitRatePct": 74.0,
-    "baseHitRatePct": 52.7,
-    "top30Lift": 1.4,
-    "purgedAuc": 0.7001,
-    "purgedBrier": 0.3334,
+    "ensembleAuc": 0.6071,
+    "lrAuc": 0.5969,
+    "etAuc": 0.6119,
+    "svcAuc": 0.5974,
+    "brierScore": 0.227,
+    "top30HitRatePct": 52.7,
+    "baseHitRatePct": 37.8,
+    "top30Lift": 1.39,
+    "purgedAuc": 0.5598,
+    "purgedBrier": 0.2396,
+    "purgedBaseBrier": 0.2377,
     "walkForwardFolds": [
       {
         "fold": 1,
-        "trainThrough": "2026-06-H1",
-        "validFrom": "2026-06-H2",
-        "validThrough": "2026-08-H1",
-        "samples": 85,
-        "positiveSamples": 46,
-        "auc": 0.7001,
-        "brier": 0.3249
+        "trainThrough": "2025-07-H2",
+        "trainSamples": 56,
+        "validFrom": "2025-11-H1",
+        "validThrough": "2026-02-H1",
+        "samples": 48,
+        "positiveSamples": 12,
+        "auc": 0.6019,
+        "brier": 0.2144
+      },
+      {
+        "fold": 2,
+        "trainThrough": "2025-11-H1",
+        "trainSamples": 88,
+        "validFrom": "2026-02-H2",
+        "validThrough": "2026-05-H2",
+        "samples": 123,
+        "positiveSamples": 28,
+        "auc": 0.5252,
+        "brier": 0.1786
+      },
+      {
+        "fold": 3,
+        "trainThrough": "2026-02-H2",
+        "trainSamples": 130,
+        "validFrom": "2026-06-H1",
+        "validThrough": "2026-09-H2",
+        "samples": 248,
+        "positiveSamples": 123,
+        "auc": 0.5523,
+        "brier": 0.2747
       }
     ],
-    "validationVersion": "walk_forward_pre_t0_flow_fixed60d_v3",
-    "compositeScore": 0.66611
+    "validationVersion": "walk_forward_embargoed_pit60d_v4",
+    "compositeScore": 0.54704
   },
   "activeChampionExitPolicy": {
-    "stopLossPct": -8.0,
+    "stopLossPct": -7.0,
     "partial1ActivatePct": 12.0,
     "atrTrailMult": 2.5,
     "zombieCheckDays": 20
   },
   "championExitMetrics": {
     "train": {
-      "trades": 100,
-      "winRatePct": 58.0,
-      "avgRetPct": 2.1,
-      "profitFactor": 1.93,
-      "mddPct": -10.14,
-      "score": 2.845
+      "trades": 136,
+      "winRatePct": 47.1,
+      "avgRetPct": 0.22,
+      "profitFactor": 1.06,
+      "mddPct": -16.3,
+      "score": -1.718
     },
     "oos": {
-      "trades": 67,
-      "winRatePct": 68.7,
-      "avgRetPct": 3.38,
-      "profitFactor": 3.58,
-      "mddPct": -5.75,
-      "score": 9.435
+      "trades": 200,
+      "winRatePct": 25.5,
+      "avgRetPct": -3.79,
+      "profitFactor": 0.3,
+      "mddPct": -78.95,
+      "score": -10.598
     }
   },
   "discoveryBrief": [
@@ -79,31 +105,53 @@
       "name": "아이쓰리시스템",
       "market": "KOSDAQ",
       "tier": "A_DOUBLE_PASS",
-      "actionScore": 89.2,
+      "actionScore": 87.0,
       "aiWinProbPct": null,
-      "researchScore": 89.2,
+      "researchScore": 87.0,
       "badges": [],
       "preMortem": "사전부검: 꼬리위험 높음(1일 95% CVaR -9.9%)이(가) 현실화되며 바닥 반등 실패"
+    },
+    {
+      "code": "011210",
+      "name": "현대위아",
+      "market": "KOSPI",
+      "tier": "A_DOUBLE_PASS",
+      "actionScore": 85.9,
+      "aiWinProbPct": null,
+      "researchScore": 85.9,
+      "badges": [],
+      "preMortem": "사전부검: 업종 모멘텀 둔화로 20일선 재이탈 및 장기 횡보(기회비용)"
     },
     {
       "code": "001680",
       "name": "대상",
       "market": "KOSPI",
       "tier": "A_DOUBLE_PASS",
-      "actionScore": 86.3,
+      "actionScore": 84.4,
       "aiWinProbPct": null,
-      "researchScore": 86.3,
+      "researchScore": 84.4,
       "badges": [],
-      "preMortem": "사전부검: 거래대금 얇음(일평균 19.5억 · 슬리피지 주의)이(가) 현실화되며 바닥 반등 실패"
+      "preMortem": "사전부검: 거래대금 얇음(일평균 19.6억 · 슬리피지 주의)이(가) 현실화되며 바닥 반등 실패"
+    },
+    {
+      "code": "069620",
+      "name": "대웅제약",
+      "market": "KOSPI",
+      "tier": "A_DOUBLE_PASS",
+      "actionScore": 84.0,
+      "aiWinProbPct": null,
+      "researchScore": 84.0,
+      "badges": [],
+      "preMortem": "사전부검: 업종 모멘텀 둔화로 20일선 재이탈 및 장기 횡보(기회비용)"
     },
     {
       "code": "069260",
       "name": "TKG휴켐스",
       "market": "KOSPI",
       "tier": "A_DOUBLE_PASS",
-      "actionScore": 85.4,
+      "actionScore": 81.6,
       "aiWinProbPct": null,
-      "researchScore": 85.4,
+      "researchScore": 81.6,
       "badges": [],
       "preMortem": "사전부검: 꼬리위험 높음(1일 95% CVaR -8.2%)이(가) 현실화되며 바닥 반등 실패"
     },
@@ -112,111 +160,51 @@
       "name": "삼성카드",
       "market": "KOSPI",
       "tier": "A_DOUBLE_PASS",
-      "actionScore": 84.7,
+      "actionScore": 81.1,
       "aiWinProbPct": null,
-      "researchScore": 84.7,
+      "researchScore": 81.1,
       "badges": [],
       "preMortem": "사전부검: 부채비율 높음(263%)이(가) 현실화되며 바닥 반등 실패"
     },
     {
-      "code": "034220",
-      "name": "LG디스플레이",
+      "code": "383800",
+      "name": "LX홀딩스",
       "market": "KOSPI",
       "tier": "A_DOUBLE_PASS",
-      "actionScore": 84.4,
+      "actionScore": 79.7,
       "aiWinProbPct": null,
-      "researchScore": 84.4,
+      "researchScore": 79.7,
       "badges": [],
-      "preMortem": "사전부검: 변동성 확대(CVaR -4.9%) 구간에서 수급 이탈 동반 급락"
+      "preMortem": "사전부검: 거래대금 얇음(일평균 10.2억 · 슬리피지 주의)이(가) 현실화되며 바닥 반등 실패"
     },
     {
-      "code": "064960",
-      "name": "SNT모티브",
-      "market": "KOSPI",
-      "tier": "A_DOUBLE_PASS",
-      "actionScore": 83.3,
-      "aiWinProbPct": null,
-      "researchScore": 83.3,
-      "badges": [],
-      "preMortem": "사전부검: 거래대금 얇음(일평균 11.0억 · 슬리피지 주의)이(가) 현실화되며 바닥 반등 실패"
-    },
-    {
-      "code": "067160",
-      "name": "SOOP",
+      "code": "068760",
+      "name": "셀트리온제약",
       "market": "KOSDAQ",
       "tier": "A_DOUBLE_PASS",
-      "actionScore": 82.3,
-      "aiWinProbPct": null,
-      "researchScore": 82.3,
-      "badges": [],
-      "preMortem": "사전부검: 거래대금 얇음(일평균 13.8억 · 슬리피지 주의)이(가) 현실화되며 바닥 반등 실패"
-    },
-    {
-      "code": "139480",
-      "name": "이마트",
-      "market": "KOSPI",
-      "tier": "A_DOUBLE_PASS",
-      "actionScore": 76.5,
+      "actionScore": 79.5,
       "aiWinProbPct": null,
       "researchScore": 79.5,
-      "badges": [
-        "🤝AI-Duo"
-      ],
-      "preMortem": "사전부검: 변동성 확대(CVaR -5.9%) 구간에서 수급 이탈 동반 급락"
+      "badges": [],
+      "preMortem": "사전부검: 업종 모멘텀 둔화로 20일선 재이탈 및 장기 횡보(기회비용)"
     }
   ],
   "nextHypothesesQueue": [
-    "ML 앙상블 다음 탐색: 현재 챔피언(LR α=7.5, ET d=5/leaf=5, SVC C=0.8) 인접 변이",
-    "청산전략 다음 탐색: 현재 OOS 챔피언(SL -8.0%, P1 +12%, ATR×2.5, 타임스탑 20일) 검증",
-    "실전 회고 반영 대기: 현재 청산 표본 5건 (KIS 0건)"
+    "ML 앙상블 다음 탐색: 현재 챔피언(LR α=5.0, ET d=4/leaf=4, SVC C=0.8) 인접 변이",
+    "청산전략 다음 탐색: 현재 OOS 챔피언(SL -7.0%, P1 +12%, ATR×2.5, 타임스탑 20일) 검증",
+    "실전 회고 반영 대기: 현재 청산 표본 7건 (KIS 0건)"
   ],
   "testedModelSignatures": [
     "770096c48ae1",
-    "6083170240d2",
-    "e6bec3e5ae68",
-    "c8cbef513a33",
-    "c98fbdd4092f",
-    "ec9c2efaa4f9",
-    "1bb75fb3d0c7",
-    "d9b069c04f11",
-    "6546562755de",
-    "3ad2587a2aad",
-    "a1ccdc756272",
-    "034e39285b1b",
-    "e17fcbfb43cf",
-    "0074628a29a8",
-    "8942635481ba",
-    "27f01a0760ba",
-    "9aab395eba2b",
-    "95914f607404",
-    "ac2339a86de7",
-    "58a74faa3785",
-    "e887ae847a90",
-    "a6e9ae6ef4d6"
+    "bf2c44934178",
+    "f0b49fa8f46c",
+    "fe7c88d727b6"
   ],
   "testedExitSignatures": [
     "b4d0a6c71c1e",
-    "d02bc96cf2d0",
-    "3a857e5428f6",
-    "57caa4b685db",
-    "0c9847a08345",
-    "6a9fa1b0ac17",
-    "b0d6d009ec73",
-    "b235b87cb185",
-    "ad13e64e86f5",
-    "633203003ef6",
-    "80ce0cc98f0c",
-    "1c117701c818",
-    "f191bb193bb3",
-    "67f58d305788",
-    "1e96cda1d748",
-    "31b5254ebb4f",
-    "052defe05b20",
-    "022b612e2c8d",
-    "84972d4b15de",
-    "ee411a65963b",
-    "2fbe3888bf93",
-    "cb371a4412f1"
+    "f328d56b007a",
+    "4559b7bf1b89",
+    "31b5254ebb4f"
   ],
   "experimentHistory": [
     {
@@ -932,6 +920,108 @@
       },
       "verdict": "REJECTED",
       "reason": "OOS 검증 기각(Train 3.05 vs 2.85, OOS Δ-5.89, MDD -6.52%)"
+    },
+    {
+      "cycle": 8,
+      "timestamp": "2026-12-29 02:54:10 KST",
+      "windowMode": "AFTER_HOURS",
+      "domain": "ML_MODEL",
+      "hypothesis": "복합 하이퍼파라미터 탐색(α=14.0, d=3, C=0.8)",
+      "signature": "bf2c44934178",
+      "oosMetrics": {
+        "ensembleAuc": 0.6069,
+        "purgedAuc": 0.5507,
+        "brierScore": 0.2272,
+        "compositeScore": 0.54191
+      },
+      "verdict": "REJECTED",
+      "reason": "하한 미달(OOS 0.6069, Purged 0.5507, Brier 0.2272)"
+    },
+    {
+      "cycle": 8,
+      "timestamp": "2026-12-29 02:54:10 KST",
+      "windowMode": "AFTER_HOURS",
+      "domain": "ML_MODEL",
+      "hypothesis": "앙상블 비중 탐색 LR/ET/SVC=[0.45, 0.25, 0.3]",
+      "signature": "f0b49fa8f46c",
+      "oosMetrics": {
+        "ensembleAuc": 0.6067,
+        "purgedAuc": 0.5605,
+        "brierScore": 0.2271,
+        "compositeScore": 0.54723
+      },
+      "verdict": "REJECTED",
+      "reason": "하한 미달(OOS 0.6067, Purged 0.5605, Brier 0.2271)"
+    },
+    {
+      "cycle": 8,
+      "timestamp": "2026-12-29 02:54:10 KST",
+      "windowMode": "AFTER_HOURS",
+      "domain": "ML_MODEL",
+      "hypothesis": "RobustLR L2 규제 alpha=10.0 탐색",
+      "signature": "fe7c88d727b6",
+      "oosMetrics": {
+        "ensembleAuc": 0.6076,
+        "purgedAuc": 0.5539,
+        "brierScore": 0.227,
+        "compositeScore": 0.54402
+      },
+      "verdict": "REJECTED",
+      "reason": "하한 미달(OOS 0.6076, Purged 0.5539, Brier 0.2270)"
+    },
+    {
+      "cycle": 8,
+      "timestamp": "2026-12-29 02:54:10 KST",
+      "windowMode": "AFTER_HOURS",
+      "domain": "EXIT_STRATEGY",
+      "hypothesis": "1차 분할익절 +14% 조정 검증",
+      "signature": "f328d56b007a",
+      "oosMetrics": {
+        "trades": 200,
+        "winRatePct": 25.0,
+        "avgRetPct": -3.79,
+        "profitFactor": 0.3,
+        "mddPct": -78.93,
+        "score": -10.598
+      },
+      "verdict": "REJECTED",
+      "reason": "OOS 검증 기각(Train -1.73 vs -1.72, OOS Δ+0.00, MDD -78.93%)"
+    },
+    {
+      "cycle": 8,
+      "timestamp": "2026-12-29 02:54:10 KST",
+      "windowMode": "AFTER_HOURS",
+      "domain": "EXIT_STRATEGY",
+      "hypothesis": "타임스탑 18거래일 조정 검증",
+      "signature": "4559b7bf1b89",
+      "oosMetrics": {
+        "trades": 200,
+        "winRatePct": 24.5,
+        "avgRetPct": -3.73,
+        "profitFactor": 0.3,
+        "mddPct": -78.44,
+        "score": -10.531
+      },
+      "verdict": "REJECTED",
+      "reason": "OOS 검증 기각(Train -1.76 vs -1.72, OOS Δ+0.07, MDD -78.44%)"
+    },
+    {
+      "cycle": 8,
+      "timestamp": "2026-12-29 02:54:10 KST",
+      "windowMode": "AFTER_HOURS",
+      "domain": "EXIT_STRATEGY",
+      "hypothesis": "손절폭 -6.0% 조정 검증",
+      "signature": "31b5254ebb4f",
+      "oosMetrics": {
+        "trades": 200,
+        "winRatePct": 23.0,
+        "avgRetPct": -3.52,
+        "profitFactor": 0.3,
+        "mddPct": -76.51,
+        "score": -10.232
+      },
+      "verdict": "REJECTED",
+      "reason": "OOS 검증 기각(Train -2.43 vs -1.72, OOS Δ+0.37, MDD -76.51%)"
     }
   ]
 }
