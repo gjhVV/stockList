@@ -1009,6 +1009,36 @@ class TestRankingAndReport(unittest.TestCase):
         noise = [bt.compare(events(0, seed), {"flow": 1.0}, cfg, tests=3)["status"] for seed in range(40)]
         self.assertLessEqual(noise.count("무작위보다 우위"), 3)
 
+    def test_dart_fetch_is_paced_and_keeps_reports_when_dart_stops(self):
+        import time
+        from unittest.mock import patch
+        import backtest as bt
+
+        events = [{"code": f"{i:06d}", "date": "2026.05.01"} for i in range(30)]
+        calls = []
+
+        def statements(session, params, corp_code, fs_div):
+            calls.append(time.monotonic())
+            if fail and len(calls) > 10:
+                raise RuntimeError("DART error 020")
+            return [{"account_nm": "매출액", "thstrm_amount": corp_code}]
+
+        with patch.object(bt.dart, "_corporations", return_value={e["code"]: str(int(e["code"]) + 1) for e in events}), \
+                patch.object(bt.dart, "_statements", side_effect=statements), \
+                patch.object(bt, "DART_MIN_INTERVAL_SEC", 0.01), patch.object(bt.log, "warning") as warning:
+            fail, accounts = True, {}
+            bt.collect_fundamentals(events, "k", accounts)
+            self.assertEqual(len(accounts), 10)
+            self.assertLess(len(calls), 30)
+            warning.assert_called_once()
+
+            fail = False
+            calls.clear()
+            bt.collect_fundamentals(events, "k", accounts)
+        self.assertEqual(len(calls), 20)  # only what was missing
+        self.assertGreaterEqual(max(calls) - min(calls), 0.01 * 18)
+        self.assertEqual({k: v["revenue"] for k, v in accounts.items()}, {f"{i:06d}:2025": float(i + 1) for i in range(30)})
+
     def test_backtest_refuses_hindsight_samples(self):
         import gzip
         import json

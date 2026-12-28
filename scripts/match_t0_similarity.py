@@ -1594,7 +1594,7 @@ def main():
         return code
 
     if enrich_targets:
-        with ThreadPoolExecutor(max_workers=4) as ex:
+        with ThreadPoolExecutor(max_workers=6) as ex:
             list(ex.map(enrich_pass2, enrich_targets))
 
     sessions = sorted({bar["d"].replace(".", "-") for r in results for bar in r["_rows"][-90:]})[-90:]

@@ -3,6 +3,7 @@ import json
 import math
 import os
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -26,6 +27,7 @@ MAX_PRECHECK_POOL = 180
 TARGET_DAYS_CANDIDATE = 60
 TARGET_DAYS_LEADER = 40
 REQUEST_DELAY_SEC = 0.12
+FETCH_WORKERS = 6  # same load as the liquidity precheck
 REQUEST_TIMEOUT_SEC = 10
 
 MIN_AVG_VALUE_20D_KRW = 500_000_000   # 최종 20일 평균 거래대금 최소 5억 원
@@ -83,6 +85,7 @@ HEADERS = {
 
 FETCH_STATS = {"mobile_api": 0, "pc_html": 0, "failed": 0, "first_err": ""}
 MINEFIELD_REASONS = {}
+_stats_lock = threading.Lock()
 EVENT_PINNED_COUNT = 0
 
 
@@ -703,18 +706,21 @@ def fetch_stock_daily_flows_html_fallback(code, max_pages=3):
 def fetch_stock_daily_flows(code, target_days, now_kst):
     chron, err1 = fetch_stock_daily_flows_mobile(code, target_days, now_kst)
     if len(chron) >= 15:
-        FETCH_STATS["mobile_api"] += 1
+        with _stats_lock:
+            FETCH_STATS["mobile_api"] += 1
         return chron
 
     max_pages = max(2, math.ceil(target_days / 20))
     chron_fb, err2 = fetch_stock_daily_flows_html_fallback(code, max_pages=max_pages)
     if len(chron_fb) >= 15:
-        FETCH_STATS["pc_html"] += 1
+        with _stats_lock:
+            FETCH_STATS["pc_html"] += 1
         return chron_fb
 
-    FETCH_STATS["failed"] += 1
-    if not FETCH_STATS["first_err"]:
-        FETCH_STATS["first_err"] = f"{code}:mobile({len(chron)},{err1})|html({len(chron_fb)},{err2})"
+    with _stats_lock:
+        FETCH_STATS["failed"] += 1
+        if not FETCH_STATS["first_err"]:
+            FETCH_STATS["first_err"] = f"{code}:mobile({len(chron)},{err1})|html({len(chron_fb)},{err2})"
     return chron if len(chron) >= len(chron_fb) else chron_fb
 
 
@@ -863,7 +869,8 @@ def check_financial_and_disclosure_safety(code, now_kst):
 
     if hard_reasons:
         key = hard_reasons[0].split("(")[0]
-        MINEFIELD_REASONS[key] = MINEFIELD_REASONS.get(key, 0) + 1
+        with _stats_lock:
+            MINEFIELD_REASONS[key] = MINEFIELD_REASONS.get(key, 0) + 1
 
     return {
         "hardDrop": len(hard_reasons) > 0,
@@ -1234,8 +1241,9 @@ def analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst):
 
     event_pinned = is_event_pinned_series(chron)
     if event_pinned:
-        EVENT_PINNED_COUNT += 1
-        MINEFIELD_REASONS["이벤트가격고정"] = MINEFIELD_REASONS.get("이벤트가격고정", 0) + 1
+        with _stats_lock:
+            EVENT_PINNED_COUNT += 1
+            MINEFIELD_REASONS["이벤트가격고정"] = MINEFIELD_REASONS.get("이벤트가격고정", 0) + 1
         return None, "minefield_drop"
 
     safety = check_financial_and_disclosure_safety(cand["code"], now_kst)
@@ -1443,15 +1451,19 @@ def main():
     }
     picks = []
     cand_codes = set()
-    for cand in candidates:
-        code = cand["code"]
-        cand_codes.add(code)
-        chron = fetch_stock_daily_flows(code, TARGET_DAYS_CANDIDATE, now_kst)
-        result, reason = analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst)
-        if result is None:
-            drop_counts[reason] = drop_counts.get(reason, 0) + 1
-        else:
-            picks.append(result)
+
+    def analyze_candidate(cand):
+        chron = fetch_stock_daily_flows(cand["code"], TARGET_DAYS_CANDIDATE, now_kst)
+        return analyze_stock_deep(cand, chron, active_rules, market_ctx, weights, now_kst)
+
+    # map() keeps the input order, so ties sort the same way as in a serial run.
+    with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as ex:
+        for cand, (result, reason) in zip(candidates, ex.map(analyze_candidate, candidates)):
+            cand_codes.add(cand["code"])
+            if result is None:
+                drop_counts[reason] = drop_counts.get(reason, 0) + 1
+            else:
+                picks.append(result)
 
     leader_seeds = build_leader_seed_list(high52_bt, high52_sig, low52, exclude_codes=cand_codes)
     leader_drops = {
@@ -1461,8 +1473,9 @@ def main():
         "no_flow_spike": 0,
     }
     qualified_leaders = []
-    for seed in leader_seeds:
-        chron = fetch_stock_daily_flows(seed["code"], TARGET_DAYS_LEADER, now_kst)
+    with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as ex:
+        leader_flows = list(ex.map(lambda s: fetch_stock_daily_flows(s["code"], TARGET_DAYS_LEADER, now_kst), leader_seeds))
+    for seed, chron in zip(leader_seeds, leader_flows):
         l_rec, reason = analyze_leader_pre_breakout(seed, chron)
         if l_rec is None:
             leader_drops[reason] = leader_drops.get(reason, 0) + 1

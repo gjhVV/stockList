@@ -8,8 +8,11 @@ import argparse
 import gzip
 import json
 import os
+import threading
+import time
 import zipfile
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from xml.etree import ElementTree
 
@@ -25,6 +28,8 @@ from stock_ranker import fundamental_parts, load_weights, price_flow_parts, weig
 OUT_REPORT = "data/backtest_report.json"
 FUNDAMENTALS = "data/backtest_fundamentals.json"
 MIN_TRADES = 30
+DART_WORKERS = 6
+DART_MIN_INTERVAL_SEC = 0.08  # at most 750 calls a minute; DART can block a key that calls too fast
 log = get_logger("backtest")
 
 
@@ -85,20 +90,35 @@ def collect_fundamentals(events, api_key, accounts):
     missing = sorted((c, y) for c, y in wanted if f"{c}:{y}" not in accounts)
     if not missing or not api_key:
         return
+    local, pace, next_call = threading.local(), threading.Lock(), [0.0]
+
+    def fetch(item):
+        code, year = item
+        if not hasattr(local, "session"):
+            local.session = requests.Session()
+        rows = []
+        for scope in ("CFS", "OFS") if corp.get(code) else ():
+            with pace:
+                start = max(time.monotonic(), next_call[0])
+                next_call[0] = start + DART_MIN_INTERVAL_SEC
+            time.sleep(max(0.0, start - time.monotonic()))
+            params = {"crtfc_key": api_key, "reprt_code": "11011", "bsns_year": year}
+            rows = dart._statements(local.session, params, corp_code=corp[code], fs_div=scope)
+            if rows:
+                break
+        accounts[f"{code}:{year}"] = dart._accounts(rows)
+
+    pool = ThreadPoolExecutor(max_workers=DART_WORKERS)
     try:
         with requests.Session() as session:
             corp = dart._corporations(session, api_key)
-            for code, year in missing:
-                rows = []
-                for scope in ("CFS", "OFS") if corp.get(code) else ():
-                    params = {"crtfc_key": api_key, "reprt_code": "11011", "bsns_year": year}
-                    rows = dart._statements(session, params, corp_code=corp[code], fs_div=scope)
-                    if rows:
-                        break
-                accounts[f"{code}:{year}"] = dart._accounts(rows)
+        for _ in pool.map(fetch, missing):
+            pass
     except (requests.RequestException, RuntimeError, ValueError, zipfile.BadZipFile, ElementTree.ParseError) as exc:
         # The message is left out because request URLs carry the API key.
         log.warning("DART stopped (%s); continuing with %d cached reports", type(exc).__name__, len(accounts))
+    finally:
+        pool.shutdown(cancel_futures=True)
 
 
 def summarize(events):
