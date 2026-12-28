@@ -194,6 +194,10 @@ def build_telegram_report(
     return "\n".join(lines)
 
 
+CONNECT_ATTEMPTS = 5
+CONNECT_RETRY_SEC = 15
+
+
 class KISClient:
     """한국투자증권 Open API 클라이언트 (VTS 모의투자 기본, REAL 실전 지원)"""
 
@@ -229,7 +233,17 @@ class KISClient:
             "appkey": self.app_key,
             "appsecret": self.app_secret,
         }
-        res = self.sess.post(url, json=payload, timeout=12)
+        # The paper server sometimes does not accept connections for a while. A connect timeout means nothing
+        # was sent, so only this login step is repeated. Orders are never repeated.
+        for attempt in range(CONNECT_ATTEMPTS):
+            try:
+                res = self.sess.post(url, json=payload, timeout=12)
+                break
+            except requests.exceptions.ConnectTimeout:
+                if attempt == CONNECT_ATTEMPTS - 1:
+                    raise
+                print(f"[WARN] KIS server did not accept the connection ({attempt + 1}/{CONNECT_ATTEMPTS}); retrying")
+                time.sleep(CONNECT_RETRY_SEC)
         res.raise_for_status()
         data = res.json()
         tok = data.get("access_token")
