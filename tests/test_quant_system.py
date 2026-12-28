@@ -466,12 +466,22 @@ class TestReliability(unittest.TestCase):
         self.assertFalse(ae.model_validation_ready(m, ae.BOOTSTRAP_TARGET_VERSION))
 
     def test_lab_does_not_experiment_on_hindsight_labels(self):
+        import json
+        import tempfile
         from unittest.mock import patch
         import ai_self_evolver as ae
         import autonomous_research_lab as arl
 
-        with patch.object(ae, "get_bootstrap_target_version", return_value="t0_forward_60d_v2"):
-            res = arl.run_research_session(now_kst=datetime(2026, 12, 26, 11, 0, tzinfo=kat.KST), save_state=False)
+        # Results saved from hindsight labels must be dropped, whatever the repository's own state file holds.
+        old = {"targetVersion": "t0_forward_60d_v2", "championExitMetrics": {"oos": {"trades": 9}},
+               "activeChampionModel": {**ae.DEFAULT_MODEL_CFG, "svcC": 9.9}}
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "state.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(old, f)
+            with patch.object(arl, "RESEARCH_STATE_JSON", path), \
+                    patch.object(ae, "get_bootstrap_target_version", return_value="t0_forward_60d_v2"):
+                res = arl.run_research_session(now_kst=datetime(2026, 12, 26, 11, 0, tzinfo=kat.KST), save_state=False)
         state = res["state"]
         self.assertEqual(res["promotedCount"], 0)
         self.assertEqual(state["championExitMetrics"], {})
