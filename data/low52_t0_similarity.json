@@ -789,6 +789,22 @@
             "polarity": "NEUTRAL"
           }
         ]
+      },
+      "aiDuoConsensus": {
+        "code": "011210",
+        "name": "현대위아",
+        "source": "AI_DUO_T0",
+        "rank": 17,
+        "totalScore": 63.7,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "T0 이륙 패턴과 63.7점 일치합니다.",
+          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+        ],
+        "sources": [
+          "AI_DUO_T0"
+        ]
       }
     },
     {
@@ -2278,6 +2294,22 @@
             "polarity": "NEUTRAL"
           }
         ]
+      },
+      "aiDuoConsensus": {
+        "code": "383800",
+        "name": "LX홀딩스",
+        "source": "AI_DUO_T0",
+        "rank": 13,
+        "totalScore": 64.9,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "T0 이륙 패턴과 64.9점 일치합니다.",
+          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+        ],
+        "sources": [
+          "AI_DUO_T0"
+        ]
       }
     },
     {
@@ -3447,22 +3479,6 @@
           "splitLikeDrop": false
         }
       },
-      "aiDuoConsensus": {
-        "code": "462870",
-        "name": "시프트업",
-        "source": "AI_DUO_T0",
-        "rank": 17,
-        "totalScore": 63.1,
-        "grade": "B",
-        "reboundConfirmed": true,
-        "evidence": [
-          "T0 이륙 패턴과 63.1점 일치합니다.",
-          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
-        ],
-        "sources": [
-          "AI_DUO_T0"
-        ]
-      },
       "newsSentiment": {
         "score": 0,
         "grade": "NEUTRAL",
@@ -3486,8 +3502,8 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "[게임위드인] 신작 쏟아지는 2027년, K게임 전환점 될까",
-            "date": "2026-12-26",
+            "title": "'니케' PC 런처 또 보안 논란…운영사 관리 밖 도메인 교체",
+            "date": "2026-12-28",
             "office": "연합뉴스",
             "polarity": "NEUTRAL"
           }
@@ -3768,8 +3784,8 @@
         "grade": "B",
         "reboundConfirmed": true,
         "evidence": [
-          "52주 저점 대비 +18.2%로 바닥권이고 고점 대비 -47.6% 할인 구간입니다.",
-          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.90%입니다."
+          "52주 저점 대비 +17.7%로 바닥권이고 고점 대비 -47.8% 할인 구간입니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.87%입니다."
         ],
         "sources": [
           "AI_DUO_RADAR",
@@ -3787,9 +3803,9 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "정용진 “저부터 창업자 자세로 일할 것”",
+            "title": "정용진 \"창업자 자세로 일하고 주주와 성과 공유\"",
             "date": "2026-12-29",
-            "office": "중앙일보",
+            "office": "머니투데이",
             "polarity": "NEUTRAL"
           },
           {
@@ -4985,6 +5001,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "4년간 13억병… K스토리·국제상 거머쥔 ‘새로’ [2026 하반기 히트상...",
+            "date": "2026-12-29",
+            "office": "서울신문",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "\"요즘은 회식도 안 해요\"…숙취해소제 만든 회사의 '승부수'",
             "date": "2026-12-28",
             "office": "한국경제",
@@ -4994,12 +5016,6 @@
             "title": "포장재도 경쟁력… 식품업계 친환경 용기 확대 나섰다",
             "date": "2026-12-28",
             "office": "파이낸셜뉴스",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "청소년 고카페인 음료 섭취 늘자… 식약처, 학교 이어 학원까지 판매...",
-            "date": "2026-12-28",
-            "office": "조선비즈",
             "polarity": "NEUTRAL"
           }
         ]
@@ -5294,6 +5310,22 @@
             "office": "한겨레",
             "polarity": "NEUTRAL"
           }
+        ]
+      },
+      "aiDuoConsensus": {
+        "code": "030200",
+        "name": "KT",
+        "source": "AI_DUO_T0",
+        "rank": 15,
+        "totalScore": 64.0,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "T0 이륙 패턴과 64.0점 일치합니다.",
+          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+        ],
+        "sources": [
+          "AI_DUO_T0"
         ]
       }
     },
@@ -6444,12 +6476,12 @@
         "code": "185750",
         "name": "종근당",
         "source": "AI_DUO_T0",
-        "rank": 10,
-        "totalScore": 65.6,
+        "rank": 11,
+        "totalScore": 66.2,
         "grade": "B",
         "reboundConfirmed": true,
         "evidence": [
-          "T0 이륙 패턴과 65.6점 일치합니다.",
+          "T0 이륙 패턴과 66.2점 일치합니다.",
           "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
         ],
         "sources": [
@@ -6732,21 +6764,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "올해 외국인 순매도 ‘톱5’가 개인 순매수 ‘톱5’",
+            "title": "하이브리드·AI… 신차급 변화 품은 ‘더 뉴 싼타페’ [2026 하반기 히...",
             "date": "2026-12-29",
-            "office": "조선일보",
+            "office": "서울신문",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "현대차, 美충돌평가서 3년 연속 최다 수상",
+            "title": "최고 2억원대 제네시스 'GV90' 지난달까지 313대 생산…첫 고객 인도 ...",
+            "date": "2026-12-29",
+            "office": "뉴시스",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "쿠바 타격직후 원-달러 환율 1340원대로… 비트코인 3.2% 하락",
             "date": "2026-12-29",
             "office": "동아일보",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "고물가에 높아진 소비자 눈높이…고객만족도 1.2점 하락",
-            "date": "2026-12-28",
-            "office": "서울경제",
             "polarity": "NEUTRAL"
           }
         ]
@@ -7849,9 +7881,9 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "[어바웃 C] 이한국 취임 첫해, 늘어난 소재매출…이익 확대는 과제",
-            "date": "2026-12-27",
-            "office": "블로터",
+            "title": "코오롱생과 \"경영진, 회사 주식 2억5000만원 매수\"",
+            "date": "2026-12-28",
+            "office": "뉴시스",
             "polarity": "NEUTRAL"
           }
         ]
@@ -8435,6 +8467,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "1000만원짜리 명품도 '딸깍' 한 번에…백화점 쇼핑이 달라졌다",
+            "date": "2026-12-29",
+            "office": "머니투데이",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "69만원짜리 한우 선물세트도 쪼개 담았다…속사정 알고 보니 [트렌드...",
             "date": "2026-12-28",
             "office": "한국경제",
@@ -8444,12 +8482,6 @@
             "title": "백화점 한 곳서 매출 4조…세계 ‘톱3’ 비결은?",
             "date": "2026-12-28",
             "office": "채널A",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "불황에 ‘스몰 럭셔리’ 인기…립스틱에 웃는 백화점몰",
-            "date": "2026-12-28",
-            "office": "서울경제",
             "polarity": "NEUTRAL"
           }
         ]
@@ -9049,9 +9081,9 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "올해 외국인 '셀트리온'…개미는 삼전닉스·현대차 '픽'",
+            "title": "[포스코인터 투자 줌인]① 가스전 넘은 LNG…인니서 그린 '빅피처'",
             "date": "2026-12-28",
-            "office": "뉴시스",
+            "office": "블로터",
             "polarity": "NEUTRAL"
           }
         ]
@@ -9327,22 +9359,6 @@
           "mddPct": -38.35,
           "splitLikeDrop": false
         }
-      },
-      "aiDuoConsensus": {
-        "code": "178920",
-        "name": "PI첨단소재",
-        "source": "AI_DUO_T0",
-        "rank": 20,
-        "totalScore": 62.5,
-        "grade": "B",
-        "reboundConfirmed": true,
-        "evidence": [
-          "T0 이륙 패턴과 62.5점 일치합니다.",
-          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
-        ],
-        "sources": [
-          "AI_DUO_T0"
-        ]
       },
       "newsSentiment": {
         "score": 0,
@@ -11078,15 +11094,15 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "다날엔터테인먼트, 일본법인 설립…글로벌 IP 사업 확장 본격화",
-            "date": "2026-12-24",
-            "office": "머니투데이",
+            "title": "알뜰폰에 블록체인 결합한 통신 요금제 나온다",
+            "date": "2026-12-28",
+            "office": "매일경제",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "연말 숏커버링 기대감에…공매도 잔고 상위 종목 '주목'",
-            "date": "2026-12-22",
-            "office": "뉴시스",
+            "title": "다날엔터테인먼트, 일본법인 설립…글로벌 IP 사업 확장 본격화",
+            "date": "2026-12-24",
+            "office": "머니투데이",
             "polarity": "NEUTRAL"
           }
         ]
@@ -11595,17 +11611,16 @@
         "code": "102710",
         "name": "이엔에프테크놀로지",
         "source": "AI_DUO_RADAR",
-        "rank": 7,
-        "totalScore": 65.8,
+        "rank": 12,
+        "totalScore": 61.0,
         "grade": "B",
         "reboundConfirmed": true,
         "evidence": [
-          "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
-          "최근 20일 외국인·기관 순매수는 시가총액 대비 +1.91%입니다."
+          "52주 저점 대비 +19.5%로 바닥권이고 고점 대비 -39.5% 할인 구간입니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +1.77%입니다."
         ],
         "sources": [
-          "AI_DUO_RADAR",
-          "AI_DUO_T0"
+          "AI_DUO_RADAR"
         ]
       },
       "newsSentiment": {
@@ -11888,15 +11903,15 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "네이버·두나무 결합 1년째 표류…“내년 2분기 이후로 밀릴 듯”",
+            "title": "공정위, 네이버·두나무 결합 연내 결론…주병기 “30일 이전 발표”",
             "date": "2026-12-28",
-            "office": "디지털타임스",
+            "office": "이데일리",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "“코스피 고점 대비 48% 급락했는데…삼전·하이닉스 빼니 올해 9.7% 상...",
+            "title": "네이버·두나무 결합 1년째 표류…“내년 2분기 이후로 밀릴 듯”",
             "date": "2026-12-28",
-            "office": "조선비즈",
+            "office": "디지털타임스",
             "polarity": "NEUTRAL"
           }
         ]
@@ -18298,6 +18313,23 @@
           "mddPct": -13.91,
           "splitLikeDrop": false
         }
+      },
+      "aiDuoConsensus": {
+        "code": "064960",
+        "name": "SNT모티브",
+        "source": "AI_DUO_RADAR",
+        "rank": 3,
+        "totalScore": 68.8,
+        "grade": "B",
+        "reboundConfirmed": true,
+        "evidence": [
+          "52주 저점 대비 +20.4%로 바닥권이고 고점 대비 -40.5% 할인 구간입니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.32%입니다."
+        ],
+        "sources": [
+          "AI_DUO_RADAR",
+          "AI_DUO_T0"
+        ]
       }
     },
     {
@@ -18535,13 +18567,13 @@
         "code": "058850",
         "name": "KTcs",
         "source": "AI_DUO_RADAR",
-        "rank": 18,
-        "totalScore": 77.9,
+        "rank": 15,
+        "totalScore": 76.9,
         "grade": "B",
         "reboundConfirmed": true,
         "evidence": [
           "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
-          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.40%입니다."
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.36%입니다."
         ],
         "sources": [
           "AI_DUO_RADAR",
@@ -28606,12 +28638,12 @@
         "code": "017800",
         "name": "현대엘리베이터",
         "source": "AI_DUO_T0",
-        "rank": 6,
-        "totalScore": 68.2,
-        "grade": "A",
+        "rank": 10,
+        "totalScore": 66.2,
+        "grade": "B",
         "reboundConfirmed": true,
         "evidence": [
-          "T0 이륙 패턴과 68.2점 일치합니다.",
+          "T0 이륙 패턴과 66.2점 일치합니다.",
           "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
         ],
         "sources": [
@@ -40179,13 +40211,13 @@
         "code": "013120",
         "name": "동원개발",
         "source": "AI_DUO_RADAR",
-        "rank": 8,
-        "totalScore": 65.8,
+        "rank": 14,
+        "totalScore": 59.3,
         "grade": "B",
         "reboundConfirmed": true,
         "evidence": [
-          "52주 저점 대비 +19.8%로 바닥권이고 고점 대비 -40.8% 할인 구간입니다.",
-          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.43%입니다."
+          "52주 저점 대비 +17.6%로 바닥권이고 고점 대비 -41.9% 할인 구간입니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.39%입니다."
         ],
         "sources": [
           "AI_DUO_RADAR"
@@ -40665,13 +40697,13 @@
         "code": "256840",
         "name": "한국비엔씨",
         "source": "AI_DUO_RADAR",
-        "rank": 4,
-        "totalScore": 71.2,
+        "rank": 2,
+        "totalScore": 69.5,
         "grade": "B",
         "reboundConfirmed": true,
         "evidence": [
           "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
-          "최근 20일 외국인·기관 순매수는 시가총액 대비 +1.05%입니다."
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.81%입니다."
         ],
         "sources": [
           "AI_DUO_RADAR",
@@ -40914,13 +40946,13 @@
         "code": "016610",
         "name": "DB증권",
         "source": "AI_DUO_RADAR",
-        "rank": 3,
-        "totalScore": 73.2,
-        "grade": "A",
+        "rank": 8,
+        "totalScore": 67.5,
+        "grade": "B",
         "reboundConfirmed": true,
         "evidence": [
-          "52주 저점 대비 +19.9%로 바닥권이고 고점 대비 -55.7% 할인 구간입니다.",
-          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.55%입니다."
+          "52주 저점 대비 +18.3%로 바닥권이고 고점 대비 -56.3% 할인 구간입니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.48%입니다."
         ],
         "sources": [
           "AI_DUO_RADAR",
@@ -42108,12 +42140,12 @@
         "name": "대성산업",
         "source": "AI_DUO_RADAR",
         "rank": 3,
-        "totalScore": 70.0,
+        "totalScore": 68.7,
         "grade": "A",
         "reboundConfirmed": true,
         "evidence": [
           "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
-          "최근 20일 외국인·기관 순매수는 시가총액 대비 +1.02%입니다."
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.82%입니다."
         ],
         "sources": [
           "AI_DUO_RADAR",
@@ -43760,12 +43792,12 @@
         "code": "306200",
         "name": "세아제강",
         "source": "AI_DUO_T0",
-        "rank": 19,
-        "totalScore": 62.7,
+        "rank": 20,
+        "totalScore": 63.4,
         "grade": "B",
         "reboundConfirmed": true,
         "evidence": [
-          "T0 이륙 패턴과 62.7점 일치합니다.",
+          "T0 이륙 패턴과 63.4점 일치합니다.",
           "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
         ],
         "sources": [
@@ -44711,16 +44743,17 @@
         "code": "264450",
         "name": "유비쿼스",
         "source": "AI_DUO_RADAR",
-        "rank": 13,
-        "totalScore": 61.7,
+        "rank": 5,
+        "totalScore": 68.5,
         "grade": "B",
         "reboundConfirmed": true,
         "evidence": [
           "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
-          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.63%입니다."
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.47%입니다."
         ],
         "sources": [
-          "AI_DUO_RADAR"
+          "AI_DUO_RADAR",
+          "AI_DUO_T0"
         ]
       }
     },
@@ -47755,22 +47788,6 @@
           "mddPct": -15.49,
           "splitLikeDrop": false
         }
-      },
-      "aiDuoConsensus": {
-        "code": "001500",
-        "name": "현대차증권",
-        "source": "AI_DUO_T0",
-        "rank": 16,
-        "totalScore": 63.7,
-        "grade": "B",
-        "reboundConfirmed": true,
-        "evidence": [
-          "T0 이륙 패턴과 63.7점 일치합니다.",
-          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
-        ],
-        "sources": [
-          "AI_DUO_T0"
-        ]
       }
     },
     {
@@ -51501,12 +51518,12 @@
         "code": "003470",
         "name": "유안타증권",
         "source": "AI_DUO_T0",
-        "rank": 11,
-        "totalScore": 65.6,
+        "rank": 7,
+        "totalScore": 67.8,
         "grade": "B",
         "reboundConfirmed": true,
         "evidence": [
-          "T0 이륙 패턴과 65.6점 일치합니다.",
+          "T0 이륙 패턴과 67.8점 일치합니다.",
           "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
         ],
         "sources": [
@@ -58271,13 +58288,13 @@
         "code": "102120",
         "name": "어보브반도체",
         "source": "AI_DUO_RADAR",
-        "rank": 1,
-        "totalScore": 71.0,
-        "grade": "A",
+        "rank": 7,
+        "totalScore": 62.8,
+        "grade": "B",
         "reboundConfirmed": true,
         "evidence": [
-          "52주 저점 대비 +22.2%로 바닥권이고 고점 대비 -60.8% 할인 구간입니다.",
-          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.43%입니다."
+          "52주 저점 대비 +19.6%로 바닥권이고 고점 대비 -61.6% 할인 구간입니다.",
+          "외국인·기관 합산 수급이 직전 20일 매도에서 최근 매수로 전환됐습니다."
         ],
         "sources": [
           "AI_DUO_RADAR"
@@ -61073,22 +61090,6 @@
           "mddPct": -45.02,
           "splitLikeDrop": false
         }
-      },
-      "aiDuoConsensus": {
-        "code": "329180",
-        "name": "HD현대중공업",
-        "source": "AI_DUO_T0",
-        "rank": 18,
-        "totalScore": 62.8,
-        "grade": "B",
-        "reboundConfirmed": true,
-        "evidence": [
-          "T0 이륙 패턴과 62.8점 일치합니다.",
-          "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
-        ],
-        "sources": [
-          "AI_DUO_T0"
-        ]
       }
     },
     {
@@ -67592,12 +67593,12 @@
         "name": "HB테크놀러지",
         "source": "AI_DUO_RADAR",
         "rank": 18,
-        "totalScore": 58.7,
+        "totalScore": 57.0,
         "grade": "B",
         "reboundConfirmed": true,
         "evidence": [
-          "52주 저점 대비 +13.9%로 바닥권이고 고점 대비 -70.8% 할인 구간입니다.",
-          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.74%입니다."
+          "52주 저점 대비 +11.9%로 바닥권이고 고점 대비 -71.3% 할인 구간입니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.53%입니다."
         ],
         "sources": [
           "AI_DUO_RADAR"
@@ -72304,13 +72305,13 @@
         "code": "005500",
         "name": "삼진제약",
         "source": "AI_DUO_RADAR",
-        "rank": 6,
-        "totalScore": 65.8,
+        "rank": 5,
+        "totalScore": 64.7,
         "grade": "B",
         "reboundConfirmed": true,
         "evidence": [
-          "52주 저점 대비 +21.2%로 바닥권이지만 고점 할인율은 기준보다 작습니다.",
-          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.77%입니다."
+          "52주 저점 대비 +20.9%로 바닥권이지만 고점 할인율은 기준보다 작습니다.",
+          "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.69%입니다."
         ],
         "sources": [
           "AI_DUO_RADAR"

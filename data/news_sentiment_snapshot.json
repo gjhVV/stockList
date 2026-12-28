@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29 02:54:23 KST",
+  "updatedAt": "2026-12-29 05:16:20 KST",
   "source": "m.stock.naver.com/api/news/stock",
   "scannedCount": 41,
   "fetchedWithNews": 41,
@@ -32,96 +32,6 @@
           "title": "‘AI 비서’ 피클 상한가…통신사는 손 내밀고, 7300만달러 투자유치",
           "date": "2026-12-22",
           "office": "한겨레",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "011210": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "현대위아, 車부품 제조도 로봇에 맡긴다",
-          "date": "2026-12-28",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "현대로템, 해병대에 첫 K2 전차 공급…3729억 규모",
-          "date": "2026-12-28",
-          "office": "데일리안",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "해병대도 K2 도입한다…현대로템, 일주일 새 5866억 수주",
-          "date": "2026-12-28",
-          "office": "시사저널",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "001680": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "포장재도 경쟁력… 식품업계 친환경 용기 확대 나섰다",
-          "date": "2026-12-28",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "대상, 美에 실비김치 출시… K매운맛 알린다",
-          "date": "2026-12-28",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "대상 종가, 미국서 ‘매운실비김치’ 2종 출시…K-매운맛 공략",
-          "date": "2026-12-28",
-          "office": "세계일보",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "069620": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "AI 신약개발 새 시장 열린다…JPM 헬스케어 기대감에 바이오株 '쑥'",
-          "date": "2026-12-28",
-          "office": "머니투데이",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "\"먹고 걸으며 혈당 확인\"...10명 중 6명 공복혈당 감소",
-          "date": "2026-12-28",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "대웅제약·서울시, 디지털 혈당관리 시범사업…측정자 60% 공복혈당 감...",
-          "date": "2026-12-28",
-          "office": "전자신문",
           "polarity": "NEUTRAL"
         }
       ]
@@ -186,6 +96,96 @@
         }
       ]
     },
+    "001680": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "포장재도 경쟁력… 식품업계 친환경 용기 확대 나섰다",
+          "date": "2026-12-28",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "대상, 美에 실비김치 출시… K매운맛 알린다",
+          "date": "2026-12-28",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "대상 종가, 미국서 ‘매운실비김치’ 2종 출시…K-매운맛 공략",
+          "date": "2026-12-28",
+          "office": "세계일보",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "011210": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "현대위아, 車부품 제조도 로봇에 맡긴다",
+          "date": "2026-12-28",
+          "office": "서울경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "현대로템, 해병대에 첫 K2 전차 공급…3729억 규모",
+          "date": "2026-12-28",
+          "office": "데일리안",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "해병대도 K2 도입한다…현대로템, 일주일 새 5866억 수주",
+          "date": "2026-12-28",
+          "office": "시사저널",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "069620": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "AI 신약개발 새 시장 열린다…JPM 헬스케어 기대감에 바이오株 '쑥'",
+          "date": "2026-12-28",
+          "office": "머니투데이",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "\"먹고 걸으며 혈당 확인\"...10명 중 6명 공복혈당 감소",
+          "date": "2026-12-28",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "대웅제약·서울시, 디지털 혈당관리 시범사업…측정자 60% 공복혈당 감...",
+          "date": "2026-12-28",
+          "office": "전자신문",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "069260": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -212,66 +212,6 @@
           "title": "M&A로 성장동력 찾는 제약·바이오…\"내년에도 거래 활발\"",
           "date": "2026-12-15",
           "office": "한국경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "383800": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "IFRS18 착시효과 커질수록…지주사 체력 보려면 ‘숨은 배당수익’ 봐...",
-          "date": "2026-12-22",
-          "office": "한국경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "[격변 2026] 자사주 의무소각·저PBR 특례…달라지는 재계 승계 셈법",
-          "date": "2026-12-22",
-          "office": "데일리안",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "[격변 2026] 이재용·정기선에 모인 지분…달라진 재계 승계 지형도",
-          "date": "2026-12-21",
-          "office": "데일리안",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "068760": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "코스피, 장중 1%대 약세 지속…코스닥은 강세",
-          "date": "2026-12-28",
-          "office": "아시아경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "코스피, 장 초반 약세…코스닥은 상승 전환",
-          "date": "2026-12-28",
-          "office": "아시아경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "셀트리온제약, 주당 300원의 결산배당",
-          "date": "2026-12-21",
-          "office": "이데일리",
           "polarity": "NEUTRAL"
         }
       ]
@@ -306,6 +246,36 @@
         }
       ]
     },
+    "068760": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "코스피, 장중 1%대 약세 지속…코스닥은 강세",
+          "date": "2026-12-28",
+          "office": "아시아경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "코스피, 장 초반 약세…코스닥은 상승 전환",
+          "date": "2026-12-28",
+          "office": "아시아경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "셀트리온제약, 주당 300원의 결산배당",
+          "date": "2026-12-21",
+          "office": "이데일리",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "002960": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -332,6 +302,36 @@
           "title": "코스피200·코스닥150 종목 교체…12월 11일 정기변경 적용",
           "date": "2026-11-19",
           "office": "조세일보",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "383800": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "IFRS18 착시효과 커질수록…지주사 체력 보려면 ‘숨은 배당수익’ 봐...",
+          "date": "2026-12-22",
+          "office": "한국경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[격변 2026] 자사주 의무소각·저PBR 특례…달라지는 재계 승계 셈법",
+          "date": "2026-12-22",
+          "office": "데일리안",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[격변 2026] 이재용·정기선에 모인 지분…달라진 재계 승계 지형도",
+          "date": "2026-12-21",
+          "office": "데일리안",
           "polarity": "NEUTRAL"
         }
       ]
@@ -389,39 +389,9 @@
           "polarity": "NEUTRAL"
         },
         {
-          "title": "[게임위드인] 신작 쏟아지는 2027년, K게임 전환점 될까",
-          "date": "2026-12-26",
-          "office": "연합뉴스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "015750": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "AI 전환 이끌고 미래차 2020억 투자 연계",
+          "title": "'니케' PC 런처 또 보안 논란…운영사 관리 밖 도메인 교체",
           "date": "2026-12-28",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "부산대생이 꼽은 일하고픈 지역기업 10곳 선정",
-          "date": "2026-12-17",
-          "office": "매일경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "부산의 대표 기업들 “함께 사고 함께 크자”",
-          "date": "2026-12-14",
-          "office": "부산일보",
+          "office": "연합뉴스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -437,9 +407,9 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "정용진 “저부터 창업자 자세로 일할 것”",
+          "title": "정용진 \"창업자 자세로 일하고 주주와 성과 공유\"",
           "date": "2026-12-29",
-          "office": "중앙일보",
+          "office": "머니투데이",
           "polarity": "NEUTRAL"
         },
         {
@@ -527,6 +497,12 @@
       "riskCount": 0,
       "headlines": [
         {
+          "title": "4년간 13억병… K스토리·국제상 거머쥔 ‘새로’ [2026 하반기 히트상...",
+          "date": "2026-12-29",
+          "office": "서울신문",
+          "polarity": "NEUTRAL"
+        },
+        {
           "title": "\"요즘은 회식도 안 해요\"…숙취해소제 만든 회사의 '승부수'",
           "date": "2026-12-28",
           "office": "한국경제",
@@ -537,11 +513,35 @@
           "date": "2026-12-28",
           "office": "파이낸셜뉴스",
           "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "015750": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "AI 전환 이끌고 미래차 2020억 투자 연계",
+          "date": "2026-12-28",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
         },
         {
-          "title": "청소년 고카페인 음료 섭취 늘자… 식약처, 학교 이어 학원까지 판매...",
-          "date": "2026-12-28",
-          "office": "조선비즈",
+          "title": "부산대생이 꼽은 일하고픈 지역기업 10곳 선정",
+          "date": "2026-12-17",
+          "office": "매일경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "부산의 대표 기업들 “함께 사고 함께 크자”",
+          "date": "2026-12-14",
+          "office": "부산일보",
           "polarity": "NEUTRAL"
         }
       ]
@@ -576,36 +576,6 @@
         }
       ]
     },
-    "035720": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "세차장 문제 가르치니 주유소 문제 헤매… ‘모두의 AI’ 언제까지 애...",
-          "date": "2026-12-29",
-          "office": "조선일보",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "AI 비서 주간 이용자 피클 314만·뮤즈 173만…SKT 3위·네이버 4위",
-          "date": "2026-12-28",
-          "office": "이데일리",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "AI 비서에 예약·쇼핑 맡기면…개보위 \"보호 책임은 사업자에\"",
-          "date": "2026-12-28",
-          "office": "블로터",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "005380": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -617,21 +587,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "올해 외국인 순매도 ‘톱5’가 개인 순매수 ‘톱5’",
+          "title": "하이브리드·AI… 신차급 변화 품은 ‘더 뉴 싼타페’ [2026 하반기 히...",
           "date": "2026-12-29",
-          "office": "조선일보",
+          "office": "서울신문",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "현대차, 美충돌평가서 3년 연속 최다 수상",
+          "title": "최고 2억원대 제네시스 'GV90' 지난달까지 313대 생산…첫 고객 인도 ...",
+          "date": "2026-12-29",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "쿠바 타격직후 원-달러 환율 1340원대로… 비트코인 3.2% 하락",
           "date": "2026-12-29",
           "office": "동아일보",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "고물가에 높아진 소비자 눈높이…고객만족도 1.2점 하락",
-          "date": "2026-12-28",
-          "office": "서울경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -662,6 +632,36 @@
           "title": "[이 시각 시황] AI 해킹 사고 연이어 발생…보안 관련주 주목",
           "date": "2026-10-26",
           "office": "SBS Biz",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "035720": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "세차장 문제 가르치니 주유소 문제 헤매… ‘모두의 AI’ 언제까지 애...",
+          "date": "2026-12-29",
+          "office": "조선일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "AI 비서 주간 이용자 피클 314만·뮤즈 173만…SKT 3위·네이버 4위",
+          "date": "2026-12-28",
+          "office": "이데일리",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "AI 비서에 예약·쇼핑 맡기면…개보위 \"보호 책임은 사업자에\"",
+          "date": "2026-12-28",
+          "office": "블로터",
           "polarity": "NEUTRAL"
         }
       ]
@@ -758,6 +758,38 @@
         }
       ]
     },
+    "102940": {
+      "score": 22,
+      "grade": "CATALYST",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [
+        "공급계약"
+      ],
+      "articleCount": 8,
+      "catalystCount": 1,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "P&G 공급계약 눈앞…코오롱생명과학, 1조원대 美시장 겨냥",
+          "date": "2026-12-24",
+          "office": "한경비즈니스",
+          "polarity": "POSITIVE"
+        },
+        {
+          "title": "코오롱생명과학 “경영진, 회사 주식 2억5000만원 매수”",
+          "date": "2026-12-28",
+          "office": "이데일리",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "코오롱생과 \"경영진, 회사 주식 2억5000만원 매수\"",
+          "date": "2026-12-28",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "009420": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -784,98 +816,6 @@
           "title": "“이건 기회야”…인버스 던지고 ‘삼전닉스’ 사들인 고수들 [주식고...",
           "date": "2026-12-14",
           "office": "세계일보",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "241560": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "북미 건설기계 수출 30% 뛰었다…신흥시장도 회복 조짐",
-          "date": "2026-12-22",
-          "office": "머니투데이",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "마음AI, 두산밥캣서 독자 모델 실증…피지컬 AI 주권 확보 시동",
-          "date": "2026-12-21",
-          "office": "블로터",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "샘 우즈 IASB 위원장, 삼성전자·SK·현대차 재무 임원과 회동",
-          "date": "2026-12-18",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "102940": {
-      "score": 22,
-      "grade": "CATALYST",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [
-        "공급계약"
-      ],
-      "articleCount": 8,
-      "catalystCount": 1,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "P&G 공급계약 눈앞…코오롱생명과학, 1조원대 美시장 겨냥",
-          "date": "2026-12-24",
-          "office": "한경비즈니스",
-          "polarity": "POSITIVE"
-        },
-        {
-          "title": "코오롱생명과학 “경영진, 회사 주식 2억5000만원 매수”",
-          "date": "2026-12-28",
-          "office": "이데일리",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "[어바웃 C] 이한국 취임 첫해, 늘어난 소재매출…이익 확대는 과제",
-          "date": "2026-12-27",
-          "office": "블로터",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "069960": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "69만원짜리 한우 선물세트도 쪼개 담았다…속사정 알고 보니 [트렌드...",
-          "date": "2026-12-28",
-          "office": "한국경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "백화점 한 곳서 매출 4조…세계 ‘톱3’ 비결은?",
-          "date": "2026-12-28",
-          "office": "채널A",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "불황에 ‘스몰 럭셔리’ 인기…립스틱에 웃는 백화점몰",
-          "date": "2026-12-28",
-          "office": "서울경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -910,7 +850,7 @@
         }
       ]
     },
-    "024110": {
+    "069960": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -921,21 +861,81 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "금융권, 포용금융 책임자 줄선임… 점수 따려다 빚만 늘릴라",
+          "title": "1000만원짜리 명품도 '딸깍' 한 번에…백화점 쇼핑이 달라졌다",
           "date": "2026-12-29",
-          "office": "국민일보",
+          "office": "머니투데이",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "강원도, ‘미래·기반 산업’ 금융 지원 협약",
+          "title": "69만원짜리 한우 선물세트도 쪼개 담았다…속사정 알고 보니 [트렌드...",
           "date": "2026-12-28",
-          "office": "KBS",
+          "office": "한국경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "기보, 현대차·기아 협력업체에 1000억 협약 보증",
+          "title": "백화점 한 곳서 매출 4조…세계 ‘톱3’ 비결은?",
           "date": "2026-12-28",
-          "office": "국제신문",
+          "office": "채널A",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "241560": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "북미 건설기계 수출 30% 뛰었다…신흥시장도 회복 조짐",
+          "date": "2026-12-22",
+          "office": "머니투데이",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "마음AI, 두산밥캣서 독자 모델 실증…피지컬 AI 주권 확보 시동",
+          "date": "2026-12-21",
+          "office": "블로터",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "샘 우즈 IASB 위원장, 삼성전자·SK·현대차 재무 임원과 회동",
+          "date": "2026-12-18",
+          "office": "서울경제",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "047050": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "'무모한 확장' 대우의 침몰…\"세계 경영·도전 정신은 이어가야\"",
+          "date": "2026-12-28",
+          "office": "한국경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "포스코인터, 인니 가스전 4억4200만弗 투자",
+          "date": "2026-12-28",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[포스코인터 투자 줌인]① 가스전 넘은 LNG…인니서 그린 '빅피처'",
+          "date": "2026-12-28",
+          "office": "블로터",
           "polarity": "NEUTRAL"
         }
       ]
@@ -970,7 +970,7 @@
         }
       ]
     },
-    "047050": {
+    "024110": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -981,51 +981,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "'무모한 확장' 대우의 침몰…\"세계 경영·도전 정신은 이어가야\"",
-          "date": "2026-12-28",
-          "office": "한국경제",
+          "title": "금융권, 포용금융 책임자 줄선임… 점수 따려다 빚만 늘릴라",
+          "date": "2026-12-29",
+          "office": "국민일보",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "포스코인터, 인니 가스전 4억4200만弗 투자",
-          "date": "2026-12-28",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "올해 외국인 '셀트리온'…개미는 삼전닉스·현대차 '픽'",
-          "date": "2026-12-28",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "036460": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 7,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "제논-키페어, '양자내성암호 기반 차세대 AI 플랫폼' 공동 개발 MOU",
-          "date": "2026-12-28",
-          "office": "머니투데이",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "가스공사, 지역 10개 대학과 연구개발 협력",
+          "title": "강원도, ‘미래·기반 산업’ 금융 지원 협약",
           "date": "2026-12-28",
           "office": "KBS",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "6개월 새 '12조' 늘었다…LH 덮친 '370조 빚 폭탄' 공포",
-          "date": "2026-12-27",
-          "office": "한국경제",
+          "title": "기보, 현대차·기아 협력업체에 1000억 협약 보증",
+          "date": "2026-12-28",
+          "office": "국제신문",
           "polarity": "NEUTRAL"
         }
       ]
@@ -1058,6 +1028,36 @@
           "title": "국장은 그냥 외국인 ‘마음대로’…8거래일째 매도에 ‘오천피’ 위태",
           "date": "2026-12-16",
           "office": "매일경제",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "036460": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 7,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "제논-키페어, '양자내성암호 기반 차세대 AI 플랫폼' 공동 개발 MOU",
+          "date": "2026-12-28",
+          "office": "머니투데이",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "가스공사, 지역 10개 대학과 연구개발 협력",
+          "date": "2026-12-28",
+          "office": "KBS",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "6개월 새 '12조' 늘었다…LH 덮친 '370조 빚 폭탄' 공포",
+          "date": "2026-12-27",
+          "office": "한국경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -1122,36 +1122,6 @@
         }
       ]
     },
-    "064260": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "브릿지34·스테이지파이브, 웹3 요금제 개발...통신사업 본격화",
-          "date": "2026-12-28",
-          "office": "한국경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "다날엔터테인먼트, 일본법인 설립…글로벌 IP 사업 확장 본격화",
-          "date": "2026-12-24",
-          "office": "머니투데이",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "연말 숏커버링 기대감에…공매도 잔고 상위 종목 '주목'",
-          "date": "2026-12-22",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "017510": {
       "score": 11,
       "grade": "POSITIVE",
@@ -1180,6 +1150,36 @@
           "title": "기업 공시 [11월 4일]",
           "date": "2026-11-04",
           "office": "서울경제",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "064260": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "브릿지34·스테이지파이브, 웹3 요금제 개발...통신사업 본격화",
+          "date": "2026-12-28",
+          "office": "한국경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "알뜰폰에 블록체인 결합한 통신 요금제 나온다",
+          "date": "2026-12-28",
+          "office": "매일경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "다날엔터테인먼트, 일본법인 설립…글로벌 IP 사업 확장 본격화",
+          "date": "2026-12-24",
+          "office": "머니투데이",
           "polarity": "NEUTRAL"
         }
       ]
@@ -1231,15 +1231,15 @@
           "polarity": "NEUTRAL"
         },
         {
-          "title": "네이버·두나무 결합 1년째 표류…“내년 2분기 이후로 밀릴 듯”",
+          "title": "공정위, 네이버·두나무 결합 연내 결론…주병기 “30일 이전 발표”",
           "date": "2026-12-28",
-          "office": "디지털타임스",
+          "office": "이데일리",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "“코스피 고점 대비 48% 급락했는데…삼전·하이닉스 빼니 올해 9.7% 상...",
+          "title": "네이버·두나무 결합 1년째 표류…“내년 2분기 이후로 밀릴 듯”",
           "date": "2026-12-28",
-          "office": "조선비즈",
+          "office": "디지털타임스",
           "polarity": "NEUTRAL"
         }
       ]
