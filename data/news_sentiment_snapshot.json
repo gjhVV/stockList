@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-29 05:46:54 KST",
+  "updatedAt": "2026-12-29 05:55:08 KST",
   "source": "m.stock.naver.com/api/news/stock",
   "scannedCount": 41,
   "fetchedWithNews": 41,
   "riskBlockedCount": 0,
   "catalystCount": 2,
   "byCode": {
-    "011210": {
+    "214430": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -17,51 +17,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "현대위아, 車부품 제조도 로봇에 맡긴다",
-          "date": "2026-12-28",
-          "office": "서울경제",
+          "title": "이노폴리스벤처협회, '2026 대전 중소·벤처기업인의 날' 개최",
+          "date": "2026-12-23",
+          "office": "이코노미스트",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "현대로템, 해병대에 첫 K2 전차 공급…3729억 규모",
-          "date": "2026-12-28",
-          "office": "데일리안",
+          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
+          "date": "2026-12-23",
+          "office": "뉴시스",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "해병대도 K2 도입한다…현대로템, 일주일 새 5866억 수주",
-          "date": "2026-12-28",
-          "office": "시사저널",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "030200": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "클라우드 연쇄 해킹에 공공 부문도 불안…“사후관리 강화해야”",
-          "date": "2026-12-27",
-          "office": "한겨레",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "유출 정보 팔리고, 피싱에 악용…‘다크웹’ 2차 피해 비상",
-          "date": "2026-12-25",
-          "office": "한겨레",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "‘AI 비서’ 피클 상한가…통신사는 손 내밀고, 7300만달러 투자유치",
-          "date": "2026-12-22",
-          "office": "한겨레",
+          "title": "LIG D&A, 국내외 방산전시회에 협력사 초청…공동 수출 확대 모색",
+          "date": "2026-12-15",
+          "office": "디지털데일리",
           "polarity": "NEUTRAL"
         }
       ]
@@ -96,6 +66,66 @@
         }
       ]
     },
+    "030200": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "클라우드 연쇄 해킹에 공공 부문도 불안…“사후관리 강화해야”",
+          "date": "2026-12-27",
+          "office": "한겨레",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "유출 정보 팔리고, 피싱에 악용…‘다크웹’ 2차 피해 비상",
+          "date": "2026-12-25",
+          "office": "한겨레",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "‘AI 비서’ 피클 상한가…통신사는 손 내밀고, 7300만달러 투자유치",
+          "date": "2026-12-22",
+          "office": "한겨레",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "001680": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "대상, 美에 실비김치 출시… K매운맛 알린다",
+          "date": "2026-12-28",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "포장재도 경쟁력… 식품업계 친환경 용기 확대 나섰다",
+          "date": "2026-12-28",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "대상 종가, 미국서 ‘매운실비김치’ 2종 출시…K-매운맛 공략",
+          "date": "2026-12-28",
+          "office": "세계일보",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "069620": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -126,7 +156,7 @@
         }
       ]
     },
-    "001680": {
+    "011210": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -137,51 +167,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "포장재도 경쟁력… 식품업계 친환경 용기 확대 나섰다",
+          "title": "현대위아, 車부품 제조도 로봇에 맡긴다",
           "date": "2026-12-28",
-          "office": "파이낸셜뉴스",
+          "office": "서울경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "대상, 美에 실비김치 출시… K매운맛 알린다",
+          "title": "현대로템, 해병대에 첫 K2 전차 공급…3729억 규모",
           "date": "2026-12-28",
-          "office": "파이낸셜뉴스",
+          "office": "데일리안",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "대상 종가, 미국서 ‘매운실비김치’ 2종 출시…K-매운맛 공략",
+          "title": "해병대도 K2 도입한다…현대로템, 일주일 새 5866억 수주",
           "date": "2026-12-28",
-          "office": "세계일보",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "214430": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "이노폴리스벤처협회, '2026 대전 중소·벤처기업인의 날' 개최",
-          "date": "2026-12-23",
-          "office": "이코노미스트",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
-          "date": "2026-12-23",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "LIG D&A, 국내외 방산전시회에 협력사 초청…공동 수출 확대 모색",
-          "date": "2026-12-15",
-          "office": "디지털데일리",
+          "office": "시사저널",
           "polarity": "NEUTRAL"
         }
       ]
@@ -216,7 +216,7 @@
         }
       ]
     },
-    "002960": {
+    "068760": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -227,21 +227,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "“평소 거래량의 17배 매도 쏟아질 수도”…주요지수 리밸런싱에 종목...",
-          "date": "2026-12-10",
-          "office": "조선비즈",
+          "title": "코스피, 장중 1%대 약세 지속…코스닥은 강세",
+          "date": "2026-12-28",
+          "office": "아시아경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "두산퓨얼셀 등 11종목 코스피200 편입",
-          "date": "2026-11-19",
-          "office": "비즈워치",
+          "title": "코스피, 장 초반 약세…코스닥은 상승 전환",
+          "date": "2026-12-28",
+          "office": "아시아경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "코스피200·코스닥150 종목 교체…12월 11일 정기변경 적용",
-          "date": "2026-11-19",
-          "office": "조세일보",
+          "title": "셀트리온제약, 주당 300원의 결산배당",
+          "date": "2026-12-21",
+          "office": "이데일리",
           "polarity": "NEUTRAL"
         }
       ]
@@ -272,36 +272,6 @@
           "title": "[격변 2026] 이재용·정기선에 모인 지분…달라진 재계 승계 지형도",
           "date": "2026-12-21",
           "office": "데일리안",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "068760": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "코스피, 장중 1%대 약세 지속…코스닥은 강세",
-          "date": "2026-12-28",
-          "office": "아시아경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "코스피, 장 초반 약세…코스닥은 상승 전환",
-          "date": "2026-12-28",
-          "office": "아시아경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "셀트리온제약, 주당 300원의 결산배당",
-          "date": "2026-12-21",
-          "office": "이데일리",
           "polarity": "NEUTRAL"
         }
       ]
@@ -366,7 +336,7 @@
         }
       ]
     },
-    "462870": {
+    "002960": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -377,51 +347,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "악성코드 사태 두 달 만에…‘니케’ PC 런처서 또 보안 문제",
-          "date": "2026-12-28",
+          "title": "“평소 거래량의 17배 매도 쏟아질 수도”…주요지수 리밸런싱에 종목...",
+          "date": "2026-12-10",
           "office": "조선비즈",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "'갓데스 도로시' 합류 앞둔 '니케', PC 취약점 발견으로 '식은 땀'",
-          "date": "2026-12-28",
-          "office": "데일리e스포츠",
+          "title": "두산퓨얼셀 등 11종목 코스피200 편입",
+          "date": "2026-11-19",
+          "office": "비즈워치",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "[게임위드인] 신작 쏟아지는 2027년, K게임 전환점 될까",
-          "date": "2026-12-26",
-          "office": "연합뉴스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "031210": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "정부 “한은 이전 보복성 아냐” vs 노조 “타당성 검증하라”",
-          "date": "2026-12-29",
-          "office": "중앙일보",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "\"지방이전 철회까지 투쟁\"...한은·예보 등 6개 노조 연대집회",
-          "date": "2026-12-28",
-          "office": "YTN",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "“돈 찍어달라는 요청 거절당해 세종행?”…국토부, ‘한은 보복 이전...",
-          "date": "2026-12-28",
-          "office": "문화일보",
+          "title": "코스피200·코스닥150 종목 교체…12월 11일 정기변경 적용",
+          "date": "2026-11-19",
+          "office": "조세일보",
           "polarity": "NEUTRAL"
         }
       ]
@@ -452,6 +392,36 @@
           "title": "정용진 회장 “주주 친화 기업으로 다른 신세계 펼칠 것”",
           "date": "2026-12-28",
           "office": "서울경제",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "462870": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "악성코드 사태 두 달 만에…‘니케’ PC 런처서 또 보안 문제",
+          "date": "2026-12-28",
+          "office": "조선비즈",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "'갓데스 도로시' 합류 앞둔 '니케', PC 취약점 발견으로 '식은 땀'",
+          "date": "2026-12-28",
+          "office": "데일리e스포츠",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[게임위드인] 신작 쏟아지는 2027년, K게임 전환점 될까",
+          "date": "2026-12-26",
+          "office": "연합뉴스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -516,6 +486,36 @@
         }
       ]
     },
+    "031210": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "정부 “한은 이전 보복성 아냐” vs 노조 “타당성 검증하라”",
+          "date": "2026-12-29",
+          "office": "중앙일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "\"지방이전 철회까지 투쟁\"...한은·예보 등 6개 노조 연대집회",
+          "date": "2026-12-28",
+          "office": "YTN",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "“돈 찍어달라는 요청 거절당해 세종행?”…국토부, ‘한은 보복 이전...",
+          "date": "2026-12-28",
+          "office": "문화일보",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "005300": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -542,36 +542,6 @@
           "title": "포장재도 경쟁력… 식품업계 친환경 용기 확대 나섰다",
           "date": "2026-12-28",
           "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "000120": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "종로 떠나는 CJ대한통운…내년 10월 CJ제일제당센터로 이전",
-          "date": "2026-12-28",
-          "office": "디지털데일리",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "다시, 물건을 만드는 사람들 [EDITOR's LETTER]",
-          "date": "2026-12-28",
-          "office": "한경비즈니스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "한투증권 \"CJ대한통운, 내년 두 자릿수 성장 기대\"",
-          "date": "2026-12-28",
-          "office": "연합뉴스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -606,66 +576,6 @@
         }
       ]
     },
-    "005380": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "하이브리드·AI… 신차급 변화 품은 ‘더 뉴 싼타페’ [2026 하반기 히...",
-          "date": "2026-12-29",
-          "office": "서울신문",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "최고 2억원대 제네시스 'GV90' 지난달까지 313대 생산…첫 고객 인도 ...",
-          "date": "2026-12-29",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "쿠바 타격직후 원-달러 환율 1340원대로… 비트코인 3.2% 하락",
-          "date": "2026-12-29",
-          "office": "동아일보",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "000720": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "미분양 쌓인 지방…대형 건설사 공급 2년 새 최대 85% 급감",
-          "date": "2026-12-29",
-          "office": "뉴스1",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "“AI 혁명 앞으로 9년 더 갈 것… 새해 IT·헬스케어株 유망”",
-          "date": "2026-12-29",
-          "office": "조선일보",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "['26 격랑] 반복되는 건설사 중대재해...반복 막으려면",
-          "date": "2026-12-29",
-          "office": "더팩트",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "024060": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -696,6 +606,66 @@
         }
       ]
     },
+    "000120": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "종로 떠나는 CJ대한통운…내년 10월 CJ제일제당센터로 이전",
+          "date": "2026-12-28",
+          "office": "디지털데일리",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "다시, 물건을 만드는 사람들 [EDITOR's LETTER]",
+          "date": "2026-12-28",
+          "office": "한경비즈니스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "한투증권 \"CJ대한통운, 내년 두 자릿수 성장 기대\"",
+          "date": "2026-12-28",
+          "office": "연합뉴스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "005380": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "하이브리드·AI… 신차급 변화 품은 ‘더 뉴 싼타페’ [2026 하반기 히...",
+          "date": "2026-12-29",
+          "office": "서울신문",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "최고 2억원대 제네시스 'GV90' 지난달까지 313대 생산…첫 고객 인도 ...",
+          "date": "2026-12-29",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "쿠바 타격직후 원-달러 환율 1340원대로… 비트코인 3.2% 하락",
+          "date": "2026-12-29",
+          "office": "동아일보",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "185750": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -722,6 +692,36 @@
           "title": "\"결실의 해 온다\"…종근당, 내년이 기대되는 이유",
           "date": "2026-12-26",
           "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "000720": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "미분양 쌓인 지방…대형 건설사 공급 2년 새 최대 85% 급감",
+          "date": "2026-12-29",
+          "office": "뉴스1",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "“AI 혁명 앞으로 9년 더 갈 것… 새해 IT·헬스케어株 유망”",
+          "date": "2026-12-29",
+          "office": "조선일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "['26 격랑] 반복되는 건설사 중대재해...반복 막으려면",
+          "date": "2026-12-29",
+          "office": "더팩트",
           "polarity": "NEUTRAL"
         }
       ]
@@ -910,36 +910,6 @@
         }
       ]
     },
-    "047050": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "'무모한 확장' 대우의 침몰…\"세계 경영·도전 정신은 이어가야\"",
-          "date": "2026-12-28",
-          "office": "한국경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "포스코인터, 인니 가스전 4억4200만弗 투자",
-          "date": "2026-12-28",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "올해 외국인 '셀트리온'…개미는 삼전닉스·현대차 '픽'",
-          "date": "2026-12-28",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "178920": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -970,7 +940,7 @@
         }
       ]
     },
-    "024110": {
+    "047050": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -981,21 +951,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "금융권, 포용금융 책임자 줄선임… 점수 따려다 빚만 늘릴라",
-          "date": "2026-12-29",
-          "office": "국민일보",
+          "title": "'무모한 확장' 대우의 침몰…\"세계 경영·도전 정신은 이어가야\"",
+          "date": "2026-12-28",
+          "office": "한국경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "강원도, ‘미래·기반 산업’ 금융 지원 협약",
+          "title": "포스코인터, 인니 가스전 4억4200만弗 투자",
           "date": "2026-12-28",
-          "office": "KBS",
+          "office": "파이낸셜뉴스",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "기보, 현대차·기아 협력업체에 1000억 협약 보증",
+          "title": "올해 외국인 '셀트리온'…개미는 삼전닉스·현대차 '픽'",
           "date": "2026-12-28",
-          "office": "국제신문",
+          "office": "뉴시스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -1026,6 +996,36 @@
           "title": "6개월 새 '12조' 늘었다…LH 덮친 '370조 빚 폭탄' 공포",
           "date": "2026-12-27",
           "office": "한국경제",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "024110": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "금융권, 포용금융 책임자 줄선임… 점수 따려다 빚만 늘릴라",
+          "date": "2026-12-29",
+          "office": "국민일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "강원도, ‘미래·기반 산업’ 금융 지원 협약",
+          "date": "2026-12-28",
+          "office": "KBS",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "기보, 현대차·기아 협력업체에 1000억 협약 보증",
+          "date": "2026-12-28",
+          "office": "국제신문",
           "polarity": "NEUTRAL"
         }
       ]
@@ -1092,36 +1092,6 @@
         }
       ]
     },
-    "100090": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 7,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "\"백지화했다 다시 살렸다가…발전기금 할당까지\" 지역 정치에 몸살 앓...",
-          "date": "2026-12-25",
-          "office": "아시아경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "[인터뷰]\"한국 해상풍력 국산화 성과 놀라워…COP, 후속 투자 안정적 ...",
-          "date": "2026-12-23",
-          "office": "아시아경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "영광군수 몽니에 5조 해상풍력 사업 표류…상경 투쟁 나선 군민들",
-          "date": "2026-12-16",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "064260": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -1148,6 +1118,36 @@
           "title": "연말 숏커버링 기대감에…공매도 잔고 상위 종목 '주목'",
           "date": "2026-12-22",
           "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "100090": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 7,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "\"백지화했다 다시 살렸다가…발전기금 할당까지\" 지역 정치에 몸살 앓...",
+          "date": "2026-12-25",
+          "office": "아시아경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[인터뷰]\"한국 해상풍력 국산화 성과 놀라워…COP, 후속 투자 안정적 ...",
+          "date": "2026-12-23",
+          "office": "아시아경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "영광군수 몽니에 5조 해상풍력 사업 표류…상경 투쟁 나선 군민들",
+          "date": "2026-12-16",
+          "office": "서울경제",
           "polarity": "NEUTRAL"
         }
       ]

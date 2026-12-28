@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-28 23:19:23 KST",
+  "updatedAt": "2026-12-29 05:53:25 KST",
   "sourceMode": "latest_flow_joined_hybrid",
   "latestFlowSource": "data/latest_flow.json",
-  "latestFlowUpdatedAt": "2026-12-28 23:17:54 KST",
+  "latestFlowUpdatedAt": "2026-12-29 05:51:29 KST",
   "latestFlowRawCount": 4345,
   "latestFlowCount": 4345,
   "flowAlignedMaxDate": "2026.12.28",
@@ -20,7 +20,7 @@
     "low52_rest": 0
   },
   "signalGrade": "WEAK_SIGNAL",
-  "tuningStatus": "HEURISTIC_WAIT(1/60_closed)",
+  "tuningStatus": "HEURISTIC_WAIT(2/60_closed)",
   "weights": {
     "rule": 34.0,
     "flow": 28.0,

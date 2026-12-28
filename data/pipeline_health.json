@@ -1,58 +1,58 @@
 {
-  "checkedAt": "2026-12-28 23:21:13 KST",
+  "checkedAt": "2026-12-29 05:56:00 KST",
   "files": {
     "latest_flow": {
       "path": "data/latest_flow.json",
       "ok": true,
-      "updatedAt": "2026-12-28 23:17:54 KST",
+      "updatedAt": "2026-12-29 05:51:29 KST",
       "lagDays": 0
     },
     "low52": {
       "path": "data/low52_signals.json",
       "ok": true,
-      "updatedAt": "2026-12-28 23:17:55 KST",
+      "updatedAt": "2026-12-29 05:51:29 KST",
       "lagDays": 0
     },
     "high52": {
       "path": "data/high52_backtest.json",
       "ok": true,
-      "updatedAt": "2026-12-28 23:19:07 KST",
+      "updatedAt": "2026-12-29 05:53:05 KST",
       "lagDays": 0
     },
     "value_growth": {
       "path": "data/low52_value_growth.json",
       "ok": true,
-      "updatedAt": "2026-12-28T14:21:13.278619+00:00",
+      "updatedAt": "2026-12-28T20:56:00.548383+00:00",
       "lagDays": 0
     },
     "high52_log": {
       "path": "data/high52_history_log.json",
       "ok": true,
-      "updatedAt": "2026-12-28 23:19:43 KST",
+      "updatedAt": "2026-12-29 05:53:49 KST",
       "lagDays": 0
     },
     "watchlist": {
       "path": "data/low52_watchlist.json",
       "ok": true,
-      "updatedAt": "2026-12-28 23:19:45 KST",
+      "updatedAt": "2026-12-29 05:53:51 KST",
       "lagDays": 0
     },
     "similarity": {
       "path": "data/low52_t0_similarity.json",
       "ok": true,
-      "updatedAt": "2026-12-28 23:17:55 KST",
+      "updatedAt": "2026-12-29 05:51:29 KST",
       "lagDays": 0
     },
     "pullback": {
       "path": "data/high52_pullback.json",
       "ok": true,
-      "updatedAt": "2026-12-28 23:20:42 KST",
+      "updatedAt": "2026-12-29 05:54:56 KST",
       "lagDays": 0
     },
     "deep_flow": {
       "path": "data/deep_flow_picks.json",
       "ok": true,
-      "updatedAt": "2026-12-28 23:19:23 KST",
+      "updatedAt": "2026-12-29 05:53:25 KST",
       "lagDays": 0
     },
     "blueprint": {
@@ -64,19 +64,19 @@
     "ledger": {
       "path": "data/signal_ledger.json",
       "ok": true,
-      "updatedAt": "2026-12-28 23:19:40 KST",
+      "updatedAt": "2026-12-29 05:53:45 KST",
       "lagDays": 0
     },
     "t0_ledger": {
       "path": "data/t0_sim_ledger.json",
       "ok": true,
-      "updatedAt": "2026-12-28 23:20:42 KST",
+      "updatedAt": "2026-12-29 05:54:56 KST",
       "lagDays": 0
     },
     "evolution": {
       "path": "data/evolution_report.json",
       "ok": true,
-      "updatedAt": "2026-12-28 23:20:42 KST",
+      "updatedAt": "2026-12-29 05:54:56 KST",
       "lagDays": 0
     }
   },
