@@ -5,6 +5,7 @@ or not. Looking only at the winners would make any common trait look like a caus
 """
 import os
 import re
+import threading
 import time
 import zipfile
 from bisect import bisect_left
@@ -246,7 +247,8 @@ class Reports:
     def _save(self):
         save_json(self.path, {"corpDay": self.corp_day, "corp": self.corp, "reports": self.data}, indent=None, separators=(",", ":"))
 
-    def _missing(self, year, report, codes):
+    def missing(self, year, report, codes):
+        """Codes whose report was not asked for yet, or is due for another look."""
         have = self.data.get(f"{year}:{report}") or {}
         return sorted(c for c in codes if self.corp.get(c) and (
             c not in have or ("tried" in have[c] and self._old(have[c]["tried"], self.retry_days))))
@@ -260,16 +262,23 @@ class Reports:
             self._save()
         jobs = []
         for (year, report), codes in sorted(wanted.items()):
-            missing = self._missing(year, report, codes)
+            missing = self.missing(year, report, codes)
             jobs += [(year, report, missing[i:i + DART_BATCH]) for i in range(0, len(missing), DART_BATCH)]
+
+        local, lock, state = threading.local(), threading.Lock(), {"next": 0.0}
 
         def one(job):
             year, report, part = job
             if time.monotonic() - started > budget_sec:
                 return None
-            with requests.Session() as session:
-                return dart._statements(session, {"crtfc_key": self.key, "bsns_year": year, "reprt_code": report},
-                                        corp_code=",".join(self.corp[c] for c in part))
+            if not hasattr(local, "session"):
+                local.session = requests.Session()
+            with lock:
+                start = max(time.monotonic(), state["next"])
+                state["next"] = start + dart.MIN_INTERVAL_SEC
+            time.sleep(max(0.0, start - time.monotonic()))
+            return dart._statements(local.session, {"crtfc_key": self.key, "bsns_year": year, "reprt_code": report},
+                                    corp_code=",".join(self.corp[c] for c in part))
 
         pool, done = ThreadPoolExecutor(max_workers=dart.WORKERS), 0
         try:
@@ -291,7 +300,7 @@ class Reports:
                 done += 1
         finally:
             pool.shutdown(cancel_futures=True)
-        left = sum(len(self._missing(y, r, codes)) for (y, r), codes in wanted.items())
+        left = sum(len(self.missing(y, r, codes)) for (y, r), codes in wanted.items())
         log.info("DART: %d of %d requests in %.0fs, %d reports left", done, len(jobs), time.monotonic() - started, left)
         return left
 

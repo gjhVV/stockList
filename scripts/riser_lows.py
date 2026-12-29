@@ -3,6 +3,7 @@
 Research only: nothing here may feed an order. The low pattern comes from riser_lows_study.json.
 """
 import os
+import time
 import zipfile
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -31,7 +32,7 @@ SAFETY_CHECKS = 20
 MIN_CASE_GAIN_PCT = 10
 EARLY_CHECK = 20       # sessions after entry for the one-month check
 WORKERS = 6
-ANNUAL_BUDGET_SEC, QUARTER_BUDGET_SEC = 180, 150  # the workflow step stops at 12 minutes
+ANNUAL_BUDGET_SEC, QUARTER_BUDGET_SEC = 240, 150  # the workflow step stops at 12 minutes
 DART_ERRORS = (requests.RequestException, RuntimeError, ValueError, zipfile.BadZipFile, ElementTree.ParseError)
 log = get_logger("riser_lows")
 
@@ -166,14 +167,21 @@ def record(book, sessions, prices, today, cohort):
 def filings_for(codes, market, today, key, need_quarter):
     """{code: DART score} and {code: latest quarter}. Without quarters the other methods still work, so a slow
     DART stops the run only when annual reports are missing or the method in use needs the quarter."""
+    if not key:
+        raise SystemExit("OPENDART_API_KEY is missing. Previous result kept.")
     day = today.replace("-", ".")
     year = int(today[:4]) - 1
     reports = Reports(FILINGS, key, retry_days=1)
     try:
-        left = reports.fetch({(year, "11011"): codes}, ANNUAL_BUDGET_SEC)
-        # Annual reports are filed about three months after year end, so fall back one year until then.
-        older = [c for c in codes if not reports.annual(c, year)]
-        left += reports.fetch({(year - 1, "11011"): older}, ANNUAL_BUDGET_SEC)
+        started = time.monotonic()
+        reports.fetch({(year, "11011"): codes}, ANNUAL_BUDGET_SEC)
+        # Annual reports are filed about three months after year end, so fall back one year until then,
+        # but only when DART said there is no report. A report we had no time to ask for is not an old one.
+        waiting = set(reports.missing(year, "11011", codes))
+        older = [c for c in codes if c not in waiting and not reports.annual(c, year)]
+        reports.fetch({(year - 1, "11011"): older}, ANNUAL_BUDGET_SEC - (time.monotonic() - started))
+        waiting |= set(reports.missing(year - 1, "11011", older))
+        left = len(waiting)
         if left > len(codes) * load_config()["collection"]["max_failure_pct"] / 100:
             raise SystemExit(f"{left} annual reports still missing. Previous result kept; the next run continues.")
         late = reports.fetch({need: codes for need in quarter_reports(day)}, QUARTER_BUDGET_SEC)
@@ -182,11 +190,13 @@ def filings_for(codes, market, today, key, need_quarter):
         raise SystemExit(f"DART stopped ({type(exc).__name__}). Previous result kept.") from None
     if late and need_quarter:
         raise SystemExit(f"{late} quarterly reports still missing. Previous result kept; the next run continues.")
-    filings = {c: dart.score_fundamentals(reports.annual(c, year) or reports.annual(c, year - 1) or None,
+    accounts = {c: None if c in waiting else reports.annual(c, year) or reports.annual(c, year - 1) or None for c in codes}
+    filings = {c: dart.score_fundamentals(accounts[c],
                                           (market[c].get("marketValue") or 0) * 100_000_000) for c in codes}
     if codes and not any(x["valueGrowthScore"] is not None for x in filings.values()):
         raise SystemExit("DART returned no usable score. Previous result kept.")
-    return filings, {c: reports.quarter(c, day) for c in codes}
+    # Ranking only the companies that happened to load first would leave an unfair record, so it is all or none.
+    return filings, {c: None if late else reports.quarter(c, day) for c in codes}
 
 
 def main():

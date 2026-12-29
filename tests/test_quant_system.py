@@ -1412,6 +1412,51 @@ class TestRiserLows(unittest.TestCase):
                 self.assertEqual(seen, ["000003"])  # a report that was missing is looked for again later
             self.assertEqual(listing.call_count, 2)
 
+    def test_dart_time_limit_never_ranks_a_partial_or_outdated_set(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import riser_lows as rl
+        import riser_lows_study as rs
+
+        codes, clock, asked = [f"{i:06d}" for i in range(1, 5)], [0.0], []
+
+        def statements(session, params, corp_code):
+            clock[0] += 100
+            asked.append((params["bsns_year"], params["reprt_code"], corp_code))
+            if corp_code == "000001" and params["bsns_year"] == 2025 and params["reprt_code"] == "11011":
+                return []  # not filed yet
+            end = f"{params['bsns_year']}.{rs.QUARTER_ENDS[params['reprt_code']]}"
+            return self.filed(corp_code, "CFS", end, (100, 80, 300, 240), (12, 8, 30, 24)) + [
+                {"stock_code": corp_code, "fs_div": "CFS", "account_nm": n, "thstrm_amount": "50"} for n in ("자본총계", "부채총계")]
+
+        def run(annual, quarter, limit):
+            clock[0] = 0.0
+            asked.clear()
+            timer = SimpleNamespace(monotonic=lambda: clock[0], sleep=lambda s: None)
+            with tempfile.TemporaryDirectory() as d, patch.object(rl, "FILINGS", os.path.join(d, "r.json")), \
+                    patch.multiple(rl, ANNUAL_BUDGET_SEC=annual, QUARTER_BUDGET_SEC=quarter, time=timer), \
+                    patch.object(rl, "load_config", return_value={"collection": {"max_failure_pct": limit}}), \
+                    patch.multiple(rs, DART_BATCH=1, time=timer), patch.object(rs.dart, "WORKERS", 1), \
+                    patch.object(rs.dart, "_corporations", return_value={c: c for c in codes}), \
+                    patch.object(rs.dart, "_statements", side_effect=statements):
+                return rl.filings_for(codes, {c: {"marketValue": 1} for c in codes}, "2026-12-28", "key", need_quarter=False)
+
+        # Two of four quarters arrive in time: none may be ranked, because the order of arrival is not chance.
+        _, quarters = run(annual=9999, quarter=150, limit=0)
+        self.assertEqual(set(quarters.values()), {None})
+        # Two of four annual reports arrive: the others are unknown, not last year's.
+        filings, _ = run(annual=150, quarter=9999, limit=100)
+        self.assertEqual([c for c in codes if filings[c]["valueGrowthScore"] is not None], ["000002"])
+        self.assertNotIn(2024, [y for y, _, c in asked if c in ("000003", "000004")])
+        with self.assertRaises(SystemExit):
+            run(annual=150, quarter=9999, limit=5)
+        # With time, only the company without a report uses the year before.
+        filings, _ = run(annual=9999, quarter=9999, limit=0)
+        self.assertTrue(all(f["valueGrowthScore"] is not None for f in filings.values()))
+        self.assertEqual([c for y, _, c in asked if y == 2024], ["000001"])
+        with self.assertRaises(SystemExit):
+            rl.filings_for(codes, {}, "2026-12-28", "", need_quarter=False)
+
     def test_slow_dart_drops_only_the_quarter_unless_it_ranks(self):
         from unittest.mock import patch
         import riser_lows as rl
