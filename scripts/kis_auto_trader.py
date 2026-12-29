@@ -194,8 +194,20 @@ def build_telegram_report(
     return "\n".join(lines)
 
 
-CONNECT_ATTEMPTS = 5
+CONNECT_ATTEMPTS = 2  # the workflow then moves to another server
 CONNECT_RETRY_SEC = 15
+
+
+def request_new_server(exc, market_open):
+    """Ask the workflow to run again on another server. Only for a failed connection before any order."""
+    out = os.environ.get("GITHUB_OUTPUT")
+    if not (out and market_open and os.environ.get("KIS_RETRY_LEFT") == "true"
+            and isinstance(exc, requests.exceptions.ConnectTimeout)):
+        return False
+    with open(out, "a", encoding="utf-8") as f:
+        f.write("unreachable=true\n")
+    print("[WARN] KIS is unreachable from this server; the workflow will try another one")
+    return True
 
 
 class KISClient:
@@ -726,6 +738,7 @@ def main():
 
     client = None
     api_failed = False
+    retry_elsewhere = False
     account_summary = ledger.get("accountSummary") or {
         "cashAvailable": 10_000_000,
         "depositTotal": 10_000_000,
@@ -756,7 +769,9 @@ def main():
             can_send_live = False
             connection_status = f"API_ERROR: {str(exc)[:120]}"
             print(f"[WARN] KIS API connection failed (preserving prior holdings & blocking orders): {exc}")
-            send_telegram(f"⚠️ [KIS {kis_env}] API 연결 실패 (보유종목 보존·주문 차단): {str(exc)[:200]}")
+            retry_elsewhere = request_new_server(exc, market_open_now)
+            if not retry_elsewhere:
+                send_telegram(f"⚠️ [KIS {kis_env}] API 연결 실패 (보유종목 보존·주문 차단): {str(exc)[:200]}")
 
     # 당일 이미 실행한 (code, action) 중복 방지 세트
     done_today = {
@@ -1326,7 +1341,7 @@ def main():
     routine_ping_due = notify_always and (prev_slot != current_slot)
     should_notify = bool(executed_orders or planned_orders or has_radar_alert or is_manual_run or routine_ping_due)
     sent_ok = False
-    if should_notify:
+    if should_notify and not retry_elsewhere:
         msg = build_telegram_report(
             kis_env=kis_env,
             dry_run=dry_run,

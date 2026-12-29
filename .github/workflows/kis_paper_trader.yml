@@ -39,7 +39,11 @@ jobs:
   trade:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    steps:
+    env:
+      KIS_RETRY_LEFT: "true"
+    outputs: &trade_outputs
+      unreachable: ${{ steps.trader.outputs.unreachable }}
+    steps: &trade_steps
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -69,6 +73,7 @@ jobs:
           python scripts/news_sentiment.py
 
       - name: Run KIS Paper Auto-Trader (VTS)
+        id: trader
         env:
           KIS_ENV: ${{ vars.KIS_ENV || 'VTS' }}
           KIS_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && !inputs.scheduled && format('{0}', inputs.dry_run) || vars.KIS_DRY_RUN || 'true' }}
@@ -106,3 +111,22 @@ jobs:
             done
             exit 1
           fi
+
+  # Some GitHub server regions cannot reach the KIS paper server. Every job gets a new server, so try again on another one.
+  # Jobs of this run, not new runs: a new run would cancel a trading run that is waiting in the concurrency group.
+  trade_retry_1:
+    needs: trade
+    if: needs.trade.outputs.unreachable == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      KIS_RETRY_LEFT: "true"
+    outputs: *trade_outputs
+    steps: *trade_steps
+
+  trade_retry_2:
+    needs: trade_retry_1
+    if: needs.trade_retry_1.outputs.unreachable == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: *trade_steps
