@@ -1150,7 +1150,7 @@ class TestRankingAndReport(unittest.TestCase):
 
         timeout = requests.exceptions.ConnectTimeout("down")
 
-        def run(error, retry_left="true", hour=10):
+        def run(error, retry_left="true", hour=10, trigger="scheduled"):
             now = datetime(2026, 12, 29, hour, 0, tzinfo=kat.KST)
 
             class Clock(datetime):
@@ -1162,7 +1162,7 @@ class TestRankingAndReport(unittest.TestCase):
                 out = os.path.join(d, "out")
                 env = {"KIS_APP_KEY": "k", "KIS_APP_SECRET": "s", "KIS_ACCOUNT_NO": "12345678-01", "KIS_ENV": "VTS",
                        "KIS_DRY_RUN": "false", "KIS_MODE": "full", "KIS_RETRY_LEFT": retry_left, "GITHUB_OUTPUT": out,
-                       "TELEGRAM_NOTIFY_ALWAYS": "true"}
+                       "TELEGRAM_NOTIFY_ALWAYS": "true", "KIS_TRIGGER": trigger}
                 order, telegram = Mock(), Mock(return_value=True)
                 stack.enter_context(patch.dict(os.environ, env))
                 stack.enter_context(patch.object(kat.KISClient, "authenticate", side_effect=error))
@@ -1174,11 +1174,15 @@ class TestRankingAndReport(unittest.TestCase):
                 kat.main()
                 order.assert_not_called()
                 asked = os.path.exists(out) and open(out, encoding="utf-8").read() == "unreachable=true\n"
-                return asked, telegram.called
+                if asked:
+                    telegram.assert_not_called()  # the next server reports
+                return asked, any("연결 실패" in c.args[0] for c in telegram.call_args_list)
 
         self.assertEqual(run(timeout), (True, False))
         self.assertEqual(run(timeout, retry_left=""), (False, True))  # last server: tell the user
-        self.assertEqual(run(timeout, hour=20), (False, True))  # market closed
+        self.assertEqual(run(timeout, hour=20), (False, False))  # a late backup run after the close: no alarm
+        self.assertEqual(run(timeout, hour=20, trigger="manual"), (False, True))
+        self.assertEqual(run(RuntimeError("bad key"), hour=20), (False, True))
         self.assertEqual(run(RuntimeError("bad key")), (False, True))  # another server would not help
 
     def test_external_scheduler_cannot_change_the_dry_run_default(self):
