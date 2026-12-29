@@ -1143,7 +1143,7 @@
       put("r-traits", d.traits.map(t => `<tr><td>${esc(t.label)}</td><td class="num">${n(t.riser, "", 2)}</td><td class="num">${n(t.other, "", 2)}</td><td class="num">${n(t.today, "", 2)}</td>
         <td class="num">${n(t.auc, "", 3)}</td><td>${t.auc == null ? "분석 전" : t.stable ? "일관됨" : "차이 불확실"}</td></tr>`), 6, "분석할 저점이 없습니다.");
       const ahead = v => v?.days ? `${p(v.excess, 2)} (${v.days}일)` : "대기";
-      put("r-variants", Object.entries(d.variants).map(([k, v]) => `<tr><td>${names[k]}${k === d.active ? " · 사용 중" : ""}</td><td class="num">${n(v.trades)}</td><td class="num">${p(v.avgNetPct, 2)}</td>
+      put("r-variants", Object.entries(d.variants).map(([k, v]) => `<tr><td>${names[k]}${k === d.active ? " · 사용 중" : ""}</td><td class="num">${n(v.trades)}</td><td class="num">${p(v.avgNetPct, 2)}${v.periods ? `<span class="sub">~2022년 ${p(v.periods.early.avgNetPct, 1)} · 2024년 10월~ ${p(v.periods.late.avgNetPct, 1)}</span>` : ""}</td>
         <td class="num">${p(v.randomAvgNetPct, 2)}</td><td class="num">${n(v.pValue, "", 3)}</td><td>${esc(v.status)}</td>
         <td class="num">${n(v.newHighPct, "%")}<span class="sub">${n(v.poolNewHighPct, "%")}</span></td>
         <td class="num">${ahead(d.review.month1[k])}<span class="sub">${ahead(d.review.month3[k])}</span></td></tr>`), 8, "토요일 분석 뒤에 표시됩니다.");
