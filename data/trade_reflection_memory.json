@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29 14:48:21 KST",
+  "updatedAt": "2026-12-29 15:10:39 KST",
   "minSamplesForAction": 3,
   "summary": {
     "totalEpisodes": 7,
@@ -12,10 +12,10 @@
   },
   "activeCautions": [
     {
-      "key": "entryZone:EARLY_BASE",
-      "count": 3,
+      "key": "entryZone:SWEET_SPOT",
+      "count": 4,
       "winRatePct": 0.0,
-      "avgRetPct": -6.41
+      "avgRetPct": -5.37
     },
     {
       "key": "market:KOSDAQ",
@@ -33,11 +33,11 @@
   "activeEdges": [],
   "patternStats": {
     "entryZone:EARLY_BASE": {
-      "count": 3,
+      "count": 1,
       "wins": 0,
       "winRatePct": 0.0,
-      "avgRetPct": -6.41,
-      "status": "CAUTION"
+      "avgRetPct": -7.54,
+      "status": "OBSERVING"
     },
     "entryZone:OVERHEATED": {
       "count": 1,
@@ -47,11 +47,11 @@
       "status": "OBSERVING"
     },
     "entryZone:SWEET_SPOT": {
-      "count": 2,
+      "count": 4,
       "wins": 0,
       "winRatePct": 0.0,
-      "avgRetPct": -4.9,
-      "status": "OBSERVING"
+      "avgRetPct": -5.37,
+      "status": "CAUTION"
     },
     "market:KOSDAQ": {
       "count": 6,
@@ -121,7 +121,7 @@
       "name": "덕산네오룩스",
       "market": "KOSDAQ",
       "tier": "CHAMPION_SIM",
-      "entryZone": "EARLY_BASE",
+      "entryZone": "SWEET_SPOT",
       "sector": "UNKNOWN",
       "entryDate": "2026-12-21",
       "exitDate": "2026-12-24",
@@ -153,7 +153,7 @@
       "name": "한울반도체",
       "market": "KOSDAQ",
       "tier": "CHALLENGER_HYBRID",
-      "entryZone": "EARLY_BASE",
+      "entryZone": "SWEET_SPOT",
       "sector": "UNKNOWN",
       "entryDate": "2026-12-21",
       "exitDate": "2026-12-22",
@@ -161,7 +161,7 @@
       "finalRetPct": -7.66,
       "exitReason": "STOP_LOSS(-7.0%)",
       "outcome": "LOSS",
-      "lesson": "손절이탈(-7.7%, 1일) — EARLY_BASE 구간 변동성/수급 재점검 필요"
+      "lesson": "손절이탈(-7.7%, 1일) — SWEET_SPOT 구간 변동성/수급 재점검 필요"
     },
     {
       "source": "SIM_T0",

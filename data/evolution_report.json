@@ -1,13 +1,10 @@
 {
-  "updatedAt": "2026-12-29 05:54:56 KST",
-  "latestMarketDate": "2026-12-28",
+  "updatedAt": "2026-12-29 15:10:27 KST",
+  "latestMarketDate": "2026-12-29",
   "unifiedCore": "quant_execution_core",
   "ledgerFile": "data/t0_sim_ledger.json",
   "migratedFromLegacy": false,
-  "dailyGuardSkippedTracks": [
-    "CHALLENGER_HYBRID",
-    "CHAMPION_SIM"
-  ],
+  "dailyGuardSkippedTracks": [],
   "riskReviewOpenPositions": [],
   "rules": {
     "minEntryValEok": 10.0,
@@ -78,34 +75,34 @@
   },
   "regimeGate": {
     "KOSPI": "NEUTRAL",
-    "KOSDAQ": "NEUTRAL"
+    "KOSDAQ": "RISK_ON"
   },
   "regimeDetail": {
     "KOSPI": {
       "state": "NEUTRAL",
-      "lastDate": "2026-12-28",
-      "close": 5139.09,
-      "ma20": 5220.04,
-      "distMa20Pct": -1.55,
+      "lastDate": "2026-12-29",
+      "close": 5230.27,
+      "ma20": 5220.5,
+      "distMa20Pct": 0.19,
       "hmmState": "BULL_TREND",
-      "bullProbPct": 95.3,
-      "baseProbPct": 4.6,
-      "crashProbPct": 0.1,
-      "vol10dPct": 27.56,
+      "bullProbPct": 95.5,
+      "baseProbPct": 0.1,
+      "crashProbPct": 4.5,
+      "vol10dPct": 28.11,
       "hmmOverride": false,
       "source": "fchart_live"
     },
     "KOSDAQ": {
-      "state": "NEUTRAL",
-      "lastDate": "2026-12-28",
-      "close": 737.7,
-      "ma20": 734.38,
-      "distMa20Pct": 0.45,
+      "state": "RISK_ON",
+      "lastDate": "2026-12-29",
+      "close": 760.55,
+      "ma20": 735.58,
+      "distMa20Pct": 3.39,
       "hmmState": "SIDEWAYS_BASE",
       "bullProbPct": 0.0,
-      "baseProbPct": 99.8,
-      "crashProbPct": 0.2,
-      "vol10dPct": 24.07,
+      "baseProbPct": 99.9,
+      "crashProbPct": 0.1,
+      "vol10dPct": 22.14,
       "hmmOverride": false,
       "source": "fchart_live"
     }
@@ -128,10 +125,10 @@
     }
   },
   "todayDelta": {
-    "added": 0,
+    "added": 6,
     "byTrack": {
-      "CHAMPION_SIM": 0,
-      "CHALLENGER_HYBRID": 0,
+      "CHAMPION_SIM": 3,
+      "CHALLENGER_HYBRID": 3,
       "TRACK_B_PULLBACK": 0
     },
     "closed": 0,
@@ -224,7 +221,7 @@
     "maxDrawdownPct": -32.03
   },
   "openPositions": 22,
-  "pendingEntries": 6,
+  "pendingEntries": 12,
   "featureComparison": {
     "entrySimScore": {
       "label": "유사도 점수",

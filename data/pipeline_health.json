@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-29 05:56:00 KST",
+  "checkedAt": "2026-12-29 15:11:37 KST",
   "files": {
     "latest_flow": {
       "path": "data/latest_flow.json",
@@ -10,49 +10,55 @@
     "low52": {
       "path": "data/low52_signals.json",
       "ok": true,
-      "updatedAt": "2026-12-29 05:51:29 KST",
+      "updatedAt": "2026-12-29 15:07:40 KST",
       "lagDays": 0
     },
     "high52": {
       "path": "data/high52_backtest.json",
       "ok": true,
-      "updatedAt": "2026-12-29 05:53:05 KST",
+      "updatedAt": "2026-12-29 15:08:52 KST",
       "lagDays": 0
     },
     "value_growth": {
       "path": "data/low52_value_growth.json",
       "ok": true,
-      "updatedAt": "2026-12-28T20:56:00.548383+00:00",
+      "updatedAt": "2026-12-29T06:11:11.060778+00:00",
+      "lagDays": 0
+    },
+    "riser_lows": {
+      "path": "data/riser_lows.json",
+      "ok": true,
+      "updatedAt": "2026-12-29 05:51:29 KST",
       "lagDays": 0
     },
     "high52_log": {
       "path": "data/high52_history_log.json",
       "ok": true,
-      "updatedAt": "2026-12-29 05:53:49 KST",
+      "updatedAt": "2026-12-29 15:09:27 KST",
       "lagDays": 0
     },
     "watchlist": {
       "path": "data/low52_watchlist.json",
       "ok": true,
-      "updatedAt": "2026-12-29 05:53:51 KST",
+      "updatedAt": "2026-12-29 15:09:29 KST",
       "lagDays": 0
     },
     "similarity": {
       "path": "data/low52_t0_similarity.json",
       "ok": true,
-      "updatedAt": "2026-12-29 05:51:29 KST",
+      "updatedAt": "2026-12-29 15:07:40 KST",
       "lagDays": 0
     },
     "pullback": {
       "path": "data/high52_pullback.json",
       "ok": true,
-      "updatedAt": "2026-12-29 05:54:56 KST",
+      "updatedAt": "2026-12-29 15:10:26 KST",
       "lagDays": 0
     },
     "deep_flow": {
       "path": "data/deep_flow_picks.json",
       "ok": true,
-      "updatedAt": "2026-12-29 05:53:25 KST",
+      "updatedAt": "2026-12-29 15:09:08 KST",
       "lagDays": 0
     },
     "blueprint": {
@@ -64,41 +70,41 @@
     "ledger": {
       "path": "data/signal_ledger.json",
       "ok": true,
-      "updatedAt": "2026-12-29 05:53:45 KST",
+      "updatedAt": "2026-12-29 15:09:24 KST",
       "lagDays": 0
     },
     "t0_ledger": {
       "path": "data/t0_sim_ledger.json",
       "ok": true,
-      "updatedAt": "2026-12-29 05:54:56 KST",
+      "updatedAt": "2026-12-29 15:10:27 KST",
       "lagDays": 0
     },
     "evolution": {
       "path": "data/evolution_report.json",
       "ok": true,
-      "updatedAt": "2026-12-29 05:54:56 KST",
+      "updatedAt": "2026-12-29 15:10:27 KST",
       "lagDays": 0
     }
   },
   "alerts": [],
   "similarity": {
-    "successCount": 100,
-    "candidateCount": 333,
-    "droppedLowLiq": 26,
-    "watchlistOverlap": 149,
-    "topScore": 55.1,
-    "doublePassCount": 18
+    "successCount": 96,
+    "candidateCount": 334,
+    "droppedLowLiq": 24,
+    "watchlistOverlap": 148,
+    "topScore": 43.8,
+    "doublePassCount": 10
   },
   "pullback": {
-    "matchedCount": 53,
+    "matchedCount": 52,
     "doublePassCount": 0,
-    "deepFlowJoinedCount": 7,
+    "deepFlowJoinedCount": 6,
     "summaryFlowJoinedCount": 46
   },
   "high52Log": {
-    "accumulatedDays": 5,
-    "uniqueCodesCount": 63,
-    "latestTradingDate": "2026-12-28"
+    "accumulatedDays": 6,
+    "uniqueCodesCount": 64,
+    "latestTradingDate": "2026-12-29"
   },
   "ledger": {
     "totalRecords": 17,
@@ -106,7 +112,7 @@
     "closedPositions": 2
   },
   "t0Ledger": {
-    "totalRecords": 36,
+    "totalRecords": 42,
     "openPositions": 22,
     "closedPositions": 8,
     "byTrackOpen": {
