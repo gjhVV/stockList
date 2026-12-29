@@ -94,13 +94,14 @@ def load(days):
     for day in days:
         with gzip.open(day_path(day), "rt", encoding="utf-8", newline="") as f:
             for code, name, market, close, change, high, low, volume, shares in csv.reader(f):
-                if float(close) > 0:
+                # KONEX is left out: a move to KOSDAQ starts from the offer price, not from the last KONEX close.
+                if market in ("KOSPI", "KOSDAQ") and float(close) > 0:
                     prices[code[-6:]].append((day, float(close), float(change), float(high), float(low), float(volume), float(shares)))
                     about[code[-6:]] = (name, market)
     out = {}
     for code, rows in prices.items():
         name, market = about[code]
-        if market in ("KOSPI", "KOSDAQ") and not history.is_excluded_stock(code, name, {}):
+        if not history.is_excluded_stock(code, name, {}):
             out[code] = {"name": name, "market": market, "last": rows[-1][0], "series": adjusted(rows), "shares": [r[6] for r in rows]}
     return out
 

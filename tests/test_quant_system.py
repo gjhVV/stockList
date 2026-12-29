@@ -1861,6 +1861,14 @@ class TestPublicPrices(unittest.TestCase):
             for day in days[:3]:
                 pp.save_day(day, self.market(day, {"000010": (1000, 0, 100, "가")}))
             pp.check(days)  # later days are simply not stored yet
+            # Moved from KONEX at an offer price of 500: neither the old price nor a 220% jump may appear.
+            with patch.object(pp, "CACHE", os.path.join(tmp, "move")):
+                os.mkdir(pp.CACHE)
+                for day, close, change, market in ((days[0], 1500, 0, "KONEX"), (days[1], 1600, 1100, "KOSDAQ"), (days[2], 1760, 160, "KOSDAQ")):
+                    rows = self.market(day, {"000010": (close, change, 100, "가")})
+                    pp.save_day(day, [{**r, "mrktCtg": market} if r["srtnCd"] == "000010" else r for r in rows])
+                moved = pp.load(days[:3])["000010"]["series"]
+                self.assertEqual((moved.d, [round(x) for x in moved.c]), (days[1:3], [1600, 1760]))
             os.remove(pp.day_path(days[1]))
             with self.assertRaises(SystemExit) as stop:
                 pp.check(days)
