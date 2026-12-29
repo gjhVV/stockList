@@ -17,6 +17,7 @@ URL = "https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V3/getStock
 SHARE_CHANGE = 3       # listed shares moved this many times: a split, or a merger or capital reduction
 CASES = 4
 AGREE_PCT = 2.0
+GAP_PCT = 0.5
 log = get_logger("check_public_prices")
 
 
@@ -76,8 +77,11 @@ def compare(rows, adjusted):
     naver = [adjusted[d] / adjusted[days[0]] for d in days]
     gaps = [abs(a / b - 1) * 100 for a, b in zip(ours, naver)]
     worst = max(range(len(days)), key=lambda i: gaps[i])
+    # Same day, two closes: a gap that comes and goes means another closing price, not a missed split.
+    apart = [i for i, g in enumerate(gaps) if g > GAP_PCT]
     return {"days": len(days), "raw": round(raw[days[-1]] / raw[days[0]], 3), "byChange": round(ours[-1], 3),
-            "naver": round(naver[-1], 3), "worstGapPct": round(gaps[worst], 1), "worstDay": days[worst]}
+            "naver": round(naver[-1], 3), "worstGapPct": round(gaps[worst], 1), "worstDay": days[worst],
+            "publicClose": raw[days[worst]], "naverClose": adjusted[days[worst]], "gapDays": len(apart), "firstGap": days[apart[0]] if apart else None}
 
 
 def main():
