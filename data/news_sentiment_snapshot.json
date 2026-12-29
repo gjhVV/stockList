@@ -1,11 +1,131 @@
 {
-  "updatedAt": "2026-12-29 16:40:45 KST",
+  "updatedAt": "2026-12-29 17:25:11 KST",
   "source": "m.stock.naver.com/api/news/stock",
   "scannedCount": 33,
   "fetchedWithNews": 33,
   "riskBlockedCount": 0,
   "catalystCount": 2,
   "byCode": {
+    "029780": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "[단독]무료인 줄 알았는데...카드사, ‘스텔스 유료결제’ 민원 6900건",
+          "date": "2026-12-29",
+          "office": "서울경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "삼성 추격 따돌린 신한카드, 법인카드도 하나 제치고 2위 유력",
+          "date": "2026-12-29",
+          "office": "머니투데이",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "IMF 구제금융 칼바람에 쓰러진 기업, 뿔뿔이 흩어진 가족 고난 버텨냈...",
+          "date": "2026-12-29",
+          "office": "헤럴드경제",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "030200": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "[2026년 국내 10대뉴스] 반도체 초호황… 삼성전자·SK하이닉스 최대 ...",
+          "date": "2026-12-29",
+          "office": "전자신문",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "'피클' 일간 이용자 200만 돌파…'뮤즈' 79만·'버드' 22만",
+          "date": "2026-12-29",
+          "office": "뉴스1",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "\"AI로 트래픽 분산\"…이통3사, 연말연시 통신품질 관리",
+          "date": "2026-12-29",
+          "office": "비즈워치",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "138930": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "내년 부울경 경제 2.7% 성장 전망… 조선·기계 ‘맑음’, 철강·건설...",
+          "date": "2026-12-29",
+          "office": "부산일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "“김태한 행장 물러나라”…경남은행 노조·퇴직자, 합병 반대 전면전",
+          "date": "2026-12-29",
+          "office": "디지털데일리",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "美 쿠바 공습에도 원·달러 환율 5.5원 하락…1330.3원 [김혜란의 FX]",
+          "date": "2026-12-29",
+          "office": "서울경제",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "214430": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "이노폴리스벤처협회, '2026 대전 중소·벤처기업인의 날' 개최",
+          "date": "2026-12-23",
+          "office": "이코노미스트",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
+          "date": "2026-12-23",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "LIG D&A, 국내외 방산전시회에 협력사 초청…공동 수출 확대 모색",
+          "date": "2026-12-15",
+          "office": "디지털데일리",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "011210": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -66,127 +186,7 @@
         }
       ]
     },
-    "214430": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "이노폴리스벤처협회, '2026 대전 중소·벤처기업인의 날' 개최",
-          "date": "2026-12-23",
-          "office": "이코노미스트",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
-          "date": "2026-12-23",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "LIG D&A, 국내외 방산전시회에 협력사 초청…공동 수출 확대 모색",
-          "date": "2026-12-15",
-          "office": "디지털데일리",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "138930": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "“김태한 행장 물러나라”…경남은행 노조·퇴직자, 합병 반대 전면전",
-          "date": "2026-12-29",
-          "office": "디지털데일리",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "美 쿠바 공습에도 원·달러 환율 5.5원 하락…1330.3원 [김혜란의 FX]",
-          "date": "2026-12-29",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "오픈에셋, NH농협은행과 토큰화 예금 협업…중기부 장관상 수상",
-          "date": "2026-12-29",
-          "office": "뉴스1",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "030200": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "\"AI로 트래픽 분산\"…이통3사, 연말연시 통신품질 관리",
-          "date": "2026-12-29",
-          "office": "비즈워치",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "합격운부터 금전운까지…KT, 청년 소망 담은 달력 공개",
-          "date": "2026-12-29",
-          "office": "지디넷코리아",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "내 돈 내고 영화 보는데…광고 5초부터 22초까지 천차만별",
-          "date": "2026-12-29",
-          "office": "매일경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "029780": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "삼성 추격 따돌린 신한카드, 법인카드도 하나 제치고 2위 유력",
-          "date": "2026-12-29",
-          "office": "머니투데이",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "IMF 구제금융 칼바람에 쓰러진 기업, 뿔뿔이 흩어진 가족 고난 버텨냈...",
-          "date": "2026-12-29",
-          "office": "헤럴드경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "\"올해 카드 뭐가 잘나갔나\"…신한 Mr.Life·KB Youth Club 나란히 1위",
-          "date": "2026-12-29",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "064960": {
+    "015750": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -203,15 +203,15 @@
           "polarity": "NEUTRAL"
         },
         {
-          "title": "전기차·반도체·방산에 다 쓰이는데… 中 희토류 수출 통제 검토에 韓...",
-          "date": "2026-12-24",
-          "office": "조선비즈",
-          "polarity": "NEUTRAL"
-        },
-        {
           "title": "부산대생이 꼽은 일하고픈 지역기업 10곳 선정",
           "date": "2026-12-17",
           "office": "매일경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "부산의 대표 기업들 “함께 사고 함께 크자”",
+          "date": "2026-12-14",
+          "office": "부산일보",
           "polarity": "NEUTRAL"
         }
       ]
@@ -246,7 +246,7 @@
         }
       ]
     },
-    "015750": {
+    "064960": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -263,15 +263,15 @@
           "polarity": "NEUTRAL"
         },
         {
-          "title": "부산대생이 꼽은 일하고픈 지역기업 10곳 선정",
-          "date": "2026-12-17",
-          "office": "매일경제",
+          "title": "전기차·반도체·방산에 다 쓰이는데… 中 희토류 수출 통제 검토에 韓...",
+          "date": "2026-12-24",
+          "office": "조선비즈",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "부산의 대표 기업들 “함께 사고 함께 크자”",
-          "date": "2026-12-14",
-          "office": "부산일보",
+          "title": "부산대생이 꼽은 일하고픈 지역기업 10곳 선정",
+          "date": "2026-12-17",
+          "office": "매일경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -359,9 +359,39 @@
           "polarity": "NEUTRAL"
         },
         {
-          "title": "다시, 물건을 만드는 사람들 [EDITOR's LETTER]",
+          "title": "CJ대한통운 본사 이전…내년 10월 중구 CJ제일제당센터로",
           "date": "2026-12-28",
-          "office": "한경비즈니스",
+          "office": "SBS Biz",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "005380": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "코스피, 전날 하락 반등하며 5200선 회복…미 쿠바 공습 등 타격 없어",
+          "date": "2026-12-29",
+          "office": "MBN",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "휴장일 앞둔 코스피, '상승' 피날레 관심… \"美-中 갈등 주목\"",
+          "date": "2026-12-29",
+          "office": "머니투데이",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "“2조원 넘게 팔던 개미가 돌아왔다”…코스피 5200선 회복·코스닥 3...",
+          "date": "2026-12-29",
+          "office": "디지털데일리",
           "polarity": "NEUTRAL"
         }
       ]
@@ -456,32 +486,34 @@
         }
       ]
     },
-    "005380": {
-      "score": 0,
-      "grade": "NEUTRAL",
+    "499790": {
+      "score": 11,
+      "grade": "POSITIVE",
       "riskBlocked": false,
       "criticalKeywords": [],
-      "catalystKeywords": [],
+      "catalystKeywords": [
+        "최대 실적"
+      ],
       "articleCount": 8,
-      "catalystCount": 0,
+      "catalystCount": 1,
       "riskCount": 0,
       "headlines": [
         {
-          "title": "배당락일임에도 선방…코스피 1.93%, 코스닥 3.27% 상승(종합)",
-          "date": "2026-12-29",
-          "office": "연합뉴스",
+          "title": "역대 최대 실적 찍었는데 주가는 바닥…“엔터·레저株 저평가 매력 ...",
+          "date": "2026-11-18",
+          "office": "매일경제",
+          "polarity": "POSITIVE"
+        },
+        {
+          "title": "[거버넌스 리포트] GS, 오너경영 이면…'내부거래' 통제는 제각각",
+          "date": "2026-12-21",
+          "office": "블로터",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "“2조원 넘게 팔던 개미가 돌아왔다”…코스피 5200선 회복·코스닥 3...",
-          "date": "2026-12-29",
-          "office": "디지털데일리",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "개미 5000억 ‘사자’에 코스피 5200선 회복…코스닥도 3%대 급등 [마켓...",
-          "date": "2026-12-29",
-          "office": "서울경제",
+          "title": "저PBR 기업 명단 공개 한 달…11곳 자사주 취득·소각 결정",
+          "date": "2026-12-03",
+          "office": "SBS Biz",
           "polarity": "NEUTRAL"
         }
       ]
@@ -512,38 +544,6 @@
           "title": "'혁신형 제약기업' 발표 초읽기…국내외 제약사 촉각",
           "date": "2026-12-22",
           "office": "비즈워치",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "499790": {
-      "score": 11,
-      "grade": "POSITIVE",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [
-        "최대 실적"
-      ],
-      "articleCount": 8,
-      "catalystCount": 1,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "역대 최대 실적 찍었는데 주가는 바닥…“엔터·레저株 저평가 매력 ...",
-          "date": "2026-11-18",
-          "office": "매일경제",
-          "polarity": "POSITIVE"
-        },
-        {
-          "title": "[거버넌스 리포트] GS, 오너경영 이면…'내부거래' 통제는 제각각",
-          "date": "2026-12-21",
-          "office": "블로터",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "저PBR 기업 명단 공개 한 달…11곳 자사주 취득·소각 결정",
-          "date": "2026-12-03",
-          "office": "SBS Biz",
           "polarity": "NEUTRAL"
         }
       ]
@@ -610,36 +610,6 @@
         }
       ]
     },
-    "069260": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "확 젊어진 회장님...세대교체 가속화",
-          "date": "2026-12-27",
-          "office": "한경비즈니스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "미·중 반도체 갈등에 희토류·요소수株 급등…유니온머티리얼 '上'",
-          "date": "2026-12-23",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "M&A로 성장동력 찾는 제약·바이오…\"내년에도 거래 활발\"",
-          "date": "2026-12-15",
-          "office": "한국경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "069960": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -666,6 +636,36 @@
           "title": "한국수자원공사 연천포천권지사, 연천·포천·철원 여행 공모전 수상...",
           "date": "2026-12-29",
           "office": "동아일보",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "069260": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "확 젊어진 회장님...세대교체 가속화",
+          "date": "2026-12-27",
+          "office": "한경비즈니스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "미·중 반도체 갈등에 희토류·요소수株 급등…유니온머티리얼 '上'",
+          "date": "2026-12-23",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "M&A로 성장동력 찾는 제약·바이오…\"내년에도 거래 활발\"",
+          "date": "2026-12-15",
+          "office": "한국경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -711,21 +711,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "신동빈보다 3720억원 많았다…‘양띠 주식부자’ 1위는 네이버 이해진",
+          "title": "2026년 한국인이 가장 많이 사용한 앱 1위는?",
           "date": "2026-12-29",
-          "office": "세계일보",
+          "office": "아시아경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "\"형이 왜 거기서 나와?\"…LG생건 '닥터노비드', 존박 앞세운다",
+          "title": "티빙, KBO 중계 5년 더…OTT 스포츠 경쟁 가열",
           "date": "2026-12-29",
-          "office": "디지털데일리",
+          "office": "디지털타임스",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "[취재썰] \"업데이트가 아니라 없데이트\"…BYD가 거절한 3300명의 만남",
+          "title": "해킹 공포에 뒤집힌 IT 시총…삼성·LG·현대 IT서비스 3사, 네카오 추...",
           "date": "2026-12-29",
-          "office": "JTBC",
+          "office": "전자신문",
           "polarity": "NEUTRAL"
         }
       ]
@@ -760,6 +760,36 @@
         }
       ]
     },
+    "323410": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "5대 은행 가계 예대금리차 1.248%p…석 달 만에 확대",
+          "date": "2026-12-29",
+          "office": "이데일리",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "오픈에셋-NH농협은행 토큰화 예금 협업, 중기부장관상 수상",
+          "date": "2026-12-29",
+          "office": "머니투데이",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "“기업 수신 2조8000억원 확보”…케이뱅크, 법인대출 진출 앞두고 기...",
+          "date": "2026-12-29",
+          "office": "디지털데일리",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "009970": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -790,36 +820,6 @@
         }
       ]
     },
-    "323410": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "오픈에셋-NH농협은행 토큰화 예금 협업, 중기부장관상 수상",
-          "date": "2026-12-29",
-          "office": "머니투데이",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "5대 은행, 11월 가계예대차 평균 1.248%p로 상승…석 달 만에 확대",
-          "date": "2026-12-29",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "“기업 수신 2조8000억원 확보”…케이뱅크, 법인대출 진출 앞두고 기...",
-          "date": "2026-12-29",
-          "office": "디지털데일리",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "064260": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -837,15 +837,15 @@
           "polarity": "NEUTRAL"
         },
         {
-          "title": "다날엔터테인먼트, 일본법인 설립…글로벌 IP 사업 확장 본격화",
-          "date": "2026-12-24",
-          "office": "머니투데이",
+          "title": "스테이지파이브·브릿지34, 신규 법인 더브링 통해 Web3 요금제 추진",
+          "date": "2026-12-28",
+          "office": "전자신문",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "연말 숏커버링 기대감에…공매도 잔고 상위 종목 '주목'",
-          "date": "2026-12-22",
-          "office": "뉴시스",
+          "title": "다날엔터테인먼트, 일본법인 설립…글로벌 IP 사업 확장 본격화",
+          "date": "2026-12-24",
+          "office": "머니투데이",
           "polarity": "NEUTRAL"
         }
       ]
@@ -861,21 +861,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "신동빈보다 3720억원 많았다…‘양띠 주식부자’ 1위는 네이버 이해진",
+          "title": "장학사업부터 백신개발까지…\"주식 기부로 생산적·포용금융\"",
           "date": "2026-12-29",
-          "office": "세계일보",
+          "office": "머니투데이",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "NHN·네이버 이어 카카오까지 뚫렸다…정부, 클라우드 보안책임자 긴...",
+          "title": "티빙, KBO 중계 5년 더…OTT 스포츠 경쟁 가열",
           "date": "2026-12-29",
-          "office": "서울경제",
+          "office": "디지털타임스",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "과학기술 연구기관, 지역 인재 양성 구심점 '톡톡'",
+          "title": "카카오, 실무형 개발자 152명 육성…부트캠프 5기 시작",
           "date": "2026-12-29",
-          "office": "전자신문",
+          "office": "더팩트",
           "polarity": "NEUTRAL"
         }
       ]
@@ -906,36 +906,6 @@
           "title": "ETRI, 400억 원대 극자외선 검사장비 가상 구현",
           "date": "2026-12-21",
           "office": "서울경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "196170": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "신동빈보다 3720억원 많았다…‘양띠 주식부자’ 1위는 네이버 이해진",
-          "date": "2026-12-29",
-          "office": "세계일보",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "배당락일임에도 선방…코스피 1.93%, 코스닥 3.27% 상승(종합)",
-          "date": "2026-12-29",
-          "office": "연합뉴스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "면역항암제 ‘키트루다 피하주사’ 내년부터 건강보험 적용",
-          "date": "2026-12-29",
-          "office": "동아일보",
           "polarity": "NEUTRAL"
         }
       ]
@@ -998,6 +968,36 @@
           "title": "결국 만장일치 통과된 美 '매치법'…중국향 소부장 수출길 막힌다",
           "date": "2026-12-22",
           "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "196170": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "코스피, 전날 하락 반등하며 5200선 회복…미 쿠바 공습 등 타격 없어",
+          "date": "2026-12-29",
+          "office": "MBN",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "휴장일 앞둔 코스피, '상승' 피날레 관심… \"美-中 갈등 주목\"",
+          "date": "2026-12-29",
+          "office": "머니투데이",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "신동빈보다 3720억원 많았다…‘양띠 주식부자’ 1위는 네이버 이해진",
+          "date": "2026-12-29",
+          "office": "세계일보",
           "polarity": "NEUTRAL"
         }
       ]
