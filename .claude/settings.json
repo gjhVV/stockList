@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m unittest*)",
+      "Bash(python3 scripts/security_audit_gate.py*)",
+      "Bash(python3 -m py_compile*)",
+      "Bash(node --check*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)"
+    ],
+    "deny": [
+      "Read(/opt/antigravity/tokens/**)",
+      "Read(.env*)",
+      "Bash(*KIS_ENV=REAL*)",
+      "Bash(*KIS_DRY_RUN=false*)",
+      "Bash(*rm -rf /*)",
+      "Bash(*git push --force*)",
+      "Bash(*git push -f *)"
+    ]
+  }
+}

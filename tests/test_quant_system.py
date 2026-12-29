@@ -792,6 +792,14 @@ class TestProjectConstraints(unittest.TestCase):
     def test_governance_docs_exist(self):
         self.assertTrue(os.path.exists(os.path.join(ROOT_DIR, "CONSTRAINTS.md")))
         self.assertTrue(os.path.exists(os.path.join(ROOT_DIR, ".agents", "rules", "ponytail.md")))
+        self.assertTrue(os.path.exists(os.path.join(ROOT_DIR, "CLAUDE.md")))
+        claude_cfg_path = os.path.join(ROOT_DIR, ".claude", "settings.json")
+        self.assertTrue(os.path.exists(claude_cfg_path))
+        with open(claude_cfg_path, encoding="utf-8") as f:
+            claude_cfg = json.load(f)
+        deny = claude_cfg.get("permissions", {}).get("deny", [])
+        self.assertTrue(any("KIS_ENV=REAL" in x for x in deny))
+        self.assertTrue(any("tokens" in x for x in deny))
 
     def test_kis_trader_safe_defaults_and_telegram_risk_line(self):
         import kis_auto_trader as kt
