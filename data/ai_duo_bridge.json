@@ -1,13 +1,46 @@
 {
-  "updatedAt": "2026-12-30 00:50:25 KST",
+  "updatedAt": "2026-12-30 04:55:49 KST",
   "sourceBaseUrl": "https://gjhvv.github.io/ai-duo",
   "syncStatus": "OK",
   "counts": {
-    "aiDuoBuyPool": 51,
-    "aiDuoPeakAlerts": 15,
-    "crossConsensus": 18
+    "aiDuoBuyPool": 50,
+    "aiDuoPeakAlerts": 14,
+    "crossConsensus": 20
   },
   "crossConsensusPicks": [
+    {
+      "code": "100090",
+      "name": "SK오션플랜트",
+      "market": "KOSPI",
+      "stockListTrack": "TRACK_A",
+      "stockListTier": "A_DOUBLE_PASS",
+      "stockListActionScore": 82.9,
+      "stockListAiWinProbPct": null,
+      "aiDuoSources": [
+        "AI_DUO_RADAR",
+        "AI_DUO_T0"
+      ],
+      "aiDuoRank": 12,
+      "aiDuoScore": 66.6,
+      "aiDuoGrade": "B",
+      "peakExitWarn": false
+    },
+    {
+      "code": "000120",
+      "name": "CJ대한통운",
+      "market": "KOSPI",
+      "stockListTrack": "TRACK_A",
+      "stockListTier": "A_DOUBLE_PASS",
+      "stockListActionScore": 79.0,
+      "stockListAiWinProbPct": null,
+      "aiDuoSources": [
+        "AI_DUO_T0"
+      ],
+      "aiDuoRank": 16,
+      "aiDuoScore": 65.3,
+      "aiDuoGrade": "B",
+      "peakExitWarn": false
+    },
     {
       "code": "030200",
       "name": "KT",
@@ -17,10 +50,11 @@
       "stockListActionScore": 79.0,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
+        "AI_DUO_RADAR",
         "AI_DUO_T0"
       ],
-      "aiDuoRank": 15,
-      "aiDuoScore": 64.0,
+      "aiDuoRank": 17,
+      "aiDuoScore": 65.0,
       "aiDuoGrade": "B",
       "peakExitWarn": false
     },
@@ -33,12 +67,11 @@
       "stockListActionScore": 77.6,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
-        "AI_DUO_RADAR",
         "AI_DUO_T0"
       ],
-      "aiDuoRank": 3,
-      "aiDuoScore": 68.8,
-      "aiDuoGrade": "B",
+      "aiDuoRank": 5,
+      "aiDuoScore": 68.9,
+      "aiDuoGrade": "A",
       "peakExitWarn": false
     },
     {
@@ -52,8 +85,40 @@
       "aiDuoSources": [
         "AI_DUO_PULLBACK"
       ],
+      "aiDuoRank": 7,
+      "aiDuoScore": 85.8,
+      "aiDuoGrade": "S",
+      "peakExitWarn": false
+    },
+    {
+      "code": "019170",
+      "name": "신풍제약",
+      "market": "KOSPI",
+      "stockListTrack": "TRACK_A",
+      "stockListTier": "C_WATCH",
+      "stockListActionScore": 83.8,
+      "stockListAiWinProbPct": null,
+      "aiDuoSources": [
+        "AI_DUO_T0"
+      ],
+      "aiDuoRank": 14,
+      "aiDuoScore": 65.6,
+      "aiDuoGrade": "B",
+      "peakExitWarn": false
+    },
+    {
+      "code": "069510",
+      "name": "에스텍",
+      "market": "KOSDAQ",
+      "stockListTrack": "TRACK_B",
+      "stockListTier": "B_TREND_READY",
+      "stockListActionScore": 79.7,
+      "stockListAiWinProbPct": null,
+      "aiDuoSources": [
+        "AI_DUO_PULLBACK"
+      ],
       "aiDuoRank": 5,
-      "aiDuoScore": 85.9,
+      "aiDuoScore": 87.3,
       "aiDuoGrade": "S",
       "peakExitWarn": false
     },
@@ -68,41 +133,41 @@
       "aiDuoSources": [
         "AI_DUO_PULLBACK"
       ],
-      "aiDuoRank": 7,
-      "aiDuoScore": 84.2,
+      "aiDuoRank": 10,
+      "aiDuoScore": 83.1,
       "aiDuoGrade": "S",
       "peakExitWarn": false
     },
     {
-      "code": "051160",
-      "name": "지어소프트",
-      "market": "KOSDAQ",
-      "stockListTrack": "TRACK_B",
-      "stockListTier": "C_WATCH",
-      "stockListActionScore": 73.3,
+      "code": "010140",
+      "name": "삼성중공업",
+      "market": "KOSPI",
+      "stockListTrack": "TRACK_A",
+      "stockListTier": "B_PRICE_READY",
+      "stockListActionScore": 76.5,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
-        "AI_DUO_PULLBACK"
+        "AI_DUO_T0"
       ],
-      "aiDuoRank": 3,
-      "aiDuoScore": 87.2,
-      "aiDuoGrade": "S",
+      "aiDuoRank": 13,
+      "aiDuoScore": 65.7,
+      "aiDuoGrade": "B",
       "peakExitWarn": false
     },
     {
-      "code": "236200",
-      "name": "슈프리마",
-      "market": "KOSDAQ",
+      "code": "077500",
+      "name": "유니퀘스트",
+      "market": "KOSPI",
       "stockListTrack": "TRACK_B",
       "stockListTier": "C_WATCH",
-      "stockListActionScore": 73.2,
+      "stockListActionScore": 71.2,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_PULLBACK"
       ],
-      "aiDuoRank": 16,
-      "aiDuoScore": 76.5,
-      "aiDuoGrade": "A",
+      "aiDuoRank": 1,
+      "aiDuoScore": 94.6,
+      "aiDuoGrade": "S",
       "peakExitWarn": false
     },
     {
@@ -116,8 +181,24 @@
       "aiDuoSources": [
         "AI_DUO_RADAR"
       ],
-      "aiDuoRank": 12,
-      "aiDuoScore": 61.0,
+      "aiDuoRank": 16,
+      "aiDuoScore": 57.2,
+      "aiDuoGrade": "B",
+      "peakExitWarn": false
+    },
+    {
+      "code": "499790",
+      "name": "GS피앤엘",
+      "market": "KOSPI",
+      "stockListTrack": "TRACK_A",
+      "stockListTier": "B_WAIT_PULLBACK",
+      "stockListActionScore": 65.6,
+      "stockListAiWinProbPct": null,
+      "aiDuoSources": [
+        "AI_DUO_RADAR"
+      ],
+      "aiDuoRank": 18,
+      "aiDuoScore": 56.5,
       "aiDuoGrade": "B",
       "peakExitWarn": false
     },
@@ -133,41 +214,41 @@
         "AI_DUO_RADAR",
         "AI_DUO_T0"
       ],
-      "aiDuoRank": 1,
-      "aiDuoScore": 76.7,
+      "aiDuoRank": 3,
+      "aiDuoScore": 71.2,
       "aiDuoGrade": "B",
       "peakExitWarn": false
     },
     {
-      "code": "011210",
-      "name": "현대위아",
-      "market": "KOSPI",
-      "stockListTrack": "TRACK_A",
-      "stockListTier": "C_WATCH",
-      "stockListActionScore": 59.7,
-      "stockListAiWinProbPct": null,
-      "aiDuoSources": [
-        "AI_DUO_T0"
-      ],
-      "aiDuoRank": 17,
-      "aiDuoScore": 63.7,
-      "aiDuoGrade": "B",
-      "peakExitWarn": false
-    },
-    {
-      "code": "170790",
-      "name": "파이오링크",
+      "code": "263860",
+      "name": "지니언스",
       "market": "KOSDAQ",
       "stockListTrack": "TRACK_B",
       "stockListTier": "C_WATCH",
-      "stockListActionScore": 58.7,
+      "stockListActionScore": 58.4,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_PULLBACK"
       ],
-      "aiDuoRank": 17,
-      "aiDuoScore": 76.4,
-      "aiDuoGrade": "A",
+      "aiDuoRank": 12,
+      "aiDuoScore": 82.4,
+      "aiDuoGrade": "S",
+      "peakExitWarn": false
+    },
+    {
+      "code": "290270",
+      "name": "휴네시온",
+      "market": "KOSDAQ",
+      "stockListTrack": "TRACK_B",
+      "stockListTier": "C_WATCH",
+      "stockListActionScore": 57.4,
+      "stockListAiWinProbPct": null,
+      "aiDuoSources": [
+        "AI_DUO_PULLBACK"
+      ],
+      "aiDuoRank": 11,
+      "aiDuoScore": 82.9,
+      "aiDuoGrade": "S",
       "peakExitWarn": true
     },
     {
@@ -182,8 +263,8 @@
         "AI_DUO_RADAR",
         "AI_DUO_PULLBACK"
       ],
-      "aiDuoRank": 15,
-      "aiDuoScore": 76.9,
+      "aiDuoRank": 13,
+      "aiDuoScore": 82.1,
       "aiDuoGrade": "B",
       "peakExitWarn": false
     },
@@ -198,8 +279,8 @@
       "aiDuoSources": [
         "AI_DUO_PULLBACK"
       ],
-      "aiDuoRank": 2,
-      "aiDuoScore": 87.4,
+      "aiDuoRank": 8,
+      "aiDuoScore": 85.5,
       "aiDuoGrade": "S",
       "peakExitWarn": false
     },
@@ -214,8 +295,8 @@
       "aiDuoSources": [
         "AI_DUO_T0"
       ],
-      "aiDuoRank": 11,
-      "aiDuoScore": 66.2,
+      "aiDuoRank": 7,
+      "aiDuoScore": 67.8,
       "aiDuoGrade": "B",
       "peakExitWarn": false
     },
@@ -230,24 +311,8 @@
       "aiDuoSources": [
         "AI_DUO_RADAR"
       ],
-      "aiDuoRank": 5,
-      "aiDuoScore": 64.7,
-      "aiDuoGrade": "B",
-      "peakExitWarn": false
-    },
-    {
-      "code": "017800",
-      "name": "현대엘리베이터",
-      "market": "KOSPI",
-      "stockListTrack": "TRACK_A",
-      "stockListTier": "C_WATCH",
-      "stockListActionScore": 51.2,
-      "stockListAiWinProbPct": null,
-      "aiDuoSources": [
-        "AI_DUO_T0"
-      ],
-      "aiDuoRank": 10,
-      "aiDuoScore": 66.2,
+      "aiDuoRank": 13,
+      "aiDuoScore": 57.6,
       "aiDuoGrade": "B",
       "peakExitWarn": false
     },
@@ -262,56 +327,107 @@
       "aiDuoSources": [
         "AI_DUO_PULLBACK"
       ],
-      "aiDuoRank": 10,
-      "aiDuoScore": 82.6,
-      "aiDuoGrade": "S",
-      "peakExitWarn": true
-    },
-    {
-      "code": "208350",
-      "name": "지란지교시큐리티",
-      "market": "KOSDAQ",
-      "stockListTrack": "TRACK_B",
-      "stockListTier": "C_WATCH",
-      "stockListActionScore": 47.6,
-      "stockListAiWinProbPct": null,
-      "aiDuoSources": [
-        "AI_DUO_PULLBACK"
-      ],
-      "aiDuoRank": 8,
-      "aiDuoScore": 84.0,
-      "aiDuoGrade": "S",
-      "peakExitWarn": false
-    },
-    {
-      "code": "340450",
-      "name": "지씨지놈",
-      "market": "KOSDAQ",
-      "stockListTrack": "TRACK_B",
-      "stockListTier": "C_WATCH",
-      "stockListActionScore": 32.7,
-      "stockListAiWinProbPct": null,
-      "aiDuoSources": [
-        "AI_DUO_PULLBACK"
-      ],
-      "aiDuoRank": 4,
-      "aiDuoScore": 86.8,
+      "aiDuoRank": 6,
+      "aiDuoScore": 87.0,
       "aiDuoGrade": "S",
       "peakExitWarn": true
     }
   ],
   "buyConsensusMap": {
+    "013120": {
+      "code": "013120",
+      "name": "동원개발",
+      "source": "AI_DUO_RADAR",
+      "rank": 1,
+      "totalScore": 73.2,
+      "grade": "A",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 저점 대비 +16.2%로 바닥권이고 고점 대비 -42.6% 할인 구간입니다.",
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.41%입니다."
+      ],
+      "sources": [
+        "AI_DUO_RADAR"
+      ]
+    },
     "192440": {
       "code": "192440",
       "name": "슈피겐코리아",
       "source": "AI_DUO_RADAR",
-      "rank": 1,
-      "totalScore": 73.1,
+      "rank": 2,
+      "totalScore": 71.4,
       "grade": "A",
       "reboundConfirmed": true,
       "evidence": [
-        "52주 저점 대비 +15.4%로 바닥권이고 고점 대비 -67.2% 할인 구간입니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +1.54%입니다."
+        "52주 저점 대비 +14.5%로 바닥권이고 고점 대비 -67.5% 할인 구간입니다.",
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.59%입니다."
+      ],
+      "sources": [
+        "AI_DUO_RADAR"
+      ]
+    },
+    "016610": {
+      "code": "016610",
+      "name": "DB증권",
+      "source": "AI_DUO_RADAR",
+      "rank": 2,
+      "totalScore": 72.1,
+      "grade": "A",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 저점 대비 +21.0%로 바닥권이고 고점 대비 -55.3% 할인 구간입니다.",
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.49%입니다."
+      ],
+      "sources": [
+        "AI_DUO_RADAR",
+        "AI_DUO_T0"
+      ]
+    },
+    "053690": {
+      "code": "053690",
+      "name": "한미글로벌",
+      "source": "AI_DUO_RADAR",
+      "rank": 4,
+      "totalScore": 71.0,
+      "grade": "A",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +1.08%입니다."
+      ],
+      "sources": [
+        "AI_DUO_RADAR",
+        "AI_DUO_T0"
+      ]
+    },
+    "006650": {
+      "code": "006650",
+      "name": "대한유화",
+      "source": "AI_DUO_RADAR",
+      "rank": 5,
+      "totalScore": 67.7,
+      "grade": "B",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 저점 대비 +22.0%로 바닥권이고 고점 대비 -60.7% 할인 구간입니다.",
+        "최근 20거래일 외국인·기관 쌍끌이 매수가 6일 발생했습니다."
+      ],
+      "sources": [
+        "AI_DUO_RADAR",
+        "AI_DUO_T0"
+      ]
+    },
+    "375500": {
+      "code": "375500",
+      "name": "DL이앤씨",
+      "source": "AI_DUO_RADAR",
+      "rank": 6,
+      "totalScore": 67.1,
+      "grade": "B",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.61%입니다."
       ],
       "sources": [
         "AI_DUO_RADAR"
@@ -321,156 +437,42 @@
       "code": "096530",
       "name": "씨젠",
       "source": "AI_DUO_RADAR",
-      "rank": 2,
-      "totalScore": 70.0,
-      "grade": "A",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 저점 대비 +23.5%로 바닥권이고 고점 대비 -33.7% 할인 구간입니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +1.58%입니다."
-      ],
-      "sources": [
-        "AI_DUO_RADAR",
-        "AI_DUO_T0"
-      ]
-    },
-    "128820": {
-      "code": "128820",
-      "name": "대성산업",
-      "source": "AI_DUO_RADAR",
-      "rank": 3,
-      "totalScore": 68.7,
-      "grade": "A",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.82%입니다."
-      ],
-      "sources": [
-        "AI_DUO_RADAR",
-        "AI_DUO_T0"
-      ]
-    },
-    "016610": {
-      "code": "016610",
-      "name": "DB증권",
-      "source": "AI_DUO_RADAR",
-      "rank": 8,
-      "totalScore": 67.5,
-      "grade": "B",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 저점 대비 +18.3%로 바닥권이고 고점 대비 -56.3% 할인 구간입니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.48%입니다."
-      ],
-      "sources": [
-        "AI_DUO_RADAR",
-        "AI_DUO_T0"
-      ]
-    },
-    "005500": {
-      "code": "005500",
-      "name": "삼진제약",
-      "source": "AI_DUO_RADAR",
-      "rank": 5,
-      "totalScore": 64.7,
-      "grade": "B",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 저점 대비 +20.9%로 바닥권이지만 고점 할인율은 기준보다 작습니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.69%입니다."
-      ],
-      "sources": [
-        "AI_DUO_RADAR"
-      ]
-    },
-    "006650": {
-      "code": "006650",
-      "name": "대한유화",
-      "source": "AI_DUO_RADAR",
-      "rank": 6,
-      "totalScore": 64.4,
-      "grade": "B",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 저점 대비 +18.9%로 바닥권이고 고점 대비 -61.7% 할인 구간입니다.",
-        "최근 20거래일 외국인·기관 쌍끌이 매수가 5일 발생했습니다."
-      ],
-      "sources": [
-        "AI_DUO_RADAR"
-      ]
-    },
-    "102120": {
-      "code": "102120",
-      "name": "어보브반도체",
-      "source": "AI_DUO_RADAR",
       "rank": 7,
-      "totalScore": 62.8,
+      "totalScore": 65.3,
       "grade": "B",
       "reboundConfirmed": true,
       "evidence": [
-        "52주 저점 대비 +19.6%로 바닥권이고 고점 대비 -61.6% 할인 구간입니다.",
-        "외국인·기관 합산 수급이 직전 20일 매도에서 최근 매수로 전환됐습니다."
-      ],
-      "sources": [
-        "AI_DUO_RADAR"
-      ]
-    },
-    "139480": {
-      "code": "139480",
-      "name": "이마트",
-      "source": "AI_DUO_RADAR",
-      "rank": 1,
-      "totalScore": 76.7,
-      "grade": "B",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 저점 대비 +17.7%로 바닥권이고 고점 대비 -47.8% 할인 구간입니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.87%입니다."
+        "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +1.72%입니다."
       ],
       "sources": [
         "AI_DUO_RADAR",
         "AI_DUO_T0"
       ]
     },
-    "286940": {
-      "code": "286940",
-      "name": "롯데이노베이트",
+    "058850": {
+      "code": "058850",
+      "name": "KTcs",
       "source": "AI_DUO_RADAR",
-      "rank": 9,
-      "totalScore": 61.8,
+      "rank": 13,
+      "totalScore": 82.1,
       "grade": "B",
       "reboundConfirmed": true,
       "evidence": [
         "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.84%입니다."
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.47%입니다."
       ],
       "sources": [
-        "AI_DUO_RADAR"
-      ]
-    },
-    "285130": {
-      "code": "285130",
-      "name": "SK케미칼",
-      "source": "AI_DUO_RADAR",
-      "rank": 10,
-      "totalScore": 61.6,
-      "grade": "B",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 저점 대비 +24.8%로 바닥권이고 고점 대비 -38.4% 할인 구간입니다.",
-        "외국인·기관 합산 수급이 직전 20일 매도에서 최근 매수로 전환됐습니다."
-      ],
-      "sources": [
-        "AI_DUO_RADAR"
+        "AI_DUO_RADAR",
+        "AI_DUO_PULLBACK"
       ]
     },
     "256840": {
       "code": "256840",
       "name": "한국비엔씨",
       "source": "AI_DUO_RADAR",
-      "rank": 2,
-      "totalScore": 69.5,
+      "rank": 10,
+      "totalScore": 67.4,
       "grade": "B",
       "reboundConfirmed": true,
       "evidence": [
@@ -482,159 +484,223 @@
         "AI_DUO_T0"
       ]
     },
+    "001250": {
+      "code": "001250",
+      "name": "GS글로벌",
+      "source": "AI_DUO_RADAR",
+      "rank": 10,
+      "totalScore": 58.9,
+      "grade": "B",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 저점 대비 +24.5%로 바닥권이고 고점 대비 -51.8% 할인 구간입니다.",
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +1.38%입니다."
+      ],
+      "sources": [
+        "AI_DUO_RADAR"
+      ]
+    },
+    "030200": {
+      "code": "030200",
+      "name": "KT",
+      "source": "AI_DUO_RADAR",
+      "rank": 17,
+      "totalScore": 65.0,
+      "grade": "B",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 저점 대비 +21.2%로 바닥권이고 고점 대비 -32.3% 할인 구간입니다.",
+        "외국인·기관 합산 수급이 직전 20일 매도에서 최근 매수로 전환됐습니다."
+      ],
+      "sources": [
+        "AI_DUO_RADAR",
+        "AI_DUO_T0"
+      ]
+    },
+    "128820": {
+      "code": "128820",
+      "name": "대성산업",
+      "source": "AI_DUO_RADAR",
+      "rank": 12,
+      "totalScore": 58.0,
+      "grade": "B",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.72%입니다."
+      ],
+      "sources": [
+        "AI_DUO_RADAR"
+      ]
+    },
+    "005500": {
+      "code": "005500",
+      "name": "삼진제약",
+      "source": "AI_DUO_RADAR",
+      "rank": 13,
+      "totalScore": 57.6,
+      "grade": "B",
+      "reboundConfirmed": true,
+      "evidence": [
+        "최근 10거래일 내 20일 평균 대비 2배 이상 거래량을 동반한 +3% 양봉이 나왔습니다.",
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.35%입니다."
+      ],
+      "sources": [
+        "AI_DUO_RADAR"
+      ]
+    },
+    "249420": {
+      "code": "249420",
+      "name": "일동제약",
+      "source": "AI_DUO_RADAR",
+      "rank": 8,
+      "totalScore": 67.8,
+      "grade": "B",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 저점 대비 +19.8%로 바닥권이고 고점 대비 -70.2% 할인 구간입니다.",
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.67%입니다."
+      ],
+      "sources": [
+        "AI_DUO_RADAR",
+        "AI_DUO_T0"
+      ]
+    },
+    "139480": {
+      "code": "139480",
+      "name": "이마트",
+      "source": "AI_DUO_RADAR",
+      "rank": 3,
+      "totalScore": 71.2,
+      "grade": "B",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 저점 대비 +21.3%로 바닥권이고 고점 대비 -46.2% 할인 구간입니다.",
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +1.04%입니다."
+      ],
+      "sources": [
+        "AI_DUO_RADAR",
+        "AI_DUO_T0"
+      ]
+    },
     "102710": {
       "code": "102710",
       "name": "이엔에프테크놀로지",
       "source": "AI_DUO_RADAR",
-      "rank": 12,
-      "totalScore": 61.0,
+      "rank": 16,
+      "totalScore": 57.2,
       "grade": "B",
       "reboundConfirmed": true,
       "evidence": [
-        "52주 저점 대비 +19.5%로 바닥권이고 고점 대비 -39.5% 할인 구간입니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +1.77%입니다."
+        "52주 저점 대비 +20.7%로 바닥권이고 고점 대비 -38.9% 할인 구간입니다.",
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +1.53%입니다."
       ],
       "sources": [
         "AI_DUO_RADAR"
       ]
     },
-    "058850": {
-      "code": "058850",
-      "name": "KTcs",
+    "286940": {
+      "code": "286940",
+      "name": "롯데이노베이트",
       "source": "AI_DUO_RADAR",
-      "rank": 15,
-      "totalScore": 76.9,
+      "rank": 17,
+      "totalScore": 56.9,
       "grade": "B",
       "reboundConfirmed": true,
       "evidence": [
         "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.36%입니다."
-      ],
-      "sources": [
-        "AI_DUO_RADAR",
-        "AI_DUO_PULLBACK"
-      ]
-    },
-    "013120": {
-      "code": "013120",
-      "name": "동원개발",
-      "source": "AI_DUO_RADAR",
-      "rank": 14,
-      "totalScore": 59.3,
-      "grade": "B",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 저점 대비 +17.6%로 바닥권이고 고점 대비 -41.9% 할인 구간입니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.39%입니다."
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.83%입니다."
       ],
       "sources": [
         "AI_DUO_RADAR"
       ]
     },
-    "375500": {
-      "code": "375500",
-      "name": "DL이앤씨",
+    "499790": {
+      "code": "499790",
+      "name": "GS피앤엘",
       "source": "AI_DUO_RADAR",
-      "rank": 19,
-      "totalScore": 63.5,
+      "rank": 18,
+      "totalScore": 56.5,
       "grade": "B",
       "reboundConfirmed": true,
       "evidence": [
-        "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.53%입니다."
+        "52주 저점 대비 +23.3%로 바닥권이고 고점 대비 -59.2% 할인 구간입니다.",
+        "외국인·기관 합산 수급이 직전 20일 매도에서 최근 매수로 전환됐습니다."
       ],
       "sources": [
-        "AI_DUO_RADAR",
-        "AI_DUO_T0"
-      ]
-    },
-    "264450": {
-      "code": "264450",
-      "name": "유비쿼스",
-      "source": "AI_DUO_RADAR",
-      "rank": 5,
-      "totalScore": 68.5,
-      "grade": "B",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.47%입니다."
-      ],
-      "sources": [
-        "AI_DUO_RADAR",
-        "AI_DUO_T0"
-      ]
-    },
-    "064960": {
-      "code": "064960",
-      "name": "SNT모티브",
-      "source": "AI_DUO_RADAR",
-      "rank": 3,
-      "totalScore": 68.8,
-      "grade": "B",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 저점 대비 +20.4%로 바닥권이고 고점 대비 -40.5% 할인 구간입니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.32%입니다."
-      ],
-      "sources": [
-        "AI_DUO_RADAR",
-        "AI_DUO_T0"
+        "AI_DUO_RADAR"
       ]
     },
     "078150": {
       "code": "078150",
       "name": "HB테크놀러지",
       "source": "AI_DUO_RADAR",
-      "rank": 18,
-      "totalScore": 57.0,
-      "grade": "B",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 저점 대비 +11.9%로 바닥권이고 고점 대비 -71.3% 할인 구간입니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.53%입니다."
-      ],
-      "sources": [
-        "AI_DUO_RADAR"
-      ]
-    },
-    "145720": {
-      "code": "145720",
-      "name": "덴티움",
-      "source": "AI_DUO_RADAR",
       "rank": 19,
-      "totalScore": 56.3,
+      "totalScore": 56.5,
       "grade": "B",
       "reboundConfirmed": true,
       "evidence": [
-        "52주 저점 대비 반등했으나 바닥 초입 구간을 벗어나고 있습니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.96%입니다."
+        "52주 저점 대비 +15.1%로 바닥권이고 고점 대비 -70.5% 할인 구간입니다.",
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.60%입니다."
       ],
       "sources": [
         "AI_DUO_RADAR"
       ]
     },
-    "081660": {
-      "code": "081660",
-      "name": "미스토홀딩스",
+    "100090": {
+      "code": "100090",
+      "name": "SK오션플랜트",
       "source": "AI_DUO_RADAR",
-      "rank": 20,
-      "totalScore": 56.2,
+      "rank": 12,
+      "totalScore": 66.6,
       "grade": "B",
-      "reboundConfirmed": false,
+      "reboundConfirmed": true,
       "evidence": [
-        "52주 저점 대비 +8.3%로 바닥권이고 고점 대비 -43.6% 할인 구간입니다.",
-        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.58%입니다."
+        "52주 저점 대비 +18.2%로 바닥권이고 고점 대비 -67.6% 할인 구간입니다.",
+        "최근 20일 외국인·기관 순매수는 시가총액 대비 +0.36%입니다."
       ],
       "sources": [
-        "AI_DUO_RADAR"
+        "AI_DUO_RADAR",
+        "AI_DUO_T0"
       ]
     },
     "460860": {
       "code": "460860",
       "name": "동국제강",
       "source": "AI_DUO_T0",
-      "rank": 4,
+      "rank": 1,
+      "totalScore": 72.4,
+      "grade": "A",
+      "reboundConfirmed": true,
+      "evidence": [
+        "T0 이륙 패턴과 72.4점 일치합니다.",
+        "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+      ],
+      "sources": [
+        "AI_DUO_T0"
+      ]
+    },
+    "064960": {
+      "code": "064960",
+      "name": "SNT모티브",
+      "source": "AI_DUO_T0",
+      "rank": 5,
+      "totalScore": 68.9,
+      "grade": "A",
+      "reboundConfirmed": true,
+      "evidence": [
+        "T0 이륙 패턴과 68.9점 일치합니다.",
+        "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+      ],
+      "sources": [
+        "AI_DUO_T0"
+      ]
+    },
+    "013030": {
+      "code": "013030",
+      "name": "하이록코리아",
+      "source": "AI_DUO_T0",
+      "rank": 6,
       "totalScore": 68.8,
       "grade": "A",
       "reboundConfirmed": true,
@@ -646,25 +712,9 @@
         "AI_DUO_T0"
       ]
     },
-    "100840": {
-      "code": "100840",
-      "name": "SNT에너지",
-      "source": "AI_DUO_T0",
-      "rank": 6,
-      "totalScore": 68.0,
-      "grade": "A",
-      "reboundConfirmed": true,
-      "evidence": [
-        "T0 이륙 패턴과 68.0점 일치합니다.",
-        "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
-      ],
-      "sources": [
-        "AI_DUO_T0"
-      ]
-    },
-    "003470": {
-      "code": "003470",
-      "name": "유안타증권",
+    "185750": {
+      "code": "185750",
+      "name": "종근당",
       "source": "AI_DUO_T0",
       "rank": 7,
       "totalScore": 67.8,
@@ -678,96 +728,96 @@
         "AI_DUO_T0"
       ]
     },
-    "013030": {
-      "code": "013030",
-      "name": "하이록코리아",
+    "306200": {
+      "code": "306200",
+      "name": "세아제강",
       "source": "AI_DUO_T0",
       "rank": 9,
-      "totalScore": 66.9,
+      "totalScore": 67.6,
       "grade": "B",
       "reboundConfirmed": true,
       "evidence": [
-        "T0 이륙 패턴과 66.9점 일치합니다.",
+        "T0 이륙 패턴과 67.6점 일치합니다.",
         "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
       ],
       "sources": [
         "AI_DUO_T0"
       ]
     },
-    "017800": {
-      "code": "017800",
-      "name": "현대엘리베이터",
-      "source": "AI_DUO_T0",
-      "rank": 10,
-      "totalScore": 66.2,
-      "grade": "B",
-      "reboundConfirmed": true,
-      "evidence": [
-        "T0 이륙 패턴과 66.2점 일치합니다.",
-        "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
-      ],
-      "sources": [
-        "AI_DUO_T0"
-      ]
-    },
-    "185750": {
-      "code": "185750",
-      "name": "종근당",
+    "003470": {
+      "code": "003470",
+      "name": "유안타증권",
       "source": "AI_DUO_T0",
       "rank": 11,
-      "totalScore": 66.2,
+      "totalScore": 66.6,
       "grade": "B",
       "reboundConfirmed": true,
       "evidence": [
-        "T0 이륙 패턴과 66.2점 일치합니다.",
+        "T0 이륙 패턴과 66.6점 일치합니다.",
         "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
       ],
       "sources": [
         "AI_DUO_T0"
       ]
     },
-    "383800": {
-      "code": "383800",
-      "name": "LX홀딩스",
+    "010140": {
+      "code": "010140",
+      "name": "삼성중공업",
       "source": "AI_DUO_T0",
       "rank": 13,
-      "totalScore": 64.9,
+      "totalScore": 65.7,
       "grade": "B",
       "reboundConfirmed": true,
       "evidence": [
-        "T0 이륙 패턴과 64.9점 일치합니다.",
+        "T0 이륙 패턴과 65.7점 일치합니다.",
         "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
       ],
       "sources": [
         "AI_DUO_T0"
       ]
     },
-    "053690": {
-      "code": "053690",
-      "name": "한미글로벌",
+    "019170": {
+      "code": "019170",
+      "name": "신풍제약",
       "source": "AI_DUO_T0",
       "rank": 14,
-      "totalScore": 64.9,
+      "totalScore": 65.6,
       "grade": "B",
       "reboundConfirmed": true,
       "evidence": [
-        "T0 이륙 패턴과 64.9점 일치합니다.",
+        "T0 이륙 패턴과 65.6점 일치합니다.",
         "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
       ],
       "sources": [
         "AI_DUO_T0"
       ]
     },
-    "030200": {
-      "code": "030200",
-      "name": "KT",
+    "000120": {
+      "code": "000120",
+      "name": "CJ대한통운",
       "source": "AI_DUO_T0",
-      "rank": 15,
-      "totalScore": 64.0,
+      "rank": 16,
+      "totalScore": 65.3,
       "grade": "B",
       "reboundConfirmed": true,
       "evidence": [
-        "T0 이륙 패턴과 64.0점 일치합니다.",
+        "T0 이륙 패턴과 65.3점 일치합니다.",
+        "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
+      ],
+      "sources": [
+        "AI_DUO_T0"
+      ]
+    },
+    "100840": {
+      "code": "100840",
+      "name": "SNT에너지",
+      "source": "AI_DUO_T0",
+      "rank": 18,
+      "totalScore": 64.5,
+      "grade": "B",
+      "reboundConfirmed": true,
+      "evidence": [
+        "T0 이륙 패턴과 64.5점 일치합니다.",
         "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
       ],
       "sources": [
@@ -778,173 +828,61 @@
       "code": "142210",
       "name": "유니트론텍",
       "source": "AI_DUO_T0",
-      "rank": 16,
-      "totalScore": 63.9,
-      "grade": "B",
-      "reboundConfirmed": true,
-      "evidence": [
-        "T0 이륙 패턴과 63.9점 일치합니다.",
-        "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
-      ],
-      "sources": [
-        "AI_DUO_T0"
-      ]
-    },
-    "011210": {
-      "code": "011210",
-      "name": "현대위아",
-      "source": "AI_DUO_T0",
-      "rank": 17,
-      "totalScore": 63.7,
-      "grade": "B",
-      "reboundConfirmed": true,
-      "evidence": [
-        "T0 이륙 패턴과 63.7점 일치합니다.",
-        "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
-      ],
-      "sources": [
-        "AI_DUO_T0"
-      ]
-    },
-    "306200": {
-      "code": "306200",
-      "name": "세아제강",
-      "source": "AI_DUO_T0",
       "rank": 20,
-      "totalScore": 63.4,
+      "totalScore": 64.3,
       "grade": "B",
       "reboundConfirmed": true,
       "evidence": [
-        "T0 이륙 패턴과 63.4점 일치합니다.",
+        "T0 이륙 패턴과 64.3점 일치합니다.",
         "일봉·수급은 평가 기준일까지의 데이터만 사용했습니다."
       ],
       "sources": [
         "AI_DUO_T0"
+      ]
+    },
+    "077500": {
+      "code": "077500",
+      "name": "유니퀘스트",
+      "source": "AI_DUO_PULLBACK",
+      "rank": 1,
+      "totalScore": 94.6,
+      "grade": "S",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 고점 대비 -9.4% 눌림, 추세·눌림 35.0/35점",
+        "외인·기관 20일 시총비 +1.72% 및 거래량 응축 30.0/35점"
+      ],
+      "sources": [
+        "AI_DUO_PULLBACK"
+      ]
+    },
+    "013580": {
+      "code": "013580",
+      "name": "계룡건설",
+      "source": "AI_DUO_PULLBACK",
+      "rank": 2,
+      "totalScore": 89.0,
+      "grade": "S",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 고점 대비 -10.8% 눌림, 추세·눌림 35.0/35점",
+        "외인·기관 20일 시총비 +3.31% 및 거래량 응축 25.0/35점"
+      ],
+      "sources": [
+        "AI_DUO_PULLBACK"
       ]
     },
     "092870": {
       "code": "092870",
       "name": "엑시콘",
       "source": "AI_DUO_PULLBACK",
-      "rank": 1,
-      "totalScore": 94.2,
-      "grade": "S",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 고점 대비 -9.6% 눌림, 추세·눌림 35.0/35점",
-        "외인·기관 20일 시총비 +5.38% 및 거래량 응축 30.8/35점"
-      ],
-      "sources": [
-        "AI_DUO_PULLBACK"
-      ]
-    },
-    "150900": {
-      "code": "150900",
-      "name": "파수AI",
-      "source": "AI_DUO_PULLBACK",
-      "rank": 2,
-      "totalScore": 87.4,
-      "grade": "S",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 고점 대비 -8.3% 눌림, 추세·눌림 35.0/35점",
-        "외인·기관 20일 시총비 +1.11% 및 거래량 응축 31.9/35점"
-      ],
-      "sources": [
-        "AI_DUO_PULLBACK"
-      ]
-    },
-    "051160": {
-      "code": "051160",
-      "name": "지어소프트",
-      "source": "AI_DUO_PULLBACK",
       "rank": 3,
-      "totalScore": 87.2,
+      "totalScore": 88.4,
       "grade": "S",
       "reboundConfirmed": true,
       "evidence": [
-        "52주 고점 대비 -12.0% 눌림, 추세·눌림 35.0/35점",
-        "외인·기관 20일 시총비 +1.54% 및 거래량 응축 31.2/35점"
-      ],
-      "sources": [
-        "AI_DUO_PULLBACK"
-      ]
-    },
-    "340450": {
-      "code": "340450",
-      "name": "지씨지놈",
-      "source": "AI_DUO_PULLBACK",
-      "rank": 4,
-      "totalScore": 86.8,
-      "grade": "S",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 고점 대비 -11.8% 눌림, 추세·눌림 35.0/35점",
-        "외인·기관 20일 시총비 +0.91% 및 거래량 응축 22.6/35점"
-      ],
-      "sources": [
-        "AI_DUO_PULLBACK"
-      ]
-    },
-    "005430": {
-      "code": "005430",
-      "name": "한국공항",
-      "source": "AI_DUO_PULLBACK",
-      "rank": 5,
-      "totalScore": 85.9,
-      "grade": "S",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 고점 대비 -7.3% 눌림, 추세·눌림 31.5/35점",
-        "외인·기관 20일 시총비 +2.40% 및 거래량 응축 24.4/35점"
-      ],
-      "sources": [
-        "AI_DUO_PULLBACK"
-      ]
-    },
-    "000640": {
-      "code": "000640",
-      "name": "동아제약",
-      "source": "AI_DUO_PULLBACK",
-      "rank": 6,
-      "totalScore": 84.8,
-      "grade": "S",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 고점 대비 -7.5% 눌림, 추세·눌림 35.0/35점",
-        "외인·기관 20일 시총비 +1.40% 및 거래량 응축 25.0/35점"
-      ],
-      "sources": [
-        "AI_DUO_PULLBACK"
-      ]
-    },
-    "294870": {
-      "code": "294870",
-      "name": "IPARK현대산업개발",
-      "source": "AI_DUO_PULLBACK",
-      "rank": 7,
-      "totalScore": 84.2,
-      "grade": "S",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 고점 대비 -9.9% 눌림, 추세·눌림 35.0/35점",
-        "외인·기관 20일 시총비 +0.65% 및 거래량 응축 25.4/35점"
-      ],
-      "sources": [
-        "AI_DUO_PULLBACK"
-      ]
-    },
-    "208350": {
-      "code": "208350",
-      "name": "지란지교시큐리티",
-      "source": "AI_DUO_PULLBACK",
-      "rank": 8,
-      "totalScore": 84.0,
-      "grade": "S",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 고점 대비 -8.2% 눌림, 추세·눌림 35.0/35점",
-        "외인·기관 20일 시총비 +0.92% 및 거래량 응축 20.9/35점"
+        "52주 고점 대비 -6.3% 눌림, 추세·눌림 30.8/35점",
+        "외인·기관 20일 시총비 +4.09% 및 거래량 응축 29.2/35점"
       ],
       "sources": [
         "AI_DUO_PULLBACK"
@@ -954,13 +892,29 @@
       "code": "294570",
       "name": "쿠콘",
       "source": "AI_DUO_PULLBACK",
-      "rank": 9,
-      "totalScore": 83.4,
+      "rank": 4,
+      "totalScore": 87.3,
       "grade": "S",
       "reboundConfirmed": true,
       "evidence": [
-        "52주 고점 대비 -12.7% 눌림, 추세·눌림 30.0/35점",
-        "외인·기관 20일 시총비 +2.22% 및 거래량 응축 23.4/35점"
+        "52주 고점 대비 -14.6% 눌림, 추세·눌림 33.9/35점",
+        "외인·기관 20일 시총비 +2.01% 및 거래량 응축 23.4/35점"
+      ],
+      "sources": [
+        "AI_DUO_PULLBACK"
+      ]
+    },
+    "069510": {
+      "code": "069510",
+      "name": "에스텍",
+      "source": "AI_DUO_PULLBACK",
+      "rank": 5,
+      "totalScore": 87.3,
+      "grade": "S",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 고점 대비 -8.8% 눌림, 추세·눌림 32.0/35점",
+        "외인·기관 20일 시총비 +1.18% 및 거래량 응축 30.0/35점"
       ],
       "sources": [
         "AI_DUO_PULLBACK"
@@ -970,13 +924,109 @@
       "code": "212560",
       "name": "네오오토",
       "source": "AI_DUO_PULLBACK",
-      "rank": 10,
-      "totalScore": 82.6,
+      "rank": 6,
+      "totalScore": 87.0,
       "grade": "S",
       "reboundConfirmed": true,
       "evidence": [
-        "52주 고점 대비 -10.0% 눌림, 추세·눌림 30.0/35점",
-        "외인·기관 20일 시총비 +5.70% 및 거래량 응축 22.6/35점"
+        "52주 고점 대비 -10.3% 눌림, 추세·눌림 35.0/35점",
+        "외인·기관 20일 시총비 +5.68% 및 거래량 응축 22.0/35점"
+      ],
+      "sources": [
+        "AI_DUO_PULLBACK"
+      ]
+    },
+    "005430": {
+      "code": "005430",
+      "name": "한국공항",
+      "source": "AI_DUO_PULLBACK",
+      "rank": 7,
+      "totalScore": 85.8,
+      "grade": "S",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 고점 대비 -7.9% 눌림, 추세·눌림 32.0/35점",
+        "외인·기관 20일 시총비 +2.35% 및 거래량 응축 23.8/35점"
+      ],
+      "sources": [
+        "AI_DUO_PULLBACK"
+      ]
+    },
+    "150900": {
+      "code": "150900",
+      "name": "파수AI",
+      "source": "AI_DUO_PULLBACK",
+      "rank": 8,
+      "totalScore": 85.5,
+      "grade": "S",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 고점 대비 -12.4% 눌림, 추세·눌림 35.0/35점",
+        "외인·기관 20일 시총비 +1.66% 및 거래량 응축 30.0/35점"
+      ],
+      "sources": [
+        "AI_DUO_PULLBACK"
+      ]
+    },
+    "000640": {
+      "code": "000640",
+      "name": "동아제약",
+      "source": "AI_DUO_PULLBACK",
+      "rank": 9,
+      "totalScore": 84.8,
+      "grade": "S",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 고점 대비 -8.5% 눌림, 추세·눌림 35.0/35점",
+        "외인·기관 20일 시총비 +1.43% 및 거래량 응축 25.0/35점"
+      ],
+      "sources": [
+        "AI_DUO_PULLBACK"
+      ]
+    },
+    "294870": {
+      "code": "294870",
+      "name": "IPARK현대산업개발",
+      "source": "AI_DUO_PULLBACK",
+      "rank": 10,
+      "totalScore": 83.1,
+      "grade": "S",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 고점 대비 -8.9% 눌림, 추세·눌림 35.0/35점",
+        "외인·기관 20일 시총비 +0.71% 및 거래량 응축 24.3/35점"
+      ],
+      "sources": [
+        "AI_DUO_PULLBACK"
+      ]
+    },
+    "290270": {
+      "code": "290270",
+      "name": "휴네시온",
+      "source": "AI_DUO_PULLBACK",
+      "rank": 11,
+      "totalScore": 82.9,
+      "grade": "S",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 고점 대비 -7.8% 눌림, 추세·눌림 35.0/35점",
+        "외인·기관 20일 시총비 +2.58% 및 거래량 응축 22.6/35점"
+      ],
+      "sources": [
+        "AI_DUO_PULLBACK"
+      ]
+    },
+    "263860": {
+      "code": "263860",
+      "name": "지니언스",
+      "source": "AI_DUO_PULLBACK",
+      "rank": 12,
+      "totalScore": 82.4,
+      "grade": "S",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 고점 대비 -5.7% 눌림, 추세·눌림 27.3/35점",
+        "외인·기관 20일 시총비 +2.98% 및 거래량 응축 33.8/35점"
       ],
       "sources": [
         "AI_DUO_PULLBACK"
@@ -986,13 +1036,13 @@
       "code": "181710",
       "name": "NHN",
       "source": "AI_DUO_PULLBACK",
-      "rank": 11,
-      "totalScore": 80.5,
+      "rank": 14,
+      "totalScore": 81.6,
       "grade": "S",
       "reboundConfirmed": true,
       "evidence": [
-        "52주 고점 대비 -15.6% 눌림, 추세·눌림 31.8/35점",
-        "외인·기관 20일 시총비 +0.81% 및 거래량 응축 25.7/35점"
+        "52주 고점 대비 -11.8% 눌림, 추세·눌림 35.0/35점",
+        "외인·기관 20일 시총비 +0.68% 및 거래량 응축 23.6/35점"
       ],
       "sources": [
         "AI_DUO_PULLBACK"
@@ -1002,29 +1052,13 @@
       "code": "032620",
       "name": "GC메디아이",
       "source": "AI_DUO_PULLBACK",
-      "rank": 12,
-      "totalScore": 79.9,
-      "grade": "A",
+      "rank": 15,
+      "totalScore": 80.8,
+      "grade": "S",
       "reboundConfirmed": true,
       "evidence": [
-        "52주 고점 대비 -10.5% 눌림, 추세·눌림 30.0/35점",
-        "외인·기관 20일 시총비 +0.90% 및 거래량 응축 19.9/35점"
-      ],
-      "sources": [
-        "AI_DUO_PULLBACK"
-      ]
-    },
-    "008930": {
-      "code": "008930",
-      "name": "한미사이언스",
-      "source": "AI_DUO_PULLBACK",
-      "rank": 13,
-      "totalScore": 79.8,
-      "grade": "A",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 고점 대비 -13.8% 눌림, 추세·눌림 30.4/35점",
-        "외인·기관 20일 시총비 +0.55% 및 거래량 응축 24.1/35점"
+        "52주 고점 대비 -8.8% 눌림, 추세·눌림 35.0/35점",
+        "외인·기관 20일 시총비 +0.69% 및 거래량 응축 15.8/35점"
       ],
       "sources": [
         "AI_DUO_PULLBACK"
@@ -1034,61 +1068,13 @@
       "code": "006040",
       "name": "동원산업",
       "source": "AI_DUO_PULLBACK",
-      "rank": 14,
-      "totalScore": 78.3,
-      "grade": "A",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 고점 대비 -14.6% 눌림, 추세·눌림 33.8/35점",
-        "외인·기관 20일 시총비 +0.41% 및 거래량 응축 14.5/35점"
-      ],
-      "sources": [
-        "AI_DUO_PULLBACK"
-      ]
-    },
-    "236200": {
-      "code": "236200",
-      "name": "슈프리마",
-      "source": "AI_DUO_PULLBACK",
       "rank": 16,
-      "totalScore": 76.5,
-      "grade": "A",
+      "totalScore": 80.3,
+      "grade": "S",
       "reboundConfirmed": true,
       "evidence": [
-        "52주 고점 대비 -5.3% 눌림, 추세·눌림 25.1/35점",
-        "외인·기관 20일 시총비 +1.54% 및 거래량 응축 21.4/35점"
-      ],
-      "sources": [
-        "AI_DUO_PULLBACK"
-      ]
-    },
-    "170790": {
-      "code": "170790",
-      "name": "파이오링크",
-      "source": "AI_DUO_PULLBACK",
-      "rank": 17,
-      "totalScore": 76.4,
-      "grade": "A",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 고점 대비 -8.0% 눌림, 추세·눌림 25.0/35점",
-        "외인·기관 20일 시총비 +6.55% 및 거래량 응축 26.4/35점"
-      ],
-      "sources": [
-        "AI_DUO_PULLBACK"
-      ]
-    },
-    "011200": {
-      "code": "011200",
-      "name": "HMM",
-      "source": "AI_DUO_PULLBACK",
-      "rank": 18,
-      "totalScore": 75.6,
-      "grade": "A",
-      "reboundConfirmed": true,
-      "evidence": [
-        "52주 고점 대비 -12.6% 눌림, 추세·눌림 32.0/35점",
-        "외인·기관 20일 시총비 +0.50% 및 거래량 응축 23.2/35점"
+        "52주 고점 대비 -14.0% 눌림, 추세·눌림 35.0/35점",
+        "외인·기관 20일 시총비 +0.46% 및 거래량 응축 15.3/35점"
       ],
       "sources": [
         "AI_DUO_PULLBACK"
@@ -1098,29 +1084,61 @@
       "code": "068270",
       "name": "셀트리온",
       "source": "AI_DUO_PULLBACK",
-      "rank": 19,
-      "totalScore": 73.7,
+      "rank": 17,
+      "totalScore": 79.0,
       "grade": "A",
       "reboundConfirmed": true,
       "evidence": [
-        "52주 고점 대비 -15.1% 눌림, 추세·눌림 27.2/35점",
-        "외인·기관 20일 시총비 +0.44% 및 거래량 응축 22.4/35점"
+        "52주 고점 대비 -13.3% 눌림, 추세·눌림 32.0/35점",
+        "외인·기관 20일 시총비 +0.44% 및 거래량 응축 22.9/35점"
       ],
       "sources": [
         "AI_DUO_PULLBACK"
       ]
     },
-    "007700": {
-      "code": "007700",
-      "name": "F&F홀딩스",
+    "008930": {
+      "code": "008930",
+      "name": "한미사이언스",
       "source": "AI_DUO_PULLBACK",
-      "rank": 20,
-      "totalScore": 73.1,
+      "rank": 18,
+      "totalScore": 77.5,
       "grade": "A",
       "reboundConfirmed": true,
       "evidence": [
-        "52주 고점 대비 -10.3% 눌림, 추세·눌림 35.0/35점",
-        "외인·기관 20일 시총비 +0.13% 및 거래량 응축 9.4/35점"
+        "52주 고점 대비 -13.8% 눌림, 추세·눌림 30.8/35점",
+        "외인·기관 20일 시총비 +0.42% 및 거래량 응축 21.4/35점"
+      ],
+      "sources": [
+        "AI_DUO_PULLBACK"
+      ]
+    },
+    "071280": {
+      "code": "071280",
+      "name": "로체시스템즈",
+      "source": "AI_DUO_PULLBACK",
+      "rank": 19,
+      "totalScore": 77.2,
+      "grade": "A",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 고점 대비 -15.5% 눌림, 추세·눌림 29.0/35점",
+        "외인·기관 20일 시총비 +1.73% 및 거래량 응축 27.0/35점"
+      ],
+      "sources": [
+        "AI_DUO_PULLBACK"
+      ]
+    },
+    "011200": {
+      "code": "011200",
+      "name": "HMM",
+      "source": "AI_DUO_PULLBACK",
+      "rank": 20,
+      "totalScore": 75.2,
+      "grade": "A",
+      "reboundConfirmed": true,
+      "evidence": [
+        "52주 고점 대비 -12.6% 눌림, 추세·눌림 32.0/35점",
+        "외인·기관 20일 시총비 +0.47% 및 거래량 응축 22.8/35점"
       ],
       "sources": [
         "AI_DUO_PULLBACK"
@@ -1131,9 +1149,23 @@
     "032620": {
       "code": "032620",
       "name": "GC메디아이",
-      "peakRiskScore": 80.7,
+      "peakRiskScore": 81.5,
       "sellStage": "EXIT_TOP_ALERT",
       "recommendedAction": "🔴 천장 분배 경보 — 잔여 물량 방어 청산"
+    },
+    "060720": {
+      "code": "060720",
+      "name": "KH바텍",
+      "peakRiskScore": 60.3,
+      "sellStage": "SPLIT_SELL_2",
+      "recommendedAction": "🟠 2차 분할 매도 구간 (30% 추가 익절)"
+    },
+    "004100": {
+      "code": "004100",
+      "name": "태양금속",
+      "peakRiskScore": 55.0,
+      "sellStage": "SPLIT_SELL_2",
+      "recommendedAction": "🟠 2차 분할 매도 구간 (30% 추가 익절)"
     },
     "027410": {
       "code": "027410",
@@ -1149,41 +1181,6 @@
       "sellStage": "SPLIT_SELL_2",
       "recommendedAction": "🟠 2차 분할 매도 구간 (30% 추가 익절)"
     },
-    "471800": {
-      "code": "471800",
-      "name": "에이엘로봇",
-      "peakRiskScore": 53.2,
-      "sellStage": "SPLIT_SELL_2",
-      "recommendedAction": "🟠 2차 분할 매도 구간 (30% 추가 익절)"
-    },
-    "340450": {
-      "code": "340450",
-      "name": "지씨지놈",
-      "peakRiskScore": 53.0,
-      "sellStage": "SPLIT_SELL_2",
-      "recommendedAction": "🟠 2차 분할 매도 구간 (30% 추가 익절)"
-    },
-    "060720": {
-      "code": "060720",
-      "name": "KH바텍",
-      "peakRiskScore": 51.7,
-      "sellStage": "SPLIT_SELL_2",
-      "recommendedAction": "🟠 2차 분할 매도 구간 (30% 추가 익절)"
-    },
-    "007700": {
-      "code": "007700",
-      "name": "F&F홀딩스",
-      "peakRiskScore": 50.0,
-      "sellStage": "SPLIT_SELL_2",
-      "recommendedAction": "🟠 2차 분할 매도 구간 (30% 추가 익절)"
-    },
-    "067920": {
-      "code": "067920",
-      "name": "이글루",
-      "peakRiskScore": 50.0,
-      "sellStage": "SPLIT_SELL_2",
-      "recommendedAction": "🟠 2차 분할 매도 구간 (30% 추가 익절)"
-    },
     "212560": {
       "code": "212560",
       "name": "네오오토",
@@ -1191,30 +1188,30 @@
       "sellStage": "SPLIT_SELL_2",
       "recommendedAction": "🟠 2차 분할 매도 구간 (30% 추가 익절)"
     },
-    "004100": {
-      "code": "004100",
-      "name": "태양금속",
-      "peakRiskScore": 47.0,
-      "sellStage": "SPLIT_SELL_1",
-      "recommendedAction": "🟡 1차 분할 익절 구간 (30% 수익 확정)"
-    },
     "000700": {
       "code": "000700",
       "name": "유수홀딩스",
-      "peakRiskScore": 43.6,
+      "peakRiskScore": 45.6,
       "sellStage": "SPLIT_SELL_1",
       "recommendedAction": "🟡 1차 분할 익절 구간 (30% 수익 확정)"
     },
-    "017890": {
-      "code": "017890",
-      "name": "한국알콜",
-      "peakRiskScore": 36.0,
+    "067920": {
+      "code": "067920",
+      "name": "이글루",
+      "peakRiskScore": 44.0,
       "sellStage": "SPLIT_SELL_1",
       "recommendedAction": "🟡 1차 분할 익절 구간 (30% 수익 확정)"
     },
-    "136540": {
-      "code": "136540",
-      "name": "윈스테크넷",
+    "471800": {
+      "code": "471800",
+      "name": "에이엘로봇",
+      "peakRiskScore": 41.4,
+      "sellStage": "SPLIT_SELL_1",
+      "recommendedAction": "🟡 1차 분할 익절 구간 (30% 수익 확정)"
+    },
+    "053800": {
+      "code": "053800",
+      "name": "안랩",
       "peakRiskScore": 36.0,
       "sellStage": "SPLIT_SELL_1",
       "recommendedAction": "🟡 1차 분할 익절 구간 (30% 수익 확정)"
@@ -1226,10 +1223,24 @@
       "sellStage": "SPLIT_SELL_1",
       "recommendedAction": "🟡 1차 분할 익절 구간 (30% 수익 확정)"
     },
-    "012790": {
-      "code": "012790",
-      "name": "신일제약",
-      "peakRiskScore": 35.6,
+    "290270": {
+      "code": "290270",
+      "name": "휴네시온",
+      "peakRiskScore": 36.0,
+      "sellStage": "SPLIT_SELL_1",
+      "recommendedAction": "🟡 1차 분할 익절 구간 (30% 수익 확정)"
+    },
+    "208350": {
+      "code": "208350",
+      "name": "지란지교시큐리티",
+      "peakRiskScore": 32.6,
+      "sellStage": "SPLIT_SELL_1",
+      "recommendedAction": "🟡 1차 분할 익절 구간 (30% 수익 확정)"
+    },
+    "204620": {
+      "code": "204620",
+      "name": "글로벌텍스프리",
+      "peakRiskScore": 32.2,
       "sellStage": "SPLIT_SELL_1",
       "recommendedAction": "🟡 1차 분할 익절 구간 (30% 수익 확정)"
     }
@@ -1254,23 +1265,23 @@
     "challenger": {
       "name": "ai-duo (Challenger · 안티그래비티+코덱스)",
       "url": "https://gjhvv.github.io/ai-duo/",
-      "marketDate": "2026-12-29",
+      "marketDate": "2026-12-30",
       "universeCount": 4345,
-      "marketRegime": "BEAR",
+      "marketRegime": "NEUTRAL",
       "mlOosAuc": 0.5798,
       "mlBrierScore": 0.6737,
       "ruleOosHitRate60dPct": 72.4,
       "ruleOosAvgRet60dPct": 5.09,
-      "loggedPicksTotal": 142,
+      "loggedPicksTotal": 162,
       "evaluated20dCount": 0,
       "evaluated60dCount": 0,
       "liveHitRate20dPct": null,
       "liveAvgRet20dPct": null,
       "liveHitRate60dPct": null,
       "liveAvgRet60dPct": null,
-      "walkForwardHit60dPct": 16.2,
-      "walkForwardAvgRet60dPct": -16.3,
-      "walkForwardMddPct": -56.77
+      "walkForwardHit60dPct": 35.2,
+      "walkForwardAvgRet60dPct": -6.45,
+      "walkForwardMddPct": -30.56
     }
   },
   "history": [
@@ -1329,10 +1340,10 @@
       "champAuc": 0.5833,
       "champEvalAmt": 10095160,
       "challengerAuc": 0.5798,
-      "challengerLoggedPicks": 142,
+      "challengerLoggedPicks": 162,
       "challengerLiveHit20d": null,
-      "crossConsensusCount": 18,
-      "peakAlertCount": 15
+      "crossConsensusCount": 20,
+      "peakAlertCount": 14
     }
   ]
 }
