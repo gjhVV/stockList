@@ -33,6 +33,18 @@ jobs:
           path: .cache/public_prices
           key: public-prices-${{ github.run_id }}
           restore-keys: public-prices-
+      # The bulk was downloaded once in Korea and lies in a private repository; the cache holds it afterwards.
+      - name: Unpack the first download
+        env:
+          GH_TOKEN: ${{ secrets.PRICE_DATA_TOKEN }}
+        run: |
+          mkdir -p .cache/public_prices
+          if [ "$(find .cache/public_prices -name '*.csv.gz' | wc -l)" -lt 1000 ]; then
+            gh release download prices-20261224 --repo gjhVV/stocklist-data --pattern public_prices.tar --dir "$RUNNER_TEMP"
+            tar -xf "$RUNNER_TEMP/public_prices.tar" -C .cache/public_prices
+          fi
+      - name: Check the stored days
+        run: python scripts/public_prices.py --check
       - name: Collect the missing days
         id: prices
         timeout-minutes: 50

@@ -1844,6 +1844,26 @@ class TestPublicPrices(unittest.TestCase):
         self.assertNotIn("a+b=", out.getvalue() + str(stop.exception))
         self.assertEqual(phone.FIELDS, pp.FIELDS)
 
+    def test_check_finds_missing_sessions_and_wrong_adjustments(self):
+        from unittest.mock import patch
+        import public_prices as pp
+
+        first = datetime(2024, 1, 1)
+        days = [(first + timedelta(days=i)).strftime("%Y%m%d") for i in range(120)]
+        split = pp.adjusted([(d, 1000.0, 0.0, 1000.0, 1000.0, 5.0, 1.0) if i < 60 else (d, 100.0, 0.0, 100.0, 100.0, 50.0, 10.0) for i, d in enumerate(days)])
+        self.assertLess(pp.base_price_gap({"series": split}, dict.fromkeys(days, 100.0)), 0.01)
+        self.assertGreater(pp.base_price_gap({"series": split}, {d: 1000.0 if i < 60 else 100.0 for i, d in enumerate(days)}), 80)
+        self.assertIsNone(pp.base_price_gap({"series": split}, {}))
+        with tempfile.TemporaryDirectory() as tmp, patch.object(pp, "CACHE", tmp), \
+                patch.object(pp.history, "fetch_fchart_ohlcv", return_value=([], "")):
+            for day in days[:3]:
+                pp.save_day(day, self.market(day, {"000010": (1000, 0, 100, "가")}))
+            pp.check(days)  # later days are simply not stored yet
+            os.remove(pp.day_path(days[1]))
+            with self.assertRaises(SystemExit) as stop:
+                pp.check(days)
+            self.assertIn(days[1], str(stop.exception))
+
     def test_collector_refuses_an_incomplete_past_day(self):
         from unittest.mock import patch
         import public_prices as pp

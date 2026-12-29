@@ -5,16 +5,18 @@ Source: 금융위원회_주식시세정보 (공공데이터포털), 공공누리
 import csv
 import gzip
 import os
+import sys
 import threading
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
+import numpy as np
 import requests
 
 import collect_52w_history as history
-from check_public_prices import Unreachable, ask
+from check_public_prices import AGREE_PCT, Unreachable, ask
 from quant_common import get_logger, load_env
 from quant_execution_core import KST, latest_closed_session
 from riser_lows_study import Series
@@ -25,6 +27,8 @@ FIELDS = ("srtnCd", "itmsNm", "mrktCtg", "clpr", "vs", "hipr", "lopr", "trqu", "
 WORKERS = 2             # four at once, each on a new connection, were cut off after a few dozen days
 BUDGET_SEC = 45 * 60    # then the workflow continues on another server
 MIN_STOCKS = 2000       # a complete day has about 2,500 or more
+AFTER_MARKET = "20260914"  # Naver shows evening closing prices from here on
+SAMPLES = 60
 LATE_SESSIONS = 3       # published at 13:00 on the next business day
 log = get_logger("public_prices")
 
@@ -101,19 +105,59 @@ def load(days):
     return out
 
 
+def base_price_gap(stock, naver):
+    """Largest gap in percent between our adjusted closes and Naver's, or None with too little to compare."""
+    ours = dict(zip(stock["series"].d, stock["series"].c))
+    common = [d for d in sorted(ours) if d in naver and d < AFTER_MARKET]
+    if len(common) < 100:
+        return None
+    a, b = (np.array([x[d] for d in common]) for x in (ours, naver))
+    return float(np.abs(a / a[-1] / (b / b[-1]) - 1).max() * 100)
+
+
+def check(calendar):
+    """Log whether the stored days are complete and correctly adjusted. No returns of any method are computed."""
+    stored = {f[:8] for f in os.listdir(CACHE) if f.endswith(".csv.gz")} if os.path.isdir(CACHE) else set()
+    days = [d for d in calendar if stored and d <= max(stored)]
+    lost = [d for d in days if d not in stored]
+    if lost or not days:
+        raise SystemExit(f"{len(lost)} sessions are missing: {lost[:10]}")
+    stocks = load(days)
+    gone = {c: s["last"] for c, s in stocks.items() if s["last"] < days[-1]}
+    log.info("%d days from %s to %s, no session missing", len(days), days[0], days[-1])
+    log.info("%d common stocks, %d no longer listed, by year %s", len(stocks), len(gone), dict(sorted(Counter(d[:4] for d in gone.values()).items())))
+    # Moves beyond the 30% daily limit are normal after a halt or before a delisting. Elsewhere they hint at a bad base price.
+    odd = [f"{code}:{s['series'].d[i]}" for code, s in stocks.items() if code not in gone
+           for i in range(6, len(s["series"].c)) if abs(s["series"].c[i] / s["series"].c[i - 1] - 1) > 0.31 and s["series"].v[i - 1] > 0]
+    log.info("moves over the daily limit without a halt: %d %s", len(odd), odd[:10])
+    # Stocks whose share count changed most are where an adjustment can go wrong.
+    changed = sorted((c for c in stocks if c not in gone), key=lambda c: (-abs(np.log(stocks[c]["shares"][-1] / stocks[c]["shares"][0])), c))
+    gaps = {}
+    for code in changed[:SAMPLES]:
+        rows, _ = history.fetch_fchart_ohlcv(code, count=2500)
+        gaps[code] = base_price_gap(stocks[code], {r["date"].replace(".", ""): r["close"] for r in rows})
+    known = {c: g for c, g in gaps.items() if g is not None}
+    worst = sorted(known, key=lambda c: -known[c])[:12]
+    log.info("adjusted closes within %d%% of Naver before %s: %d of %d stocks with the largest share changes", AGREE_PCT, AFTER_MARKET,
+             sum(g <= AGREE_PCT for g in known.values()), len(known))
+    log.info("largest gaps: %s", {c: round(known[c], 1) for c in worst})
+
+
 def main():
     load_env()
-    key = os.environ.get("DATA_GO_KR_KEY", "").strip()
-    if not key:
-        raise SystemExit("DATA_GO_KR_KEY is missing")
     closed = latest_closed_session(datetime.now(KST)).replace("-", "")
     try:
         index, _ = history.fetch_fchart_ohlcv("KOSPI", count=2500)
+        days = [d for d in (r["date"].replace(".", "") for r in index) if FIRST_DAY <= d <= closed]
+        if not days or days[0] != FIRST_DAY:
+            raise SystemExit("Market calendar does not reach back to 2020")
+        if "--check" in sys.argv:
+            return check(days)
     finally:
         history.close_all_sessions()
-    days = [d for d in (r["date"].replace(".", "") for r in index) if FIRST_DAY <= d <= closed]
-    if not days or days[0] != FIRST_DAY:
-        raise SystemExit("Market calendar does not reach back to 2020")
+    key = os.environ.get("DATA_GO_KR_KEY", "").strip()
+    if not key:
+        raise SystemExit("DATA_GO_KR_KEY is missing")
     try:
         waiting = collect(key, days)
     except Unreachable as exc:
@@ -123,18 +167,7 @@ def main():
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             f.write("unreachable=true\n")  # the workflow continues on another server
         return
-    days = [d for d in days if d not in waiting]
-    stocks = load(days)
-    gone = [c for c, s in stocks.items() if s["last"] < days[-1]]
-    log.info("%d days from %s to %s, not published yet: %s", len(days), days[0], days[-1], waiting)
-    log.info("%d common stocks, %d of them no longer listed", len(stocks), len(gone))
-    # Moves beyond the 30% daily limit are normal after a halt or before a delisting. Elsewhere they hint at a bad base price.
-    odd = []
-    for code, s in stocks.items():
-        c, v = s["series"].c, s["series"].v
-        if code not in gone:
-            odd += [f"{code}:{s['series'].d[i]}" for i in range(6, len(c)) if abs(c[i] / c[i - 1] - 1) > 0.31 and v[i - 1] > 0]
-    log.info("moves over the daily limit without a halt: %d %s", len(odd), odd[:10])
+    log.info("not published yet: %s", waiting)
 
 
 if __name__ == "__main__":
