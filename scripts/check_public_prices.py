@@ -21,6 +21,10 @@ GAP_PCT = 0.5
 log = get_logger("check_public_prices")
 
 
+class Unreachable(SystemExit):
+    """This server cannot connect to the API; another one may."""
+
+
 def parse(payload):
     """(rows, total) of one answer. Raises RuntimeError with the result code when the API reports an error."""
     response = payload.get("response") or {}
@@ -39,7 +43,7 @@ def ask(session, key, **query):
     while True:
         for attempt in range(3):
             try:
-                reply = session.get(URL, params={"serviceKey": key, "resultType": "json", "numOfRows": 5000, "pageNo": page, **query}, timeout=60)
+                reply = session.get(URL, params={"serviceKey": key, "resultType": "json", "numOfRows": 5000, "pageNo": page, **query}, timeout=(15, 60))
                 if reply.status_code != 200:
                     raise RuntimeError(f"HTTP {reply.status_code}")
                 part, total = parse(reply.json())
@@ -47,7 +51,8 @@ def ask(session, key, **query):
             except (requests.RequestException, ValueError, RuntimeError) as exc:
                 reason = str(exc) if type(exc) is RuntimeError else type(exc).__name__
                 if attempt == 2:
-                    raise SystemExit(f"Public price API failed: {reason}") from None
+                    stop = Unreachable if isinstance(exc, requests.ConnectionError) else SystemExit
+                    raise stop(f"Public price API failed: {reason}") from None
                 time.sleep(2)
         rows += part
         if not part or len(rows) >= total:

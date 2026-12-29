@@ -15,7 +15,11 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    steps:
+    env:
+      RETRY_LEFT: "true"
+    outputs: &outputs
+      unreachable: ${{ steps.prices.outputs.unreachable }}
+    steps: &steps
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -30,6 +34,7 @@ jobs:
           key: public-prices-${{ github.run_id }}
           restore-keys: public-prices-
       - name: Collect the missing days
+        id: prices
         timeout-minutes: 50
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
@@ -39,4 +44,22 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           path: .cache/public_prices
-          key: public-prices-${{ github.run_id }}-${{ github.run_attempt }}
+          key: public-prices-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+
+  # Some GitHub server regions cannot connect to the API. Every job gets a new server and continues from the cache.
+  collect_retry_1:
+    needs: collect
+    if: needs.collect.outputs.unreachable == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      RETRY_LEFT: "true"
+    outputs: *outputs
+    steps: *steps
+
+  collect_retry_2:
+    needs: collect_retry_1
+    if: needs.collect_retry_1.outputs.unreachable == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps: *steps

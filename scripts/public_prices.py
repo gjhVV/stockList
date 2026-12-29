@@ -12,7 +12,7 @@ from datetime import datetime
 import requests
 
 import collect_52w_history as history
-from check_public_prices import ask
+from check_public_prices import Unreachable, ask
 from quant_common import get_logger, load_env
 from quant_execution_core import KST, latest_closed_session
 from riser_lows_study import Series
@@ -107,7 +107,15 @@ def main():
     days = [d for d in (r["date"].replace(".", "") for r in index) if FIRST_DAY <= d <= closed]
     if not days or days[0] != FIRST_DAY:
         raise SystemExit("Market calendar does not reach back to 2020")
-    waiting = collect(key, days)
+    try:
+        waiting = collect(key, days)
+    except Unreachable as exc:
+        log.warning("%s. %d of %d days are stored", exc, sum(os.path.exists(day_path(d)) for d in days), len(days))
+        if os.environ.get("RETRY_LEFT") != "true" or not os.environ.get("GITHUB_OUTPUT"):
+            raise
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write("unreachable=true\n")  # the workflow continues on another server
+        return
     days = [d for d in days if d not in waiting]
     stocks = load(days)
     gone = [c for c, s in stocks.items() if s["last"] < days[-1]]
