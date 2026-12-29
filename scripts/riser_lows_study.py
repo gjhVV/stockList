@@ -5,10 +5,11 @@ or not. Looking only at the winners would make any common trait look like a caus
 """
 import os
 import re
+import time
 import zipfile
 from bisect import bisect_left
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from xml.etree import ElementTree
 
@@ -23,6 +24,7 @@ from quant_execution_core import KST, compute_net_return_pct, latest_closed_sess
 from stock_ranker import load_weights, weighted_score
 
 OUT_STUDY = "data/riser_lows_study.json"
+REPORTS = "data/riser_lows_reports.json"
 LOOKBACK = 220        # sessions a low must undercut; one-year candle downloads allow no more
 HOLD = 60
 RISER_TOP = 0.20      # share of each month's lows, by index-relative return, that counts as risen (and as fallen)
@@ -30,6 +32,8 @@ RIDGE = 0.1           # shrinks every coefficient, so related features share the
 MIN_TRAIN = 300
 MIN_EVENTS = 1000
 DART_BATCH = 100
+DART_BUDGET_SEC = 12 * 60  # the workflow step stops at 20 minutes
+CORP_DAYS = 7           # company codes hardly change and the list is a slow download
 VARIANTS = {"pattern": {"pattern": 1.0}, "value": {"value": 1.0}, "blend": {"pattern": 0.5, "value": 0.5},
             "quarter": {"quarter": 1.0}}
 VARIANT_NAMES = {"pattern": "저점 모습만", "value": "저평가만", "blend": "저점 모습 + 저평가", "quarter": "분기 이익 개선만"}
@@ -223,14 +227,95 @@ def describe(events):
     return sorted(out, key=lambda r: (-r["stable"], -abs(r["auc"] - 0.5)))
 
 
-def company_rows(session, corp, api_key, year, report, codes):
-    """{(code, scope): rows} of one report, 100 companies a request. Scope is CFS (consolidated) or OFS."""
-    codes, groups = sorted(c for c in codes if corp.get(c)), defaultdict(list)
-    for i in range(0, len(codes), DART_BATCH):
-        params = {"crtfc_key": api_key, "bsns_year": year, "reprt_code": report}
-        for row in dart._statements(session, params, corp_code=",".join(corp[c] for c in codes[i:i + DART_BATCH])):
-            groups[str(row.get("stock_code", "")).strip().zfill(6), row.get("fs_div")].append(row)
-    return groups
+class Reports:
+    """DART figures by report, fetched in parallel and kept in a file.
+
+    DART answers some GitHub regions many times slower, so every finished request is saved at once: a run
+    that hits its time limit leaves less for the next one. Filed reports are not fetched again.
+    """
+
+    def __init__(self, path, api_key, retry_days):
+        self.path, self.key, self.retry_days = path, api_key, retry_days
+        saved = load_json(path, {}) or {}
+        self.corp, self.corp_day, self.data = saved.get("corp") or {}, saved.get("corpDay") or "", saved.get("reports") or {}
+        self.today = datetime.now(KST).strftime("%Y-%m-%d")
+
+    def _old(self, day, days):
+        return not day or (datetime.fromisoformat(self.today) - datetime.fromisoformat(day)).days >= days
+
+    def _save(self):
+        save_json(self.path, {"corpDay": self.corp_day, "corp": self.corp, "reports": self.data}, indent=None, separators=(",", ":"))
+
+    def _missing(self, year, report, codes):
+        have = self.data.get(f"{year}:{report}") or {}
+        return sorted(c for c in codes if self.corp.get(c) and (
+            c not in have or ("tried" in have[c] and self._old(have[c]["tried"], self.retry_days))))
+
+    def fetch(self, wanted, budget_sec):
+        """Fetch {(year, report code): stock codes} and return how many are still missing. DART errors are raised."""
+        started = time.monotonic()
+        if self._old(self.corp_day, CORP_DAYS):
+            with requests.Session() as session:
+                self.corp, self.corp_day = dart._corporations(session, self.key), self.today
+            self._save()
+        jobs = []
+        for (year, report), codes in sorted(wanted.items()):
+            missing = self._missing(year, report, codes)
+            jobs += [(year, report, missing[i:i + DART_BATCH]) for i in range(0, len(missing), DART_BATCH)]
+
+        def one(job):
+            year, report, part = job
+            if time.monotonic() - started > budget_sec:
+                return None
+            with requests.Session() as session:
+                return dart._statements(session, {"crtfc_key": self.key, "bsns_year": year, "reprt_code": report},
+                                        corp_code=",".join(self.corp[c] for c in part))
+
+        pool, done = ThreadPoolExecutor(max_workers=dart.WORKERS), 0
+        try:
+            futures = {pool.submit(one, job): job for job in jobs}
+            for future in as_completed(futures):
+                (year, report, part), rows = futures[future], future.result()
+                if rows is None:
+                    continue
+                groups = defaultdict(list)
+                for row in rows:
+                    groups[str(row.get("stock_code", "")).strip().zfill(6), row.get("fs_div")].append(row)
+                store = self.data.setdefault(f"{year}:{report}", {})
+                for c in part:
+                    filed = {scope: {"accounts": dart._accounts(groups[c, scope]),
+                                     "period": period_accounts(groups[c, scope], f"{year}.{QUARTER_ENDS[report]}")}
+                             for scope in ("CFS", "OFS") if groups.get((c, scope))}
+                    store[c] = filed or {"tried": self.today}
+                self._save()
+                done += 1
+        finally:
+            pool.shutdown(cancel_futures=True)
+        left = sum(len(self._missing(y, r, codes)) for (y, r), codes in wanted.items())
+        log.info("DART: %d of %d requests in %.0fs, %d reports left", done, len(jobs), time.monotonic() - started, left)
+        return left
+
+    def get(self, code, year, report, scope):
+        return ((self.data.get(f"{year}:{report}") or {}).get(code) or {}).get(scope) or {}
+
+    def annual(self, code, year):
+        return (self.get(code, year, "11011", "CFS") or self.get(code, year, "11011", "OFS")).get("accounts") or {}
+
+    def quarter(self, code, day):
+        """Change of the newest quarter due by this day. Both reports of a fourth quarter use the same scope."""
+        year, report = quarter_due(day)
+        for scope in ("CFS", "OFS"):
+            found = quarter_change(year, report, self.get(code, year, report, scope).get("period"),
+                                   self.get(code, year, "11014", scope).get("period"))
+            if found:
+                return found
+        return None
+
+
+def quarter_reports(day):
+    """Reports needed for the quarter of this day. A fourth quarter also needs the first nine months."""
+    year, report = quarter_due(day)
+    return [(year, report)] + ([(year, "11014")] if report == "11011" else [])
 
 
 def quarter_due(day):
@@ -290,46 +375,6 @@ def quarter_change(year, report, own, third=None):
 def quarter_score(change):
     """50 means unchanged. Scaled by sales, so a tiny or negative base cannot fake a huge growth rate."""
     return round(50 + 50 * float(np.tanh(change / 5)), 2)
-
-
-def batch_quarters(pairs, api_key):
-    """{"code:YYYY.MM.DD": quarter change} for (code, day) pairs, using only reports due by that day."""
-    wanted = defaultdict(set)
-    for code, day in pairs:
-        wanted[quarter_due(day)].add((code, day))
-    out = {}
-    with requests.Session() as session:
-        corp = dart._corporations(session, api_key)
-        for (year, report), members in sorted(wanted.items()):
-            codes = {c for c, _ in members}
-            own = company_rows(session, corp, api_key, year, report, codes)
-            third = company_rows(session, corp, api_key, year, "11014", codes) if report == "11011" else {}
-            found = {}
-            for c in codes:
-                for scope in ("CFS", "OFS"):
-                    # Both reports of a fourth quarter must use the same scope.
-                    found[c] = quarter_change(year, report, period_accounts(own.get((c, scope), []), f"{year}.{QUARTER_ENDS[report]}"),
-                                              period_accounts(third.get((c, scope), []), f"{year}.{QUARTER_ENDS['11014']}"))
-                    if found[c]:
-                        break
-            out.update({f"{c}:{day}": found[c] for c, day in members if found[c]})
-    return out
-
-
-def batch_accounts(events, api_key):
-    """Annual accounts for all events, 100 companies a request. {} for companies without a report."""
-    wanted = defaultdict(set)
-    for e in events:
-        wanted[filed_year(e["date"])].add(e["code"])
-    accounts = {}
-    with requests.Session() as session:
-        corp = dart._corporations(session, api_key)
-        for year, codes in sorted(wanted.items()):
-            groups = company_rows(session, corp, api_key, year, "11011", codes)
-            for c in codes:
-                if corp.get(c):
-                    accounts[f"{c}:{year}"] = dart._accounts(groups.get((c, "CFS")) or groups.get((c, "OFS")) or [])
-    return accounts
 
 
 def value_score(parts):
@@ -401,16 +446,29 @@ def main():
         events = collect(cfg)
     finally:
         history.close_all_sessions()
+    log.info("prices ready: %d past lows", len(events))
     if len(events) < MIN_EVENTS:
         raise SystemExit(f"Only {len(events)} past lows (minimum {MIN_EVENTS}). Previous study kept.")
     accounts, quarters, key = {}, {}, os.environ.get("OPENDART_API_KEY", "")
     if key:
         try:
-            accounts = batch_accounts(events, key)
-            quarters = batch_quarters([(e["code"], e["date"]) for e in events], key)
+            reports, wanted = Reports(REPORTS, key, retry_days=30), defaultdict(set)
+            for e in events:
+                for need in [(filed_year(e["date"]), "11011"), *quarter_reports(e["date"])]:
+                    wanted[need].add(e["code"])
+            left = reports.fetch(wanted, DART_BUDGET_SEC)
         except (requests.RequestException, RuntimeError, ValueError, zipfile.BadZipFile, ElementTree.ParseError) as exc:
             # The message is left out because request URLs carry the API key.
             raise SystemExit(f"DART stopped ({type(exc).__name__}). Previous study kept.") from None
+        if left:
+            # A study on the companies that happened to load first would not be a fair sample.
+            raise SystemExit(f"{left} DART reports still missing. Previous study kept; the next run continues.")
+        for e in events:
+            year = filed_year(e["date"])
+            accounts[f"{e['code']}:{year}"] = reports.annual(e["code"], year)
+            quarter = reports.quarter(e["code"], e["date"])
+            if quarter:
+                quarters[f"{e['code']}:{e['date']}"] = quarter
     market = {r["code"]: r for r in (load_json("data/latest_flow.json", {}).get("stocks") or [])}
     result = study(events, accounts, market, cfg["active"], quarters)
     save_json(OUT_STUDY, {"updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"), "status": "ok", **result})
