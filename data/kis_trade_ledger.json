@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30 06:41:24 KST",
+  "updatedAt": "2026-12-30 08:12:54 KST",
   "unifiedCore": "quant_execution_core",
   "env": "VTS",
   "dryRun": false,
@@ -24,10 +24,10 @@
     },
     "maxPerSector": 2,
     "sectorCounts": {
-      "은행": 1,
-      "식품": 1,
+      "다각화된통신서비스": 1,
       "자동차부품": 1,
-      "다각화된통신서비스": 1
+      "은행": 1,
+      "식품": 1
     },
     "atrTargetPct": 3.0,
     "maxPortfolioCorr": 0.72,
@@ -256,7 +256,7 @@
       "effectiveStopLabel": "손절(-7%)",
       "ma20DistPct": 3.6,
       "atr20Pct": 2.23,
-      "latestDual5d": 10.2,
+      "latestDual5d": 9.92,
       "consecDualSellDays": 0,
       "indivBuyStreak": 0,
       "winnerRiding": false,
@@ -324,7 +324,7 @@
       "effectiveStopLabel": "손절(-7%)",
       "ma20DistPct": 10.47,
       "atr20Pct": 5.95,
-      "latestDual5d": 6.93,
+      "latestDual5d": 5.0,
       "consecDualSellDays": 0,
       "indivBuyStreak": 3,
       "winnerRiding": false,
