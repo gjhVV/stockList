@@ -1691,6 +1691,41 @@ class TestRiserLows(unittest.TestCase):
         self.assertEqual((out["month1"]["pattern"]["excess"], out["month3"]["value"]["excess"]), (10, -10))
 
 
+class TestPublicPrices(unittest.TestCase):
+    @staticmethod
+    def rows(*items):
+        return [{"basDt": d, "clpr": str(c), "vs": str(v)} for d, c, v in items]
+
+    def test_moves_follow_the_base_price_across_a_split(self):
+        import check_public_prices as cp
+
+        rows = self.rows(("20210409", 558000, 1000), ("20210415", 120500, 8900), ("20210416", 119000, -1500))
+        result = cp.compare(rows, {"20210409": 111600, "20210415": 120500, "20210416": 119000})
+        self.assertEqual((result["raw"], result["byChange"], result["naver"]), (0.213, 1.066, 1.066))
+        self.assertLess(result["worstGapPct"], cp.AGREE_PCT)
+        # A reopening whose base price hides the loss during the halt must show up as a gap.
+        hidden = cp.compare(self.rows(("20240102", 1000, 0), ("20240301", 5000, 0)), {"20240102": 10000, "20240301": 5000})
+        self.assertGreater(hidden["worstGapPct"], 50)
+
+    def test_answers_and_errors_never_show_the_key(self):
+        import requests
+        from unittest.mock import MagicMock, patch
+        import check_public_prices as cp
+
+        body = lambda items, total: {"response": {"header": {"resultCode": "00"}, "body": {"totalCount": total, "items": items}}}  # noqa: E731
+        self.assertEqual(cp.parse(body({"item": {"a": 1}}, 1)), ([{"a": 1}], 1))
+        self.assertEqual(cp.parse(body("", 0)), ([], 0))
+        session = MagicMock()
+        session.get.return_value.status_code = 200
+        session.get.return_value.json.side_effect = [body({"item": [1, 2]}, 3), body({"item": [3]}, 3)]
+        self.assertEqual(cp.ask(session, "SECRET"), [1, 2, 3])
+        session.get.side_effect = requests.ConnectionError("https://apis.data.go.kr/?serviceKey=SECRET")
+        with patch.object(cp.time, "sleep"), self.assertRaises(SystemExit) as stop:
+            cp.ask(session, "SECRET")
+        self.assertEqual(str(stop.exception), "Public price API failed: ConnectionError")
+        self.assertTrue(stop.exception.__suppress_context__)
+
+
 if __name__ == "__main__":
     unittest.main()
 
