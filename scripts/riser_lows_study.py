@@ -32,7 +32,8 @@ RISER_TOP = 0.20      # share of each month's lows, by index-relative return, th
 RIDGE = 0.1           # shrinks every coefficient, so related features share the weight
 MIN_TRAIN = 300
 MIN_EVENTS = 1000
-DEVELOPMENT_FROM = "2024.10.01"  # earlier lows are the one-time holdout (docs/superpowers/specs/2026-12-29-riser-lows-holdout.md)
+# Lows between these days are the one-time holdout and its margin (docs/superpowers/specs/2026-12-29-riser-lows-holdout.md).
+EARLY_UNTIL, LATE_FROM = "20221231", "20241001"
 DART_BATCH = 100
 DART_BUDGET_SEC = 12 * 60  # the workflow step stops at 20 minutes
 CORP_DAYS = 7           # company codes hardly change and the list is a slow download
@@ -129,11 +130,17 @@ def settle(s, entry, days):
     return (traded[-1], days[end]) if sale is None else (sale, s.d[sale])
 
 
-def past_events(code, s, index, confirm, min_value, since=""):
-    """Lows signalled from `since` (YYYYMMDD) on whose 60-session result is known. Entry is the next traded close."""
+def is_open(day):
+    """Whether a low signalled on this day may be studied. The holdout stays closed."""
+    day = day.replace(".", "")
+    return day <= EARLY_UNTIL or day >= LATE_FROM
+
+
+def past_events(code, s, index, confirm, min_value, wanted=None):
+    """Lows whose 60-session result is known. Entry is the next traded close. `wanted` skips signal days."""
     out, days = [], sorted(index)
     for p, sig in find_lows(s, confirm):
-        if s.d[sig] < since:
+        if wanted and not wanted(s.d[sig]):
             continue
         entry = next((i for i in range(sig + 1, len(s.c)) if s.v[i] > 0), None)
         if entry is None or s.d[entry] not in index or traded_value(s, sig) < min_value:
@@ -432,8 +439,26 @@ def new_highs(events):
             "toHighPct": round(float(np.median([e["toHigh"] for e in events])), 1)}
 
 
+def by_period(tested, weights, cfg):
+    """The same comparison before and after the holdout. For reference: a real edge should show in both."""
+    parts = {"early": [e for e in tested if e["date"].replace(".", "") <= EARLY_UNTIL],
+             "late": [e for e in tested if e["date"].replace(".", "") >= LATE_FROM]}
+    found = {name: compare(rows, weights, cfg) for name, rows in parts.items()}
+    return {name: {k: r.get(k) for k in ("trades", "months", "avgNetPct", "randomAvgNetPct", "pValue")} for name, r in found.items()}
+
+
+def left_out(events):
+    """Why scored lows missed the comparison and how they did, so that hidden losses are seen."""
+    groups = defaultdict(list)
+    for e in events:
+        if "pattern" in e["parts"]:
+            groups["비교됨" if "value" in e["parts"] else e.get("left", "재무 자료 없음")].append(e)
+    return {reason: {"count": len(rows), "delisted": sum(e.get("delisted", False) for e in rows),
+                     "avgNetPct": round(float(np.mean([e["net"] for e in rows])), 2)} for reason, rows in groups.items()}
+
+
 def study(events, accounts, market, active, quarters):
-    events = [e for e in events if e["date"] >= DEVELOPMENT_FROM]
+    events = [e for e in events if is_open(e["date"])]
     label_risers(events)
     walk_forward(events)
     add_fundamentals(events, accounts, market)
@@ -447,13 +472,15 @@ def study(events, accounts, market, active, quarters):
     tested = [e for e in events if {"pattern", "value"} <= set(e["parts"])]
     cfg = {**load_config()["backtest"], "hold_days": HOLD}
     variants = {k: compare(tested, w, cfg, len(VARIANTS)) for k, w in VARIANTS.items()}
+    for name, weights in VARIANTS.items():
+        variants[name]["periods"] = by_period(tested, weights, cfg)
     dates = [e["date"] for e in events]
     return {
         "events": len(events), "risers": sum(e["riser"] for e in events), "tested": len(tested),
         "withQuarter": sum("quarter" in e["parts"] for e in tested),
         "from": min(dates), "to": max(dates), "holdDays": HOLD, "newHigh": new_highs(events), "settled": sum(e["settled"] for e in events),
         "delisted": sum(e.get("delisted", False) for e in events), "delistedTested": sum(e.get("delisted", False) for e in tested),
-        "source": "금융위원회_주식시세정보(공공데이터포털)", "features": describe(events),
+        "leftOut": left_out(events), "source": "금융위원회_주식시세정보(공공데이터포털)", "features": describe(events),
         "model": fit(events), "variants": variants, "active": active, "proposal": propose(variants, active),
         "limits": ["거래정지 중인 종목은 정지 직전 가격으로 계산", "DART 재무가 없는 종목은 방식 비교에서 빠짐",
                    "DART 정정공시는 고친 뒤 금액으로 조회됨", "같은 시기 종목은 함께 움직여 p값이 실제보다 좋게 나올 수 있음"],
@@ -461,7 +488,7 @@ def study(events, accounts, market, active, quarters):
 
 
 def collect(cfg):
-    """Lows of the development period from every common stock, delisted ones included."""
+    """Lows of the open periods from every common stock, delisted ones included."""
     import public_prices  # it reuses Series from this file
 
     index_rows = {m: history.fetch_fchart_ohlcv(m, count=2500)[0] for m in ("KOSPI", "KOSDAQ")}
@@ -473,7 +500,7 @@ def collect(cfg):
     events = []
     for code, stock in sorted(public_prices.load(days).items()):
         # Lows of the holdout are not even computed.
-        for e in past_events(code, stock["series"], index[stock["market"]], cfg["confirm_days"], cfg["min_value_krw"], DEVELOPMENT_FROM.replace(".", "")):
+        for e in past_events(code, stock["series"], index[stock["market"]], cfg["confirm_days"], cfg["min_value_krw"], is_open):
             events.append({**e, "cap": stock["cap"][e["sig"]], "delisted": stock["last"] < days[-1]})
     log.info("prices from %s to %s", days[0], days[-1])
     return events
@@ -515,6 +542,11 @@ def main():
     log.info("lows=%d risers=%d tested=%d quarter=%d proposal=%s", result["events"], result["risers"], result["tested"], result["withQuarter"], result["proposal"])
     log.info("new high within %d sessions: %s | settled at the last traded price: %d | delisted: %d, of them compared: %d", HOLD,
              result["newHigh"], result["settled"], result["delisted"], result["delistedTested"])
+    for reason, r in result["leftOut"].items():
+        log.info("%s: %s", reason, r)
+    for e in events:
+        if e.get("delisted"):
+            log.info("delisted %s %s net=%.1f%% %s", e["code"], e["date"], e["net"], e.get("left") or ("compared" if "pattern" in e["parts"] else "before the first model"))
     # Samples to compare with the filings by hand, largest companies first.
     for name, q in sorted(quarters.items(), key=lambda x: -(market.get(x[0][:6]) or {}).get("marketValue", 0))[:8]:
         log.info("quarter sample %s %s op=%s before=%s change=%s", name, q["period"], q["op"], q["opPrev"], q["change"])
@@ -522,6 +554,7 @@ def main():
         log.info("%s riser=%s other=%s auc=%s (%s/%s) stable=%s", f["key"], f["riser"], f["other"], f["auc"], f["aucOld"], f["aucNew"], f["stable"])
     for name, v in result["variants"].items():
         log.info("%s: %s | %s", name, v["status"], {k: v.get(k) for k in ("trades", "months", "avgNetPct", "randomAvgNetPct", "pValue", "newHighPct", "poolNewHighPct")})
+        log.info("%s by period: %s", name, v["periods"])
 
 
 if __name__ == "__main__":

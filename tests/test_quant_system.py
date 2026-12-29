@@ -1326,9 +1326,23 @@ class TestRiserLows(unittest.TestCase):
         import riser_lows_study as rs
 
         found, events = self.study(link=12)
-        early = [{**e, "date": "2024.09.30", "net": 9999.0, "alpha": 9999.0} for e in events[:50]]
+        self.assertEqual([rs.is_open(d) for d in ("2022.12.31", "2023.01.01", "20230401", "2024.09.30", "20241001")], [True, False, False, False, True])
+        early = [{**e, "date": day, "net": 9999.0, "alpha": 9999.0} for e in events[:50] for day in ("2023.01.02", "2024.09.30")]
         again = rs.study(events + early, {}, {}, "value", {})
         self.assertEqual((again["events"], again["from"], again["model"]), (found["events"], found["from"], found["model"]))
+
+    def test_lows_left_out_of_the_comparison_are_counted_with_their_returns(self):
+        import riser_lows_study as rs
+
+        found, events = self.study(link=12)
+        value = found["variants"]["value"]
+        self.assertEqual((value["periods"]["late"]["trades"], value["periods"]["early"]["trades"]), (value["trades"], 0))
+        self.assertEqual(list(found["leftOut"]), ["비교됨"])
+        # A delisted company without accounts must show up with its loss, not vanish.
+        lost = [e for e in events if "pattern" in e["parts"]][-1]
+        lost.update(net=-90.0, delisted=True, left="재무 자료 없음")
+        lost["parts"].pop("value")
+        self.assertEqual(rs.left_out(events)["재무 자료 없음"], {"count": 1, "delisted": 1, "avgNetPct": -90.0})
 
     def events(self, link):
         """Random lows over 20 months. `link` makes deep falls recover better."""
@@ -1899,7 +1913,7 @@ class TestPublicPrices(unittest.TestCase):
                 patch.object(pp, "stored_days", return_value=days), patch.object(pp, "load", return_value=stocks):
             events = rs.collect({"confirm_days": 5, "min_value_krw": 0})
         self.assertEqual([(e["code"], e["delisted"], e["settled"]) for e in events], [("000010", False, False), ("000020", True, True)])
-        self.assertTrue(all(e["date"] >= rs.DEVELOPMENT_FROM for e in events))
+        self.assertTrue(all(rs.is_open(e["date"]) for e in events))
         self.assertEqual(events[0]["cap"], events[0]["close"] * 10)
         # The true value of that day is used even when the stock is gone from today's market file.
         filed = {f"{e['code']}:{bt.filed_year(e['date'])}": {"x": 1} for e in events}

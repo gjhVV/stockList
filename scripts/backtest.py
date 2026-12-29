@@ -73,11 +73,14 @@ def add_fundamentals(events, accounts, market):
         now = market.get(e["code"]) or {}
         filed = accounts.get(f"{e['code']}:{filed_year(e['date'])}")
         if not filed or not (e.get("cap") or (now.get("price") and now.get("marketValue"))):
+            e["left"] = "재무 자료 없음"
             continue
         cap = e.get("cap") or now["marketValue"] * 1e8 * e["close"] / now["price"]
         parts, reason = fundamental_parts(dart.score_fundamentals(filed, cap))
         if reason is None:
             e["parts"].update(parts)
+        else:
+            e["left"] = reason
 
 
 def collect_fundamentals(events, api_key, accounts):
