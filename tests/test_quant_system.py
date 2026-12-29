@@ -1874,6 +1874,36 @@ class TestPublicPrices(unittest.TestCase):
                 pp.check(days)
             self.assertIn(days[1], str(stop.exception))
 
+    def test_study_reads_delisted_stocks_and_never_computes_the_holdout(self):
+        from unittest.mock import patch
+        import backtest as bt
+        import public_prices as pp
+        import riser_lows_study as rs
+
+        first = datetime(2023, 10, 1)
+        days = [(first + timedelta(days=i)).strftime("%Y%m%d") for i in range(600)]
+        falling = [3000.0 - i for i in range(400)] + [2700.0] * 200  # low at 400, signalled after 2024-10-01
+        early = [3000.0 - i for i in range(240)] + [2900.0] * 360    # signalled in June 2024: holdout
+
+        def stock(close, n):
+            s = rs.Series(days[:n], close[:n], [c * 1.01 for c in close[:n]], [c * 0.99 for c in close[:n]], [1e7] * n)
+            return {"name": "가", "market": "KOSDAQ", "last": days[n - 1], "series": s, "shares": [10.0] * n, "cap": [c * 10 for c in close[:n]]}
+
+        calendar = [{"date": f"{d[:4]}.{d[4:6]}.{d[6:]}", "close": 100.0} for d in days]
+        stocks = {"000010": stock(falling, 600), "000020": stock(falling, 430), "000030": stock(early, 600)}
+        with patch.object(rs.history, "fetch_fchart_ohlcv", return_value=(calendar, "")), patch.object(pp, "FIRST_DAY", days[0]), \
+                patch.object(pp, "stored_days", return_value=days), patch.object(pp, "load", return_value=stocks):
+            events = rs.collect({"confirm_days": 5, "min_value_krw": 0})
+        self.assertEqual([(e["code"], e["delisted"], e["settled"]) for e in events], [("000010", False, False), ("000020", True, True)])
+        self.assertTrue(all(e["date"] >= rs.DEVELOPMENT_FROM for e in events))
+        self.assertEqual(events[0]["cap"], events[0]["close"] * 10)
+        # The true value of that day is used even when the stock is gone from today's market file.
+        filed = {f"{e['code']}:{bt.filed_year(e['date'])}": {"x": 1} for e in events}
+        with patch.object(bt.dart, "score_fundamentals", side_effect=lambda a, cap: cap) as seen, \
+                patch.object(bt, "fundamental_parts", return_value=({"value": 1}, None)):
+            bt.add_fundamentals(events, filed, {})
+        self.assertEqual([c.args[1] for c in seen.call_args_list], [e["cap"] for e in events])
+
     def test_collector_refuses_an_incomplete_past_day(self):
         from unittest.mock import patch
         import public_prices as pp

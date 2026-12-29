@@ -305,7 +305,7 @@ def main():
                    "undervalued": sum(r["reason"] is None for r in pool_rows)},
         "excluded": dict(reasons), "traits": common_traits(cases, study, [r["quarter"]["change"] for r in risen if r["quarter"]]),
         "picks": picks, "cheapRisers": cheap, "cases": sorted(cases, key=lambda r: (-r["changePct"], r["code"])),
-        "variants": variants, "limits": study.get("limits") or [], "newHigh": study.get("newHigh"), "review": review(book), "cohorts": len(book),
+        "variants": variants, "limits": study.get("limits") or [], "newHigh": study.get("newHigh"), "source": study.get("source"), "review": review(book), "cohorts": len(book),
     }, indent=None)
     log.info("cases=%d lows=%d undervalued=%d quarter=%d picks=%d study=%s", len(cases), len(pool_rows),
              sum(r["reason"] is None for r in pool_rows), sum(bool(r["quarter"]) for r in pool_rows), len(picks), bool(model))

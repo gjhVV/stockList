@@ -16,7 +16,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 80
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -57,6 +57,32 @@ jobs:
         env:
           OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
         run: python scripts/backtest.py
+
+      # Prices of every stock since 2020, delisted ones included. Raw files stay in the cache, outside data/.
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/public_prices
+          key: public-prices-${{ github.run_id }}
+          restore-keys: public-prices-
+
+      - name: Unpack the first download of public prices
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.PRICE_DATA_TOKEN }}
+        run: scripts/unpack_public_prices.sh
+
+      - name: Add the newest public prices
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python scripts/public_prices.py
+
+      - uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .cache/public_prices
+          key: public-prices-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Study the lows that later risers came from
         id: riser_lows

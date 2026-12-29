@@ -21,7 +21,7 @@ import collect_52w_history as history
 import low52_value_growth as dart
 from backtest import add_fundamentals, compare, filed_year
 from quant_common import get_logger, load_config, load_env, load_json, save_json
-from quant_execution_core import KST, compute_net_return_pct, latest_closed_session
+from quant_execution_core import KST, compute_net_return_pct
 from stock_ranker import load_weights, weighted_score
 
 OUT_STUDY = "data/riser_lows_study.json"
@@ -129,10 +129,12 @@ def settle(s, entry, days):
     return (traded[-1], days[end]) if sale is None else (sale, s.d[sale])
 
 
-def past_events(code, s, index, confirm, min_value):
-    """Lows whose 60-session result is known. Entry is the next traded close after the signal."""
+def past_events(code, s, index, confirm, min_value, since=""):
+    """Lows signalled from `since` (YYYYMMDD) on whose 60-session result is known. Entry is the next traded close."""
     out, days = [], sorted(index)
     for p, sig in find_lows(s, confirm):
+        if s.d[sig] < since:
+            continue
         entry = next((i for i in range(sig + 1, len(s.c)) if s.v[i] > 0), None)
         if entry is None or s.d[entry] not in index or traded_value(s, sig) < min_value:
             continue
@@ -151,7 +153,7 @@ def past_events(code, s, index, confirm, min_value):
         day = s.d[sig]
         out.append({"code": code, "date": f"{day[:4]}.{day[4:6]}.{day[6:]}", "exit": end, "close": float(s.c[sig]),
                     "net": net, "alpha": net - (index[end] / index[s.d[entry]] - 1) * 100, "features": f, "parts": {},
-                    "newHigh": bool(held.max() > high), "toHigh": float((high / s.c[entry] - 1) * 100), "settled": s.d[sale] < end})
+                    "newHigh": bool(held.max() > high), "toHigh": float((high / s.c[entry] - 1) * 100), "settled": s.d[sale] < end, "sig": sig})
     return out
 
 
@@ -449,35 +451,32 @@ def study(events, accounts, market, active, quarters):
     return {
         "events": len(events), "risers": sum(e["riser"] for e in events), "tested": len(tested),
         "withQuarter": sum("quarter" in e["parts"] for e in tested),
-        "from": min(dates), "to": max(dates), "holdDays": HOLD, "newHigh": new_highs(events), "settled": sum(e["settled"] for e in events), "features": describe(events),
+        "from": min(dates), "to": max(dates), "holdDays": HOLD, "newHigh": new_highs(events), "settled": sum(e["settled"] for e in events),
+        "delisted": sum(e.get("delisted", False) for e in events), "delistedTested": sum(e.get("delisted", False) for e in tested),
+        "source": "금융위원회_주식시세정보(공공데이터포털)", "features": describe(events),
         "model": fit(events), "variants": variants, "active": active, "proposal": propose(variants, active),
-        "limits": ["현재 상장 종목만 포함해 상장폐지 손실이 빠져 있음", "과거 시가총액은 현재 주식 수로 추정",
+        "limits": ["거래정지 중인 종목은 정지 직전 가격으로 계산", "DART 재무가 없는 종목은 방식 비교에서 빠짐",
                    "DART 정정공시는 고친 뒤 금액으로 조회됨", "같은 시기 종목은 함께 움직여 p값이 실제보다 좋게 나올 수 있음"],
     }
 
 
 def collect(cfg):
-    index_rows = {m: history.fetch_fchart_ohlcv(m)[0] for m in ("KOSPI", "KOSDAQ")}
+    """Lows of the development period from every common stock, delisted ones included."""
+    import public_prices  # it reuses Series from this file
+
+    index_rows = {m: history.fetch_fchart_ohlcv(m, count=2500)[0] for m in ("KOSPI", "KOSDAQ")}
     if not all(index_rows.values()):
         raise SystemExit("Index series unavailable. Previous study kept.")
     index = {m: {r["date"].replace(".", ""): r["close"] for r in rows} for m, rows in index_rows.items()}
-    closed = latest_closed_session(datetime.now(KST)).replace("-", ".")
-    seeds = history.load_universe_seeds(history.load_latest_flow_list())
-
-    def one(seed):
-        rows, _ = history.fetch_fchart_ohlcv(seed["code"])
-        rows = [r for r in rows if r["date"] <= closed]  # today's bar is unfinished during market hours
-        if not rows:
-            return None
-        s = Series([r["date"].replace(".", "") for r in rows], *([r[k] for r in rows] for k in ("close", "high", "low", "volume")))
-        return past_events(seed["code"], s, index[seed["market"]], cfg["confirm_days"], cfg["min_value_krw"])
-
-    with ThreadPoolExecutor(max_workers=history.FCHART_WORKERS) as pool:
-        results = list(pool.map(one, seeds))
-    failed = sum(r is None for r in results)
-    if not seeds or failed > len(seeds) * load_config()["collection"]["max_failure_pct"] / 100:
-        raise SystemExit(f"{failed}/{len(seeds)} price histories failed. Previous study kept.")
-    return [e for r in results if r for e in r]
+    days = public_prices.stored_days([d for d in sorted(index["KOSPI"]) if d >= public_prices.FIRST_DAY])
+    index = {m: {d: v for d, v in closes.items() if days[0] <= d <= days[-1]} for m, closes in index.items()}
+    events = []
+    for code, stock in sorted(public_prices.load(days).items()):
+        # Lows of the holdout are not even computed.
+        for e in past_events(code, stock["series"], index[stock["market"]], cfg["confirm_days"], cfg["min_value_krw"], DEVELOPMENT_FROM.replace(".", "")):
+            events.append({**e, "cap": stock["cap"][e["sig"]], "delisted": stock["last"] < days[-1]})
+    log.info("prices from %s to %s", days[0], days[-1])
+    return events
 
 
 def main():
@@ -514,7 +513,8 @@ def main():
     result = study(events, accounts, market, cfg["active"], quarters)
     save_json(OUT_STUDY, {"updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"), "status": "ok", **result})
     log.info("lows=%d risers=%d tested=%d quarter=%d proposal=%s", result["events"], result["risers"], result["tested"], result["withQuarter"], result["proposal"])
-    log.info("new high within %d sessions: %s | settled at the last traded price: %d", HOLD, result["newHigh"], result["settled"])
+    log.info("new high within %d sessions: %s | settled at the last traded price: %d | delisted: %d, of them compared: %d", HOLD,
+             result["newHigh"], result["settled"], result["delisted"], result["delistedTested"])
     # Samples to compare with the filings by hand, largest companies first.
     for name, q in sorted(quarters.items(), key=lambda x: -(market.get(x[0][:6]) or {}).get("marketValue", 0))[:8]:
         log.info("quarter sample %s %s op=%s before=%s change=%s", name, q["period"], q["op"], q["opPrev"], q["change"])
