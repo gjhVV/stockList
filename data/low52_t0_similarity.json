@@ -1684,21 +1684,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "산은 노조, 지방 안 가려고 “김민석 3만원” 후원 독려했다",
-            "date": "2026-12-29",
-            "office": "중앙일보",
+            "title": "연말연시 통신량 폭주 대비… 통신 3사, AI로 실시간 관리",
+            "date": "2026-12-30",
+            "office": "동아일보",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "NHN·KT·네이버 이어 카카오클라우드도 뚫렸다… 정부, 업계 긴급 소...",
-            "date": "2026-12-29",
+            "title": "토종 클라우드 4곳, 한 달 새 연쇄 ‘피습’… 정부, 업계 긴급 소집",
+            "date": "2026-12-30",
             "office": "국민일보",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "통신사 해킹 최종 발표 일주년에도 ‘빈손’…결론도 제재도 못 내린...",
-            "date": "2026-12-29",
-            "office": "매일경제",
+            "title": "산은, 지방 안가려 김민석 후원 독려했다",
+            "date": "2026-12-30",
+            "office": "중앙일보",
             "polarity": "NEUTRAL"
           }
         ]
@@ -2566,10 +2566,11 @@
       ],
       "bullBear": {
         "verdict": "STRONG_BUY",
-        "summary": "강세 근거 2건 우세 · 리스크 0건 (적극 검토)",
+        "summary": "강세 근거 3건 우세 · 리스크 0건 (적극 검토)",
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
+          "뉴스 호재 촉매(실적 개선)",
           "외인·기관 5일 수급 유입(+20.7%)",
           "칼만 추세선 상향 돌파(+4.8%)"
         ],
@@ -3502,6 +3503,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "제로-고단백 다음은 식이섬유… 식품업계 ‘파이버맥싱’ 열풍",
+            "date": "2026-12-30",
+            "office": "동아일보",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "김장부터 취업 지원까지…롯데그룹, 부산서 ‘상생’ 보폭 넓혔다",
             "date": "2026-12-29",
             "office": "국제신문",
@@ -3511,12 +3518,6 @@
             "title": "소주 그대로, 수입맥주 인상… 주세개편 앞두고 업계 눈치싸움",
             "date": "2026-12-29",
             "office": "파이낸셜뉴스",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "제로슈거·고단백 다음은 식이섬유…식품업계 ‘파이버맥싱’ 열풍",
-            "date": "2026-12-29",
-            "office": "동아일보",
             "polarity": "NEUTRAL"
           }
         ]
@@ -4067,11 +4068,12 @@
         }
       ],
       "bullBear": {
-        "verdict": "HOLD_WATCH",
-        "summary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
+        "verdict": "BUY",
+        "summary": "강세 2 vs 경계 2 · 분할 진입 적합",
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
+          "뉴스 호재 촉매(수주잔고)",
           "외인·기관 5일 수급 유입(+11.0%)"
         ],
         "bears": [
@@ -4662,10 +4664,11 @@
       ],
       "bullBear": {
         "verdict": "BUY",
-        "summary": "강세 1 vs 경계 1 · 분할 진입 적합",
+        "summary": "강세 2 vs 경계 1 · 분할 진입 적합",
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
+          "뉴스 호재 촉매(임상 성공)",
           "저평가 우량 재무(PER 11.3 · ROE 8.2%)"
         ],
         "bears": [
@@ -6314,7 +6317,7 @@
       ],
       "bullBear": {
         "verdict": "HOLD_WATCH",
-        "summary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
+        "summary": "경계 요인 3건 우세 · 추세/수급 추가 확인 필요",
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
@@ -6323,10 +6326,11 @@
           "업종 대장주 대비 키맞추기 갭(-9.2%)"
         ],
         "bears": [
+          "속보 뉴스 악재(부도)",
           "공시/재무 주의(최근분기적자)",
           "꼬리위험 높음(1일 95% CVaR -8.0%)"
         ],
-        "preMortem": "사전부검: 공시/재무 주의(최근분기적자)이(가) 현실화되며 바닥 반등 실패",
+        "preMortem": "사전부검: 속보 뉴스 악재(부도)이(가) 현실화되며 바닥 반등 실패",
         "thesisBreakers": [
           "동적 Box2 하단(10,440원) 종가 이탈",
           "외인·기관 5일 합산 수급 음전환(-2% 이하)"
@@ -8416,6 +8420,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "항암제 ‘키트루다 피하주사’ 새해부터 건보 적용",
+            "date": "2026-12-30",
+            "office": "동아일보",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "[단독] 전태연 \"2031년 피하주사 전환 기술 의약품 11개\"",
             "date": "2026-12-29",
             "office": "한국경제",
@@ -8423,12 +8433,6 @@
           },
           {
             "title": "연초 코스닥 뛰어든 개미, 수익률 -37%…광통신·보안株 약진 [마켓시...",
-            "date": "2026-12-29",
-            "office": "서울경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "美직판·로열티 ‘본궤도’…신약 이익 R&D에 재투자",
             "date": "2026-12-29",
             "office": "서울경제",
             "polarity": "NEUTRAL"
@@ -10364,21 +10368,21 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "부러진 시곗줄에 별점 5점, 알고보니 ‘AI 슬롭’",
+            "date": "2026-12-30",
+            "office": "동아일보",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "토종 클라우드 4곳, 한 달 새 연쇄 ‘피습’… 정부, 업계 긴급 소집",
+            "date": "2026-12-30",
+            "office": "국민일보",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "피클, 하루 이용자 200만명 돌파···메타 뮤즈의 2.6배",
             "date": "2026-12-29",
             "office": "한경비즈니스",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "주식 100억 넘게 가진 양띠 부자 74명… 이해진 네이버 창업자가 1위",
-            "date": "2026-12-29",
-            "office": "조선비즈",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "[더in터뷰] '통제' 벗어나는 AI, 의견은? \"연구자들, 핵무기 다루듯 해...",
-            "date": "2026-12-29",
-            "office": "JTBC",
             "polarity": "NEUTRAL"
           }
         ]
