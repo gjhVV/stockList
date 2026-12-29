@@ -67,14 +67,14 @@ def observe(stock, index, offset, hold):
 def add_fundamentals(events, accounts, market):
     """Score each event with the annual report already due on its signal day.
     # shortcut: past market cap = today's cap scaled by adjusted price, so later share issues are missed;
-    # upgrade when a historical share-count source is available
+    # events from public_prices carry "cap", the true value of that day
     """
     for e in events:
         now = market.get(e["code"]) or {}
         filed = accounts.get(f"{e['code']}:{filed_year(e['date'])}")
-        if not filed or not now.get("price") or not now.get("marketValue"):
+        if not filed or not (e.get("cap") or (now.get("price") and now.get("marketValue"))):
             continue
-        cap = now["marketValue"] * 1e8 * e["close"] / now["price"]
+        cap = e.get("cap") or now["marketValue"] * 1e8 * e["close"] / now["price"]
         parts, reason = fundamental_parts(dart.score_fundamentals(filed, cap))
         if reason is None:
             e["parts"].update(parts)

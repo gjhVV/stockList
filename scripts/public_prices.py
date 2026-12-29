@@ -89,7 +89,7 @@ def adjusted(rows):
 
 
 def load(days):
-    """{code: {"name", "market", "last", "series", "shares"}} of common stocks, listed or not."""
+    """{code: {"name", "market", "last", "series", "shares", "cap"}} of common stocks, listed or not."""
     prices, about = defaultdict(list), {}
     for day in days:
         with gzip.open(day_path(day), "rt", encoding="utf-8", newline="") as f:
@@ -102,7 +102,8 @@ def load(days):
     for code, rows in prices.items():
         name, market = about[code]
         if not history.is_excluded_stock(code, name, {}):
-            out[code] = {"name": name, "market": market, "last": rows[-1][0], "series": adjusted(rows), "shares": [r[6] for r in rows]}
+            out[code] = {"name": name, "market": market, "last": rows[-1][0], "series": adjusted(rows), "shares": [r[6] for r in rows],
+                         "cap": [r[1] * r[6] for r in rows]}  # won, with the price and share count of that day
     return out
 
 
@@ -123,13 +124,19 @@ def row_of(code, day):
         return next((dict(zip(FIELDS[1:], r[1:])) for r in csv.reader(f) if r[0][-6:] == code), None)
 
 
-def check(calendar):
-    """Log whether the stored days are complete and correctly adjusted. No returns of any method are computed."""
+def stored_days(calendar):
+    """Sessions up to the newest stored one. Stops when one in between is missing."""
     stored = {f[:8] for f in os.listdir(CACHE) if f.endswith(".csv.gz")} if os.path.isdir(CACHE) else set()
     days = [d for d in calendar if stored and d <= max(stored)]
     lost = [d for d in days if d not in stored]
     if lost or not days:
         raise SystemExit(f"{len(lost)} sessions are missing: {lost[:10]}")
+    return days
+
+
+def check(calendar):
+    """Log whether the stored days are complete and correctly adjusted. No returns of any method are computed."""
+    days = stored_days(calendar)
     stocks = load(days)
     gone = {c: s["last"] for c, s in stocks.items() if s["last"] < days[-1]}
     log.info("%d days from %s to %s, no session missing", len(days), days[0], days[-1])

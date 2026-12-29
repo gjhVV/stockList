@@ -770,7 +770,10 @@ def main():
             connection_status = f"API_ERROR: {str(exc)[:120]}"
             print(f"[WARN] KIS API connection failed (preserving prior holdings & blocking orders): {exc}")
             retry_elsewhere = request_new_server(exc, market_open_now)
-            if not retry_elsewhere:
+            # GitHub's backup schedules can start hours late. Nothing is traded then, so a timeout needs no alarm.
+            late_backup = (not market_open_now and os.environ.get("KIS_TRIGGER") == "scheduled"
+                           and isinstance(exc, requests.exceptions.ConnectTimeout))
+            if not retry_elsewhere and not late_backup:
                 send_telegram(f"⚠️ [KIS {kis_env}] API 연결 실패 (보유종목 보존·주문 차단): {str(exc)[:200]}")
 
     # 당일 이미 실행한 (code, action) 중복 방지 세트

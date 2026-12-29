@@ -1150,7 +1150,7 @@ class TestRankingAndReport(unittest.TestCase):
 
         timeout = requests.exceptions.ConnectTimeout("down")
 
-        def run(error, retry_left="true", hour=10):
+        def run(error, retry_left="true", hour=10, trigger="scheduled"):
             now = datetime(2026, 12, 29, hour, 0, tzinfo=kat.KST)
 
             class Clock(datetime):
@@ -1162,7 +1162,7 @@ class TestRankingAndReport(unittest.TestCase):
                 out = os.path.join(d, "out")
                 env = {"KIS_APP_KEY": "k", "KIS_APP_SECRET": "s", "KIS_ACCOUNT_NO": "12345678-01", "KIS_ENV": "VTS",
                        "KIS_DRY_RUN": "false", "KIS_MODE": "full", "KIS_RETRY_LEFT": retry_left, "GITHUB_OUTPUT": out,
-                       "TELEGRAM_NOTIFY_ALWAYS": "true"}
+                       "TELEGRAM_NOTIFY_ALWAYS": "true", "KIS_TRIGGER": trigger}
                 order, telegram = Mock(), Mock(return_value=True)
                 stack.enter_context(patch.dict(os.environ, env))
                 stack.enter_context(patch.object(kat.KISClient, "authenticate", side_effect=error))
@@ -1174,11 +1174,15 @@ class TestRankingAndReport(unittest.TestCase):
                 kat.main()
                 order.assert_not_called()
                 asked = os.path.exists(out) and open(out, encoding="utf-8").read() == "unreachable=true\n"
-                return asked, telegram.called
+                if asked:
+                    telegram.assert_not_called()  # the next server reports
+                return asked, any("연결 실패" in c.args[0] for c in telegram.call_args_list)
 
         self.assertEqual(run(timeout), (True, False))
         self.assertEqual(run(timeout, retry_left=""), (False, True))  # last server: tell the user
-        self.assertEqual(run(timeout, hour=20), (False, True))  # market closed
+        self.assertEqual(run(timeout, hour=20), (False, False))  # a late backup run after the close: no alarm
+        self.assertEqual(run(timeout, hour=20, trigger="manual"), (False, True))
+        self.assertEqual(run(RuntimeError("bad key"), hour=20), (False, True))
         self.assertEqual(run(RuntimeError("bad key")), (False, True))  # another server would not help
 
     def test_external_scheduler_cannot_change_the_dry_run_default(self):
@@ -1873,6 +1877,36 @@ class TestPublicPrices(unittest.TestCase):
             with self.assertRaises(SystemExit) as stop:
                 pp.check(days)
             self.assertIn(days[1], str(stop.exception))
+
+    def test_study_reads_delisted_stocks_and_never_computes_the_holdout(self):
+        from unittest.mock import patch
+        import backtest as bt
+        import public_prices as pp
+        import riser_lows_study as rs
+
+        first = datetime(2023, 10, 1)
+        days = [(first + timedelta(days=i)).strftime("%Y%m%d") for i in range(600)]
+        falling = [3000.0 - i for i in range(400)] + [2700.0] * 200  # low at 400, signalled after 2024-10-01
+        early = [3000.0 - i for i in range(240)] + [2900.0] * 360    # signalled in June 2024: holdout
+
+        def stock(close, n):
+            s = rs.Series(days[:n], close[:n], [c * 1.01 for c in close[:n]], [c * 0.99 for c in close[:n]], [1e7] * n)
+            return {"name": "가", "market": "KOSDAQ", "last": days[n - 1], "series": s, "shares": [10.0] * n, "cap": [c * 10 for c in close[:n]]}
+
+        calendar = [{"date": f"{d[:4]}.{d[4:6]}.{d[6:]}", "close": 100.0} for d in days]
+        stocks = {"000010": stock(falling, 600), "000020": stock(falling, 430), "000030": stock(early, 600)}
+        with patch.object(rs.history, "fetch_fchart_ohlcv", return_value=(calendar, "")), patch.object(pp, "FIRST_DAY", days[0]), \
+                patch.object(pp, "stored_days", return_value=days), patch.object(pp, "load", return_value=stocks):
+            events = rs.collect({"confirm_days": 5, "min_value_krw": 0})
+        self.assertEqual([(e["code"], e["delisted"], e["settled"]) for e in events], [("000010", False, False), ("000020", True, True)])
+        self.assertTrue(all(e["date"] >= rs.DEVELOPMENT_FROM for e in events))
+        self.assertEqual(events[0]["cap"], events[0]["close"] * 10)
+        # The true value of that day is used even when the stock is gone from today's market file.
+        filed = {f"{e['code']}:{bt.filed_year(e['date'])}": {"x": 1} for e in events}
+        with patch.object(bt.dart, "score_fundamentals", side_effect=lambda a, cap: cap) as seen, \
+                patch.object(bt, "fundamental_parts", return_value=({"value": 1}, None)):
+            bt.add_fundamentals(events, filed, {})
+        self.assertEqual([c.args[1] for c in seen.call_args_list], [e["cap"] for e in events])
 
     def test_collector_refuses_an_incomplete_past_day(self):
         from unittest.mock import patch

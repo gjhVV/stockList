@@ -1148,7 +1148,8 @@
         <td class="num">${n(v.newHighPct, "%")}<span class="sub">${n(v.poolNewHighPct, "%")}</span></td>
         <td class="num">${ahead(d.review.month1[k])}<span class="sub">${ahead(d.review.month3[k])}</span></td></tr>`), 8, "토요일 분석 뒤에 표시됩니다.");
       document.getElementById("r-limits").textContent = (d.limits.length ? `한계: ${d.limits.join(". ")}.` : "")
-        + (d.newHigh ? ` 참고: 3개월 안에 1년 최고 종가를 넘은 비율은 전체 ${n(d.newHigh.all, "%")}, 오른 저점 ${n(d.newHigh.risers, "%")}입니다(최고가까지 중앙값 ${n(d.newHigh.toHighPct, "%")} 상승 필요). 판정에는 쓰지 않습니다.` : "");
+        + (d.newHigh ? ` 참고: 3개월 안에 1년 최고 종가를 넘은 비율은 전체 ${n(d.newHigh.all, "%")}, 오른 저점 ${n(d.newHigh.risers, "%")}입니다(최고가까지 중앙값 ${n(d.newHigh.toHighPct, "%")} 상승 필요). 판정에는 쓰지 않습니다.` : "")
+        + (d.source ? ` 과거 가격 출처: ${d.source}.` : "");
       put("r-cases", d.cases.map(r => `<tr><td>${link(r)}<span class="sub">${esc(r.code)}</span></td><td>${esc(r.kind)}</td><td class="num">${p(r.changePct, 2)}</td>
         <td class="num">${day(r.lowDate)}<span class="sub">${n(r.lowPrice, "원", 0)}</span></td><td class="num">${p(r.gainPct)}<span class="sub">${r.days}거래일</span></td>
         <td class="num">${p(r.features.drop60)}</td><td class="num">${p(r.features.bounce)}</td><td class="num">${n(r.pattern)}</td></tr>`), 8, "분석할 저점이 없습니다.");
