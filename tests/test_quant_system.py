@@ -1293,14 +1293,20 @@ class TestRiserLows(unittest.TestCase):
                             "exit": (day + timedelta(days=90)).strftime("%Y%m%d"), "features": f, "parts": {}})
         return out
 
-    def study(self, link):
+    def study(self, link, quarter_link=0):
+        import numpy as np
         import riser_lows_study as rs
 
-        events = self.events(link)
+        events, rng, quarters = self.events(link), np.random.default_rng(3), {}
+        for e in events:  # `quarter_link` makes better quarterly earnings pay off
+            change = float(rng.normal() * 4)
+            quarters[f"{e['code']}:{e['date']}"] = {"change": change}
+            e["net"] += quarter_link * change
+            e["alpha"] += quarter_link * change
         filed = {"revenue": 120.0, "revenuePrev": 100.0, "operatingIncome": 12.0, "operatingIncomePrev": 10.0,
                  "equity": 100.0, "liabilities": 50.0}
         accounts = {f"{e['code']}:{y}": filed for e in events for y in range(2022, 2027)}
-        return rs.study(events, accounts, {e["code"]: {"price": 1000, "marketValue": 1e-6} for e in events}, "value"), events
+        return rs.study(events, accounts, {e["code"]: {"price": 1000, "marketValue": 1e-6} for e in events}, "value", quarters), events
 
     def test_study_finds_a_real_difference_and_rejects_noise(self):
         real, events = self.study(link=12)
@@ -1314,6 +1320,75 @@ class TestRiserLows(unittest.TestCase):
         noise, _ = self.study(link=0)
         self.assertEqual({v["status"] for v in noise["variants"].values()}, {"우위 확인 안 됨"})
         self.assertIsNone(noise["proposal"])
+
+    def test_study_judges_the_quarterly_method_on_its_own(self):
+        found, _ = self.study(link=0, quarter_link=3)
+        self.assertEqual(found["variants"]["quarter"]["status"], "무작위보다 우위")
+        self.assertEqual(found["variants"]["value"]["status"], "우위 확인 안 됨")
+        self.assertEqual(found["proposal"], "quarter")
+        trait = next(f for f in found["features"] if f["key"] == "quarter")
+        self.assertTrue(trait["stable"] and trait["riser"] > trait["other"])
+
+    def test_quarter_is_used_only_after_its_deadline(self):
+        import riser_lows_study as rs
+
+        for day, due in (("2026.03.31", (2025, "11014")), ("2026.04.01", (2025, "11011")), ("2026.05.19", (2025, "11011")),
+                         ("2026.05.20", (2026, "11013")), ("2026.08.19", (2026, "11013")), ("2026.08.20", (2026, "11012")),
+                         ("2026.11.19", (2026, "11012")), ("2026.11.20", (2026, "11014")), ("2027.01.04", (2026, "11014"))):
+            self.assertEqual(rs.quarter_due(day), due, day)
+
+    @staticmethod
+    def filed(code, scope, end, sales, op):
+        keys = ("thstrm_amount", "frmtrm_amount", "thstrm_add_amount", "frmtrm_add_amount")
+        return [{"stock_code": code, "fs_div": scope, "account_nm": name, "currency": "KRW", "thstrm_dt": f"2025.01.01 ~ {end}",
+                 **{k: str(v) for k, v in zip(keys, values) if v is not None}} for name, values in (("매출액", sales), ("영업이익", op))]
+
+    def test_quarter_change_compares_equal_periods(self):
+        import riser_lows as rl
+        import riser_lows_study as rs
+
+        def change(report, end, sales, op, third=None):
+            return rs.quarter_change(2025, report, rs.period_accounts(self.filed("A", "CFS", end, sales, op), end), third)
+
+        # Three months are compared with three months, not with the year to date.
+        q3 = change("11014", "2025.09.30", (100, 80, 300, 240), (12, 8, 30, 24))
+        self.assertEqual((q3["op"], q3["opPrev"], q3["change"], rl.quarter_text(q3)), (12, 8, 5.0, "+50%"))
+        # When one side lacks three-month figures, both sides use the year to date.
+        self.assertEqual(change("11014", "2025.09.30", (100, 80, 300, 240), (12, None, 30, 24))["op"], 30)
+        # Fourth quarter = the year minus nine months, and it needs the third-quarter report.
+        third = rs.period_accounts(self.filed("A", "CFS", "2025.09.30", (100, 80, 300, 240), (12, 8, 30, 24)), "2025.09.30")
+        q4 = change("11011", "2025.12.31", (420, 340), (28, 40), third)
+        self.assertEqual((q4["op"], q4["opPrev"], q4["change"], rl.quarter_text(q4)), (-2, 16, -18.0, "적자 전환"))
+        self.assertIsNone(change("11011", "2025.12.31", (420, 340), (28, 40)))
+        # A report for another period end belongs to a different fiscal year and may not have been public yet.
+        self.assertIsNone(rs.period_accounts(self.filed("A", "CFS", "2025.12.31", (1, 1), (1, 1)), "2025.09.30"))
+        self.assertEqual(rl.quarter_text({"op": 1, "opPrev": -1}), "흑자 전환")
+        self.assertEqual((rs.quarter_score(0), rs.quarter_score(5) > 85, rs.quarter_score(-50) < 1), (50, True, True))
+
+    def test_quarter_batches_never_mix_scopes(self):
+        from unittest.mock import patch
+        import riser_lows_study as rs
+
+        def statements(session, params, corp_code):
+            if params["reprt_code"] == "11011":
+                return (self.filed("000001", "CFS", "2025.12.31", (420, 340), (50, 40))
+                        + self.filed("000002", "CFS", "2025.12.31", (900, 900), (90, 90)) + self.filed("000002", "OFS", "2025.12.31", (420, 340), (50, 40)))
+            return (self.filed("000001", "CFS", "2025.09.30", (100, 80, 300, 240), (12, 8, 30, 24))
+                    + self.filed("000002", "OFS", "2025.09.30", (100, 80, 300, 240), (12, 8, 30, 24)))
+
+        with patch.object(rs.dart, "_corporations", return_value={"000001": "A", "000002": "B", "000003": "C"}), \
+                patch.object(rs.dart, "_statements", side_effect=statements) as call:
+            out = rs.batch_quarters([(c, "2026.04.10") for c in ("000001", "000002", "000003", "000004")], "key")
+        self.assertEqual({k: (v["op"], v["opPrev"]) for k, v in out.items()}, {"000001:2026.04.10": (20, 16), "000002:2026.04.10": (20, 16)})
+        self.assertEqual([c.args[1]["reprt_code"] for c in call.call_args_list], ["11011", "11014"])
+
+    def test_stock_without_a_quarter_leaves_only_the_quarterly_ranking(self):
+        import riser_lows as rl
+
+        rows = [{"code": "A", "reason": None, "pattern": 50, "value": 90, "quarter": None},
+                {"code": "B", "reason": None, "pattern": 50, "value": 10, "quarter": {"score": 70}}]
+        codes = lambda k: [r["code"] for _, r in rl.order(rows, k)]  # noqa: E731
+        self.assertEqual((codes("value"), codes("quarter")), (["A", "B"], ["B"]))
 
     def test_volatility_alone_is_not_called_a_good_sign(self):
         import numpy as np
@@ -1421,12 +1496,16 @@ class TestRiserLows(unittest.TestCase):
                                 ("fetch_valuation_and_sector", lambda c, *a: {"per": 8.0, "sectorName": "기계"}),
                                 ("check_safety_ondemand", lambda *a: {"grade": "SAFE", "softWarnings": []})):
                 stack.enter_context(patch.object(rl, name, value))
+            quarter = {"period": "2026년 3분기", "op": 12, "opPrev": 8, "change": 5.0}
+            quarter_call = stack.enter_context(patch.object(rl, "batch_quarters", return_value={"000010:2026.12.28": quarter}))
             dart_call = stack.enter_context(patch.object(rl.dart, "collect_dart_scores", return_value={"status": "ok", "items": dart_rows}))
             rl.main()
             with open("data/riser_lows.json", encoding="utf-8") as f:
                 out = json.load(f)
             self.assertEqual([r["code"] for r in out["picks"]], ["000010"])
             self.assertEqual(out["excluded"], {"영업적자": 1})
+            self.assertEqual(out["picks"][0]["quarter"]["text"], "+50%")
+            self.assertEqual({d for _, d in quarter_call.call_args.args[0]}, {"2026.12.28"})
             self.assertEqual([(r["code"], r["lowPrice"]) for r in out["cases"]], [("000030", 8000)])
             self.assertEqual([r["kind"] for r in out["cheapRisers"]], ["상승·신고가"])
             with open("data/riser_lows_cohorts.json", encoding="utf-8") as f:
