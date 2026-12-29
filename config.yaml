@@ -42,7 +42,7 @@ backtest:
   random_draws: 2000          # 무작위 선정과 비교하는 횟수
 
 riser_lows:                   # 상승주 저점 분석(연구용, 매수에 쓰지 않음)
-  active: blend               # 순위 방식: pattern(저점 모습), value(저평가), blend(반반). 교체 제안을 보고 직접 바꿉니다
+  active: blend               # 순위 방식: pattern(저점 모습), value(저평가), blend(반반), quarter(분기 이익 개선). 교체 제안을 보고 직접 바꿉니다
   top_risers: 100             # 하루 상승률 상위 몇 종목의 저점을 분석할지
   confirm_days: 5             # 저점이 이 거래일 동안 깨지지 않아야 신호로 봄
   max_signal_age: 10          # 신호가 난 지 이 거래일 이내만 후보

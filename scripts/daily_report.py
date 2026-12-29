@@ -34,9 +34,9 @@ def riser_sections(lows):
                      "config.yaml의 riser_lows.active를 바꾸면 적용됩니다.")
     sections = [(
         f"상승주 저점 닮은 저평가 종목 TOP {TOP}", notes + ([] if lows["picks"] else ["조건을 통과한 종목이 없습니다."]),
-        ["순위", "종목", "종합", "저점 모습", "저평가", "PER(기준)", "매출 성장", "저점 대비", "5일 수급", "주의"],
+        ["순위", "종목", "종합", "저점 모습", "저평가", "PER(기준)", "매출 성장", "분기 영업이익", "저점 대비", "5일 수급", "주의"],
         [[r["rank"], stock(r), r["score"], na(r["pattern"]), r["value"], f"{na(r['fundamentals']['per'])} ({na(r['perLimit'])})",
-          pct(r["detail"]["salesGrowthPct"]), pct(r["fromLowPct"]), pct(r["flow5Pct"]), " · ".join(r.get("warnings") or []) or "-"]
+          pct(r["detail"]["salesGrowthPct"]), (r.get("quarter") or {}).get("text") or "-", pct(r["fromLowPct"]), pct(r["flow5Pct"]), " · ".join(r.get("warnings") or []) or "-"]
          for r in lows["picks"]],
     )]
     if lows["cheapRisers"]:

@@ -18,8 +18,8 @@ from match_t0_similarity import check_safety_ondemand, fetch_industry_name_map, 
 from naver_market import classify_stock_type, fetch_1y_candles, fetch_fchart
 from quant_common import get_logger, load_config, load_env, load_json, require_complete, save_json
 from quant_execution_core import KST, compute_net_return_pct, latest_closed_session, session_of
-from riser_lows_study import (FEATURES, LOOKBACK, OUT_STUDY, VARIANTS, Series, features, pattern_scores, signal_at,
-                              traded_value, value_score)
+from riser_lows_study import (FEATURES, LOOKBACK, OUT_STUDY, QUARTER_LABEL, VARIANTS, Series, batch_quarters, features,
+                              pattern_scores, quarter_score, signal_at, traded_value, value_score)
 from stock_ranker import fundamental_parts, weighted_score
 
 OUT = "data/riser_lows.json"
@@ -105,21 +105,35 @@ def value_check(row, filing, limit):
         row["detail"] = {k: detail.get(k) for k in ("salesGrowthPct", "operatingGrowthPct", "operatingMarginPct", "debtToEquityPct", "pbApprox")}
 
 
+def quarter_text(q):
+    """The quarter's operating income against a year before, in words where a percentage would mislead."""
+    if q["opPrev"] > 0:
+        return "적자 전환" if q["op"] < 0 else f"{(q['op'] / q['opPrev'] - 1) * 100:+,.0f}%"
+    return "흑자 전환" if q["op"] > 0 else "적자 축소" if q["op"] > q["opPrev"] else "적자 지속"
+
+
 def order(rows, variant):
-    """Best first for one method. Without a study only the value score is available."""
+    """Best first for one method. Without a study only the value score is available, and stocks
+    without a quarterly report are left out of the quarterly method only."""
     def score(r):
-        parts = {"pattern": r["pattern"], "value": r["value"]}
-        return r["value"] if r["pattern"] is None else weighted_score(parts, VARIANTS[variant])
-    return sorted(((score(r), r) for r in rows if r.get("reason") is None), key=lambda x: (-x[0], x[1]["code"]))
+        parts = {"pattern": r["pattern"], "value": r["value"], "quarter": (r.get("quarter") or {}).get("score")}
+        if r["pattern"] is None:
+            return r["value"]
+        return None if any(parts[k] is None for k in VARIANTS[variant]) else weighted_score(parts, VARIANTS[variant])
+    scored = ((score(r), r) for r in rows if r.get("reason") is None)
+    return sorted((x for x in scored if x[0] is not None), key=lambda x: (-x[0], x[1]["code"]))
 
 
-def common_traits(cases, study):
+def common_traits(cases, study, quarters=()):
     """Today's risers beside all past lows. A trait counts only if it held in both halves of the past."""
     if not cases:
         return []
     past = {f["key"]: f for f in study.get("features") or []}
-    return [{"key": k, "label": label, "today": round(median(c["features"][k] for c in cases), 2),
-             **{n: (past.get(k) or {}).get(n) for n in ("riser", "other", "auc", "stable")}} for k, label in FEATURES.items()]
+    today = [(k, label, [c["features"][k] for c in cases]) for k, label in FEATURES.items()]
+    if quarters:
+        today.append(("quarter", QUARTER_LABEL, quarters))
+    return [{"key": k, "label": label, "today": round(median(values), 2),
+             **{n: (past.get(k) or {}).get(n) for n in ("riser", "other", "auc", "stable")}} for k, label, values in today]
 
 
 def review(book):
@@ -215,6 +229,14 @@ def main():
     risen = [{**base_rows[c], "kind": "·".join(kinds[c])} for c in kinds if c in base_rows]
     codes = {r["code"] for r in pool_rows} | {r["code"] for r in risen}
     filings = filings_for(sorted(codes), market, os.environ.get("OPENDART_API_KEY", ""))
+    try:
+        quarters = batch_quarters([(c, today.replace("-", ".")) for c in sorted(codes)], os.environ.get("OPENDART_API_KEY", ""))
+    except (requests.RequestException, RuntimeError, ValueError, zipfile.BadZipFile, ElementTree.ParseError) as exc:
+        # The message is left out because request URLs carry the API key.
+        raise SystemExit(f"DART stopped ({type(exc).__name__}). Previous result kept.") from None
+    for r in pool_rows + risen:
+        q = quarters.get(f"{r['code']}:{today.replace('-', '.')}")
+        r["quarter"] = q and {**q, "score": quarter_score(q["change"]), "text": quarter_text(q)}
     paying = [r for r in pool_rows + risen if fundamental_parts(filings.get(r["code"]))[1] is None]
     industries = fetch_industry_name_map()
     unique = sorted({r["code"] for r in paying})
@@ -264,12 +286,12 @@ def main():
         "proposal": study.get("proposal"), "studyUpdatedAt": study.get("updatedAt"),
         "counts": {"risers": len(risers), "highs": len(highs), "cases": len(cases), "lows": len(pool_rows),
                    "undervalued": sum(r["reason"] is None for r in pool_rows)},
-        "excluded": dict(reasons), "traits": common_traits(cases, study),
+        "excluded": dict(reasons), "traits": common_traits(cases, study, [r["quarter"]["change"] for r in risen if r["quarter"]]),
         "picks": picks, "cheapRisers": cheap, "cases": sorted(cases, key=lambda r: (-r["changePct"], r["code"])),
         "variants": variants, "limits": study.get("limits") or [], "review": review(book), "cohorts": len(book),
     }, indent=None)
-    log.info("cases=%d lows=%d undervalued=%d picks=%d study=%s", len(cases), len(pool_rows),
-             sum(r["reason"] is None for r in pool_rows), len(picks), bool(model))
+    log.info("cases=%d lows=%d undervalued=%d quarter=%d picks=%d study=%s", len(cases), len(pool_rows),
+             sum(r["reason"] is None for r in pool_rows), sum(bool(r["quarter"]) for r in pool_rows), len(picks), bool(model))
 
 
 if __name__ == "__main__":

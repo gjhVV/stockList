@@ -225,7 +225,7 @@
         <h2 class="card-title">지금 찾은 저평가 종목</h2>
         <p id="r-summary" class="card-meta">데이터를 불러오는 중입니다...</p>
         <div class="table-wrap"><table>
-          <thead><tr><th>종목 · 업종</th><th class="num">종합</th><th class="num">저점 모습 · 저평가</th><th class="num">PER · 기준</th><th class="num">매출 · 영업이익 성장</th><th class="num">저점 대비 · 5일 수급</th><th>주의</th></tr></thead>
+          <thead><tr><th>종목 · 업종</th><th class="num">종합</th><th class="num">저점 모습 · 저평가</th><th class="num">PER · 기준</th><th class="num">연간 매출 · 영업이익</th><th class="num">최근 분기 영업이익</th><th class="num">저점 대비 · 5일 수급</th><th>주의</th></tr></thead>
           <tbody id="r-picks"></tbody>
         </table></div>
       </div>
@@ -1118,10 +1118,10 @@
       };
       if (!d) {
         document.getElementById("r-summary").textContent = "아직 분석 결과가 없습니다. 다음 데이터 갱신 뒤에 표시됩니다.";
-        [["r-picks", 7], ["r-cheap", 6], ["r-traits", 6], ["r-variants", 7], ["r-cases", 8]].forEach(([id, n]) => put(id, [], n, "-"));
+        [["r-picks", 8], ["r-cheap", 6], ["r-traits", 6], ["r-variants", 7], ["r-cases", 8]].forEach(([id, n]) => put(id, [], n, "-"));
         return;
       }
-      const names = { pattern: "저점 모습만", value: "저평가만", blend: "저점 모습 + 저평가" };
+      const names = { pattern: "저점 모습만", value: "저평가만", blend: "저점 모습 + 저평가", quarter: "분기 이익 개선만" };
       const n = (v, unit = "", digits = 1) => v == null ? "-" : `${Number(v).toLocaleString("ko-KR", { maximumFractionDigits: digits })}${unit}`;
       const p = (v, digits = 1) => v == null ? "-" : `<span class="${pctCls(v)}">${v > 0 ? "+" : ""}${n(v, "%", digits)}</span>`;
       const day = v => `${v.slice(0, 4)}.${v.slice(4, 6)}.${v.slice(6)}`;
@@ -1136,7 +1136,8 @@
         + (d.proposal ? ` · 교체 제안: ${names[d.proposal]}` : "");
       put("r-picks", d.picks.map(r => `<tr><td>${stock(r)}</td><td class="num">${n(r.score)}</td><td class="num">${n(r.pattern)}<span class="sub">${n(r.value)}</span></td>
         <td class="num">${n(r.fundamentals.per)}<span class="sub">기준 ${n(r.perLimit)} 이하</span></td><td class="num">${p(r.detail.salesGrowthPct)}<span class="sub">${p(r.detail.operatingGrowthPct)}</span></td>
-        <td class="num">${p(r.fromLowPct)}<span class="sub">수급 ${p(r.flow5Pct)}</span></td><td>${warn(r)}</td></tr>`), 7, "조건을 통과한 종목이 없습니다.");
+        <td class="num">${esc(r.quarter?.text || "자료 없음")}<span class="sub">${esc(r.quarter?.period || "-")}</span></td>
+        <td class="num">${p(r.fromLowPct)}<span class="sub">수급 ${p(r.flow5Pct)}</span></td><td>${warn(r)}</td></tr>`), 8, "조건을 통과한 종목이 없습니다.");
       put("r-cheap", d.cheapRisers.map(r => `<tr><td>${stock(r)}</td><td>${esc(r.kind)}</td><td class="num">${n(r.value)}</td>
         <td class="num">${n(r.fundamentals.per)}<span class="sub">기준 ${n(r.perLimit)} 이하</span></td><td class="num">${p(r.changePct, 2)}</td><td>${warn(r)}</td></tr>`), 6, "조건을 통과한 종목이 없습니다.");
       put("r-traits", d.traits.map(t => `<tr><td>${esc(t.label)}</td><td class="num">${n(t.riser, "", 2)}</td><td class="num">${n(t.other, "", 2)}</td><td class="num">${n(t.today, "", 2)}</td>

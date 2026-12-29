@@ -4,6 +4,7 @@ Every one-year low of every listed stock is collected with data known that day, 
 or not. Looking only at the winners would make any common trait look like a cause.
 """
 import os
+import re
 import zipfile
 from bisect import bisect_left
 from collections import defaultdict
@@ -29,14 +30,18 @@ RIDGE = 0.1           # shrinks every coefficient, so related features share the
 MIN_TRAIN = 300
 MIN_EVENTS = 1000
 DART_BATCH = 100
-VARIANTS = {"pattern": {"pattern": 1.0}, "value": {"value": 1.0}, "blend": {"pattern": 0.5, "value": 0.5}}
-VARIANT_NAMES = {"pattern": "저점 모습만", "value": "저평가만", "blend": "저점 모습 + 저평가"}
+VARIANTS = {"pattern": {"pattern": 1.0}, "value": {"value": 1.0}, "blend": {"pattern": 0.5, "value": 0.5},
+            "quarter": {"quarter": 1.0}}
+VARIANT_NAMES = {"pattern": "저점 모습만", "value": "저평가만", "blend": "저점 모습 + 저평가", "quarter": "분기 이익 개선만"}
 FEATURES = {
     "drop60": "60일 고점 대비 하락률", "drop20": "저점 전 20일 등락", "drop5": "저점 전 5일 등락",
     "range20": "20일 하루 변동폭", "rangeChange": "변동폭 변화(20일/이전 40일)", "volLow": "저점 5일 거래대금(60일 대비)",
     "volAfter": "저점 후 거래대금(20일 대비)", "bounce": "저점 후 반등", "upDays": "저점 후 상승일 비율",
     "ma20Gap": "20일선 대비 위치", "closePos": "저점일 종가 위치", "logValue": "거래대금 규모", "rs60": "60일 지수 대비 수익",
 }
+QUARTER_LABEL = "분기 영업이익 변화(전년 동기 매출 대비 %p)"
+QUARTER_ENDS = {"11013": "03.31", "11012": "06.30", "11014": "09.30", "11011": "12.31"}
+QUARTER_NAMES = {"11013": "1분기", "11012": "2분기", "11014": "3분기", "11011": "4분기"}
 log = get_logger("riser_lows_study")
 
 
@@ -185,26 +190,130 @@ def auc(values, risen):
     return float(((below + upto) / 2).mean() / len(ordered))
 
 
+def contrast(key, label, x, risen, half):
+    """Median and separation of one measure, for lows sorted by date and split at `half`."""
+    def separation(part):
+        up, down = part.sum(), (~part).sum()
+        return 2 * ((up + down + 1) / (12 * up * down)) ** 0.5
+    if min(risen[:half].sum(), (~risen[:half]).sum(), risen[half:].sum(), (~risen[half:]).sum()) == 0:
+        return None
+    old, new = auc(x[:half], risen[:half]), auc(x[half:], risen[half:])
+    return {"key": key, "label": label, "riser": round(float(np.median(x[risen])), 2),
+            "other": round(float(np.median(x[~risen])), 2), "auc": round(auc(x, risen), 3),
+            "aucOld": round(old, 3), "aucNew": round(new, 3),
+            "stable": bool((old - 0.5) * (new - 0.5) > 0 and abs(old - 0.5) >= separation(risen[:half])
+                           and abs(new - 0.5) >= separation(risen[half:]))}
+
+
 def describe(events):
     """How later risers differed from later fallers at their low. Stable means that the older and the newer
     half each show the same difference, beyond two standard errors."""
     events = sorted((e for e in events if e["riser"] or e["faller"]), key=lambda e: e["date"])
-    x, risen = matrix([e["features"] for e in events]), np.array([e["riser"] for e in events])
-    half = bisect_left([e["date"] for e in events], events[len(events) // 2]["date"])
+    middle = events[len(events) // 2]["date"]
 
-    def error(mask):
-        up, down = mask.sum(), (~mask).sum()
-        return ((up + down + 1) / (12 * up * down)) ** 0.5
+    def split(rows):
+        return np.array([e["riser"] for e in rows], dtype=bool), bisect_left([e["date"] for e in rows], middle)
 
-    need = 2 * error(risen[:half]), 2 * error(risen[half:])
-    out = []
-    for i, (key, label) in enumerate(FEATURES.items()):
-        old, new = auc(x[:half, i], risen[:half]), auc(x[half:, i], risen[half:])
-        out.append({"key": key, "label": label, "riser": round(float(np.median(x[risen, i])), 2),
-                    "other": round(float(np.median(x[~risen, i])), 2), "auc": round(auc(x[:, i], risen), 3),
-                    "aucOld": round(old, 3), "aucNew": round(new, 3),
-                    "stable": bool((old - 0.5) * (new - 0.5) > 0 and abs(old - 0.5) >= need[0] and abs(new - 0.5) >= need[1])})
+    x, (risen, half) = matrix([e["features"] for e in events]), split(events)
+    out = [contrast(key, label, x[:, i], risen, half) for i, (key, label) in enumerate(FEATURES.items())]
+    known = [e for e in events if "quarter" in e]
+    if known:
+        out.append(contrast("quarter", QUARTER_LABEL, np.array([e["quarter"] for e in known]), *split(known)))
+    out = [r for r in out if r]
     return sorted(out, key=lambda r: (-r["stable"], -abs(r["auc"] - 0.5)))
+
+
+def company_rows(session, corp, api_key, year, report, codes):
+    """{(code, scope): rows} of one report, 100 companies a request. Scope is CFS (consolidated) or OFS."""
+    codes, groups = sorted(c for c in codes if corp.get(c)), defaultdict(list)
+    for i in range(0, len(codes), DART_BATCH):
+        params = {"crtfc_key": api_key, "bsns_year": year, "reprt_code": report}
+        for row in dart._statements(session, params, corp_code=",".join(corp[c] for c in codes[i:i + DART_BATCH])):
+            groups[str(row.get("stock_code", "")).strip().zfill(6), row.get("fs_div")].append(row)
+    return groups
+
+
+def quarter_due(day):
+    """(business year, report code) of the newest quarter surely public on this day (YYYY.MM.DD).
+
+    Quarterly reports are due 45 days after the quarter. Five more days cover weekends and short extensions.
+    """
+    year, md = int(day[:4]), day[5:]
+    if md < "04.01":
+        return year - 1, "11014"
+    if md < "05.20":
+        return year - 1, "11011"
+    return year, "11013" if md < "08.20" else "11012" if md < "11.20" else "11014"
+
+
+def period_accounts(rows, end):
+    """Sales and operating income of a report: three months, year to date, and the same periods a year before.
+    Reports for a different period end are ignored: other fiscal years publish later than quarter_due assumes."""
+    out = {}
+    for row in rows:
+        name = (row.get("account_nm") or "").replace(" ", "")
+        field = ("revenue" if name in ("매출액", "수익(매출액)", "영업수익") else
+                 "op" if name in ("영업이익", "영업손실", "영업이익(손실)") else None)
+        if field is None or field in out or row.get("currency") not in (None, "", "KRW"):
+            continue
+        dates = re.findall(r"\d{4}\.\d{2}\.\d{2}", row.get("thstrm_dt") or "")
+        if dates and dates[-1] != end:
+            continue
+        out[field] = {k: dart._num(row.get(name)) for k, name in (
+            ("now", "thstrm_amount"), ("prev", "frmtrm_amount"), ("sum", "thstrm_add_amount"), ("prevSum", "frmtrm_add_amount"))}
+    return out if len(out) == 2 else None
+
+
+def quarter_change(year, report, own, third=None):
+    """Operating income of the quarter against a year before, or None. The fourth quarter is the annual
+    figure minus the first nine months, which `third` carries."""
+    if not own or (report == "11011" and not third):
+        return None
+
+    def pair(field):
+        a = own[field]
+        if report == "11011":
+            values = (a["now"], third[field]["sum"], a["prev"], third[field]["prevSum"])
+            return None if None in values else (values[0] - values[1], values[2] - values[3])
+        # Both sides must cover the same length, so a missing side switches both to year to date.
+        for now, prev in (("now", "prev"), ("sum", "prevSum")):
+            if a[now] is not None and a[prev] is not None:
+                return a[now], a[prev]
+        return None
+    sales, op = pair("revenue"), pair("op")
+    if not sales or not op or sales[1] <= 0:
+        return None
+    return {"period": f"{year}년 {QUARTER_NAMES[report]}", "op": op[0], "opPrev": op[1],
+            "change": round((op[0] - op[1]) / sales[1] * 100, 2)}
+
+
+def quarter_score(change):
+    """50 means unchanged. Scaled by sales, so a tiny or negative base cannot fake a huge growth rate."""
+    return round(50 + 50 * float(np.tanh(change / 5)), 2)
+
+
+def batch_quarters(pairs, api_key):
+    """{"code:YYYY.MM.DD": quarter change} for (code, day) pairs, using only reports due by that day."""
+    wanted = defaultdict(set)
+    for code, day in pairs:
+        wanted[quarter_due(day)].add((code, day))
+    out = {}
+    with requests.Session() as session:
+        corp = dart._corporations(session, api_key)
+        for (year, report), members in sorted(wanted.items()):
+            codes = {c for c, _ in members}
+            own = company_rows(session, corp, api_key, year, report, codes)
+            third = company_rows(session, corp, api_key, year, "11014", codes) if report == "11011" else {}
+            found = {}
+            for c in codes:
+                for scope in ("CFS", "OFS"):
+                    # Both reports of a fourth quarter must use the same scope.
+                    found[c] = quarter_change(year, report, period_accounts(own.get((c, scope), []), f"{year}.{QUARTER_ENDS[report]}"),
+                                              period_accounts(third.get((c, scope), []), f"{year}.{QUARTER_ENDS['11014']}"))
+                    if found[c]:
+                        break
+            out.update({f"{c}:{day}": found[c] for c, day in members if found[c]})
+    return out
 
 
 def batch_accounts(events, api_key):
@@ -216,14 +325,9 @@ def batch_accounts(events, api_key):
     with requests.Session() as session:
         corp = dart._corporations(session, api_key)
         for year, codes in sorted(wanted.items()):
-            codes = sorted(c for c in codes if corp.get(c))
-            for i in range(0, len(codes), DART_BATCH):
-                part = codes[i:i + DART_BATCH]
-                params = {"crtfc_key": api_key, "bsns_year": year, "reprt_code": "11011"}
-                groups = defaultdict(list)
-                for row in dart._statements(session, params, corp_code=",".join(corp[c] for c in part)):
-                    groups[str(row.get("stock_code", "")).strip().zfill(6), row.get("fs_div")].append(row)
-                for c in part:
+            groups = company_rows(session, corp, api_key, year, "11011", codes)
+            for c in codes:
+                if corp.get(c):
                     accounts[f"{c}:{year}"] = dart._accounts(groups.get((c, "CFS")) or groups.get((c, "OFS")) or [])
     return accounts
 
@@ -241,23 +345,28 @@ def propose(variants, active):
     return max(good, key=lambda k: variants[k]["excessPct"])
 
 
-def study(events, accounts, market, active):
+def study(events, accounts, market, active, quarters):
     label_risers(events)
     walk_forward(events)
     add_fundamentals(events, accounts, market)
     for e in events:
         if "growth" in e["parts"]:
             e["parts"]["value"] = value_score(e["parts"])
+        q = quarters.get(f"{e['code']}:{e['date']}")
+        if q:
+            e["quarter"] = q["change"]
+            e["parts"]["quarter"] = quarter_score(q["change"])
     tested = [e for e in events if {"pattern", "value"} <= set(e["parts"])]
     cfg = {**load_config()["backtest"], "hold_days": HOLD}
     variants = {k: compare(tested, w, cfg, len(VARIANTS)) for k, w in VARIANTS.items()}
     dates = [e["date"] for e in events]
     return {
         "events": len(events), "risers": sum(e["riser"] for e in events), "tested": len(tested),
+        "withQuarter": sum("quarter" in e["parts"] for e in tested),
         "from": min(dates), "to": max(dates), "holdDays": HOLD, "features": describe(events),
         "model": fit(events), "variants": variants, "active": active, "proposal": propose(variants, active),
         "limits": ["현재 상장 종목만 포함해 상장폐지 손실이 빠져 있음", "과거 시가총액은 현재 주식 수로 추정",
-                   "같은 시기 종목은 함께 움직여 p값이 실제보다 좋게 나올 수 있음"],
+                   "DART 정정공시는 고친 뒤 금액으로 조회됨", "같은 시기 종목은 함께 움직여 p값이 실제보다 좋게 나올 수 있음"],
     }
 
 
@@ -294,17 +403,18 @@ def main():
         history.close_all_sessions()
     if len(events) < MIN_EVENTS:
         raise SystemExit(f"Only {len(events)} past lows (minimum {MIN_EVENTS}). Previous study kept.")
-    accounts, key = {}, os.environ.get("OPENDART_API_KEY", "")
+    accounts, quarters, key = {}, {}, os.environ.get("OPENDART_API_KEY", "")
     if key:
         try:
             accounts = batch_accounts(events, key)
+            quarters = batch_quarters([(e["code"], e["date"]) for e in events], key)
         except (requests.RequestException, RuntimeError, ValueError, zipfile.BadZipFile, ElementTree.ParseError) as exc:
             # The message is left out because request URLs carry the API key.
             raise SystemExit(f"DART stopped ({type(exc).__name__}). Previous study kept.") from None
     market = {r["code"]: r for r in (load_json("data/latest_flow.json", {}).get("stocks") or [])}
-    result = study(events, accounts, market, cfg["active"])
+    result = study(events, accounts, market, cfg["active"], quarters)
     save_json(OUT_STUDY, {"updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"), "status": "ok", **result})
-    log.info("lows=%d risers=%d tested=%d proposal=%s", result["events"], result["risers"], result["tested"], result["proposal"])
+    log.info("lows=%d risers=%d tested=%d quarter=%d proposal=%s", result["events"], result["risers"], result["tested"], result["withQuarter"], result["proposal"])
     for f in result["features"]:
         log.info("%s riser=%s other=%s auc=%s (%s/%s) stable=%s", f["key"], f["riser"], f["other"], f["auc"], f["aucOld"], f["aucNew"], f["stable"])
     for name, v in result["variants"].items():
