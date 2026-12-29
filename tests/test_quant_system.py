@@ -1121,7 +1121,7 @@ class TestRankingAndReport(unittest.TestCase):
         ok = Mock(json=Mock(return_value={"access_token": "t"}))
         client = kat.KISClient("k", "s", "1", "01", env="VTS")
         with patch.object(kat.time, "sleep"), patch("builtins.print"):
-            client.sess = Mock(post=Mock(side_effect=[timeout, timeout, ok]))
+            client.sess = Mock(post=Mock(side_effect=[timeout] * (kat.CONNECT_ATTEMPTS - 1) + [ok]))
             self.assertEqual(client.authenticate(), "t")
             client.sess = Mock(post=Mock(side_effect=timeout))
             with self.assertRaises(requests.exceptions.ConnectTimeout):
@@ -1132,6 +1132,46 @@ class TestRankingAndReport(unittest.TestCase):
             with patch.object(client, "get_hashkey", return_value=""):
                 self.assertFalse(client.place_cash_order("sell", "000001", 1, order_type="01")["ok"])
             self.assertEqual(client.sess.post.call_count, 1)
+
+    def test_unreachable_kis_moves_to_another_server_without_orders(self):
+        import contextlib
+        import io
+        import tempfile
+        from unittest.mock import Mock, patch
+        import requests
+
+        timeout = requests.exceptions.ConnectTimeout("down")
+
+        def run(error, retry_left="true", hour=10):
+            now = datetime(2026, 12, 29, hour, 0, tzinfo=kat.KST)
+
+            class Clock(datetime):
+                @classmethod
+                def now(cls, tz=None):
+                    return now
+
+            with tempfile.TemporaryDirectory() as d, contextlib.ExitStack() as stack:
+                out = os.path.join(d, "out")
+                env = {"KIS_APP_KEY": "k", "KIS_APP_SECRET": "s", "KIS_ACCOUNT_NO": "12345678-01", "KIS_ENV": "VTS",
+                       "KIS_DRY_RUN": "false", "KIS_MODE": "full", "KIS_RETRY_LEFT": retry_left, "GITHUB_OUTPUT": out,
+                       "TELEGRAM_NOTIFY_ALWAYS": "true"}
+                order, telegram = Mock(), Mock(return_value=True)
+                stack.enter_context(patch.dict(os.environ, env))
+                stack.enter_context(patch.object(kat.KISClient, "authenticate", side_effect=error))
+                stack.enter_context(patch.object(kat.KISClient, "place_cash_order", order))
+                for name, value in (("KIS_LEDGER_JSON", os.path.join(d, "kis.json")), ("SIM_JSON", os.path.join(d, "sim.json")),
+                                    ("datetime", Clock), ("load_env", lambda: None), ("send_telegram", telegram)):
+                    stack.enter_context(patch.object(kat, name, value))
+                stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+                kat.main()
+                order.assert_not_called()
+                asked = os.path.exists(out) and open(out, encoding="utf-8").read() == "unreachable=true\n"
+                return asked, telegram.called
+
+        self.assertEqual(run(timeout), (True, False))
+        self.assertEqual(run(timeout, retry_left=""), (False, True))  # last server: tell the user
+        self.assertEqual(run(timeout, hour=20), (False, True))  # market closed
+        self.assertEqual(run(RuntimeError("bad key")), (False, True))  # another server would not help
 
     def test_external_scheduler_cannot_change_the_dry_run_default(self):
         with open(os.path.join(ROOT_DIR, ".github", "workflows", "kis_paper_trader.yml"), encoding="utf-8") as f:
