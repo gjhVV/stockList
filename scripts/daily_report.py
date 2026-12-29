@@ -5,6 +5,7 @@ from datetime import datetime
 
 from quant_common import get_logger, load_config, load_env, load_json, save_text, send_telegram
 from quant_execution_core import KST, is_current_session, session_of
+from riser_lows_study import VARIANT_NAMES
 from stock_ranker import LABELS
 
 OUT_MD = "data/daily_report.md"
@@ -20,7 +21,40 @@ def pct(value, digits=1):
     return "-" if value is None else f"{value:+.{digits}f}%"
 
 
-def build(track, growth, backtest, ledger, health, now=None):
+def riser_sections(lows):
+    """Cheap stocks at lows like those of past risers, what today's risers looked like, and how sure we are."""
+    stock = lambda r: f"{r['name']} ({r['code']})"  # noqa: E731
+    na = lambda v, unit="": "-" if v is None else f"{v:,.1f}{unit}"  # noqa: E731
+    counts = lows["counts"]
+    notes = [f"상승 {counts['risers']}개와 신고가 {counts['highs']}개가 오르기 전 저점을 과거 전체 저점과 비교했습니다. "
+             f"지금 저점을 지킨 {counts['lows']}개 중 저평가 조건을 통과한 종목은 {counts['undervalued']}개입니다.",
+             f"순위 방식: {VARIANT_NAMES[lows['active']]}. 과거 검증: {lows['status']}. 자동매매에 쓰지 않습니다."]
+    if lows.get("proposal"):
+        notes.append(f"교체 제안: '{VARIANT_NAMES[lows['proposal']]}' 방식이 과거 검증에서 무작위보다 나았습니다. "
+                     "config.yaml의 riser_lows.active를 바꾸면 적용됩니다.")
+    sections = [(
+        f"상승주 저점 닮은 저평가 종목 TOP {TOP}", notes + ([] if lows["picks"] else ["조건을 통과한 종목이 없습니다."]),
+        ["순위", "종목", "종합", "저점 모습", "저평가", "PER(기준)", "매출 성장", "저점 대비", "5일 수급", "주의"],
+        [[r["rank"], stock(r), r["score"], na(r["pattern"]), r["value"], f"{na(r['fundamentals']['per'])} ({na(r['perLimit'])})",
+          pct(r["detail"]["salesGrowthPct"]), pct(r["fromLowPct"]), pct(r["flow5Pct"]), " · ".join(r.get("warnings") or []) or "-"]
+         for r in lows["picks"]],
+    )]
+    if lows["cheapRisers"]:
+        sections.append(("이미 올랐지만 아직 싼 종목", ["오늘 상승·신고가 종목 중 저평가 조건을 통과한 종목입니다."],
+                         ["종목", "구분", "저평가", "PER(기준)", "등락률", "주의"],
+                         [[stock(r), r["kind"], r["value"], f"{na(r['fundamentals']['per'])} ({na(r['perLimit'])})", pct(r["changePct"]),
+                           " · ".join(r.get("warnings") or []) or "-"] for r in lows["cheapRisers"]]))
+    stable = [t for t in lows["traits"] if t.get("stable")]
+    if lows.get("studyUpdatedAt"):
+        sections.append(("오른 저점과 떨어진 저점의 차이",
+                         ["3개월 뒤 지수 대비 수익 상위 20%와 하위 20%의 저점을 비교합니다. 과거 전반기와 후반기에 같은 방향으로 나타난 차이만 표시합니다. 구분력 0.5는 차이가 없다는 뜻입니다."
+                          if stable else "과거 전반기와 후반기에 모두 나타난 차이를 찾지 못했습니다."],
+                         ["지표", "오른 저점", "떨어진 저점", "오늘 상승주", "구분력"],
+                         [[t["label"], t["riser"], t["other"], t["today"], t["auc"]] for t in stable]))
+    return sections
+
+
+def build(track, growth, backtest, ledger, health, now=None, lows=None):
     """List of (title, paragraphs, header, rows) sections shared by every output format."""
     rows = track.get("items") or []
     names = {r["code"]: r["name"] for r in rows}
@@ -39,6 +73,9 @@ def build(track, growth, backtest, ledger, health, now=None):
     sections = []
     if warnings:
         sections.append(("데이터 경고", warnings, None, []))
+    lows_ready = bool(lows) and is_current_session(lows.get("sourceUpdatedAt"), now)
+    if lows_ready:
+        sections += riser_sections(lows)
     sections.append((
         f"저평가 성장주 종합 랭킹 TOP {TOP}",
         ["성장·가치·건전성·수급·반등을 가중 평균한 연구용 순위입니다. 자동매매에 쓰지 않습니다."] if top else ["표시할 종목이 없습니다."],
@@ -86,7 +123,7 @@ def build(track, growth, backtest, ledger, health, now=None):
     ))
     session = session_of(track["updatedAt"]) if track.get("updatedAt") else "-"
     return {"session": session, "warnings": warnings, "sections": sections, "top": top, "ranked": ranked, "names": names,
-            "exits": exits, "verdict": ((backtest.get("strategies") or {}).get("weighted") or {}).get("status")}
+            "exits": exits, "lows": lows if lows_ready else None, "verdict": ((backtest.get("strategies") or {}).get("weighted") or {}).get("status")}
 
 
 def to_markdown(report, now):
@@ -135,6 +172,13 @@ def to_telegram(report):
     out = [f"📋 종목 발굴 리포트 ({report['session']})"]
     if report["warnings"]:
         out += ["", f"⚠️ 데이터 경고 {len(report['warnings'])}건"] + [f"- {w}" for w in report["warnings"][:3]]
+    if report["lows"]:
+        lows = report["lows"]
+        out += ["", f"상승주 저점 닮은 저평가 종목 (연구용, 과거 검증: {lows['status']})"]
+        out += [f"{r['rank']}. {r['name']} {r['score']}점 (저평가 {r['value']:.0f}, PER {r['fundamentals']['per']}, 저점 대비 {pct(r['fromLowPct'])})"
+                for r in lows["picks"][:5]] or ["통과 종목 없음"]
+        if lows.get("proposal"):
+            out.append(f"💡 순위 방식 교체 제안: {VARIANT_NAMES[lows['proposal']]}")
     if report["top"]:
         out += ["", "저평가 성장주 종합 랭킹 (연구용)"]
         for c in report["top"][:5]:
@@ -152,7 +196,8 @@ def main(send=False):
     load_env()
     now = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
     report = build(*(load_json(f"data/{name}.json", {}) for name in
-                     ("low52_t0_similarity", "growth_research", "backtest_report", "t0_sim_ledger", "pipeline_health")))
+                     ("low52_t0_similarity", "growth_research", "backtest_report", "t0_sim_ledger", "pipeline_health")),
+                   lows=load_json("data/riser_lows.json", {}))
     save_text(OUT_MD, to_markdown(report, now))
     save_text(OUT_HTML, to_html(report, now))
     log.info("saved %s and %s", OUT_MD, OUT_HTML)

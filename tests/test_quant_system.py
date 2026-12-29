@@ -649,7 +649,7 @@ class TestPipelineStability(unittest.TestCase):
     def test_config_has_no_trading_or_model_floor_switches(self):
         import quant_common as qc
 
-        self.assertEqual(set(qc.load_config()), {"collection", "low52", "high52", "health", "ranking", "backtest", "report"})
+        self.assertEqual(set(qc.load_config()), {"collection", "low52", "high52", "health", "ranking", "backtest", "riser_lows", "report"})
 
 
 class TestAiDuoBridge(unittest.TestCase):
@@ -1235,8 +1235,227 @@ class TestRankingAndReport(unittest.TestCase):
         for name in ("kis_auto_trader", "match_t0_similarity", "evolve_quant_loop"):
             with open(os.path.join(ROOT_DIR, "scripts", f"{name}.py"), encoding="utf-8") as f:
                 text = f.read()
-            for source in ("stock_ranker", "backtest_report", "growth_research", "daily_report"):
+            for source in ("stock_ranker", "backtest_report", "growth_research", "daily_report", "riser_lows"):
                 self.assertNotIn(source, text, name)
+
+
+class TestRiserLows(unittest.TestCase):
+    CONFIRM = 5
+
+    @staticmethod
+    def series(close, volume=1_000_000):
+        import riser_lows_study as rs
+
+        close = [float(c) for c in close]
+        first = datetime(2024, 1, 1)
+        dates = [(first + timedelta(days=i)).strftime("%Y%m%d") for i in range(len(close))]
+        return rs.Series(dates, close, [c * 1.01 for c in close], [c * 0.99 for c in close], [volume] * len(close))
+
+    def test_low_uses_only_prices_known_on_the_signal_day(self):
+        import riser_lows_study as rs
+
+        falling = [2000 - i for i in range(230)]  # low of 1771 at index 229
+        s = self.series(falling + [1800] * 80)
+        self.assertEqual(rs.find_lows(s, self.CONFIRM), [(229, 234)])
+        index = {d: 100.0 for d in s.d}
+        known = rs.features(s, 229, 234, index)
+        # A later crash or rally must change neither the signal nor what was measured.
+        for later in (100, 9000):
+            other = self.series(falling + [1800] * 5 + [later] * 75)
+            self.assertEqual(rs.find_lows(other, self.CONFIRM)[0], (229, 234))
+            self.assertEqual(rs.features(other, 229, 234, index), known)
+        # A low that breaks within the waiting time never becomes a signal.
+        self.assertEqual(rs.find_lows(self.series(falling + [1800, 1800, 1700] + [1800] * 77), self.CONFIRM)[0][0], 232)
+        self.assertEqual(rs.find_lows(self.series(range(1000, 1300)), self.CONFIRM), [])
+
+    def test_entry_is_after_the_signal_and_result_after_sixty_sessions(self):
+        import riser_lows_study as rs
+
+        close = [2000 - i for i in range(230)] + [1800] * 5 + [2000] + [2100] * 59 + [2200] + [9000] * 5
+        s = self.series(close)
+        event, = rs.past_events("000001", s, {d: 100.0 for d in s.d}, self.CONFIRM, 0)
+        self.assertAlmostEqual(event["net"], 10 - 0.35, delta=0.2)  # 2000 to 2200 after costs
+        self.assertEqual(event["exit"], s.d[295])
+        self.assertEqual(rs.past_events("000001", self.series(close[:290]), {d: 100.0 for d in s.d}, self.CONFIRM, 0), [])
+
+    def events(self, link):
+        """Random lows over 20 months. `link` makes deep falls recover better."""
+        import numpy as np
+        import riser_lows_study as rs
+
+        rng, out = np.random.default_rng(1), []
+        for month in range(20):
+            for i in range(60):
+                day = datetime(2025, 1, 1) + timedelta(days=30 * month + i % 28)
+                f = {k: float(v) for k, v in zip(rs.FEATURES, rng.normal(size=len(rs.FEATURES)))}
+                net = float(rng.normal() * 15 - link * f["drop60"])
+                out.append({"code": f"{month:02d}{i:04d}", "date": day.strftime("%Y.%m.%d"), "close": 1000.0, "net": net, "alpha": net,
+                            "exit": (day + timedelta(days=90)).strftime("%Y%m%d"), "features": f, "parts": {}})
+        return out
+
+    def study(self, link):
+        import riser_lows_study as rs
+
+        events = self.events(link)
+        filed = {"revenue": 120.0, "revenuePrev": 100.0, "operatingIncome": 12.0, "operatingIncomePrev": 10.0,
+                 "equity": 100.0, "liabilities": 50.0}
+        accounts = {f"{e['code']}:{y}": filed for e in events for y in range(2022, 2027)}
+        return rs.study(events, accounts, {e["code"]: {"price": 1000, "marketValue": 1e-6} for e in events}, "value"), events
+
+    def test_study_finds_a_real_difference_and_rejects_noise(self):
+        real, events = self.study(link=12)
+        self.assertEqual(real["features"][0]["key"], "drop60")
+        self.assertTrue(real["features"][0]["stable"])
+        self.assertEqual(real["variants"]["pattern"]["status"], "무작위보다 우위")
+        self.assertIn(real["proposal"], ("pattern", "blend"))
+        # The first months have no finished results to learn from.
+        self.assertNotIn("pattern", events[0]["parts"])
+
+        noise, _ = self.study(link=0)
+        self.assertEqual({v["status"] for v in noise["variants"].values()}, {"우위 확인 안 됨"})
+        self.assertIsNone(noise["proposal"])
+
+    def test_volatility_alone_is_not_called_a_good_sign(self):
+        import numpy as np
+        import riser_lows_study as rs
+
+        rng, events = np.random.default_rng(2), self.events(link=0)
+        for e in events:  # volatile stocks reach both extremes more often but earn nothing extra
+            e["features"]["range20"] = float(rng.uniform(1, 8))
+            e["net"] = e["alpha"] = float(rng.normal() * 4 * e["features"]["range20"])
+        rs.label_risers(events)
+        self.assertFalse(next(f for f in rs.describe(events) if f["key"] == "range20")["stable"])
+        high = np.median([e["features"]["range20"] for e in events if e["riser"]])
+        self.assertGreater(high, np.median([e["features"]["range20"] for e in events]) + 0.5)
+
+    def test_walk_forward_never_trains_on_unfinished_results(self):
+        from unittest.mock import patch
+        import riser_lows_study as rs
+
+        events, seen, real_fit = self.events(link=0), [], rs.fit
+        rs.label_risers(events)
+        with patch.object(rs, "fit", side_effect=lambda train: seen.append(max(e["exit"] for e in train)) or real_fit(train)):
+            rs.walk_forward(events)
+        scored = sorted({e["date"][:7] for e in events if "pattern" in e["parts"]})
+        self.assertEqual(len(seen), len(scored))
+        for last_exit, month in zip(seen, scored):
+            self.assertLess(last_exit, min(e["date"] for e in events if e["date"][:7] == month).replace(".", ""))
+
+    def test_undervalued_needs_profit_filing_and_a_low_per(self):
+        import riser_lows as rl
+
+        def filing(margin):
+            return {"valueGrowthScore": 60, "valueGrowthParts": {"growth": 80, "value": 60, "quality": 40, "operatingMarginPct": margin}}
+
+        def check(per, filed, peers=()):
+            rows = [{"code": str(i), "fundamentals": {"sectorName": "반도체", "per": p}} for i, p in enumerate(peers)]
+            row = {"code": "X", "fundamentals": {"sectorName": "반도체", "per": per}}
+            rl.value_check(row, filed, rl.per_limits(rows + [row]))
+            return row
+
+        self.assertIsNone(check(10, filing(5))["reason"])
+        self.assertEqual(check(16, filing(5))["reason"], "PER이 업종 기준보다 높음")
+        self.assertIsNone(check(16, filing(5), peers=(18, 20, 22))["reason"])
+        self.assertEqual(check(26, filing(5), peers=(40, 50, 60))["perLimit"], 25)
+        self.assertEqual(check(None, filing(5))["reason"], "PER 확인 안 됨")
+        self.assertEqual(check(5, filing(-1))["reason"], "영업적자")
+        self.assertEqual(check(5, None)["reason"], "DART 자료 대기")
+
+    def test_dart_batch_keeps_consolidated_and_separate_accounts_apart(self):
+        from unittest.mock import patch
+        import riser_lows_study as rs
+
+        def rows(code, scope, revenue):
+            return [{"stock_code": code, "fs_div": scope, "account_nm": "매출액", "thstrm_amount": revenue, "frmtrm_amount": "1", "currency": "KRW"}]
+
+        with patch.object(rs.dart, "_corporations", return_value={"000001": "A", "000002": "B", "000003": "C"}), \
+                patch.object(rs.dart, "_statements", return_value=rows("000001", "OFS", "5") + rows("000001", "CFS", "9") + rows("000002", "OFS", "7")) as call:
+            out = rs.batch_accounts([{"code": c, "date": "2026.05.01"} for c in ("000001", "000002", "000003", "000004")], "key")
+        self.assertEqual(call.call_args.kwargs, {"corp_code": "A,B,C"})
+        self.assertEqual([out[f"{c}:2025"].get("revenue") for c in ("000001", "000002", "000003")], [9.0, 7.0, None])
+
+    def test_daily_run_ranks_cheap_stocks_and_keeps_old_data_on_failure(self):
+        import contextlib
+        import json
+        import tempfile
+        from unittest.mock import patch
+        import daily_report as dr
+        import riser_lows as rl
+
+        now = datetime(2026, 12, 28, 21, 30, tzinfo=kat.KST)
+        study, _ = self.study(link=12)
+
+        class Clock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return now
+
+        days = [(now - timedelta(days=i)).strftime("%Y%m%d") for i in range(243, -1, -1)]
+        fall = [20000 - 40 * i for i in range(237)]
+        prices = {"000010": fall + [fall[-1] * 1.02] * 7, "000020": fall + [fall[-1] * 1.03] * 7,  # cheap, loss-making
+                  "000030": [10000] * 100 + [8000] + [15000] * 143}                              # already risen
+        rows = [{"code": c, "name": f"종목{c[-2]}", "market": "코스피", "marketCode": "KOSPI", "price": p[-1], "changePct": 5.0 if c == "000030" else -1.0,
+                 "marketValue": 500, "priceDate": days[-1], "foreign5d": 100, "inst5d": 100} for c, p in prices.items()]
+        candles = {c: [{"date": d, "close": x, "high": x * 1.01, "low": x * 0.99, "vol": 1_000_000} for d, x in zip(days, p)] for c, p in prices.items()}
+
+        def filing(margin):
+            return {"valueGrowthScore": 60, "valueGrowthParts": {"growth": 80, "value": 60, "quality": 40, "operatingMarginPct": margin}}
+
+        dart_rows = {"000010": filing(9), "000020": filing(-3), "000030": filing(8)}
+        with tempfile.TemporaryDirectory() as d, contextlib.ExitStack() as stack:
+            stack.callback(os.chdir, os.getcwd())
+            os.makedirs(os.path.join(d, "data"))
+
+            def put(name, data):
+                with open(os.path.join(d, "data", name), "w", encoding="utf-8") as f:
+                    json.dump(data, f)
+
+            put("latest_flow.json", {"updatedAt": "2026-12-28 21:31:00 KST", "stocks": rows})
+            put("riser_lows_study.json", {"updatedAt": "2026-12-26 10:00:00 KST", **study})
+            put("low52_t0_similarity.json", {"items": [], "sessions": ["2026-12-24", "2026-12-28"]})
+            put("high52_backtest.json", {"items": [{"code": "000030"}]})
+            os.chdir(d)
+            index = [{"d": x, "c": 100.0} for x in days]
+            for name, value in (("datetime", Clock), ("load_env", lambda: None), ("fetch_fchart", lambda *a, **k: index),
+                                ("fetch_1y_candles", lambda c, *a: candles[c]), ("fetch_industry_name_map", dict),
+                                ("fetch_valuation_and_sector", lambda c, *a: {"per": 8.0, "sectorName": "기계"}),
+                                ("check_safety_ondemand", lambda *a: {"grade": "SAFE", "softWarnings": []})):
+                stack.enter_context(patch.object(rl, name, value))
+            dart_call = stack.enter_context(patch.object(rl.dart, "collect_dart_scores", return_value={"status": "ok", "items": dart_rows}))
+            rl.main()
+            with open("data/riser_lows.json", encoding="utf-8") as f:
+                out = json.load(f)
+            self.assertEqual([r["code"] for r in out["picks"]], ["000010"])
+            self.assertEqual(out["excluded"], {"영업적자": 1})
+            self.assertEqual([(r["code"], r["lowPrice"]) for r in out["cases"]], [("000030", 8000)])
+            self.assertEqual([r["kind"] for r in out["cheapRisers"]], ["상승·신고가"])
+            with open("data/riser_lows_cohorts.json", encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["2026-12-28"]["blend"], ["000010"])
+
+            report = dr.build({}, {}, {}, {}, {}, now, lows=out)
+            for text in (dr.to_markdown(report, "now"), dr.to_html(report, "now"), dr.to_telegram(report)):
+                self.assertIn("종목1", text)
+            later = dr.build({}, {}, {}, {}, {}, now + timedelta(days=2), lows=out)
+            self.assertNotIn("종목1", dr.to_telegram(later))  # yesterday's picks must not look like today's
+
+            dart_call.side_effect = RuntimeError("DART error 020")
+            before = os.path.getmtime("data/riser_lows.json")
+            with self.assertRaises(SystemExit):
+                rl.main()
+            self.assertEqual(os.path.getmtime("data/riser_lows.json"), before)
+
+    def test_book_records_one_and_three_month_results(self):
+        import riser_lows as rl
+
+        sessions = [(datetime(2026, 1, 1) + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(62)]
+        book, picks = {}, {"pattern": ["A"], "value": ["B"], "blend": ["A"]}
+        for i, day in enumerate(sessions):
+            cohort = {"universe": {"A": ["a", 1, 1], "B": ["b", 1, 1]}, **picks} if i == 0 else None
+            rl.record(book, sessions[:i + 1], {"A": 100 if i < 5 else 120, "B": 100}, day, cohort)
+        out = rl.review(book)
+        self.assertEqual(book[sessions[0]]["exit20"], sessions[21])
+        self.assertEqual(book[sessions[0]]["exitDate"], sessions[61])
+        self.assertEqual((out["month1"]["pattern"]["excess"], out["month3"]["value"]["excess"]), (10, -10))
 
 
 if __name__ == "__main__":

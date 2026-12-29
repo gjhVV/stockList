@@ -109,11 +109,13 @@ def _accounts(rows):
     return values
 
 
-def _statements(session, params, corp_code, fs_div):
-    query = dict(params, corp_code=corp_code, fs_div=fs_div)
+def _statements(session, params, corp_code, fs_div=None):
+    """One company's full statements, or the main accounts of up to 100 companies when fs_div is left out."""
+    query = dict(params, corp_code=corp_code, **({"fs_div": fs_div} if fs_div else {}))
+    endpoint = "fnlttSinglAcntAll.json" if fs_div else "fnlttMultiAcnt.json"
     for attempt in range(2):
         try:
-            response = session.get(BASE + "fnlttSinglAcntAll.json", params=query, timeout=25)
+            response = session.get(BASE + endpoint, params=query, timeout=25)
             response.raise_for_status()
             data = response.json()
         except requests.RequestException:
