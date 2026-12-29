@@ -1767,6 +1767,38 @@ class TestPublicPrices(unittest.TestCase):
         self.assertEqual([round(x) for x in split.v], [1000, 1000, 1000, 1000])
         self.assertEqual((stocks["000020"]["last"], round(stocks["000020"]["series"].c[0])), (days[1], 500))
 
+    def test_unreachable_price_server_moves_to_another_server(self):
+        import requests
+        from unittest.mock import MagicMock, patch
+        import check_public_prices as cp
+        import public_prices as pp
+
+        session = MagicMock()
+        session.get.side_effect = requests.ConnectTimeout("serviceKey=SECRET")
+        with patch.object(cp.time, "sleep"), self.assertRaises(cp.Unreachable):
+            cp.ask(session, "SECRET")
+        session.get.side_effect = ValueError("broken answer")
+        with patch.object(cp.time, "sleep"), self.assertRaises(SystemExit) as stop:
+            cp.ask(session, "SECRET")
+        self.assertNotIsInstance(stop.exception, cp.Unreachable)
+
+        calendar = [{"date": "2020.01.02"}, {"date": "2020.01.03"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "out")
+            for left, moved in (("true", True), ("", False)):
+                with patch.dict(os.environ, {"DATA_GO_KR_KEY": "k", "RETRY_LEFT": left, "GITHUB_OUTPUT": out}), patch.object(pp, "CACHE", tmp), \
+                        patch.object(pp.history, "fetch_fchart_ohlcv", return_value=(calendar, "")), \
+                        patch.object(pp, "ask", side_effect=cp.Unreachable("no connection")):
+                    if moved:
+                        pp.main()
+                        with open(out, encoding="utf-8") as f:
+                            self.assertEqual(f.read(), "unreachable=true\n")
+                        os.remove(out)
+                    else:
+                        with self.assertRaises(SystemExit):  # the last server reports the failure
+                            pp.main()
+                        self.assertFalse(os.path.exists(out))
+
     def test_collector_refuses_an_incomplete_past_day(self):
         from unittest.mock import patch
         import public_prices as pp
