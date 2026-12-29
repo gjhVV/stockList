@@ -1803,6 +1803,47 @@ class TestPublicPrices(unittest.TestCase):
                             pp.main()
                         self.assertFalse(os.path.exists(out))
 
+    def test_phone_download_resumes_and_matches_the_study_format(self):
+        import contextlib
+        import http.client
+        import io
+        import tarfile
+        from unittest.mock import patch
+        import phone_prices as phone
+        import public_prices as pp
+
+        days = ["20200102", "20200103", "20200106"]
+        asked, cut = [], [True]
+
+        def get(link, path):
+            if "KOSPI" in path:
+                return "".join(f'data="{d}|1|1|1|1|1"' for d in days).encode()
+            self.assertIn("serviceKey=a%2Bb%3D&", path)  # the pasted "Encoding" key is not encoded twice
+            day = path[-8:]
+            asked.append(day)
+            if day == days[1] and cut[0]:
+                raise http.client.RemoteDisconnected("a+b=")
+            rows = self.market(day, {"000010": (1000, 0, 100, "가")})
+            return json.dumps({"response": {"header": {"resultCode": "00"}, "body": {"totalCount": len(rows), "items": {"item": rows}}}}).encode()
+
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(phone, "FOLDER", os.path.join(tmp, "p")), patch.object(phone, "get", get), \
+                patch.object(phone.getpass, "getpass", return_value=" a%2Bb%3D "), patch.object(phone.time, "sleep"), \
+                patch.object(phone.os.path, "expanduser", return_value=tmp), contextlib.redirect_stdout(out):
+            with self.assertRaises(SystemExit) as stop:
+                phone.main()
+            self.assertEqual(asked, days[:1] + [days[1]] * (1 + len(phone.WAITS)))
+            cut[0] = False
+            asked.clear()
+            phone.main()  # the same command continues
+            self.assertEqual(asked, days[1:])
+            with tarfile.open(os.path.join(tmp, "public_prices.tar")) as tar:
+                self.assertEqual(tar.getnames(), [f"{d}.csv.gz" for d in days])
+            with patch.object(pp, "CACHE", phone.FOLDER):
+                self.assertEqual(len(pp.load(days)["000010"]["series"].c), 3)
+        self.assertNotIn("a+b=", out.getvalue() + str(stop.exception))
+        self.assertEqual(phone.FIELDS, pp.FIELDS)
+
     def test_collector_refuses_an_incomplete_past_day(self):
         from unittest.mock import patch
         import public_prices as pp
