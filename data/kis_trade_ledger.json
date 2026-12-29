@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-29 09:26:03 KST",
+  "updatedAt": "2026-12-29 09:48:34 KST",
   "unifiedCore": "quant_execution_core",
   "env": "VTS",
   "dryRun": false,
-  "runMode": "full",
+  "runMode": "sell_only",
   "marketOpenNow": true,
   "isKrxHoliday": false,
-  "connectionStatus": "CONNECTED_VTS_LIVE_ORDER",
+  "connectionStatus": "API_ERROR: HTTPSConnectionPool(host='openapivts.koreainvestment.com', port=29443): Max retries exceeded with url: /oauth2/tokenP (C",
   "lastNotifiedSlot": "2026-12-29_AM",
   "portfolioRisk": {
     "peakEquity": 10013390,
@@ -35,37 +35,37 @@
     "staleCanceled": [],
     "riskAnalytics": {
       "holdingsCount": 3,
-      "sharedSessions": 69,
+      "sharedSessions": 89,
       "effHoldingsByWeight": 3.0,
-      "effHoldingsByRisk": 2.07,
-      "portVolAnnualPct": 32.86,
-      "var95Pct": 3.87,
-      "cvar95Pct": 4.93,
+      "effHoldingsByRisk": 2.1,
+      "portVolAnnualPct": 30.08,
+      "var95Pct": 3.21,
+      "cvar95Pct": 4.59,
       "portBeta": null,
       "topRiskDriver": {
         "code": "214430",
         "name": "아이쓰리시스템",
         "weightPct": 33.0,
-        "varianceSharePct": 62.5
+        "varianceSharePct": 61.8
       },
       "holdings": [
         {
           "code": "214430",
           "name": "아이쓰리시스템",
           "weightPct": 33.0,
-          "varianceSharePct": 62.5
+          "varianceSharePct": 61.8
         },
         {
           "code": "138930",
           "name": "BNK금융지주",
           "weightPct": 34.0,
-          "varianceSharePct": 29.4
+          "varianceSharePct": 29.6
         },
         {
           "code": "030200",
           "name": "KT",
           "weightPct": 33.0,
-          "varianceSharePct": 8.1
+          "varianceSharePct": 8.7
         }
       ]
     }
@@ -152,7 +152,7 @@
       "exitSignals": [],
       "effectiveStopPrice": 44546,
       "effectiveStopLabel": "손절(-7%)",
-      "ma20DistPct": 1.33,
+      "ma20DistPct": 1.74,
       "atr20Pct": 2.24,
       "latestDual5d": 10.38,
       "consecDualSellDays": 0,
@@ -162,10 +162,10 @@
       "flowDivergence": false,
       "dangerDisclosures": [],
       "pyramidStage": 0,
-      "waveletRatio": 0.796,
+      "waveletRatio": 0.795,
       "waveletRegime": "TREND",
       "sqzState": "FADE",
-      "priceZ20": 0.561,
+      "priceZ20": 0.731,
       "guide": "정상 보유 · 방어선 44,546원 / 1차익절 목표 53,646원(+12%)"
     },
     {
@@ -185,8 +185,8 @@
       "exitSignals": [],
       "effectiveStopPrice": 12694,
       "effectiveStopLabel": "손절(-7%)",
-      "ma20DistPct": 2.11,
-      "atr20Pct": 3.51,
+      "ma20DistPct": 2.18,
+      "atr20Pct": 3.52,
       "latestDual5d": 16.58,
       "consecDualSellDays": 1,
       "indivBuyStreak": 1,
@@ -195,10 +195,10 @@
       "flowDivergence": false,
       "dangerDisclosures": [],
       "pyramidStage": 0,
-      "waveletRatio": 1.079,
+      "waveletRatio": 1.081,
       "waveletRegime": "MIXED",
       "sqzState": "COILING",
-      "priceZ20": 0.882,
+      "priceZ20": 0.91,
       "guide": "정상 보유 · 방어선 12,694원 / 1차익절 목표 15,288원(+12%)"
     },
     {
@@ -218,8 +218,8 @@
       "exitSignals": [],
       "effectiveStopPrice": 54368,
       "effectiveStopLabel": "손절(-7%)",
-      "ma20DistPct": 4.51,
-      "atr20Pct": 6.04,
+      "ma20DistPct": 5.03,
+      "atr20Pct": 6.01,
       "latestDual5d": 12.16,
       "consecDualSellDays": 2,
       "indivBuyStreak": 2,
@@ -228,10 +228,10 @@
       "flowDivergence": false,
       "dangerDisclosures": [],
       "pyramidStage": 0,
-      "waveletRatio": 1.315,
+      "waveletRatio": 1.317,
       "waveletRegime": "MIXED",
       "sqzState": "COILING",
-      "priceZ20": 1.084,
+      "priceZ20": 1.199,
       "guide": "정상 보유 · 방어선 54,368원 / 1차익절 목표 65,475원(+12%)"
     }
   ],
@@ -273,9 +273,9 @@
       "exitActionGuide": "정상 보유 · 방어선 54,368원 / 1차익절 목표 65,475원(+12%)",
       "effectiveStopPrice": 54368,
       "effectiveStopLabel": "손절(-7%)",
-      "waveletRatio": 1.315,
+      "waveletRatio": 1.317,
       "waveletRegime": "MIXED",
-      "priceZ20": 1.084,
+      "priceZ20": 1.199,
       "sqzState": "COILING"
     },
     "138930": {
@@ -315,9 +315,9 @@
       "exitActionGuide": "정상 보유 · 방어선 12,694원 / 1차익절 목표 15,288원(+12%)",
       "effectiveStopPrice": 12694,
       "effectiveStopLabel": "손절(-7%)",
-      "waveletRatio": 1.079,
+      "waveletRatio": 1.081,
       "waveletRegime": "MIXED",
-      "priceZ20": 0.882,
+      "priceZ20": 0.91,
       "sqzState": "COILING"
     },
     "030200": {
@@ -357,9 +357,9 @@
       "exitActionGuide": "정상 보유 · 방어선 44,546원 / 1차익절 목표 53,646원(+12%)",
       "effectiveStopPrice": 44546,
       "effectiveStopLabel": "손절(-7%)",
-      "waveletRatio": 0.796,
+      "waveletRatio": 0.795,
       "waveletRegime": "TREND",
-      "priceZ20": 0.561,
+      "priceZ20": 0.731,
       "sqzState": "FADE"
     },
     "011210": {
@@ -439,64 +439,7 @@
       }
     }
   },
-  "lastPlannedOrders": [
-    {
-      "time": "2026-12-29 09:26:03 KST",
-      "date": "2026-12-29",
-      "env": "VTS",
-      "action": "BUY",
-      "side": "buy",
-      "code": "011210",
-      "name": "현대위아",
-      "sectorName": "자동차부품",
-      "qty": 15,
-      "refPrice": 53800,
-      "orderType": "01",
-      "orderPrice": 0,
-      "spreadPct": 0.373,
-      "bidAskVolRatio": 2.28,
-      "maxCorr60d": 0.445,
-      "estAmount": 807000,
-      "volSizeMult": 0.91,
-      "pyramidStage": 1,
-      "aiDuoConsensus": true,
-      "aiDriversTxt": "60일 상대강도(%)(+4.3%p), 20일 변동폭(%)(-3.1%p)",
-      "reason": "A_DOUBLE_PASS 1차60%(AI 미검증, 종합 88.9, ATR 0.91x, 시장가, 🤝AI-Duo합의)",
-      "aiWinProbPct": null,
-      "actionScore": 85.9,
-      "status": "SENT",
-      "orderNo": "0000013088",
-      "msg": "모의투자 매수주문이 완료 되었습니다."
-    },
-    {
-      "time": "2026-12-29 09:26:03 KST",
-      "date": "2026-12-29",
-      "env": "VTS",
-      "action": "BUY",
-      "side": "buy",
-      "code": "001680",
-      "name": "대상",
-      "sectorName": "식품",
-      "qty": 54,
-      "refPrice": 16550,
-      "orderType": "01",
-      "orderPrice": 0,
-      "spreadPct": null,
-      "bidAskVolRatio": null,
-      "maxCorr60d": 0.503,
-      "estAmount": 893700,
-      "volSizeMult": 1.01,
-      "pyramidStage": 1,
-      "aiDuoConsensus": false,
-      "aiDriversTxt": "저점 전 10일 수급 변화(20일 대비)(-3.2%p), 20일 변동폭(%)(-2.8%p)",
-      "reason": "A_DOUBLE_PASS 1차60%(AI 미검증, 종합 84.4, ATR 1.01x, 시장가)",
-      "aiWinProbPct": null,
-      "actionScore": 84.4,
-      "status": "SENT",
-      "orderNo": "0000013123",
-      "msg": "모의투자 매수주문이 완료 되었습니다."
-    }
-  ],
+  "lastPlannedOrders": [],
   "orders": [
     {
       "time": "2026-12-23 10:20:34 KST",
