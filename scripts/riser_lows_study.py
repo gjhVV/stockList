@@ -8,7 +8,7 @@ import re
 import threading
 import time
 import zipfile
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
@@ -32,6 +32,7 @@ RISER_TOP = 0.20      # share of each month's lows, by index-relative return, th
 RIDGE = 0.1           # shrinks every coefficient, so related features share the weight
 MIN_TRAIN = 300
 MIN_EVENTS = 1000
+DEVELOPMENT_FROM = "2024.10.01"  # earlier lows are the one-time holdout (docs/superpowers/specs/2026-12-29-riser-lows-holdout.md)
 DART_BATCH = 100
 DART_BUDGET_SEC = 12 * 60  # the workflow step stops at 20 minutes
 CORP_DAYS = 7           # company codes hardly change and the list is a slow download
@@ -114,21 +115,43 @@ def traded_value(s, sig):
     return float((s.c[sig - 19:sig + 1] * s.v[sig - 19:sig + 1]).mean())
 
 
+def settle(s, entry, days):
+    """(sale, end day) of a purchase held for HOLD market sessions, or None while the period is still running.
+
+    A halted stock is sold on its first traded day after the period. One that never trades again is settled
+    at its last traded price, so a delisting stays in the sample as the loss it was.
+    """
+    end = bisect_left(days, s.d[entry]) + HOLD
+    if end >= len(days):
+        return None
+    traded = [i for i in range(entry, len(s.c)) if s.v[i] > 0]
+    sale = next((i for i in traded if s.d[i] >= days[end]), None)
+    return (traded[-1], days[end]) if sale is None else (sale, s.d[sale])
+
+
 def past_events(code, s, index, confirm, min_value):
     """Lows whose 60-session result is known. Entry is the next traded close after the signal."""
-    out = []
+    out, days = [], sorted(index)
     for p, sig in find_lows(s, confirm):
         entry = next((i for i in range(sig + 1, len(s.c)) if s.v[i] > 0), None)
-        if entry is None or entry + HOLD >= len(s.c) or traded_value(s, sig) < min_value:
+        if entry is None or s.d[entry] not in index or traded_value(s, sig) < min_value:
             continue
-        exit_day = entry + HOLD
+        sold = settle(s, entry, days)
+        if sold is None:
+            continue
+        sale, end = sold
         f = features(s, p, sig, index)
-        if f is None or s.d[entry] not in index or s.d[exit_day] not in index:
+        if f is None or end not in index:
             continue
-        net = compute_net_return_pct(s.c[entry], s.c[exit_day])
+        net = compute_net_return_pct(s.c[entry], s.c[sale])
+        # Highest close of the past year against the closes of the holding period only.
+        high = s.c[max(0, sig - LOOKBACK + 1):sig + 1].max()
+        due = days[bisect_left(days, s.d[entry]) + HOLD]
+        held = s.c[entry:bisect_right(s.d, due)]
         day = s.d[sig]
-        out.append({"code": code, "date": f"{day[:4]}.{day[4:6]}.{day[6:]}", "exit": s.d[exit_day], "close": float(s.c[sig]),
-                    "net": net, "alpha": net - (index[s.d[exit_day]] / index[s.d[entry]] - 1) * 100, "features": f, "parts": {}})
+        out.append({"code": code, "date": f"{day[:4]}.{day[4:6]}.{day[6:]}", "exit": end, "close": float(s.c[sig]),
+                    "net": net, "alpha": net - (index[end] / index[s.d[entry]] - 1) * 100, "features": f, "parts": {},
+                    "newHigh": bool(held.max() > high), "toHigh": float((high / s.c[entry] - 1) * 100), "settled": s.d[sale] < end})
     return out
 
 
@@ -399,7 +422,16 @@ def propose(variants, active):
     return max(good, key=lambda k: variants[k]["excessPct"])
 
 
+def new_highs(events):
+    """How often a low reached a new one-year high within the holding period. For reference, never a verdict."""
+    def share(rows):
+        return round(float(np.mean([e["newHigh"] for e in rows]) * 100), 1) if rows else None
+    return {"all": share(events), "risers": share([e for e in events if e["riser"]]), "fallers": share([e for e in events if e["faller"]]),
+            "toHighPct": round(float(np.median([e["toHigh"] for e in events])), 1)}
+
+
 def study(events, accounts, market, active, quarters):
+    events = [e for e in events if e["date"] >= DEVELOPMENT_FROM]
     label_risers(events)
     walk_forward(events)
     add_fundamentals(events, accounts, market)
@@ -417,7 +449,7 @@ def study(events, accounts, market, active, quarters):
     return {
         "events": len(events), "risers": sum(e["riser"] for e in events), "tested": len(tested),
         "withQuarter": sum("quarter" in e["parts"] for e in tested),
-        "from": min(dates), "to": max(dates), "holdDays": HOLD, "features": describe(events),
+        "from": min(dates), "to": max(dates), "holdDays": HOLD, "newHigh": new_highs(events), "settled": sum(e["settled"] for e in events), "features": describe(events),
         "model": fit(events), "variants": variants, "active": active, "proposal": propose(variants, active),
         "limits": ["현재 상장 종목만 포함해 상장폐지 손실이 빠져 있음", "과거 시가총액은 현재 주식 수로 추정",
                    "DART 정정공시는 고친 뒤 금액으로 조회됨", "같은 시기 종목은 함께 움직여 p값이 실제보다 좋게 나올 수 있음"],
@@ -482,13 +514,14 @@ def main():
     result = study(events, accounts, market, cfg["active"], quarters)
     save_json(OUT_STUDY, {"updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"), "status": "ok", **result})
     log.info("lows=%d risers=%d tested=%d quarter=%d proposal=%s", result["events"], result["risers"], result["tested"], result["withQuarter"], result["proposal"])
+    log.info("new high within %d sessions: %s | settled at the last traded price: %d", HOLD, result["newHigh"], result["settled"])
     # Samples to compare with the filings by hand, largest companies first.
     for name, q in sorted(quarters.items(), key=lambda x: -(market.get(x[0][:6]) or {}).get("marketValue", 0))[:8]:
         log.info("quarter sample %s %s op=%s before=%s change=%s", name, q["period"], q["op"], q["opPrev"], q["change"])
     for f in result["features"]:
         log.info("%s riser=%s other=%s auc=%s (%s/%s) stable=%s", f["key"], f["riser"], f["other"], f["auc"], f["aucOld"], f["aucNew"], f["stable"])
     for name, v in result["variants"].items():
-        log.info("%s: %s | %s", name, v["status"], {k: v.get(k) for k in ("trades", "months", "avgNetPct", "randomAvgNetPct", "pValue")})
+        log.info("%s: %s | %s", name, v["status"], {k: v.get(k) for k in ("trades", "months", "avgNetPct", "randomAvgNetPct", "pValue", "newHighPct", "poolNewHighPct")})
 
 
 if __name__ == "__main__":

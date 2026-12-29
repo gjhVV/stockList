@@ -145,6 +145,9 @@ def compare(events, weights, cfg, tests=1):
         randomAvgNetPct=round(float(random_avg.mean()), 2),
         excessPct=round(float(actual - random_avg.mean()), 2), pValue=round(p, 4),
     )
+    if "newHigh" in pool[0]:  # reference only; the verdict below uses returns
+        result.update({name: round(float(np.mean([e["newHigh"] for e in rows]) * 100), 1)
+                       for name, rows in (("newHighPct", picked), ("poolNewHighPct", pool))})
     # Several rankings are tried on one sample, so each one has to clear a stricter bar.
     if len(picked) < MIN_TRADES:
         result["status"] = "표본 부족"
