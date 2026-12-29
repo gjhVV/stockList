@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29 17:25:13 KST",
+  "updatedAt": "2026-12-29 22:31:58 KST",
   "minSamplesForAction": 3,
   "summary": {
     "totalEpisodes": 7,
@@ -13,9 +13,9 @@
   "activeCautions": [
     {
       "key": "entryZone:SWEET_SPOT",
-      "count": 4,
+      "count": 3,
       "winRatePct": 0.0,
-      "avgRetPct": -5.37
+      "avgRetPct": -4.61
     },
     {
       "key": "market:KOSDAQ",
@@ -33,10 +33,10 @@
   "activeEdges": [],
   "patternStats": {
     "entryZone:EARLY_BASE": {
-      "count": 1,
+      "count": 2,
       "wins": 0,
       "winRatePct": 0.0,
-      "avgRetPct": -7.54,
+      "avgRetPct": -7.6,
       "status": "OBSERVING"
     },
     "entryZone:OVERHEATED": {
@@ -47,10 +47,10 @@
       "status": "OBSERVING"
     },
     "entryZone:SWEET_SPOT": {
-      "count": 4,
+      "count": 3,
       "wins": 0,
       "winRatePct": 0.0,
-      "avgRetPct": -5.37,
+      "avgRetPct": -4.61,
       "status": "CAUTION"
     },
     "market:KOSDAQ": {
@@ -153,7 +153,7 @@
       "name": "한울반도체",
       "market": "KOSDAQ",
       "tier": "CHALLENGER_HYBRID",
-      "entryZone": "SWEET_SPOT",
+      "entryZone": "EARLY_BASE",
       "sector": "UNKNOWN",
       "entryDate": "2026-12-21",
       "exitDate": "2026-12-22",
@@ -161,7 +161,7 @@
       "finalRetPct": -7.66,
       "exitReason": "STOP_LOSS(-7.0%)",
       "outcome": "LOSS",
-      "lesson": "손절이탈(-7.7%, 1일) — SWEET_SPOT 구간 변동성/수급 재점검 필요"
+      "lesson": "손절이탈(-7.7%, 1일) — EARLY_BASE 구간 변동성/수급 재점검 필요"
     },
     {
       "source": "SIM_T0",

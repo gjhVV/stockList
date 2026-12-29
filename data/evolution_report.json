@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-12-29 15:10:27 KST",
+  "updatedAt": "2026-12-29 21:34:32 KST",
   "latestMarketDate": "2026-12-29",
   "unifiedCore": "quant_execution_core",
   "ledgerFile": "data/t0_sim_ledger.json",
   "migratedFromLegacy": false,
-  "dailyGuardSkippedTracks": [],
+  "dailyGuardSkippedTracks": [
+    "CHALLENGER_HYBRID",
+    "CHAMPION_SIM"
+  ],
   "riskReviewOpenPositions": [],
   "rules": {
     "minEntryValEok": 10.0,
@@ -81,28 +84,28 @@
     "KOSPI": {
       "state": "NEUTRAL",
       "lastDate": "2026-12-29",
-      "close": 5230.27,
-      "ma20": 5220.5,
-      "distMa20Pct": 0.19,
+      "close": 5238.44,
+      "ma20": 5220.91,
+      "distMa20Pct": 0.34,
       "hmmState": "BULL_TREND",
       "bullProbPct": 95.5,
       "baseProbPct": 0.1,
       "crashProbPct": 4.5,
-      "vol10dPct": 28.11,
+      "vol10dPct": 28.34,
       "hmmOverride": false,
       "source": "fchart_live"
     },
     "KOSDAQ": {
       "state": "RISK_ON",
       "lastDate": "2026-12-29",
-      "close": 760.55,
-      "ma20": 735.58,
-      "distMa20Pct": 3.39,
+      "close": 761.8,
+      "ma20": 735.64,
+      "distMa20Pct": 3.56,
       "hmmState": "SIDEWAYS_BASE",
       "bullProbPct": 0.0,
       "baseProbPct": 99.9,
       "crashProbPct": 0.1,
-      "vol10dPct": 22.14,
+      "vol10dPct": 22.65,
       "hmmOverride": false,
       "source": "fchart_live"
     }
@@ -125,10 +128,10 @@
     }
   },
   "todayDelta": {
-    "added": 6,
+    "added": 0,
     "byTrack": {
-      "CHAMPION_SIM": 3,
-      "CHALLENGER_HYBRID": 3,
+      "CHAMPION_SIM": 0,
+      "CHALLENGER_HYBRID": 0,
       "TRACK_B_PULLBACK": 0
     },
     "closed": 0,
@@ -139,7 +142,7 @@
       "EXIT_NOW": 0,
       "HEAT_WARN": 0,
       "TAKE_1ST": 0,
-      "HOLD": 22
+      "HOLD": 28
     },
     "winnerRidingCount": 0,
     "partialTakenCount": 0,
@@ -220,8 +223,8 @@
     "maxConsecutiveLosses": 8,
     "maxDrawdownPct": -32.03
   },
-  "openPositions": 22,
-  "pendingEntries": 12,
+  "openPositions": 28,
+  "pendingEntries": 6,
   "featureComparison": {
     "entrySimScore": {
       "label": "유사도 점수",
