@@ -5,6 +5,8 @@ Source: 금융위원회_주식시세정보 (공공데이터포털), 공공누리
 import csv
 import gzip
 import os
+import threading
+import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -20,7 +22,8 @@ from riser_lows_study import Series
 CACHE = ".cache/public_prices"
 FIRST_DAY = "20200102"  # nothing earlier is offered
 FIELDS = ("srtnCd", "itmsNm", "mrktCtg", "clpr", "vs", "hipr", "lopr", "trqu", "lstgStCnt")
-WORKERS = 4
+WORKERS = 2             # four at once, each on a new connection, were cut off after a few dozen days
+BUDGET_SEC = 45 * 60    # then the workflow continues on another server
 MIN_STOCKS = 2000       # a complete day has about 2,500 or more
 LATE_SESSIONS = 3       # published at 13:00 on the next business day
 log = get_logger("public_prices")
@@ -43,10 +46,14 @@ def collect(key, days):
     os.makedirs(CACHE, exist_ok=True)
     missing = [d for d in days if not os.path.exists(day_path(d))]
     recent, waiting = set(days[-LATE_SESSIONS:]), []
+    local, deadline = threading.local(), time.monotonic() + BUDGET_SEC
 
     def one(day):
-        with requests.Session() as session:
-            rows = ask(session, key, basDt=day)
+        if time.monotonic() > deadline:
+            raise Unreachable("Time for this server is used up")
+        if not hasattr(local, "session"):
+            local.session = requests.Session()
+        rows = ask(local.session, key, basDt=day)
         if not rows and day in recent:
             return day
         if len(rows) < MIN_STOCKS:
@@ -59,7 +66,7 @@ def collect(key, days):
         for i, late in enumerate(pool.map(one, missing), 1):
             if late:
                 waiting.append(late)
-            if i % 200 == 0:
+            if i % 100 == 0:
                 log.info("%d of %d days", i, len(missing))
     finally:
         pool.shutdown(cancel_futures=True)

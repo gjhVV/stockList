@@ -18,11 +18,21 @@ SHARE_CHANGE = 3       # listed shares moved this many times: a split, or a merg
 CASES = 4
 AGREE_PCT = 2.0
 GAP_PCT = 0.5
+WAITS = (2, 10, 30, 60)   # seconds before each retry; the API drops connections for a while
 log = get_logger("check_public_prices")
 
 
 class Unreachable(SystemExit):
-    """This server cannot connect to the API; another one may."""
+    """This server cannot go on; another one may."""
+
+
+def reason_of(exc):
+    """Error types from the outside in. Messages are left out because they can carry the key."""
+    names = []
+    while exc is not None and len(names) < 6:
+        names.append(type(exc).__name__)
+        exc = exc.__cause__ or exc.__context__
+    return " < ".join(names)
 
 
 def parse(payload):
@@ -41,7 +51,7 @@ def ask(session, key, **query):
     """Every matching row. The key travels in the URL, so errors name only their type."""
     rows, page = [], 1
     while True:
-        for attempt in range(3):
+        for wait in (*WAITS, None):
             try:
                 reply = session.get(URL, params={"serviceKey": key, "resultType": "json", "numOfRows": 5000, "pageNo": page, **query}, timeout=(15, 60))
                 if reply.status_code != 200:
@@ -49,11 +59,11 @@ def ask(session, key, **query):
                 part, total = parse(reply.json())
                 break
             except (requests.RequestException, ValueError, RuntimeError) as exc:
-                reason = str(exc) if type(exc) is RuntimeError else type(exc).__name__
-                if attempt == 2:
+                reason = str(exc) if type(exc) is RuntimeError else reason_of(exc)
+                if wait is None:
                     stop = Unreachable if isinstance(exc, requests.ConnectionError) else SystemExit
                     raise stop(f"Public price API failed: {reason}") from None
-                time.sleep(2)
+                time.sleep(wait)
         rows += part
         if not part or len(rows) >= total:
             return rows

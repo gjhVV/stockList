@@ -1727,6 +1727,7 @@ class TestPublicPrices(unittest.TestCase):
         with patch.object(cp.time, "sleep"), self.assertRaises(SystemExit) as stop:
             cp.ask(session, "SECRET")
         self.assertEqual(str(stop.exception), "Public price API failed: ConnectionError")
+        self.assertEqual(session.get.call_count, 2 + 1 + len(cp.WAITS))
         self.assertTrue(stop.exception.__suppress_context__)
 
     @staticmethod
@@ -1783,6 +1784,9 @@ class TestPublicPrices(unittest.TestCase):
         self.assertNotIsInstance(stop.exception, cp.Unreachable)
 
         calendar = [{"date": "2020.01.02"}, {"date": "2020.01.03"}]
+        # Out of time: whole days already stored stay, and another server continues.
+        with tempfile.TemporaryDirectory() as tmp, patch.object(pp, "CACHE", tmp), patch.object(pp, "BUDGET_SEC", -1), self.assertRaises(cp.Unreachable):
+            pp.collect("k", ["20200102"])
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "out")
             for left, moved in (("true", True), ("", False)):
