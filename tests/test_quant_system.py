@@ -1703,6 +1703,10 @@ class TestPublicPrices(unittest.TestCase):
         result = cp.compare(rows, {"20210409": 111600, "20210415": 120500, "20210416": 119000})
         self.assertEqual((result["raw"], result["byChange"], result["naver"]), (0.213, 1.066, 1.066))
         self.assertLess(result["worstGapPct"], cp.AGREE_PCT)
+        # One day with another closing price is counted, not mistaken for a split.
+        flat = self.rows(*[(f"2026100{i}", 1000, 0) for i in range(1, 6)])
+        one_day = cp.compare(flat, {f"2026100{i}": 1030 if i == 3 else 1000 for i in range(1, 6)})
+        self.assertEqual((one_day["gapDays"], one_day["firstGap"], one_day["naverClose"], one_day["naver"]), (1, "20261003", 1030, 1.0))
         # A reopening whose base price hides the loss during the halt must show up as a gap.
         hidden = cp.compare(self.rows(("20240102", 1000, 0), ("20240301", 5000, 0)), {"20240102": 10000, "20240301": 5000})
         self.assertGreater(hidden["worstGapPct"], 50)
@@ -1724,6 +1728,56 @@ class TestPublicPrices(unittest.TestCase):
             cp.ask(session, "SECRET")
         self.assertEqual(str(stop.exception), "Public price API failed: ConnectionError")
         self.assertTrue(stop.exception.__suppress_context__)
+
+    @staticmethod
+    def market(day, stocks):
+        """A full day of filler stocks plus the given {code: (close, change, volume, name)}."""
+        rows = {f"9{i:04d}5": (1000, 0, 10, "채움우") for i in range(2000)}
+        rows.update(stocks)
+        return [{"basDt": day, "srtnCd": c, "itmsNm": n, "mrktCtg": "KOSDAQ", "clpr": str(p), "vs": str(v), "hipr": str(p), "lopr": str(p),
+                 "trqu": str(q), "lstgStCnt": "100"} for c, (p, v, q, n) in rows.items()]
+
+    def test_collector_keeps_delisted_stocks_and_continues_where_it_stopped(self):
+        from unittest.mock import patch
+        import public_prices as pp
+
+        days = ["20200102", "20200103", "20200106", "20200107", "20200108"]
+        answers = {
+            days[0]: self.market(days[0], {"000010": (1000, 0, 100, "분할"), "000020": (500, 0, 100, "폐지")}),
+            days[1]: self.market(days[1], {"000010": (110, 10, 1000, "분할"), "000020": (50, -450, 100, "폐지")}),  # 10-for-1 split, then +10%
+            days[2]: self.market(days[2], {"000010": (121, 11, 1000, "분할")}),
+            days[3]: self.market(days[3], {"000010": (121, 0, 1000, "분할")}),
+            days[4]: [],
+        }
+        asked = []
+
+        def ask(session, key, basDt):
+            asked.append(basDt)
+            return answers[basDt]
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(pp, "CACHE", tmp), patch.object(pp, "ask", ask):
+            self.assertEqual(pp.collect("k", days[:2] + days[2:]), [days[4]])  # not published yet
+            asked.clear()
+            pp.collect("k", days)
+            self.assertEqual(asked, [days[4]])
+            stocks = pp.load(days[:4])
+        self.assertEqual(sorted(stocks), ["000010", "000020"])  # preferred shares are left out
+        split = stocks["000010"]["series"]
+        self.assertEqual([round(x, 2) for x in split.c], [100, 110, 121, 121])
+        self.assertEqual([round(x) for x in split.v], [1000, 1000, 1000, 1000])
+        self.assertEqual((stocks["000020"]["last"], round(stocks["000020"]["series"].c[0])), (days[1], 500))
+
+    def test_collector_refuses_an_incomplete_past_day(self):
+        from unittest.mock import patch
+        import public_prices as pp
+
+        days = [f"202001{d:02d}" for d in range(2, 9)]
+        for short in ([], self.market(days[0], {})[:50]):
+            with tempfile.TemporaryDirectory() as tmp, patch.object(pp, "CACHE", tmp), \
+                    patch.object(pp, "ask", lambda s, k, basDt: short if basDt == days[0] else self.market(basDt, {})):
+                with self.assertRaises(SystemExit):
+                    pp.collect("k", days)
+                self.assertFalse(os.path.exists(pp.day_path(days[0])))
 
 
 if __name__ == "__main__":
