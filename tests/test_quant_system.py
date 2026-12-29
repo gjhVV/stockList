@@ -1373,6 +1373,111 @@ class TestRiserLows(unittest.TestCase):
         self.assertEqual(rl.quarter_text({"op": 1, "opPrev": -1}), "흑자 전환")
         self.assertEqual((rs.quarter_score(0), rs.quarter_score(5) > 85, rs.quarter_score(-50) < 1), (50, True, True))
 
+    def reports(self, folder=None):
+        import riser_lows_study as rs
+
+        if folder is None:
+            temp = tempfile.TemporaryDirectory()
+            self.addCleanup(temp.cleanup)
+            folder = temp.name
+        return rs.Reports(os.path.join(folder, "reports.json"), "key", retry_days=1)
+
+    def test_interrupted_dart_run_continues_where_it_stopped(self):
+        from unittest.mock import patch
+        import riser_lows_study as rs
+
+        codes = [f"{i:06d}" for i in range(1, 6)]
+        wanted, seen = {(2025, "11011"): codes}, []
+
+        def statements(session, params, corp_code, broken=()):
+            seen.append(corp_code)
+            if corp_code in broken:
+                raise RuntimeError("DART request failed")
+            return [] if corp_code == "000003" else self.filed(corp_code, "CFS", "2025.12.31", (100, 80), (12, 8))
+
+        with tempfile.TemporaryDirectory() as d, patch.object(rs, "DART_BATCH", 1), patch.object(rs.dart, "WORKERS", 1), \
+                patch.object(rs.dart, "_corporations", return_value={c: c for c in codes}) as listing:
+            with patch.object(rs.dart, "_statements", side_effect=lambda *a, **k: statements(*a, **k, broken=("000004",))), self.assertRaises(RuntimeError):
+                self.reports(d).fetch(wanted, 60)
+            with patch.object(rs.dart, "_statements", side_effect=statements):
+                self.assertEqual(self.reports(d).fetch(wanted, -1), 2)  # no time left: nothing is asked
+                seen.clear()
+                again = self.reports(d)
+                self.assertEqual(again.fetch(wanted, 60), 0)
+                self.assertEqual(seen, ["000004", "000005"])  # finished requests, even empty ones, are not repeated
+                self.assertEqual(again.annual("000001", 2025)["revenue"], 100)
+                again.today = "2099-01-01"
+                seen.clear()
+                again.fetch(wanted, 60)
+                self.assertEqual(seen, ["000003"])  # a report that was missing is looked for again later
+            self.assertEqual(listing.call_count, 2)
+
+    def test_dart_time_limit_never_ranks_a_partial_or_outdated_set(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import riser_lows as rl
+        import riser_lows_study as rs
+
+        codes, clock, asked = [f"{i:06d}" for i in range(1, 5)], [0.0], []
+
+        def statements(session, params, corp_code):
+            clock[0] += 100
+            asked.append((params["bsns_year"], params["reprt_code"], corp_code))
+            if corp_code == "000001" and params["bsns_year"] == 2025 and params["reprt_code"] == "11011":
+                return []  # not filed yet
+            end = f"{params['bsns_year']}.{rs.QUARTER_ENDS[params['reprt_code']]}"
+            return self.filed(corp_code, "CFS", end, (100, 80, 300, 240), (12, 8, 30, 24)) + [
+                {"stock_code": corp_code, "fs_div": "CFS", "account_nm": n, "thstrm_amount": "50"} for n in ("자본총계", "부채총계")]
+
+        def run(annual, quarter, limit):
+            clock[0] = 0.0
+            asked.clear()
+            timer = SimpleNamespace(monotonic=lambda: clock[0], sleep=lambda s: None)
+            with tempfile.TemporaryDirectory() as d, patch.object(rl, "FILINGS", os.path.join(d, "r.json")), \
+                    patch.multiple(rl, ANNUAL_BUDGET_SEC=annual, QUARTER_BUDGET_SEC=quarter, time=timer), \
+                    patch.object(rl, "load_config", return_value={"collection": {"max_failure_pct": limit}}), \
+                    patch.multiple(rs, DART_BATCH=1, time=timer), patch.object(rs.dart, "WORKERS", 1), \
+                    patch.object(rs.dart, "_corporations", return_value={c: c for c in codes}), \
+                    patch.object(rs.dart, "_statements", side_effect=statements):
+                return rl.filings_for(codes, {c: {"marketValue": 1} for c in codes}, "2026-12-28", "key", need_quarter=False)
+
+        # Two of four quarters arrive in time: none may be ranked, because the order of arrival is not chance.
+        _, quarters = run(annual=9999, quarter=150, limit=0)
+        self.assertEqual(set(quarters.values()), {None})
+        # Two of four annual reports arrive: the others are unknown, not last year's.
+        filings, _ = run(annual=150, quarter=9999, limit=100)
+        self.assertEqual([c for c in codes if filings[c]["valueGrowthScore"] is not None], ["000002"])
+        self.assertNotIn(2024, [y for y, _, c in asked if c in ("000003", "000004")])
+        with self.assertRaises(SystemExit):
+            run(annual=150, quarter=9999, limit=5)
+        # With time, only the company without a report uses the year before.
+        filings, _ = run(annual=9999, quarter=9999, limit=0)
+        self.assertTrue(all(f["valueGrowthScore"] is not None for f in filings.values()))
+        self.assertEqual([c for y, _, c in asked if y == 2024], ["000001"])
+        with self.assertRaises(SystemExit):
+            rl.filings_for(codes, {}, "2026-12-28", "", need_quarter=False)
+
+    def test_slow_dart_drops_only_the_quarter_unless_it_ranks(self):
+        from unittest.mock import patch
+        import riser_lows as rl
+        import riser_lows_study as rs
+
+        def statements(session, params, corp_code):
+            return self.filed("000001", "CFS", "2025.12.31", (100, 80), (12, 8)) + [
+                {"stock_code": "000001", "fs_div": "CFS", "account_nm": n, "thstrm_amount": "50"} for n in ("자본총계", "부채총계")]
+
+        market = {"000001": {"marketValue": 1}}
+        with tempfile.TemporaryDirectory() as d, patch.object(rl, "FILINGS", os.path.join(d, "r.json")), patch.object(rl, "QUARTER_BUDGET_SEC", -1), \
+                patch.object(rs.dart, "_corporations", return_value={"000001": "A"}), patch.object(rs.dart, "_statements", side_effect=statements):
+            filings, quarters = rl.filings_for(["000001"], market, "2026-12-28", "key", need_quarter=False)
+            self.assertIsNotNone(filings["000001"]["valueGrowthScore"])
+            self.assertEqual(quarters, {"000001": None})
+            with self.assertRaises(SystemExit):
+                rl.filings_for(["000001"], market, "2026-12-28", "key", need_quarter=True)
+        with tempfile.TemporaryDirectory() as d, patch.object(rl, "FILINGS", os.path.join(d, "r.json")), patch.object(rl, "ANNUAL_BUDGET_SEC", -1), \
+                patch.object(rs.dart, "_corporations", return_value={"000001": "A"}), self.assertRaises(SystemExit):
+            rl.filings_for(["000001"], market, "2026-12-28", "key", need_quarter=False)
+
     def test_quarter_batches_never_mix_scopes(self):
         from unittest.mock import patch
         import riser_lows_study as rs
@@ -1386,9 +1491,11 @@ class TestRiserLows(unittest.TestCase):
 
         with patch.object(rs.dart, "_corporations", return_value={"000001": "A", "000002": "B", "000003": "C"}), \
                 patch.object(rs.dart, "_statements", side_effect=statements) as call:
-            out = rs.batch_quarters([(c, "2026.04.10") for c in ("000001", "000002", "000003", "000004")], "key")
-        self.assertEqual({k: (v["op"], v["opPrev"]) for k, v in out.items()}, {"000001:2026.04.10": (20, 16), "000002:2026.04.10": (20, 16)})
-        self.assertEqual([c.args[1]["reprt_code"] for c in call.call_args_list], ["11011", "11014"])
+            reports, codes = self.reports(), ("000001", "000002", "000003", "000004")
+            self.assertEqual(reports.fetch({need: codes for need in rs.quarter_reports("2026.04.10")}, 60), 0)
+            out = {c: q for c in codes if (q := reports.quarter(c, "2026.04.10"))}
+        self.assertEqual({k: (v["op"], v["opPrev"]) for k, v in out.items()}, {"000001": (20, 16), "000002": (20, 16)})
+        self.assertEqual(sorted(c.args[1]["reprt_code"] for c in call.call_args_list), ["11011", "11014"])
 
     def test_stock_without_a_quarter_leaves_only_the_quarterly_ranking(self):
         import riser_lows as rl
@@ -1453,9 +1560,10 @@ class TestRiserLows(unittest.TestCase):
 
         with patch.object(rs.dart, "_corporations", return_value={"000001": "A", "000002": "B", "000003": "C"}), \
                 patch.object(rs.dart, "_statements", return_value=rows("000001", "OFS", "5") + rows("000001", "CFS", "9") + rows("000002", "OFS", "7")) as call:
-            out = rs.batch_accounts([{"code": c, "date": "2026.05.01"} for c in ("000001", "000002", "000003", "000004")], "key")
+            reports = self.reports()
+            reports.fetch({(2025, "11011"): ("000001", "000002", "000003", "000004")}, 60)
         self.assertEqual(call.call_args.kwargs, {"corp_code": "A,B,C"})
-        self.assertEqual([out[f"{c}:2025"].get("revenue") for c in ("000001", "000002", "000003")], [9.0, 7.0, None])
+        self.assertEqual([reports.annual(c, 2025).get("revenue") for c in ("000001", "000002", "000003")], [9.0, 7.0, None])
 
     def test_daily_run_ranks_cheap_stocks_and_keeps_old_data_on_failure(self):
         import contextlib
@@ -1505,15 +1613,13 @@ class TestRiserLows(unittest.TestCase):
                                 ("check_safety_ondemand", lambda *a: {"grade": "SAFE", "softWarnings": []})):
                 stack.enter_context(patch.object(rl, name, value))
             quarter = {"period": "2026년 3분기", "op": 12, "opPrev": 8, "change": 5.0}
-            quarter_call = stack.enter_context(patch.object(rl, "batch_quarters", return_value={"000010:2026.12.28": quarter}))
-            dart_call = stack.enter_context(patch.object(rl.dart, "collect_dart_scores", return_value={"status": "ok", "items": dart_rows}))
+            dart_call = stack.enter_context(patch.object(rl, "filings_for", return_value=(dart_rows, {"000010": quarter, "000020": None, "000030": None})))
             rl.main()
             with open("data/riser_lows.json", encoding="utf-8") as f:
                 out = json.load(f)
             self.assertEqual([r["code"] for r in out["picks"]], ["000010"])
             self.assertEqual(out["excluded"], {"영업적자": 1})
             self.assertEqual(out["picks"][0]["quarter"]["text"], "+50%")
-            self.assertEqual({d for _, d in quarter_call.call_args.args[0]}, {"2026.12.28"})
             self.assertEqual([(r["code"], r["lowPrice"]) for r in out["cases"]], [("000030", 8000)])
             self.assertEqual([r["kind"] for r in out["cheapRisers"]], ["상승·신고가"])
             with open("data/riser_lows_cohorts.json", encoding="utf-8") as f:
@@ -1525,7 +1631,7 @@ class TestRiserLows(unittest.TestCase):
             later = dr.build({}, {}, {}, {}, {}, now + timedelta(days=2), lows=out)
             self.assertNotIn("종목1", dr.to_telegram(later))  # yesterday's picks must not look like today's
 
-            dart_call.side_effect = RuntimeError("DART error 020")
+            dart_call.side_effect = SystemExit("DART stopped")
             before = os.path.getmtime("data/riser_lows.json")
             with self.assertRaises(SystemExit):
                 rl.main()

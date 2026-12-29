@@ -3,6 +3,7 @@
 Research only: nothing here may feed an order. The low pattern comes from riser_lows_study.json.
 """
 import os
+import time
 import zipfile
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -18,8 +19,8 @@ from match_t0_similarity import check_safety_ondemand, fetch_industry_name_map, 
 from naver_market import classify_stock_type, fetch_1y_candles, fetch_fchart
 from quant_common import get_logger, load_config, load_env, load_json, require_complete, save_json
 from quant_execution_core import KST, compute_net_return_pct, latest_closed_session, session_of
-from riser_lows_study import (FEATURES, LOOKBACK, OUT_STUDY, QUARTER_LABEL, VARIANTS, Series, batch_quarters, features,
-                              pattern_scores, quarter_score, signal_at, traded_value, value_score)
+from riser_lows_study import (FEATURES, LOOKBACK, OUT_STUDY, QUARTER_LABEL, VARIANTS, Reports, Series, features,
+                              pattern_scores, quarter_reports, quarter_score, signal_at, traded_value, value_score)
 from stock_ranker import fundamental_parts, weighted_score
 
 OUT = "data/riser_lows.json"
@@ -31,6 +32,8 @@ SAFETY_CHECKS = 20
 MIN_CASE_GAIN_PCT = 10
 EARLY_CHECK = 20       # sessions after entry for the one-month check
 WORKERS = 6
+ANNUAL_BUDGET_SEC, QUARTER_BUDGET_SEC = 240, 150  # the workflow step stops at 12 minutes
+DART_ERRORS = (requests.RequestException, RuntimeError, ValueError, zipfile.BadZipFile, ElementTree.ParseError)
 log = get_logger("riser_lows")
 
 
@@ -161,21 +164,39 @@ def record(book, sessions, prices, today, cohort):
     advance(book, sessions, prices, today, cohort)
 
 
-def filings_for(codes, market, key):
-    """DART scores for these stocks, reusing reports already fetched today or by the low-52 page."""
-    own = load_json(FILINGS, {}) or {}
-    shared = load_json("data/low52_value_growth.json", {}) or {}
-    previous = {"items": {**(own.get("items") or {}), **(shared.get("items") or {})}}
-    wanted = [{"code": c, "marketValue": market[c].get("marketValue")} for c in codes]
+def filings_for(codes, market, today, key, need_quarter):
+    """{code: DART score} and {code: latest quarter}. Without quarters the other methods still work, so a slow
+    DART stops the run only when annual reports are missing or the method in use needs the quarter."""
+    if not key:
+        raise SystemExit("OPENDART_API_KEY is missing. Previous result kept.")
+    day = today.replace("-", ".")
+    year = int(today[:4]) - 1
+    reports = Reports(FILINGS, key, retry_days=1)
     try:
-        result = dart.collect_dart_scores(wanted, key, previous)
-    except (requests.RequestException, RuntimeError, KeyError, zipfile.BadZipFile, ElementTree.ParseError) as exc:
+        started = time.monotonic()
+        reports.fetch({(year, "11011"): codes}, ANNUAL_BUDGET_SEC)
+        # Annual reports are filed about three months after year end, so fall back one year until then,
+        # but only when DART said there is no report. A report we had no time to ask for is not an old one.
+        waiting = set(reports.missing(year, "11011", codes))
+        older = [c for c in codes if c not in waiting and not reports.annual(c, year)]
+        reports.fetch({(year - 1, "11011"): older}, ANNUAL_BUDGET_SEC - (time.monotonic() - started))
+        waiting |= set(reports.missing(year - 1, "11011", older))
+        left = len(waiting)
+        if left > len(codes) * load_config()["collection"]["max_failure_pct"] / 100:
+            raise SystemExit(f"{left} annual reports still missing. Previous result kept; the next run continues.")
+        late = reports.fetch({need: codes for need in quarter_reports(day)}, QUARTER_BUDGET_SEC)
+    except DART_ERRORS as exc:
         # The message is left out because request URLs carry the API key.
         raise SystemExit(f"DART stopped ({type(exc).__name__}). Previous result kept.") from None
-    if wanted and not any(x.get("valueGrowthScore") is not None for x in result["items"].values()):
-        raise SystemExit(f"DART returned no usable score ({result['status']}). Previous result kept.")
-    save_json(FILINGS, result, indent=None)
-    return result["items"]
+    if late and need_quarter:
+        raise SystemExit(f"{late} quarterly reports still missing. Previous result kept; the next run continues.")
+    accounts = {c: None if c in waiting else reports.annual(c, year) or reports.annual(c, year - 1) or None for c in codes}
+    filings = {c: dart.score_fundamentals(accounts[c],
+                                          (market[c].get("marketValue") or 0) * 100_000_000) for c in codes}
+    if codes and not any(x["valueGrowthScore"] is not None for x in filings.values()):
+        raise SystemExit("DART returned no usable score. Previous result kept.")
+    # Ranking only the companies that happened to load first would leave an unfair record, so it is all or none.
+    return filings, {c: None if late else reports.quarter(c, day) for c in codes}
 
 
 def main():
@@ -228,14 +249,10 @@ def main():
 
     risen = [{**base_rows[c], "kind": "·".join(kinds[c])} for c in kinds if c in base_rows]
     codes = {r["code"] for r in pool_rows} | {r["code"] for r in risen}
-    filings = filings_for(sorted(codes), market, os.environ.get("OPENDART_API_KEY", ""))
-    try:
-        quarters = batch_quarters([(c, today.replace("-", ".")) for c in sorted(codes)], os.environ.get("OPENDART_API_KEY", ""))
-    except (requests.RequestException, RuntimeError, ValueError, zipfile.BadZipFile, ElementTree.ParseError) as exc:
-        # The message is left out because request URLs carry the API key.
-        raise SystemExit(f"DART stopped ({type(exc).__name__}). Previous result kept.") from None
+    filings, quarters = filings_for(sorted(codes), market, today, os.environ.get("OPENDART_API_KEY", ""),
+                                    "quarter" in VARIANTS[cfg["active"]])
     for r in pool_rows + risen:
-        q = quarters.get(f"{r['code']}:{today.replace('-', '.')}")
+        q = quarters[r["code"]]
         r["quarter"] = q and {**q, "score": quarter_score(q["change"]), "text": quarter_text(q)}
     paying = [r for r in pool_rows + risen if fundamental_parts(filings.get(r["code"]))[1] is None]
     industries = fetch_industry_name_map()
