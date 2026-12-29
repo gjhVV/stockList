@@ -415,6 +415,9 @@ def main():
     result = study(events, accounts, market, cfg["active"], quarters)
     save_json(OUT_STUDY, {"updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"), "status": "ok", **result})
     log.info("lows=%d risers=%d tested=%d quarter=%d proposal=%s", result["events"], result["risers"], result["tested"], result["withQuarter"], result["proposal"])
+    # Samples to compare with the filings by hand, largest companies first.
+    for name, q in sorted(quarters.items(), key=lambda x: -(market.get(x[0][:6]) or {}).get("marketValue", 0))[:8]:
+        log.info("quarter sample %s %s op=%s before=%s change=%s", name, q["period"], q["op"], q["opPrev"], q["change"])
     for f in result["features"]:
         log.info("%s riser=%s other=%s auc=%s (%s/%s) stable=%s", f["key"], f["riser"], f["other"], f["auc"], f["aucOld"], f["aucNew"], f["stable"])
     for name, v in result["variants"].items():
