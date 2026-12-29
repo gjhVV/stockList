@@ -1247,7 +1247,7 @@ class TestRankingAndReport(unittest.TestCase):
         for name in ("kis_auto_trader", "match_t0_similarity", "evolve_quant_loop"):
             with open(os.path.join(ROOT_DIR, "scripts", f"{name}.py"), encoding="utf-8") as f:
                 text = f.read()
-            for source in ("stock_ranker", "backtest_report", "growth_research", "daily_report", "riser_lows"):
+            for source in ("stock_ranker", "backtest_report", "growth_research", "daily_report", "riser_lows", "trader_rule_study"):
                 self.assertNotIn(source, text, name)
 
 
@@ -1330,6 +1330,68 @@ class TestRiserLows(unittest.TestCase):
         early = [{**e, "date": day, "net": 9999.0, "alpha": 9999.0} for e in events[:50] for day in ("2023.01.02", "2024.09.30")]
         again = rs.study(events + early, {}, {}, "value", {})
         self.assertEqual((again["events"], again["from"], again["model"]), (found["events"], found["from"], found["model"]))
+
+    def rebound(self, after=()):
+        """A stock that falls for a year, turns, and is back above its 20-day average on rising volume."""
+        import numpy as np
+        from riser_lows_study import Series
+
+        close = np.concatenate([np.linspace(2000, 1000, 260), 1000 * 1.004 ** np.arange(1, 21), after])
+        close[:260] *= 1 + 0.01 * np.sin(np.arange(260) * 2.0)
+        close[20:260][::7] *= 1.01
+        days, d = [], datetime(2021, 1, 4)
+        while len(days) < len(close):
+            if d.weekday() < 5:
+                days.append(d.strftime("%Y%m%d"))
+            d += timedelta(days=1)
+        volume = np.where(np.arange(len(close)) < 260, 2e6, 4e6)
+        return Series(days, close, close * 1.01, close * 0.99, volume)
+
+    def test_trading_rule_study_uses_the_live_rule_and_nothing_later(self):
+        import trader_rule_study as ts
+
+        s = self.rebound()
+        found = ts.price_days(s)
+        self.assertTrue([x for x in found if x["buy"]])
+        crash = self.rebound(after=[300.0] * 40)
+        self.assertEqual([x for x in ts.price_days(crash) if x["t"] < len(s.c)], found)
+        first = ts.first_days(found, lambda x: x["buy"])
+        self.assertEqual(len(first), 1)
+        x = first[0]
+        flow = lambda recent: {d: [4_000_000, recent if i > x["t"] - 5 else 0, 0] for i, d in enumerate(s.d)}
+        self.assertTrue(ts.passes_rule(s, x, flow(400_000)))
+        self.assertFalse(ts.passes_rule(s, x, flow(-400_000)))
+        self.assertIsNone(ts.passes_rule(s, x, {}))  # no investor data is not the same as a failed rule
+        s.d = [d.replace("2021", "2023").replace("2022", "2024") for d in s.d]
+        self.assertEqual([d for y in ts.price_days(s) if not ts.is_open(d := s.d[y["t"]])], [])
+
+    def test_trading_rule_study_sells_like_the_trader(self):
+        import trader_rule_study as ts
+
+        entry = len(self.rebound().c) - 1
+        price = float(self.rebound().c[entry])
+        fall = self.rebound(after=[price * 0.98, price * 0.92, price * 3])
+        self.assertAlmostEqual(ts.live_exit(fall, entry, 1.0), -8.35, places=1)  # stop loss at the close, never the later rise
+        rise = self.rebound(after=[price * 1.13, price * 1.0])
+        # 35% sold at +13%, the rest at the breakeven stop.
+        self.assertAlmostEqual(ts.live_exit(rise, entry, 1.0), 0.35 * 13 - 0.35, places=1)
+
+    def test_trading_rule_study_verdict_needs_both_periods(self):
+        import numpy as np
+        import trader_rule_study as ts
+
+        rng = np.random.default_rng(0)
+        days = [f"{y}{m:02d}15" for y in (2021, 2022, 2025, 2026) for m in range(1, 13)]
+        make = lambda edge: [{"day": d, "net": 1 + edge(d) + float(rng.normal()), "market": 0.0, "delisted": False, "gap20": float(g), "gap60": 0.0}
+                             for d in days for g in range(20)]
+        self.assertEqual(ts.judge(make(lambda d: 2))["status"], "우위 있음")
+        self.assertEqual(ts.judge(make(lambda d: 9 if d < "2023" else -2))["status"], "우위 확인 안 됨")
+        self.assertEqual(ts.judge(make(lambda d: -1))["status"], "우위 확인 안 됨")
+        rows = make(lambda d: 0)
+        self.assertEqual(ts.gap_effect(rows, "gap20", ts.GAP20_BINS)["status"], "관계 확인 안 됨")
+        for e in rows:
+            e["net"] -= 0.3 * e["gap20"]
+        self.assertEqual(ts.gap_effect(rows, "gap20", ts.GAP20_BINS)["status"], "낮을수록 좋음")
 
     def test_lows_left_out_of_the_comparison_are_counted_with_their_returns(self):
         import riser_lows_study as rs
