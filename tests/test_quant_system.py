@@ -1284,7 +1284,47 @@ class TestRiserLows(unittest.TestCase):
         event, = rs.past_events("000001", s, {d: 100.0 for d in s.d}, self.CONFIRM, 0)
         self.assertAlmostEqual(event["net"], 10 - 0.35, delta=0.2)  # 2000 to 2200 after costs
         self.assertEqual(event["exit"], s.d[295])
-        self.assertEqual(rs.past_events("000001", self.series(close[:290]), {d: 100.0 for d in s.d}, self.CONFIRM, 0), [])
+        self.assertEqual(rs.past_events("000001", self.series(close[:290]), {d: 100.0 for d in s.d[:290]}, self.CONFIRM, 0), [])
+
+    def test_halted_and_delisted_stocks_stay_in_the_sample(self):
+        import riser_lows_study as rs
+
+        start = [2000 - i for i in range(230)] + [1800] * 5 + [2000]  # bought at 2000 on session 235, due on 295
+        index = {d: 100.0 for d in self.series(range(1, 321)).d}
+
+        def result(close, halted=()):
+            s = self.series(close)
+            s.v[list(halted)] = 0
+            return rs.past_events("000001", s, index, self.CONFIRM, 0)
+
+        # Halted on the due day: sold at the first traded close afterwards, not at the frozen price.
+        event, = result(start + [1900] * 64 + [500] * 20, halted=range(290, 300))
+        self.assertAlmostEqual(event["net"], -75.35, delta=0.2)
+        self.assertEqual((event["exit"], event["settled"]), (self.series(range(1, 321)).d[300], False))
+        # Delisted after 30 sessions: settled at the last traded price instead of leaving the sample.
+        event, = result(start + [1900] * 28 + [100])
+        self.assertAlmostEqual(event["net"], -95.35, delta=0.2)
+        self.assertEqual((event["exit"], event["settled"]), (self.series(range(1, 321)).d[295], True))
+
+    def test_new_high_counts_only_finished_holding_periods(self):
+        import riser_lows_study as rs
+
+        start = [2000 - i for i in range(230)] + [1800] * 5 + [1810]
+        index = {d: 100.0 for d in self.series(range(1, 321)).d}
+        events = lambda tail, idx=index: rs.past_events("000001", self.series(start + tail), idx, self.CONFIRM, 0)  # noqa: E731
+        self.assertTrue(events([2500] + [1700] * 80)[0]["newHigh"])
+        self.assertFalse(events([1900] * 60 + [2500] * 20)[0]["newHigh"])  # reached only after the period
+        # Already broken out, but the period is still running: not counted.
+        s = self.series(start + [2500] * 40)
+        self.assertEqual(rs.past_events("000001", s, {d: 100.0 for d in s.d}, self.CONFIRM, 0), [])
+
+    def test_holdout_lows_never_reach_the_study(self):
+        import riser_lows_study as rs
+
+        found, events = self.study(link=12)
+        early = [{**e, "date": "2024.09.30", "net": 9999.0, "alpha": 9999.0} for e in events[:50]]
+        again = rs.study(events + early, {}, {}, "value", {})
+        self.assertEqual((again["events"], again["from"], again["model"]), (found["events"], found["from"], found["model"]))
 
     def events(self, link):
         """Random lows over 20 months. `link` makes deep falls recover better."""
@@ -1298,7 +1338,7 @@ class TestRiserLows(unittest.TestCase):
                 f = {k: float(v) for k, v in zip(rs.FEATURES, rng.normal(size=len(rs.FEATURES)))}
                 net = float(rng.normal() * 15 - link * f["drop60"])
                 out.append({"code": f"{month:02d}{i:04d}", "date": day.strftime("%Y.%m.%d"), "close": 1000.0, "net": net, "alpha": net,
-                            "exit": (day + timedelta(days=90)).strftime("%Y%m%d"), "features": f, "parts": {}})
+                            "exit": (day + timedelta(days=90)).strftime("%Y%m%d"), "newHigh": net > 20, "toHigh": 50.0, "settled": False, "features": f, "parts": {}})
         return out
 
     def study(self, link, quarter_link=0):
@@ -1649,6 +1689,41 @@ class TestRiserLows(unittest.TestCase):
         self.assertEqual(book[sessions[0]]["exit20"], sessions[21])
         self.assertEqual(book[sessions[0]]["exitDate"], sessions[61])
         self.assertEqual((out["month1"]["pattern"]["excess"], out["month3"]["value"]["excess"]), (10, -10))
+
+
+class TestPublicPrices(unittest.TestCase):
+    @staticmethod
+    def rows(*items):
+        return [{"basDt": d, "clpr": str(c), "vs": str(v)} for d, c, v in items]
+
+    def test_moves_follow_the_base_price_across_a_split(self):
+        import check_public_prices as cp
+
+        rows = self.rows(("20210409", 558000, 1000), ("20210415", 120500, 8900), ("20210416", 119000, -1500))
+        result = cp.compare(rows, {"20210409": 111600, "20210415": 120500, "20210416": 119000})
+        self.assertEqual((result["raw"], result["byChange"], result["naver"]), (0.213, 1.066, 1.066))
+        self.assertLess(result["worstGapPct"], cp.AGREE_PCT)
+        # A reopening whose base price hides the loss during the halt must show up as a gap.
+        hidden = cp.compare(self.rows(("20240102", 1000, 0), ("20240301", 5000, 0)), {"20240102": 10000, "20240301": 5000})
+        self.assertGreater(hidden["worstGapPct"], 50)
+
+    def test_answers_and_errors_never_show_the_key(self):
+        import requests
+        from unittest.mock import MagicMock, patch
+        import check_public_prices as cp
+
+        body = lambda items, total: {"response": {"header": {"resultCode": "00"}, "body": {"totalCount": total, "items": items}}}  # noqa: E731
+        self.assertEqual(cp.parse(body({"item": {"a": 1}}, 1)), ([{"a": 1}], 1))
+        self.assertEqual(cp.parse(body("", 0)), ([], 0))
+        session = MagicMock()
+        session.get.return_value.status_code = 200
+        session.get.return_value.json.side_effect = [body({"item": [1, 2]}, 3), body({"item": [3]}, 3)]
+        self.assertEqual(cp.ask(session, "SECRET"), [1, 2, 3])
+        session.get.side_effect = requests.ConnectionError("https://apis.data.go.kr/?serviceKey=SECRET")
+        with patch.object(cp.time, "sleep"), self.assertRaises(SystemExit) as stop:
+            cp.ask(session, "SECRET")
+        self.assertEqual(str(stop.exception), "Public price API failed: ConnectionError")
+        self.assertTrue(stop.exception.__suppress_context__)
 
 
 if __name__ == "__main__":

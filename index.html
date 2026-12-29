@@ -248,7 +248,7 @@
         <h2 class="card-title">순위 방식 검증</h2>
         <p id="r-limits" class="card-meta"></p>
         <div class="table-wrap"><table>
-          <thead><tr><th>방식</th><th class="num">거래</th><th class="num">3개월 평균</th><th class="num">무작위 평균</th><th class="num">p값</th><th>과거 판정</th><th class="num">실제 1개월 · 3개월(후보 평균 대비)</th></tr></thead>
+          <thead><tr><th>방식</th><th class="num">거래</th><th class="num">3개월 평균</th><th class="num">무작위 평균</th><th class="num">p값</th><th>과거 판정</th><th class="num">신고가 돌파 · 후보 평균</th><th class="num">실제 1개월 · 3개월(후보 평균 대비)</th></tr></thead>
           <tbody id="r-variants"></tbody>
         </table></div>
       </div>
@@ -1118,7 +1118,7 @@
       };
       if (!d) {
         document.getElementById("r-summary").textContent = "아직 분석 결과가 없습니다. 다음 데이터 갱신 뒤에 표시됩니다.";
-        [["r-picks", 8], ["r-cheap", 6], ["r-traits", 6], ["r-variants", 7], ["r-cases", 8]].forEach(([id, n]) => put(id, [], n, "-"));
+        [["r-picks", 8], ["r-cheap", 6], ["r-traits", 6], ["r-variants", 8], ["r-cases", 8]].forEach(([id, n]) => put(id, [], n, "-"));
         return;
       }
       const names = { pattern: "저점 모습만", value: "저평가만", blend: "저점 모습 + 저평가", quarter: "분기 이익 개선만" };
@@ -1145,8 +1145,10 @@
       const ahead = v => v?.days ? `${p(v.excess, 2)} (${v.days}일)` : "대기";
       put("r-variants", Object.entries(d.variants).map(([k, v]) => `<tr><td>${names[k]}${k === d.active ? " · 사용 중" : ""}</td><td class="num">${n(v.trades)}</td><td class="num">${p(v.avgNetPct, 2)}</td>
         <td class="num">${p(v.randomAvgNetPct, 2)}</td><td class="num">${n(v.pValue, "", 3)}</td><td>${esc(v.status)}</td>
-        <td class="num">${ahead(d.review.month1[k])}<span class="sub">${ahead(d.review.month3[k])}</span></td></tr>`), 7, "토요일 분석 뒤에 표시됩니다.");
-      document.getElementById("r-limits").textContent = d.limits.length ? `한계: ${d.limits.join(". ")}.` : "";
+        <td class="num">${n(v.newHighPct, "%")}<span class="sub">${n(v.poolNewHighPct, "%")}</span></td>
+        <td class="num">${ahead(d.review.month1[k])}<span class="sub">${ahead(d.review.month3[k])}</span></td></tr>`), 8, "토요일 분석 뒤에 표시됩니다.");
+      document.getElementById("r-limits").textContent = (d.limits.length ? `한계: ${d.limits.join(". ")}.` : "")
+        + (d.newHigh ? ` 참고: 3개월 안에 1년 최고 종가를 넘은 비율은 전체 ${n(d.newHigh.all, "%")}, 오른 저점 ${n(d.newHigh.risers, "%")}입니다(최고가까지 중앙값 ${n(d.newHigh.toHighPct, "%")} 상승 필요). 판정에는 쓰지 않습니다.` : "");
       put("r-cases", d.cases.map(r => `<tr><td>${link(r)}<span class="sub">${esc(r.code)}</span></td><td>${esc(r.kind)}</td><td class="num">${p(r.changePct, 2)}</td>
         <td class="num">${day(r.lowDate)}<span class="sub">${n(r.lowPrice, "원", 0)}</span></td><td class="num">${p(r.gainPct)}<span class="sub">${r.days}거래일</span></td>
         <td class="num">${p(r.features.drop60)}</td><td class="num">${p(r.features.bounce)}</td><td class="num">${n(r.pattern)}</td></tr>`), 8, "분석할 저점이 없습니다.");
