@@ -28,6 +28,7 @@
       <nav class="nav-tabs" aria-label="주요 메뉴">
         <button class="tab-btn active" data-tab="discover">🎯 저점 발굴 (Track A) <span id="cnt-discover" class="tab-cnt">0</span></button>
         <button class="tab-btn" data-tab="pullback">🚀 신고가 눌림목 (Track B) <span id="cnt-pullback" class="tab-cnt">0</span></button>
+        <button class="tab-btn" data-tab="risers">📈 상승주 저점 분석 <span id="cnt-risers" class="tab-cnt">0</span></button>
         <button class="tab-btn" data-tab="exit">🛡️ 매도 레이더 (Exit) <span id="cnt-exit" class="tab-cnt">0</span></button>
         <button class="tab-btn" data-tab="autotrader">🤖 한투 자동매매 <span id="cnt-kis" class="tab-cnt">0</span></button>
         <button class="tab-btn" data-tab="research">🧠 AI 진화 · 자율 연구소 <span id="cnt-research" class="tab-cnt">-</span></button>
@@ -215,6 +216,49 @@
         <aside id="b-detail" class="detail-drawer" aria-label="Track B 상세 근거">
           <div class="flat">좌측에서 신고가 눌림목 종목을 선택해 주세요.</div>
         </aside>
+      </div>
+    </section>
+
+    <!-- ════════════ 상승주 저점 분석 ════════════ -->
+    <section id="panel-risers" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">지금 찾은 저평가 종목</h2>
+        <p id="r-summary" class="card-meta">데이터를 불러오는 중입니다...</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>종목 · 업종</th><th class="num">종합</th><th class="num">저점 모습 · 저평가</th><th class="num">PER · 기준</th><th class="num">매출 · 영업이익 성장</th><th class="num">저점 대비 · 5일 수급</th><th>주의</th></tr></thead>
+          <tbody id="r-picks"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">이미 올랐지만 아직 싼 종목</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>종목 · 업종</th><th>구분</th><th class="num">저평가</th><th class="num">PER · 기준</th><th class="num">오늘 등락</th><th>주의</th></tr></thead>
+          <tbody id="r-cheap"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">오른 저점과 떨어진 저점의 차이</h2>
+        <p class="card-meta">3개월 뒤 지수 대비 수익 상위 20%와 하위 20%를 비교합니다. 구분력 0.5는 차이가 없다는 뜻입니다. "일관됨"은 과거 전반기와 후반기에 같은 방향으로 나타난 차이입니다.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>지표(중앙값)</th><th class="num">오른 저점</th><th class="num">떨어진 저점</th><th class="num">오늘 상승주</th><th class="num">구분력</th><th>판정</th></tr></thead>
+          <tbody id="r-traits"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">순위 방식 검증</h2>
+        <p id="r-limits" class="card-meta"></p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>방식</th><th class="num">거래</th><th class="num">3개월 평균</th><th class="num">무작위 평균</th><th class="num">p값</th><th>과거 판정</th><th class="num">실제 1개월 · 3개월(후보 평균 대비)</th></tr></thead>
+          <tbody id="r-variants"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">오늘 상승·신고가 종목의 저가 지점</h2>
+        <p class="card-meta">저점은 지나고 나서 고른 것이라 설명용입니다. 순위에는 쓰지 않습니다.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>종목</th><th>구분</th><th class="num">오늘 등락</th><th class="num">저점일 · 저가</th><th class="num">저점 이후</th><th class="num">저점 전 60일 하락</th><th class="num">저점 후 5일 반등</th><th class="num">저점 모습</th></tr></thead>
+          <tbody id="r-cases"></tbody>
+        </table></div>
       </div>
     </section>
 
@@ -1067,6 +1111,46 @@
       if (history.replaceState) history.replaceState(null, "", `#${tab}`);
     }
 
+    // ── 상승주 저점 분석 ──
+    function renderRisers(d) {
+      const put = (id, rows, cols, empty) => {
+        document.getElementById(id).innerHTML = rows.join("") || `<tr><td colspan="${cols}" class="flat">${empty}</td></tr>`;
+      };
+      if (!d) {
+        document.getElementById("r-summary").textContent = "아직 분석 결과가 없습니다. 다음 데이터 갱신 뒤에 표시됩니다.";
+        [["r-picks", 7], ["r-cheap", 6], ["r-traits", 6], ["r-variants", 7], ["r-cases", 8]].forEach(([id, n]) => put(id, [], n, "-"));
+        return;
+      }
+      const names = { pattern: "저점 모습만", value: "저평가만", blend: "저점 모습 + 저평가" };
+      const n = (v, unit = "", digits = 1) => v == null ? "-" : `${Number(v).toLocaleString("ko-KR", { maximumFractionDigits: digits })}${unit}`;
+      const p = (v, digits = 1) => v == null ? "-" : `<span class="${pctCls(v)}">${v > 0 ? "+" : ""}${n(v, "%", digits)}</span>`;
+      const day = v => `${v.slice(0, 4)}.${v.slice(4, 6)}.${v.slice(6)}`;
+      const link = r => `<a href="https://m.stock.naver.com/domestic/stock/${esc(r.code)}/total" target="_blank" rel="noopener">${esc(r.name)}</a>`;
+      const stock = r => `${link(r)}<span class="sub">${esc(r.code)} · ${esc(r.fundamentals?.sectorName || r.market)}</span>`;
+      const warn = r => esc((r.warnings || []).join(" · ") || "-");
+      const c = d.counts;
+      document.getElementById("cnt-risers").textContent = d.picks.length;
+      document.getElementById("r-summary").textContent =
+        `${d.session} 기준 · 상승 ${c.risers}개 + 신고가 ${c.highs}개의 저점 분석 · 저점을 지킨 ${c.lows}개 중 저평가 ${c.undervalued}개 · `
+        + `방식: ${names[d.active]} · 과거 검증: ${d.status} · 연구용이며 자동매매에 쓰지 않습니다`
+        + (d.proposal ? ` · 교체 제안: ${names[d.proposal]}` : "");
+      put("r-picks", d.picks.map(r => `<tr><td>${stock(r)}</td><td class="num">${n(r.score)}</td><td class="num">${n(r.pattern)}<span class="sub">${n(r.value)}</span></td>
+        <td class="num">${n(r.fundamentals.per)}<span class="sub">기준 ${n(r.perLimit)} 이하</span></td><td class="num">${p(r.detail.salesGrowthPct)}<span class="sub">${p(r.detail.operatingGrowthPct)}</span></td>
+        <td class="num">${p(r.fromLowPct)}<span class="sub">수급 ${p(r.flow5Pct)}</span></td><td>${warn(r)}</td></tr>`), 7, "조건을 통과한 종목이 없습니다.");
+      put("r-cheap", d.cheapRisers.map(r => `<tr><td>${stock(r)}</td><td>${esc(r.kind)}</td><td class="num">${n(r.value)}</td>
+        <td class="num">${n(r.fundamentals.per)}<span class="sub">기준 ${n(r.perLimit)} 이하</span></td><td class="num">${p(r.changePct, 2)}</td><td>${warn(r)}</td></tr>`), 6, "조건을 통과한 종목이 없습니다.");
+      put("r-traits", d.traits.map(t => `<tr><td>${esc(t.label)}</td><td class="num">${n(t.riser, "", 2)}</td><td class="num">${n(t.other, "", 2)}</td><td class="num">${n(t.today, "", 2)}</td>
+        <td class="num">${n(t.auc, "", 3)}</td><td>${t.auc == null ? "분석 전" : t.stable ? "일관됨" : "차이 불확실"}</td></tr>`), 6, "분석할 저점이 없습니다.");
+      const ahead = v => v?.days ? `${p(v.excess, 2)} (${v.days}일)` : "대기";
+      put("r-variants", Object.entries(d.variants).map(([k, v]) => `<tr><td>${names[k]}${k === d.active ? " · 사용 중" : ""}</td><td class="num">${n(v.trades)}</td><td class="num">${p(v.avgNetPct, 2)}</td>
+        <td class="num">${p(v.randomAvgNetPct, 2)}</td><td class="num">${n(v.pValue, "", 3)}</td><td>${esc(v.status)}</td>
+        <td class="num">${ahead(d.review.month1[k])}<span class="sub">${ahead(d.review.month3[k])}</span></td></tr>`), 7, "토요일 분석 뒤에 표시됩니다.");
+      document.getElementById("r-limits").textContent = d.limits.length ? `한계: ${d.limits.join(". ")}.` : "";
+      put("r-cases", d.cases.map(r => `<tr><td>${link(r)}<span class="sub">${esc(r.code)}</span></td><td>${esc(r.kind)}</td><td class="num">${p(r.changePct, 2)}</td>
+        <td class="num">${day(r.lowDate)}<span class="sub">${n(r.lowPrice, "원", 0)}</span></td><td class="num">${p(r.gainPct)}<span class="sub">${r.days}거래일</span></td>
+        <td class="num">${p(r.features.drop60)}</td><td class="num">${p(r.features.bounce)}</td><td class="num">${n(r.pattern)}</td></tr>`), 8, "분석할 저점이 없습니다.");
+    }
+
     // ── Track A (Discover) Rendering ──
     function renderSectorChipsA() {
       const counts = {};
@@ -1750,7 +1834,7 @@
         } catch { return null; }
       };
 
-      const [sim, pb, t0Led, kis, ai, evo, latest, bp, wl, duo, newsSnap, tradeMem, researchLab, valueGrowth, growthReport, contracts] = await Promise.all([
+      const [sim, pb, t0Led, kis, ai, evo, latest, bp, wl, duo, newsSnap, tradeMem, researchLab, valueGrowth, growthReport, contracts, riserLows] = await Promise.all([
         getJson("./data/low52_t0_similarity.json"),
         getJson("./data/high52_pullback.json"),
         getJson("./data/t0_sim_ledger.json"),
@@ -1767,12 +1851,14 @@
         getJson("./data/low52_value_growth.json"),
         getJson("./data/growth_research.json"),
         getJson("./data/supply_contracts.json"),
+        getJson("./data/riser_lows.json"),
       ]);
       const stale = valueGrowth?.trackUpdatedAt && valueGrowth.trackUpdatedAt !== sim?.updatedAt;
       state.valueGrowth = stale ? {} : valueGrowth?.items || {};
       state.growth = !stale && valueGrowth?.trackUpdatedAt === sim?.updatedAt && growthReport?.aligned && growthReport.trackUpdatedAt === sim?.updatedAt ? growthReport : null;
       state.contracts = contracts;
       showGrowthReport(state.growth);
+      renderRisers(riserLows);
       state.duoBridge = duo || null;
       state.newsSnap = newsSnap || null;
       state.tradeMemory = tradeMem || null;

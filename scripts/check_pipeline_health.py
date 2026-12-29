@@ -11,6 +11,7 @@ FILES = {
     "low52": "data/low52_signals.json",
     "high52": "data/high52_backtest.json",
     "value_growth": "data/low52_value_growth.json",
+    "riser_lows": "data/riser_lows.json",
     "high52_log": "data/high52_history_log.json",
     "watchlist": "data/low52_watchlist.json",
     "similarity": "data/low52_t0_similarity.json",

@@ -41,5 +41,13 @@ backtest:
   min_month_events: 10        # 후보가 이보다 적은 달은 제외
   random_draws: 2000          # 무작위 선정과 비교하는 횟수
 
+riser_lows:                   # 상승주 저점 분석(연구용, 매수에 쓰지 않음)
+  active: blend               # 순위 방식: pattern(저점 모습), value(저평가), blend(반반). 교체 제안을 보고 직접 바꿉니다
+  top_risers: 100             # 하루 상승률 상위 몇 종목의 저점을 분석할지
+  confirm_days: 5             # 저점이 이 거래일 동안 깨지지 않아야 신호로 봄
+  max_signal_age: 10          # 신호가 난 지 이 거래일 이내만 후보
+  max_from_low_pct: 20.0      # 저점 대비 이보다 더 오른 종목은 제외(%)
+  min_value_krw: 1000000000   # 20일 평균 거래대금 하한(원)
+
 report:
   url: ""                     # 텔레그램 요약 끝에 붙일 대시보드 주소(선택)

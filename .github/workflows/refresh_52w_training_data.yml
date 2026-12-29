@@ -16,7 +16,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -58,6 +58,14 @@ jobs:
           OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
         run: python scripts/backtest.py
 
+      - name: Study the lows that later risers came from
+        id: riser_lows
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
+        run: python scripts/riser_lows_study.py
+
       - name: Commit refreshed training snapshot
         run: |
           git config user.name "github-actions[bot]"
@@ -67,6 +75,10 @@ jobs:
             echo "No training snapshot changes."
           else
             git commit -m "Refresh fixed-horizon 52-week training data"
-            git pull --rebase --autostash origin HEAD
-            git push
+            # The trader may push at the same moment; without a retry this long run would be lost.
+            for attempt in 1 2 3; do
+              git pull --rebase --autostash origin HEAD && git push && exit 0
+              sleep 5
+            done
+            exit 1
           fi

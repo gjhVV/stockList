@@ -1,0 +1,315 @@
+"""What did stocks look like at their low before they rose? Research only: nothing here may feed an order.
+
+Every one-year low of every listed stock is collected with data known that day, whether the stock later rose
+or not. Looking only at the winners would make any common trait look like a cause.
+"""
+import os
+import zipfile
+from bisect import bisect_left
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from xml.etree import ElementTree
+
+import numpy as np
+import requests
+
+import collect_52w_history as history
+import low52_value_growth as dart
+from backtest import add_fundamentals, compare, filed_year
+from quant_common import get_logger, load_config, load_env, load_json, save_json
+from quant_execution_core import KST, compute_net_return_pct, latest_closed_session
+from stock_ranker import load_weights, weighted_score
+
+OUT_STUDY = "data/riser_lows_study.json"
+LOOKBACK = 220        # sessions a low must undercut; one-year candle downloads allow no more
+HOLD = 60
+RISER_TOP = 0.20      # share of each month's lows, by index-relative return, that counts as risen (and as fallen)
+RIDGE = 0.1           # shrinks every coefficient, so related features share the weight
+MIN_TRAIN = 300
+MIN_EVENTS = 1000
+DART_BATCH = 100
+VARIANTS = {"pattern": {"pattern": 1.0}, "value": {"value": 1.0}, "blend": {"pattern": 0.5, "value": 0.5}}
+VARIANT_NAMES = {"pattern": "저점 모습만", "value": "저평가만", "blend": "저점 모습 + 저평가"}
+FEATURES = {
+    "drop60": "60일 고점 대비 하락률", "drop20": "저점 전 20일 등락", "drop5": "저점 전 5일 등락",
+    "range20": "20일 하루 변동폭", "rangeChange": "변동폭 변화(20일/이전 40일)", "volLow": "저점 5일 거래대금(60일 대비)",
+    "volAfter": "저점 후 거래대금(20일 대비)", "bounce": "저점 후 반등", "upDays": "저점 후 상승일 비율",
+    "ma20Gap": "20일선 대비 위치", "closePos": "저점일 종가 위치", "logValue": "거래대금 규모", "rs60": "60일 지수 대비 수익",
+}
+log = get_logger("riser_lows_study")
+
+
+class Series:
+    """Daily prices as arrays, oldest first, with dates as YYYYMMDD."""
+
+    def __init__(self, dates, close, high, low, volume):
+        self.d = list(dates)
+        self.c, self.h, self.l, self.v = (np.array(x, dtype=float) for x in (close, high, low, volume))
+        self.h = np.maximum(self.h, self.c)
+        self.l = np.where(self.l > 0, np.minimum(self.l, self.c), self.c)  # halted days carry no range
+
+
+def signal_at(s, p, confirm):
+    """Index of the signal day for a low at p, or None. Uses nothing after that day."""
+    sig = p + confirm
+    if p < LOOKBACK - 1 or sig >= len(s.c):
+        return None
+    if s.c[p] >= s.c[p - LOOKBACK + 1:p].min() or s.c[p + 1:sig + 1].min() < s.c[p]:
+        return None
+    return sig
+
+
+def find_lows(s, confirm):
+    """(low, signal) pairs. Signals of one stock are more than a holding period apart."""
+    out, last = [], -HOLD - 1
+    for p in range(LOOKBACK - 1, len(s.c) - confirm):
+        if p + confirm > last + HOLD:
+            sig = signal_at(s, p, confirm)
+            if sig is not None:
+                out.append((p, sig))
+                last = sig
+    return out
+
+
+def features(s, p, sig, index):
+    """State at the low p and up to the signal day. None when the stock was not tradable or data is short."""
+    if p < 60 or (s.v[p - 4:sig + 1] <= 0).sum() >= 2 or s.d[p - 60] not in index or s.d[p] not in index:
+        return None
+    low, value = s.c[p], s.c * s.v
+    ranges = (s.h - s.l) / s.c * 100
+    base20, base60 = value[p - 19:p + 1].mean(), value[p - 59:p + 1].mean()
+    older = ranges[p - 59:p - 19].mean()
+    if base20 <= 0 or older <= 0:
+        return None
+    values = {
+        "drop60": (low / s.c[p - 60:p].max() - 1) * 100,
+        "drop20": (low / s.c[p - 20] - 1) * 100,
+        "drop5": (low / s.c[p - 5] - 1) * 100,
+        "range20": ranges[p - 19:p + 1].mean(),
+        "rangeChange": ranges[p - 19:p + 1].mean() / older,
+        "volLow": value[p - 4:p + 1].mean() / base60,
+        "volAfter": value[p + 1:sig + 1].mean() / base20,
+        "bounce": (s.c[sig] / low - 1) * 100,
+        "upDays": (np.diff(s.c[p:sig + 1]) > 0).mean() * 100,
+        "ma20Gap": (s.c[sig] / s.c[sig - 19:sig + 1].mean() - 1) * 100,
+        "closePos": (low - s.l[p]) / (s.h[p] - s.l[p]) * 100 if s.h[p] > s.l[p] else 50.0,
+        "logValue": float(np.log10(base20)),
+        "rs60": (low / s.c[p - 60] - index[s.d[p]] / index[s.d[p - 60]]) * 100,
+    }
+    return {k: round(float(v), 4) for k, v in values.items()}
+
+
+def traded_value(s, sig):
+    return float((s.c[sig - 19:sig + 1] * s.v[sig - 19:sig + 1]).mean())
+
+
+def past_events(code, s, index, confirm, min_value):
+    """Lows whose 60-session result is known. Entry is the next traded close after the signal."""
+    out = []
+    for p, sig in find_lows(s, confirm):
+        entry = next((i for i in range(sig + 1, len(s.c)) if s.v[i] > 0), None)
+        if entry is None or entry + HOLD >= len(s.c) or traded_value(s, sig) < min_value:
+            continue
+        exit_day = entry + HOLD
+        f = features(s, p, sig, index)
+        if f is None or s.d[entry] not in index or s.d[exit_day] not in index:
+            continue
+        net = compute_net_return_pct(s.c[entry], s.c[exit_day])
+        day = s.d[sig]
+        out.append({"code": code, "date": f"{day[:4]}.{day[4:6]}.{day[6:]}", "exit": s.d[exit_day], "close": float(s.c[sig]),
+                    "net": net, "alpha": net - (index[s.d[exit_day]] / index[s.d[entry]] - 1) * 100, "features": f, "parts": {}})
+    return out
+
+
+def label_risers(events):
+    """Mark the best and worst lows of each month, so a rising or falling market does not decide the label.
+
+    Volatile stocks crowd both ends. Comparing the best with all others would call volatility a good sign,
+    so risers are compared with fallers and the model learns the whole standing (1 best, 0 worst).
+    """
+    months = defaultdict(list)
+    for e in events:
+        months[e["date"][:7]].append(e)
+    for group in months.values():
+        ordered = sorted(group, key=lambda e: (-e["alpha"], e["code"]))
+        cut = round(len(group) * RISER_TOP)
+        for i, e in enumerate(ordered):
+            e["riser"], e["faller"] = i < cut, i >= len(group) - cut
+            e["standing"] = 1 - (i + 0.5) / len(group)
+
+
+def matrix(rows):
+    return np.array([[r[k] for k in FEATURES] for r in rows], dtype=float)
+
+
+def fit(events):
+    """Shrunken linear fit of the later standing on the standardised low features."""
+    x = matrix([e["features"] for e in events])
+    lo, hi = np.percentile(x, [1, 99], axis=0)
+    x = np.clip(x, lo, hi)
+    mean, std = x.mean(axis=0), np.maximum(x.std(axis=0), 1e-9)
+    z, y = (x - mean) / std, np.array([e["standing"] for e in events], dtype=float)
+    coef = np.linalg.solve(z.T @ z + RIDGE * len(z) * np.eye(z.shape[1]), z.T @ (y - y.mean()))
+    raw = z @ coef
+    return {"lo": lo.tolist(), "hi": hi.tolist(), "mean": mean.tolist(), "std": std.tolist(),
+            "coef": coef.tolist(), "scale": np.percentile(raw, range(101)).tolist()}
+
+
+def pattern_scores(model, rows):
+    """0 to 100: the share of past lows that looked less like a later riser."""
+    if not rows:
+        return []
+    x = np.clip(matrix(rows), model["lo"], model["hi"])
+    raw = (x - np.array(model["mean"])) / np.array(model["std"]) @ np.array(model["coef"])
+    return [round(float(v), 1) for v in np.interp(raw, model["scale"], range(101))]
+
+
+def walk_forward(events):
+    """Score each month with a model fitted only on lows whose result was already known."""
+    months = defaultdict(list)
+    for e in events:
+        months[e["date"][:7]].append(e)
+    for _, group in sorted(months.items()):
+        first = min(e["date"] for e in group).replace(".", "")
+        train = [e for e in events if e["exit"] < first]
+        if len(train) >= MIN_TRAIN:
+            for e, score in zip(group, pattern_scores(fit(train), [e["features"] for e in group])):
+                e["parts"]["pattern"] = score
+
+
+def auc(values, risen):
+    """Chance that a later riser had the higher value. 0.5 means no difference."""
+    ordered = np.sort(values[~risen])
+    below, upto = np.searchsorted(ordered, values[risen], "left"), np.searchsorted(ordered, values[risen], "right")
+    return float(((below + upto) / 2).mean() / len(ordered))
+
+
+def describe(events):
+    """How later risers differed from later fallers at their low. Stable means that the older and the newer
+    half each show the same difference, beyond two standard errors."""
+    events = sorted((e for e in events if e["riser"] or e["faller"]), key=lambda e: e["date"])
+    x, risen = matrix([e["features"] for e in events]), np.array([e["riser"] for e in events])
+    half = bisect_left([e["date"] for e in events], events[len(events) // 2]["date"])
+
+    def error(mask):
+        up, down = mask.sum(), (~mask).sum()
+        return ((up + down + 1) / (12 * up * down)) ** 0.5
+
+    need = 2 * error(risen[:half]), 2 * error(risen[half:])
+    out = []
+    for i, (key, label) in enumerate(FEATURES.items()):
+        old, new = auc(x[:half, i], risen[:half]), auc(x[half:, i], risen[half:])
+        out.append({"key": key, "label": label, "riser": round(float(np.median(x[risen, i])), 2),
+                    "other": round(float(np.median(x[~risen, i])), 2), "auc": round(auc(x[:, i], risen), 3),
+                    "aucOld": round(old, 3), "aucNew": round(new, 3),
+                    "stable": bool((old - 0.5) * (new - 0.5) > 0 and abs(old - 0.5) >= need[0] and abs(new - 0.5) >= need[1])})
+    return sorted(out, key=lambda r: (-r["stable"], -abs(r["auc"] - 0.5)))
+
+
+def batch_accounts(events, api_key):
+    """Annual accounts for all events, 100 companies a request. {} for companies without a report."""
+    wanted = defaultdict(set)
+    for e in events:
+        wanted[filed_year(e["date"])].add(e["code"])
+    accounts = {}
+    with requests.Session() as session:
+        corp = dart._corporations(session, api_key)
+        for year, codes in sorted(wanted.items()):
+            codes = sorted(c for c in codes if corp.get(c))
+            for i in range(0, len(codes), DART_BATCH):
+                part = codes[i:i + DART_BATCH]
+                params = {"crtfc_key": api_key, "bsns_year": year, "reprt_code": "11011"}
+                groups = defaultdict(list)
+                for row in dart._statements(session, params, corp_code=",".join(corp[c] for c in part)):
+                    groups[str(row.get("stock_code", "")).strip().zfill(6), row.get("fs_div")].append(row)
+                for c in part:
+                    accounts[f"{c}:{year}"] = dart._accounts(groups.get((c, "CFS")) or groups.get((c, "OFS")) or [])
+    return accounts
+
+
+def value_score(parts):
+    weights = {k: w for k, w in load_weights().items() if k in ("growth", "value", "quality")}
+    return weighted_score(parts, weights)
+
+
+def propose(variants, active):
+    """Name a better method only when it beat random picks and the one in use did not."""
+    good = [k for k, v in variants.items() if v.get("status") == "무작위보다 우위"]
+    if active in good or not good:
+        return None
+    return max(good, key=lambda k: variants[k]["excessPct"])
+
+
+def study(events, accounts, market, active):
+    label_risers(events)
+    walk_forward(events)
+    add_fundamentals(events, accounts, market)
+    for e in events:
+        if "growth" in e["parts"]:
+            e["parts"]["value"] = value_score(e["parts"])
+    tested = [e for e in events if {"pattern", "value"} <= set(e["parts"])]
+    cfg = {**load_config()["backtest"], "hold_days": HOLD}
+    variants = {k: compare(tested, w, cfg, len(VARIANTS)) for k, w in VARIANTS.items()}
+    dates = [e["date"] for e in events]
+    return {
+        "events": len(events), "risers": sum(e["riser"] for e in events), "tested": len(tested),
+        "from": min(dates), "to": max(dates), "holdDays": HOLD, "features": describe(events),
+        "model": fit(events), "variants": variants, "active": active, "proposal": propose(variants, active),
+        "limits": ["현재 상장 종목만 포함해 상장폐지 손실이 빠져 있음", "과거 시가총액은 현재 주식 수로 추정",
+                   "같은 시기 종목은 함께 움직여 p값이 실제보다 좋게 나올 수 있음"],
+    }
+
+
+def collect(cfg):
+    index_rows = {m: history.fetch_fchart_ohlcv(m)[0] for m in ("KOSPI", "KOSDAQ")}
+    if not all(index_rows.values()):
+        raise SystemExit("Index series unavailable. Previous study kept.")
+    index = {m: {r["date"].replace(".", ""): r["close"] for r in rows} for m, rows in index_rows.items()}
+    closed = latest_closed_session(datetime.now(KST)).replace("-", ".")
+    seeds = history.load_universe_seeds(history.load_latest_flow_list())
+
+    def one(seed):
+        rows, _ = history.fetch_fchart_ohlcv(seed["code"])
+        rows = [r for r in rows if r["date"] <= closed]  # today's bar is unfinished during market hours
+        if not rows:
+            return None
+        s = Series([r["date"].replace(".", "") for r in rows], *([r[k] for r in rows] for k in ("close", "high", "low", "volume")))
+        return past_events(seed["code"], s, index[seed["market"]], cfg["confirm_days"], cfg["min_value_krw"])
+
+    with ThreadPoolExecutor(max_workers=history.FCHART_WORKERS) as pool:
+        results = list(pool.map(one, seeds))
+    failed = sum(r is None for r in results)
+    if not seeds or failed > len(seeds) * load_config()["collection"]["max_failure_pct"] / 100:
+        raise SystemExit(f"{failed}/{len(seeds)} price histories failed. Previous study kept.")
+    return [e for r in results if r for e in r]
+
+
+def main():
+    load_env()
+    cfg = load_config()["riser_lows"]
+    try:
+        events = collect(cfg)
+    finally:
+        history.close_all_sessions()
+    if len(events) < MIN_EVENTS:
+        raise SystemExit(f"Only {len(events)} past lows (minimum {MIN_EVENTS}). Previous study kept.")
+    accounts, key = {}, os.environ.get("OPENDART_API_KEY", "")
+    if key:
+        try:
+            accounts = batch_accounts(events, key)
+        except (requests.RequestException, RuntimeError, ValueError, zipfile.BadZipFile, ElementTree.ParseError) as exc:
+            # The message is left out because request URLs carry the API key.
+            raise SystemExit(f"DART stopped ({type(exc).__name__}). Previous study kept.") from None
+    market = {r["code"]: r for r in (load_json("data/latest_flow.json", {}).get("stocks") or [])}
+    result = study(events, accounts, market, cfg["active"])
+    save_json(OUT_STUDY, {"updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"), "status": "ok", **result})
+    log.info("lows=%d risers=%d tested=%d proposal=%s", result["events"], result["risers"], result["tested"], result["proposal"])
+    for f in result["features"]:
+        log.info("%s riser=%s other=%s auc=%s (%s/%s) stable=%s", f["key"], f["riser"], f["other"], f["auc"], f["aucOld"], f["aucNew"], f["stable"])
+    for name, v in result["variants"].items():
+        log.info("%s: %s | %s", name, v["status"], {k: v.get(k) for k in ("trades", "months", "avgNetPct", "randomAvgNetPct", "pValue")})
+
+
+if __name__ == "__main__":
+    main()

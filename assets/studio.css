@@ -688,3 +688,7 @@ tbody tr.row-my { border-left: 3px solid var(--accent); }
 .btn-cmp:hover { border-color: var(--ink); color: var(--ink); }
 .btn-cmp.active { background: var(--ink); border-color: var(--ink); color: #fff; }
 
+
+#panel-risers .card { margin-bottom: 14px; }
+#panel-risers .card-title { padding: 14px 14px 0; }
+#panel-risers .card > .card-meta { padding: 4px 14px 10px; margin: 0; }

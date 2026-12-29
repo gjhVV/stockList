@@ -220,6 +220,14 @@ jobs:
         continue-on-error: true
         run: python scripts/growth_research.py
 
+      - name: Find undervalued stocks at lows like those of past risers
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
+        run: python scripts/riser_lows.py
+
       - name: Check pipeline health, data age & sample bias
         id: health
         continue-on-error: true
