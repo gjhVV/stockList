@@ -33,6 +33,23 @@ jobs:
           path: .cache/public_prices
           key: public-prices-${{ github.run_id }}
           restore-keys: public-prices-
+      # The bulk was downloaded once in Korea and lies in a private repository; the cache holds it afterwards.
+      - name: Unpack the first download
+        env:
+          GH_TOKEN: ${{ secrets.PRICE_DATA_TOKEN }}
+        run: |
+          mkdir -p .cache/public_prices
+          if [ "$(find .cache/public_prices -name '*.csv.gz' | wc -l)" -lt 1000 ]; then
+            data=repos/gjhVV/stocklist-data
+            gh api "$data" --silent || { echo "::error::PRICE_DATA_TOKEN cannot see the data repository"; exit 1; }
+            gh api "$data/releases" --jq '.[] | "release \(.tag_name) draft=\(.draft) files=\([.assets[] | "\(.name) \(.size) \(.state)"])"'
+            asset=$(gh api "$data/releases" --jq '[.[].assets[] | select(.name | endswith(".tar"))][0].id // empty')
+            [ -n "$asset" ] || { echo "::error::No published release holds a .tar file"; exit 1; }
+            gh api -H "Accept: application/octet-stream" "$data/releases/assets/$asset" > "$RUNNER_TEMP/public_prices.tar"
+            tar -xf "$RUNNER_TEMP/public_prices.tar" -C .cache/public_prices
+          fi
+      - name: Check the stored days
+        run: python scripts/public_prices.py --check
       - name: Collect the missing days
         id: prices
         timeout-minutes: 50

@@ -1727,6 +1727,7 @@ class TestPublicPrices(unittest.TestCase):
         with patch.object(cp.time, "sleep"), self.assertRaises(SystemExit) as stop:
             cp.ask(session, "SECRET")
         self.assertEqual(str(stop.exception), "Public price API failed: ConnectionError")
+        self.assertEqual(session.get.call_count, 2 + 1 + len(cp.WAITS))
         self.assertTrue(stop.exception.__suppress_context__)
 
     @staticmethod
@@ -1783,6 +1784,9 @@ class TestPublicPrices(unittest.TestCase):
         self.assertNotIsInstance(stop.exception, cp.Unreachable)
 
         calendar = [{"date": "2020.01.02"}, {"date": "2020.01.03"}]
+        # Out of time: whole days already stored stay, and another server continues.
+        with tempfile.TemporaryDirectory() as tmp, patch.object(pp, "CACHE", tmp), patch.object(pp, "BUDGET_SEC", -1), self.assertRaises(cp.Unreachable):
+            pp.collect("k", ["20200102"])
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "out")
             for left, moved in (("true", True), ("", False)):
@@ -1798,6 +1802,77 @@ class TestPublicPrices(unittest.TestCase):
                         with self.assertRaises(SystemExit):  # the last server reports the failure
                             pp.main()
                         self.assertFalse(os.path.exists(out))
+
+    def test_phone_download_resumes_and_matches_the_study_format(self):
+        import contextlib
+        import http.client
+        import io
+        import tarfile
+        from unittest.mock import patch
+        import phone_prices as phone
+        import public_prices as pp
+
+        days = ["20200102", "20200103", "20200106"]
+        asked, cut = [], [True]
+
+        def get(link, path):
+            if "KOSPI" in path:
+                return "".join(f'data="{d}|1|1|1|1|1"' for d in days).encode()
+            self.assertIn("serviceKey=a%2Bb%3D&", path)  # the pasted "Encoding" key is not encoded twice
+            day = path[-8:]
+            asked.append(day)
+            if day == days[1] and cut[0]:
+                raise http.client.RemoteDisconnected("a+b=")
+            rows = self.market(day, {"000010": (1000, 0, 100, "가")})
+            return json.dumps({"response": {"header": {"resultCode": "00"}, "body": {"totalCount": len(rows), "items": {"item": rows}}}}).encode()
+
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(phone, "FOLDER", os.path.join(tmp, "p")), patch.object(phone, "get", get), \
+                patch.object(phone.getpass, "getpass", return_value=" a%2Bb%3D "), patch.object(phone.time, "sleep"), \
+                patch.object(phone.os.path, "expanduser", return_value=tmp), contextlib.redirect_stdout(out):
+            with self.assertRaises(SystemExit) as stop:
+                phone.main()
+            self.assertEqual(asked, days[:1] + [days[1]] * (1 + len(phone.WAITS)))
+            cut[0] = False
+            asked.clear()
+            phone.main()  # the same command continues
+            self.assertEqual(asked, days[1:])
+            with tarfile.open(os.path.join(tmp, "public_prices.tar")) as tar:
+                self.assertEqual(tar.getnames(), [f"{d}.csv.gz" for d in days])
+            with patch.object(pp, "CACHE", phone.FOLDER):
+                self.assertEqual(len(pp.load(days)["000010"]["series"].c), 3)
+        self.assertNotIn("a+b=", out.getvalue() + str(stop.exception))
+        self.assertEqual(phone.FIELDS, pp.FIELDS)
+
+    def test_check_finds_missing_sessions_and_wrong_adjustments(self):
+        from unittest.mock import patch
+        import public_prices as pp
+
+        first = datetime(2024, 1, 1)
+        days = [(first + timedelta(days=i)).strftime("%Y%m%d") for i in range(120)]
+        split = pp.adjusted([(d, 1000.0, 0.0, 1000.0, 1000.0, 5.0, 1.0) if i < 60 else (d, 100.0, 0.0, 100.0, 100.0, 50.0, 10.0) for i, d in enumerate(days)])
+        self.assertLess(pp.base_price_gap({"series": split}, dict.fromkeys(days, 100.0))[0], 0.01)
+        gap, before, after = pp.base_price_gap({"series": split}, {d: 1000.0 if i < 60 else 100.0 for i, d in enumerate(days)})
+        self.assertGreater(gap, 80)
+        self.assertEqual((before, after), (days[59], days[60]))
+        self.assertIsNone(pp.base_price_gap({"series": split}, {}))
+        with tempfile.TemporaryDirectory() as tmp, patch.object(pp, "CACHE", tmp), \
+                patch.object(pp.history, "fetch_fchart_ohlcv", return_value=([], "")):
+            for day in days[:3]:
+                pp.save_day(day, self.market(day, {"000010": (1000, 0, 100, "가")}))
+            pp.check(days)  # later days are simply not stored yet
+            # Moved from KONEX at an offer price of 500: neither the old price nor a 220% jump may appear.
+            with patch.object(pp, "CACHE", os.path.join(tmp, "move")):
+                os.mkdir(pp.CACHE)
+                for day, close, change, market in ((days[0], 1500, 0, "KONEX"), (days[1], 1600, 1100, "KOSDAQ"), (days[2], 1760, 160, "KOSDAQ")):
+                    rows = self.market(day, {"000010": (close, change, 100, "가")})
+                    pp.save_day(day, [{**r, "mrktCtg": market} if r["srtnCd"] == "000010" else r for r in rows])
+                moved = pp.load(days[:3])["000010"]["series"]
+                self.assertEqual((moved.d, [round(x) for x in moved.c]), (days[1:3], [1600, 1760]))
+            os.remove(pp.day_path(days[1]))
+            with self.assertRaises(SystemExit) as stop:
+                pp.check(days)
+            self.assertIn(days[1], str(stop.exception))
 
     def test_collector_refuses_an_incomplete_past_day(self):
         from unittest.mock import patch
