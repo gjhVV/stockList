@@ -1851,8 +1851,10 @@ class TestPublicPrices(unittest.TestCase):
         first = datetime(2024, 1, 1)
         days = [(first + timedelta(days=i)).strftime("%Y%m%d") for i in range(120)]
         split = pp.adjusted([(d, 1000.0, 0.0, 1000.0, 1000.0, 5.0, 1.0) if i < 60 else (d, 100.0, 0.0, 100.0, 100.0, 50.0, 10.0) for i, d in enumerate(days)])
-        self.assertLess(pp.base_price_gap({"series": split}, dict.fromkeys(days, 100.0)), 0.01)
-        self.assertGreater(pp.base_price_gap({"series": split}, {d: 1000.0 if i < 60 else 100.0 for i, d in enumerate(days)}), 80)
+        self.assertLess(pp.base_price_gap({"series": split}, dict.fromkeys(days, 100.0))[0], 0.01)
+        gap, before, after = pp.base_price_gap({"series": split}, {d: 1000.0 if i < 60 else 100.0 for i, d in enumerate(days)})
+        self.assertGreater(gap, 80)
+        self.assertEqual((before, after), (days[59], days[60]))
         self.assertIsNone(pp.base_price_gap({"series": split}, {}))
         with tempfile.TemporaryDirectory() as tmp, patch.object(pp, "CACHE", tmp), \
                 patch.object(pp.history, "fetch_fchart_ohlcv", return_value=([], "")):

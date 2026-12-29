@@ -106,13 +106,20 @@ def load(days):
 
 
 def base_price_gap(stock, naver):
-    """Largest gap in percent between our adjusted closes and Naver's, or None with too little to compare."""
+    """(largest gap in percent to Naver's adjusted closes, the two sessions where they part), or None with too little data."""
     ours = dict(zip(stock["series"].d, stock["series"].c))
     common = [d for d in sorted(ours) if d in naver and d < AFTER_MARKET]
     if len(common) < 100:
         return None
     a, b = (np.array([x[d] for d in common]) for x in (ours, naver))
-    return float(np.abs(a / a[-1] / (b / b[-1]) - 1).max() * 100)
+    ratio = a / a[-1] / (b / b[-1])
+    split = int(np.abs(np.diff(np.log(ratio))).argmax()) + 1  # where the two sources part most
+    return float(np.abs(ratio - 1).max() * 100), common[split - 1], common[split]
+
+
+def row_of(code, day):
+    with gzip.open(day_path(day), "rt", encoding="utf-8", newline="") as f:
+        return next((dict(zip(FIELDS[1:], r[1:])) for r in csv.reader(f) if r[0][-6:] == code), None)
 
 
 def check(calendar):
@@ -132,15 +139,24 @@ def check(calendar):
     log.info("moves over the daily limit without a halt: %d %s", len(odd), odd[:10])
     # Stocks whose share count changed most are where an adjustment can go wrong.
     changed = sorted((c for c in stocks if c not in gone), key=lambda c: (-abs(np.log(stocks[c]["shares"][-1] / stocks[c]["shares"][0])), c))
-    gaps = {}
+    gaps, naver = {}, {}
     for code in changed[:SAMPLES]:
         rows, _ = history.fetch_fchart_ohlcv(code, count=2500)
-        gaps[code] = base_price_gap(stocks[code], {r["date"].replace(".", ""): r["close"] for r in rows})
+        naver[code] = {r["date"].replace(".", ""): r["close"] for r in rows}
+        gaps[code] = base_price_gap(stocks[code], naver[code])
     known = {c: g for c, g in gaps.items() if g is not None}
-    worst = sorted(known, key=lambda c: -known[c])[:12]
+    worst = sorted(known, key=lambda c: -known[c][0])
     log.info("adjusted closes within %d%% of Naver before %s: %d of %d stocks with the largest share changes", AGREE_PCT, AFTER_MARKET,
-             sum(g <= AGREE_PCT for g in known.values()), len(known))
-    log.info("largest gaps: %s", {c: round(known[c], 1) for c in worst})
+             sum(g[0] <= AGREE_PCT for g in known.values()), len(known))
+    for code in worst:
+        gap, before, after = known[code]
+        if gap > AGREE_PCT:
+            log.info("%s gap %.1f%%: %s %s naver=%s | %s %s naver=%s", code, gap, before, row_of(code, before), naver[code][before],
+                     after, row_of(code, after), naver[code][after])
+    for name in odd:
+        code, day = name.split(":")
+        i = stocks[code]["series"].d.index(day)
+        log.info("%s over the limit: %s | %s", code, row_of(code, stocks[code]["series"].d[i - 1]), row_of(code, day))
 
 
 def main():
