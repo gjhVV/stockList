@@ -1997,6 +1997,83 @@ class TestPublicPrices(unittest.TestCase):
                 self.assertFalse(os.path.exists(pp.day_path(days[0])))
 
 
+class TestDailyRiserLowsML(unittest.TestCase):
+    """Tests for daily walk-forward riser-low ML tuning, workflow isolation, and undervalued A_DOUBLE_PASS report."""
+
+    def test_select_ridge_uses_only_settled_past_events_and_records_cv_meta(self):
+        import numpy as np
+        import riser_lows_study as rs
+
+        rng, events = np.random.default_rng(7), []
+        for month in range(18):
+            for i in range(50):
+                day = datetime(2025, 1, 1) + timedelta(days=30 * month + i % 25)
+                f = {k: float(v) for k, v in zip(rs.FEATURES, rng.normal(size=len(rs.FEATURES)))}
+                net = float(rng.normal() * 8 - 10.0 * f["drop60"])
+                events.append({
+                    "code": f"{month:02d}{i:04d}", "date": day.strftime("%Y.%m.%d"),
+                    "exit": (day + timedelta(days=90)).strftime("%Y%m%d"),
+                    "net": net, "alpha": net, "features": f, "parts": {},
+                })
+        rs.label_risers(events)
+        model = rs.fit(events)
+        self.assertIn(model["ridge"], rs.RIDGE_GRID)
+        self.assertIsNotNone(model.get("cvCorr"))
+        self.assertGreater(model["cvCorr"], 0.2)
+
+        # Too few settled months falls back deterministically to default RIDGE without cvCorr.
+        small = events[:40]
+        rs.label_risers(small)
+        fallback = rs.fit(small)
+        self.assertEqual(fallback["ridge"], rs.RIDGE)
+        self.assertNotIn("cvCorr", fallback)
+
+    def test_daily_report_filters_undervalued_double_pass_and_shows_ml_status(self):
+        import daily_report as dr
+
+        items = [
+            {"code": "030200", "name": "KT", "tier": "A_DOUBLE_PASS", "riskBlocked": False,
+             "actionScore": 79.0, "currClose": 47650, "pctFromT0": 8.67,
+             "fundamentals": {"per": 9.8, "pbr": 0.61}, "flow": {"recent5dDualIntensity": 10.2},
+             "watchdog": {"waveletRegime": "TREND", "sqzState": "RELEASE_UP", "box2Lower": 43350},
+             "bullBear": {"valueTrapBlocked": False}},
+            {"code": "001680", "name": "대상", "tier": "A_DOUBLE_PASS", "riskBlocked": False,
+             "actionScore": 84.0, "fundamentals": {"per": None, "pbr": 0.57}, "bullBear": {"valueTrapBlocked": False}},
+            {"code": "035720", "name": "카카오", "tier": "A_DOUBLE_PASS", "riskBlocked": False,
+             "actionScore": 80.3, "fundamentals": {"per": 36.22, "pbr": 1.17}, "bullBear": {"valueTrapBlocked": False}},
+            {"code": "999999", "name": "함정주", "tier": "A_DOUBLE_PASS", "riskBlocked": False,
+             "actionScore": 90.0, "fundamentals": {"per": 5.0, "pbr": 0.4}, "bullBear": {"valueTrapBlocked": True}},
+        ]
+        filtered = dr.undervalued_double_pass(items)
+        self.assertEqual([r["code"] for r in filtered], ["030200"])
+
+        stamp = "2026-12-29 21:34:00 KST"
+        report = dr.build(
+            {"updatedAt": stamp, "items": items}, {}, {}, {}, {},
+            now=datetime(2026, 12, 29, 21, 35, tzinfo=kat.KST),
+            study={"events": 3804, "model": {"ridge": 1.0, "cvCorr": 0.142}},
+            ai_report={"generation": 33, "status": "UNVALIDATED", "cvMetrics": {"purgedAuc": 0.5537}},
+        )
+        val_section = next(s for s in report["sections"] if "이중통과 저평가" in s[0])
+        self.assertEqual([row[1] for row in val_section[3]], ["KT (030200)"])
+        tg = dr.to_telegram(report)
+        self.assertNotIn("함정주", tg)
+        for text in (dr.to_markdown(report, "now"), dr.to_html(report, "now"), tg):
+            self.assertIn("KT", text)
+            self.assertIn("Ridge 1", text)
+            self.assertIn("UNVALIDATED", text)
+
+    def test_daily_riser_lows_ml_workflow_guards_market_hours_and_trade_ledger(self):
+        wf_path = os.path.join(ROOT_DIR, ".github", "workflows", "daily_riser_lows_ml.yml")
+        self.assertTrue(os.path.exists(wf_path))
+        with open(wf_path, encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn('cron: "15 11 * * 1-5"', text)
+        self.assertIn("get_research_window_status", text)
+        self.assertIn("python scripts/riser_lows_study.py", text)
+        self.assertNotIn("kis_trade_ledger.json", text)
+
+
 if __name__ == "__main__":
     unittest.main()
 

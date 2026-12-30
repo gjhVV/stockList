@@ -1,0 +1,109 @@
+name: Daily Riser-Low ML Auto-Optimization
+
+# Runs every weekday evening after market close (20:15 KST), before the 21:30 KST daily screener.
+# Research only: updates data/riser_lows_study.json and never touches live trading state.
+on:
+  schedule:
+    - cron: "15 11 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-riser-lows-ml
+  cancel-in-progress: false
+
+jobs:
+  daily-ml:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Check KRX Off-Hours Research Window Gate
+        id: window
+        run: |
+          python - <<'EOF'
+          import os, sys
+          sys.path.insert(0, "scripts")
+          from quant_execution_core import get_research_window_status
+          allowed, mode, note = get_research_window_status()
+          print(f"[DAILY RISER-LOW ML GATE] allowed={allowed} mode={mode} | {note}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"allowed={'true' if allowed else 'false'}\n")
+              f.write(f"mode={mode}\n")
+          EOF
+
+      - name: Stop immediately during KRX trading hours (08:50~15:40 KST)
+        if: steps.window.outputs.allowed != 'true'
+        run: echo "🛑 정규장 매매 전용 시간대 — 일간 저점 ML 재학습 자동 차단 완료"
+
+      - name: Install dependencies
+        if: steps.window.outputs.allowed == 'true'
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Restore cached public KRX daily prices
+        if: steps.window.outputs.allowed == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/public_prices
+          key: public-prices-${{ github.run_id }}
+          restore-keys: public-prices-
+
+      - name: Unpack initial public price archive if cache is cold
+        if: steps.window.outputs.allowed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.PRICE_DATA_TOKEN }}
+        run: scripts/unpack_public_prices.sh
+
+      - name: Append latest official closing prices (incremental)
+        if: steps.window.outputs.allowed == 'true'
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python scripts/public_prices.py
+
+      - name: Save updated public price cache
+        if: steps.window.outputs.allowed == 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .cache/public_prices
+          key: public-prices-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Re-optimize riser-low walk-forward ML model
+        if: steps.window.outputs.allowed == 'true'
+        timeout-minutes: 18
+        env:
+          OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
+        run: python scripts/riser_lows_study.py
+
+      - name: Commit updated riser-low ML study snapshot
+        if: steps.window.outputs.allowed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/riser_lows_study.json
+          if [ -f data/riser_lows_reports.json ]; then
+            git add data/riser_lows_reports.json
+          fi
+          if git diff --staged --quiet; then
+            echo "No riser-low ML study changes to commit."
+          else
+            git commit -m "chore(ml): daily riser-low walk-forward optimization (${{ steps.window.outputs.mode }})"
+            for attempt in 1 2 3; do
+              git pull --rebase --autostash origin HEAD && git push && exit 0
+              sleep 5
+            done
+            exit 1
+          fi

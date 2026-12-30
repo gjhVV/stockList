@@ -54,7 +54,43 @@ def riser_sections(lows):
     return sections
 
 
-def build(track, growth, backtest, ledger, health, now=None, lows=None):
+def undervalued_double_pass(rows, max_per=15.0, max_pbr=1.2):
+    """A_DOUBLE_PASS stocks that also pass basic valuation sanity (positive low PER, low PBR, no value trap)."""
+    picks = []
+    for r in rows or []:
+        if r.get("tier") != "A_DOUBLE_PASS" or r.get("riskBlocked") is True:
+            continue
+        if (r.get("bullBear") or {}).get("valueTrapBlocked"):
+            continue
+        fund = r.get("fundamentals") or {}
+        per, pbr = fund.get("per"), fund.get("pbr")
+        if per is None or pbr is None:
+            continue
+        if 0 < float(per) <= max_per and 0 < float(pbr) <= max_pbr:
+            picks.append(r)
+    picks.sort(key=lambda r: -(float(r.get("actionScore") or 0)))
+    return picks
+
+
+def ml_status_note(study, ai_report):
+    """Single-line status of the daily riser-low walk-forward optimizer and 3-family AI evolver."""
+    parts = []
+    model = (study or {}).get("model") or {}
+    if study and study.get("events"):
+        ridge = model.get("ridge")
+        corr = model.get("cvCorr")
+        r_txt = f"Ridge {ridge:g}" if ridge is not None else "Ridge 기본"
+        c_txt = f", 내부CV 상관 {corr:+.3f}" if corr is not None else ""
+        parts.append(f"저점 ML({study['events']:,}건, {r_txt}{c_txt})")
+    if ai_report and ai_report.get("status"):
+        gen = ai_report.get("generation")
+        p_auc = (ai_report.get("cvMetrics") or {}).get("purgedAuc")
+        auc_txt = f", Purged AUC {p_auc:.3f}" if p_auc is not None else ""
+        parts.append(f"앙상블 Gen {gen or '-'} {ai_report['status']}{auc_txt}")
+    return " · ".join(parts) if parts else None
+
+
+def build(track, growth, backtest, ledger, health, now=None, lows=None, study=None, ai_report=None):
     """List of (title, paragraphs, header, rows) sections shared by every output format."""
     rows = track.get("items") or []
     names = {r["code"]: r["name"] for r in rows}
@@ -69,13 +105,30 @@ def build(track, growth, backtest, ledger, health, now=None, lows=None):
     top = sorted((c for c, x in ranked.items() if x["rank"]), key=lambda c: ranked[c]["rank"])[:TOP]
     current = [r["code"] for r in rows if r.get("riskBlocked") is False][:TOP]
     current_rank = {r["code"]: i for i, r in enumerate((r for r in rows if r.get("riskBlocked") is False), 1)}
+    value_a = undervalued_double_pass(rows)[:TOP]
+    ml_note = ml_status_note(study, ai_report)
 
     sections = []
     if warnings:
         sections.append(("데이터 경고", warnings, None, []))
+    if ml_note:
+        sections.append(("일일 ML 자동 최적화 현황", [ml_note], None, []))
     lows_ready = bool(lows) and is_current_session(lows.get("sourceUpdatedAt"), now)
     if lows_ready:
         sections += riser_sections(lows)
+    if value_a:
+        sections.append((
+            f"52주 저점 수급·추세 이중통과 저평가 TOP {TOP}",
+            ["A_DOUBLE_PASS 종목 중 적자·고PER(15 초과)·고PBR(1.2 초과)·밸류트랩을 제외한 실질 저평가 후보입니다."],
+            ["순위", "종목", "현재가", "저점 대비", "Action", "PER", "PBR", "5일 수급", "Watchdog", "Box2 하단"],
+            [[i, f"{r['name']} ({r['code']})", f"{r.get('currClose') or 0:,.0f}", pct(r.get("pctFromT0")),
+              r.get("actionScore"), f"{(r.get('fundamentals') or {}).get('per'):.2f}",
+              f"{(r.get('fundamentals') or {}).get('pbr'):.2f}",
+              pct((r.get("flow") or {}).get("recent5dDualIntensity")),
+              f"{(r.get('watchdog') or {}).get('waveletRegime') or '-'}/{(r.get('watchdog') or {}).get('sqzState') or '-'}",
+              f"{(r.get('watchdog') or {}).get('box2Lower') or 0:,.0f}"]
+             for i, r in enumerate(value_a, 1)],
+        ))
     sections.append((
         f"저평가 성장주 종합 랭킹 TOP {TOP}",
         ["성장·가치·건전성·수급·반등을 가중 평균한 연구용 순위입니다. 자동매매에 쓰지 않습니다."] if top else ["표시할 종목이 없습니다."],
@@ -123,7 +176,8 @@ def build(track, growth, backtest, ledger, health, now=None, lows=None):
     ))
     session = session_of(track["updatedAt"]) if track.get("updatedAt") else "-"
     return {"session": session, "warnings": warnings, "sections": sections, "top": top, "ranked": ranked, "names": names,
-            "exits": exits, "lows": lows if lows_ready else None, "verdict": ((backtest.get("strategies") or {}).get("weighted") or {}).get("status")}
+            "exits": exits, "lows": lows if lows_ready else None, "valueA": value_a, "mlNote": ml_note,
+            "verdict": ((backtest.get("strategies") or {}).get("weighted") or {}).get("status")}
 
 
 def to_markdown(report, now):
@@ -172,6 +226,8 @@ def to_telegram(report):
     out = [f"📋 종목 발굴 리포트 ({report['session']})"]
     if report["warnings"]:
         out += ["", f"⚠️ 데이터 경고 {len(report['warnings'])}건"] + [f"- {w}" for w in report["warnings"][:3]]
+    if report.get("mlNote"):
+        out += ["", f"🤖 ML 최적화: {report['mlNote']}"]
     if report["lows"]:
         lows = report["lows"]
         out += ["", f"상승주 저점 닮은 저평가 종목 (연구용, 과거 검증: {lows['status']})"]
@@ -179,6 +235,12 @@ def to_telegram(report):
                 for r in lows["picks"][:5]] or ["통과 종목 없음"]
         if lows.get("proposal"):
             out.append(f"💡 순위 방식 교체 제안: {VARIANT_NAMES[lows['proposal']]}")
+    if report.get("valueA"):
+        out += ["", "52주 저점 수급·추세 이중통과 저평가 TOP 5"]
+        for i, r in enumerate(report["valueA"][:5], 1):
+            f = r.get("fundamentals") or {}
+            fl = r.get("flow") or {}
+            out.append(f"{i}. {r['name']} Act {r.get('actionScore')} (PER {f.get('per'):.1f}, PBR {f.get('pbr'):.2f}, 5일수급 {pct(fl.get('recent5dDualIntensity'))})")
     if report["top"]:
         out += ["", "저평가 성장주 종합 랭킹 (연구용)"]
         for c in report["top"][:5]:
@@ -197,7 +259,9 @@ def main(send=False):
     now = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
     report = build(*(load_json(f"data/{name}.json", {}) for name in
                      ("low52_t0_similarity", "growth_research", "backtest_report", "t0_sim_ledger", "pipeline_health")),
-                   lows=load_json("data/riser_lows.json", {}))
+                   lows=load_json("data/riser_lows.json", {}),
+                   study=load_json("data/riser_lows_study.json", {}),
+                   ai_report=load_json("data/ai_evolver_report.json", {}))
     save_text(OUT_MD, to_markdown(report, now))
     save_text(OUT_HTML, to_html(report, now))
     log.info("saved %s and %s", OUT_MD, OUT_HTML)
