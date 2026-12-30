@@ -2171,7 +2171,7 @@
         const raTxt = ra && ra.var95Pct != null
           ? ` · 🛡️ VaR95 -${Number(ra.var95Pct).toFixed(1)}% / CVaR -${Number(ra.cvar95Pct).toFixed(1)}% · 분산효율 N_eff ${ra.effHoldingsByRisk ?? "-"}/${ra.effHoldingsByWeight ?? "-"}${ra.topRiskDriver ? ` (최대기여 ${ra.topRiskDriver.name} ${ra.topRiskDriver.varianceSharePct}%)` : ""}`
           : "";
-        document.getElementById("kis-guard").textContent = `피라미딩(60/40) · 연속손절가드 · 미체결자동취소 · 시가갭/스프레드 · 상관<${gr.maxPortfolioCorr || 0.72} · 업종≤${gr.maxPerSector || 2} · 서킷 -4/-7%${raTxt}`;
+        document.getElementById("kis-guard").textContent = `${gr.pyramiding || "1차 60%만 매수"} · 연속손절가드 · 미체결자동취소 · 시가갭/스프레드 · 상관<${gr.maxPortfolioCorr || 0.72} · 업종≤${gr.maxPerSector || 2} · 서킷 -4/-7%${raTxt}`;
         document.getElementById("kis-conn-meta").textContent = `${kis.connectionStatus || "-"}${slipTxt} · ${kis.updatedAt || ""}`;
 
         const ords = [...(kis.orders || [])].reverse().slice(0, 25);

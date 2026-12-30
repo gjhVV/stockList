@@ -35,6 +35,28 @@ class TestUnifiedExecutionCore(unittest.TestCase):
         self.assertEqual(kat.PYRAMID_FIRST_RATIO, qec.EXECUTION_POLICY["pyramidFirstRatio"])
         self.assertAlmostEqual(kat.PYRAMID_FIRST_RATIO + kat.PYRAMID_ADD_RATIO, 1.0, places=6)
 
+    def test_add_on_buy_is_off_and_reads_the_real_return_when_turned_on(self):
+        from unittest.mock import patch
+
+        held = {"pnlPct": 4.0, "exitSignal": "HOLD", "exitScore": 10.0}
+        self.assertFalse(kat.pyramid_add_ready(held, {"pyramidStage": 1}))
+        with patch.dict(kat.EXECUTION_POLICY, {"pyramidAddEnabled": True}):
+            self.assertTrue(kat.pyramid_add_ready(held, {"pyramidStage": 1}))
+            for row, meta in (({"pnlPct": -4.0}, {}), ({"pnlPct": 10.0}, {}), ({"exitSignal": "HEAT_WARN"}, {}), ({"exitScore": 35.0}, {}),
+                              ({"flowDivergence": True}, {}), ({"dangerDisclosures": ["x"]}, {}), ({}, {"pyramidStage": 0}),
+                              ({}, {"pyramidAddDone": True}), ({}, {"partial1Taken": True})):
+                self.assertFalse(kat.pyramid_add_ready({**held, **row}, {"pyramidStage": 1, **meta}), (row, meta))
+
+    def test_sell_alert_shows_return_and_guide_from_the_holdings_snapshot(self):
+        with open(os.path.join(ROOT_DIR, "scripts", "kis_auto_trader.py"), encoding="utf-8") as f:
+            snapshot = f.read().split("radar_snapshot.append({")[1].split("})")[0]
+        row = {"name": "대상", "code": "001680", "exitSignal": "EXIT_NOW", "exitScore": 80, "pnlPct": -7.25, "guide": "전량 매도"}
+        for key in row:
+            self.assertIn(f'"{key}":', snapshot)
+        msg = kat.build_telegram_report("VTS", True, True, "ok", "now", {}, [], [row], [], [], {})
+        self.assertIn("대상(001680) -7.25% | EXIT_NOW", msg)
+        self.assertIn("전량 매도", msg)
+
     def test_vol_targeted_sizing_bounds_and_drawdown_scale(self):
         b_low, m_low = qec.calc_vol_targeted_budget(1_500_000, atr_pct=1.5, dd_scale=1.0)
         self.assertEqual(m_low, 1.35)
