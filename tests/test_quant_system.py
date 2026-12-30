@@ -2027,21 +2027,25 @@ class TestDailyRiserLowsML(unittest.TestCase):
         base_ridge, base_corr = rs.select_ridge(past_only)
         # Events whose exit is after the last month in past_only cannot enter any inner training split of past_only.
         future = [
-            {**dict(e), "date": "2026.07.01", "exit": "20261001", "standing": 1.0 - e["standing"]}
+            {**dict(e), "date": "2026.07.01", "exit": "20261001", "alpha": -e["alpha"]}
             for e in events[:3]
         ]  # < 5 rows so it cannot form an inner validation month either
         self.assertEqual(rs.select_ridge(past_only + future), (base_ridge, base_corr))
-        # Also verify walk_forward scoring of an earlier month is unaffected by mutating later months' standings.
-        mutated = [dict(e, parts={}) for e in events]
-        for e in mutated:
-            if e["date"] >= "2026.04.01":
-                e["standing"] = 1.0 - e["standing"]
-        orig = [dict(e, parts={}) for e in events]
-        rs.walk_forward(orig)
-        rs.walk_forward(mutated)
-        early_orig = [e["parts"].get("pattern") for e in orig if e["date"] < "2026.04.01"]
-        early_mut = [e["parts"].get("pattern") for e in mutated if e["date"] < "2026.04.01"]
-        self.assertEqual(early_orig, early_mut)
+        # A month of which only some results are known: the rest of its results must not reach the training labels.
+        scored = [dict(e, parts={}) for e in events]
+        rs.walk_forward(scored)
+        partly = 0
+        for month in sorted({e["date"][:7] for e in scored if "pattern" in e["parts"]}):
+            first = min(e["date"] for e in events if e["date"][:7] == month).replace(".", "")
+            known = {e["date"][:7] for e in events if e["exit"] < first}
+            partly += bool(known & {e["date"][:7] for e in events if e["exit"] >= first})
+            changed = [dict(e, parts={}, alpha=-3 * e["alpha"] if e["exit"] >= first else e["alpha"]) for e in events]
+            rs.label_risers(changed)
+            rs.walk_forward(changed)
+            for a, b in zip(scored, changed):
+                if a["date"][:7] <= month:
+                    self.assertEqual(a["parts"], b["parts"])
+        self.assertGreater(partly, 0)
 
         # Too few settled months falls back deterministically to default RIDGE without cvCorr.
         small = events[:40]
