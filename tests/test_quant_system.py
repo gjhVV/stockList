@@ -2137,6 +2137,50 @@ class TestDailyRiserLowsML(unittest.TestCase):
         self.assertNotIn("kis_trade_ledger.json", text)
 
 
+class TestKoreanMarketGuards(unittest.TestCase):
+    """Tests for KRX +30% upper-limit entry executability guard and tail-risk CVaR/ES tearsheet metrics."""
+
+    def test_upper_limit_lock_detection_and_simulator_skip(self):
+        import autonomous_research_lab as arl
+        import quant_execution_core as qec
+
+        self.assertTrue(qec.is_upper_limit_locked(1000, 1300, low=1300))
+        self.assertFalse(qec.is_upper_limit_locked(1000, 1300, low=1250))  # intraday pullback was fillable
+        self.assertFalse(qec.is_upper_limit_locked(1000, 1100, low=1100))  # not upper limit
+
+        base_rows = [{"h": 1020, "l": 980, "c": 1000} for _ in range(25)]
+        # Entry at t0Pos(20)+5=25 is locked at +30% (1300), next day (26) trades normally at 1350.
+        rows_1lock = list(base_rows) + [{"h": 1300, "l": 1300, "c": 1300}] + [{"h": 1400, "l": 1330, "c": 1350} for _ in range(10)]
+        res = arl.simulate_stock_trade({"code": "000001", "t0Pos": 20, "rows": rows_1lock}, arl.DEFAULT_EXIT_POLICY)
+        self.assertIsNotNone(res)
+
+        # 3 consecutive locked bars at entry -> trade skipped as unfillable.
+        rows_3lock = list(base_rows)
+        px = 1000
+        for _ in range(3):
+            px = px * 1.30
+            rows_3lock.append({"h": px, "l": px, "c": px})
+        rows_3lock += [{"h": px, "l": px * 0.99, "c": px} for _ in range(10)]
+        self.assertIsNone(arl.simulate_stock_trade({"code": "000002", "t0Pos": 20, "rows": rows_3lock}, arl.DEFAULT_EXIT_POLICY))
+
+    def test_tearsheet_and_exit_backtest_include_tail_expected_shortfall(self):
+        import autonomous_research_lab as arl
+        import quant_indicators as qi
+
+        recs = [
+            {"finalRetPct": r, "exitDate": f"2026-12-{i + 1:02d}", "holdDays": 10}
+            for i, r in enumerate([-12.0, -8.0, -2.0, 1.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0])
+        ]
+        ts = qi.compute_quantstats_tearsheet(recs)
+        self.assertEqual(ts["worstTradePct"], -12.0)
+        self.assertEqual(ts["expectedShortfall5Pct"], -12.0)
+
+        stocks = arl.load_historical_stocks()[:25]
+        if stocks:
+            sub = arl.evaluate_exit_policy_subset(stocks, arl.DEFAULT_EXIT_POLICY)
+            self.assertIn("tailCvar5Pct", sub)
+
+
 if __name__ == "__main__":
     unittest.main()
 

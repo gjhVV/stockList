@@ -443,6 +443,8 @@ def compute_quantstats_tearsheet(closed_records):
             "maxConsecutiveWins": 0,
             "maxConsecutiveLosses": 0,
             "maxDrawdownPct": 0.0,
+            "expectedShortfall5Pct": None,
+            "worstTradePct": None,
         }
 
     ordered = sorted(closed, key=lambda x: str(x.get("exitDate") or ""))
@@ -510,6 +512,11 @@ def compute_quantstats_tearsheet(closed_records):
         if p05 > 1e-6:
             tail_ratio = round(p95 / p05, 2)
 
+    sorted_rets = np.sort(rets)
+    tail_n = max(1, int(round(len(sorted_rets) * 0.05)))
+    es5_pct = round(float(np.mean(sorted_rets[:tail_n])), 2)
+    worst_pct = round(float(sorted_rets[0]), 2)
+
     return {
         "trades": int(len(rets)),
         "totalCompoundedRetPct": comp_ret_pct,
@@ -522,6 +529,8 @@ def compute_quantstats_tearsheet(closed_records):
         "maxConsecutiveWins": int(max_w_streak),
         "maxConsecutiveLosses": int(max_l_streak),
         "maxDrawdownPct": round(mdd_f, 2),
+        "expectedShortfall5Pct": es5_pct,
+        "worstTradePct": worst_pct,
     }
 
 
