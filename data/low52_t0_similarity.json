@@ -1091,21 +1091,21 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "설 연휴 강릉·중앙선 KTX 내달 11일 예매 시작",
+            "date": "2026-12-31",
+            "office": "강원도민일보",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "\"혁신성장 발목 잡는 결정\"…네이버·두나무 결합 불허에 여권까지 쓴...",
+            "date": "2026-12-30",
+            "office": "뉴시스",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "[브런치 경제] “사무실에서 신을 슬리퍼 구매해줘”… 네이버 ‘버드...",
             "date": "2026-12-30",
             "office": "여성신문",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "공정위, 포털 ‘정보유출 면책’ 등 불공정 약관 시정",
-            "date": "2026-12-30",
-            "office": "KBS",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "카톡서 쓰는 AI 비서 '하츠'… 밀린 답장 보내주고 송금까지",
-            "date": "2026-12-30",
-            "office": "파이낸셜뉴스",
             "polarity": "NEUTRAL"
           }
         ]
@@ -1403,9 +1403,9 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "‘실비김치’ 앞세워 미국 매운맛 시장 공략",
-            "date": "2026-12-29",
-            "office": "농민신문",
+            "title": "음료 넘어… 식탁 위 ‘저당 전쟁’ 불붙었다",
+            "date": "2026-12-30",
+            "office": "세계일보",
             "polarity": "NEUTRAL"
           }
         ]
@@ -3763,10 +3763,11 @@
       ],
       "bullBear": {
         "verdict": "BUY",
-        "summary": "강세 2 vs 경계 1 · 분할 진입 적합",
+        "summary": "강세 3 vs 경계 1 · 분할 진입 적합",
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
+          "뉴스 호재 촉매(수주잔고)",
           "외인·기관 5일 수급 유입(+10.9%)",
           "업종 대장주 대비 키맞추기 갭(-11.9%)"
         ],
@@ -4969,13 +4970,13 @@
       ],
       "bullBear": {
         "verdict": "BUY",
-        "summary": "강세 3 vs 경계 1 · 분할 진입 적합",
+        "summary": "강세 4 vs 경계 1 · 분할 진입 적합",
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
+          "뉴스 호재 촉매(임상 성공)",
           "칼만 추세선 상향 돌파(+1.2%)",
-          "업종 대장주 대비 키맞추기 갭(-14.2%)",
-          "저평가 우량 재무(PER 11.4 · ROE 8.2%)"
+          "업종 대장주 대비 키맞추기 갭(-14.2%)"
         ],
         "bears": [
           "거래대금 얇음(일평균 13.2억 · 슬리피지 주의)"
@@ -5288,21 +5289,21 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "중고차 몸값 떨어진다, 전기차만 빼고…",
+            "date": "2026-12-31",
+            "office": "중앙일보",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "“이번엔 다를 줄 알았다”…증권사의 반성문",
+            "date": "2026-12-31",
+            "office": "중앙일보",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "5년째 반성문 쓰는 증권사…센터장도 “참으로 곤혹스러운 증시”",
             "date": "2026-12-30",
             "office": "매일경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "“주식계좌만 봐도 웃음났는데” 9천피 누린 개미들…결국 피눈물 엔...",
-            "date": "2026-12-30",
-            "office": "매일경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "성과급 6억 SK하이닉스 제친 '킹산직' 만족도 1위 기업은?",
-            "date": "2026-12-30",
-            "office": "이데일리",
             "polarity": "NEUTRAL"
           }
         ]
@@ -6372,21 +6373,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "[속보]‘9000’ 찍었던 코스피, 5,177로 올해 마감…최고치 대비반토막...",
+            "title": "‘9000’ 찍었던 코스피, 5,177로 올해 마감…반토막 수준",
             "date": "2026-12-30",
             "office": "강원일보",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "'9천' 찍었던 코스피, 5,177로 올해 마감…연간 상승률 22.9%",
+            "date": "2026-12-30",
+            "office": "SBS",
             "polarity": "NEUTRAL"
           },
           {
             "title": "'아듀 2026 증시' 코스피, 5100선 하락 마감…코스닥은 2%대 상승",
             "date": "2026-12-30",
             "office": "뉴시스",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "코스피 5177.80 마감 '올해 23%↑'…9000선 고점서 43% 급락[시황종합]",
-            "date": "2026-12-30",
-            "office": "뉴스1",
             "polarity": "NEUTRAL"
           }
         ]
@@ -7244,7 +7245,7 @@
       ],
       "bullBear": {
         "verdict": "HOLD_WATCH",
-        "summary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
+        "summary": "경계 요인 3건 우세 · 추세/수급 추가 확인 필요",
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
@@ -7253,10 +7254,11 @@
           "업종 대장주 대비 키맞추기 갭(-12.0%)"
         ],
         "bears": [
+          "속보 뉴스 악재(부도)",
           "공시/재무 주의(최근분기적자)",
           "꼬리위험 높음(1일 95% CVaR -8.0%)"
         ],
-        "preMortem": "사전부검: 공시/재무 주의(최근분기적자)이(가) 현실화되며 바닥 반등 실패",
+        "preMortem": "사전부검: 속보 뉴스 악재(부도)이(가) 현실화되며 바닥 반등 실패",
         "thesisBreakers": [
           "동적 Box2 하단(10,440원) 종가 이탈",
           "외인·기관 5일 합산 수급 음전환(-2% 이하)"
@@ -10131,6 +10133,7 @@
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
+          "뉴스 호재 촉매(공급계약)",
           "칼만 추세선 상향 돌파(+6.5%)"
         ],
         "bears": [
@@ -10152,8 +10155,8 @@
         }
       },
       "newsSentiment": {
-        "score": 22,
-        "grade": "CATALYST",
+        "score": 11,
+        "grade": "POSITIVE",
         "riskBlocked": false,
         "criticalKeywords": [],
         "catalystKeywords": [
@@ -30867,6 +30870,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "상반기 최대실적 찍던 ‘농슬라’ 벼랑 끝… 무리한 투자 毒됐다",
+            "date": "2026-12-30",
+            "office": "국민일보",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "99점 받고도 '탈락'…2174억 'K-에듀파인' 수주전, 삼성SDS는 웃을까",
             "date": "2026-12-30",
             "office": "블로터",
@@ -30876,12 +30885,6 @@
             "title": "줄줄이 뚫린 클라우드…공공기관 보안 ‘비상’",
             "date": "2026-12-30",
             "office": "서울경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "[비즈&] 안랩, 로봇용 보안 제품 출시…비인가 변경 차단 外",
-            "date": "2026-12-30",
-            "office": "연합뉴스TV",
             "polarity": "NEUTRAL"
           }
         ]

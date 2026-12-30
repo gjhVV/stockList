@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-30 16:59:17 KST",
-  "cycleCount": 13,
-  "windowMode": "AFTER_HOURS",
-  "windowNote": "장 마감 후·야간 자율 연구 가동",
+  "updatedAt": "2026-12-31 00:16:14 KST",
+  "cycleCount": 14,
+  "windowMode": "KRX_HOLIDAY",
+  "windowNote": "KRX 휴장일 전일 자율 연구 가동",
   "targetVersion": "t0_pit_next_close_60d_v3",
   "validationNote": null,
   "tradingHoursBlocked": "08:50~15:40 KST (평일 정규장)",
   "stats": {
-    "totalExperiments": 78,
+    "totalExperiments": 84,
     "totalPromoted": 4,
-    "testedModelConfigs": 19,
-    "testedExitConfigs": 19,
+    "testedModelConfigs": 22,
+    "testedExitConfigs": 22,
     "sessionPromotedCount": 0
   },
   "activeChampionModel": {
@@ -88,6 +88,7 @@
       "avgRetPct": 0.55,
       "profitFactor": 1.17,
       "mddPct": -16.45,
+      "tailCvar5Pct": -13.68,
       "score": -1.335
     },
     "oos": {
@@ -96,6 +97,7 @@
       "avgRetPct": -3.85,
       "profitFactor": 0.3,
       "mddPct": -79.5,
+      "tailCvar5Pct": -13.28,
       "score": -10.679
     }
   },
@@ -105,109 +107,92 @@
       "name": "SK오션플랜트",
       "market": "KOSPI",
       "tier": "A_DOUBLE_PASS",
-      "actionScore": 82.9,
+      "actionScore": 83.9,
       "aiWinProbPct": null,
-      "researchScore": 83.9,
+      "researchScore": 86.9,
       "badges": [
-        "🤝AI-Duo",
-        "🧠CAUTION"
+        "🤝AI-Duo"
       ],
       "preMortem": "사전부검: 꼬리위험 높음(1일 95% CVaR -7.7%)이(가) 현실화되며 바닥 반등 실패"
     },
     {
-      "code": "001680",
-      "name": "대상",
-      "market": "KOSPI",
+      "code": "060370",
+      "name": "LS마린솔루션",
+      "market": "KOSDAQ",
       "tier": "A_DOUBLE_PASS",
-      "actionScore": 84.0,
+      "actionScore": 85.9,
       "aiWinProbPct": null,
-      "researchScore": 82.0,
-      "badges": [
-        "🧠CAUTION"
-      ],
-      "preMortem": "사전부검: 거래대금 얇음(일평균 19.6억 · 슬리피지 주의)이(가) 현실화되며 바닥 반등 실패"
-    },
-    {
-      "code": "030200",
-      "name": "KT",
-      "market": "KOSPI",
-      "tier": "A_DOUBLE_PASS",
-      "actionScore": 79.0,
-      "aiWinProbPct": null,
-      "researchScore": 81.5,
-      "badges": [
-        "🤝AI-Duo",
-        "📰호재",
-        "🧠CAUTION"
-      ],
-      "preMortem": "사전부검: 업종 모멘텀 둔화로 20일선 재이탈 및 장기 횡보(기회비용)"
-    },
-    {
-      "code": "029780",
-      "name": "삼성카드",
-      "market": "KOSPI",
-      "tier": "A_DOUBLE_PASS",
-      "actionScore": 82.3,
-      "aiWinProbPct": null,
-      "researchScore": 80.3,
-      "badges": [
-        "🧠CAUTION"
-      ],
-      "preMortem": "사전부검: 부채비율 높음(263%)이(가) 현실화되며 바닥 반등 실패"
-    },
-    {
-      "code": "000120",
-      "name": "CJ대한통운",
-      "market": "KOSPI",
-      "tier": "A_DOUBLE_PASS",
-      "actionScore": 79.0,
-      "aiWinProbPct": null,
-      "researchScore": 80.0,
-      "badges": [
-        "🤝AI-Duo",
-        "🧠CAUTION"
-      ],
-      "preMortem": "사전부검: 업종 모멘텀 둔화로 20일선 재이탈 및 장기 횡보(기회비용)"
-    },
-    {
-      "code": "064960",
-      "name": "SNT모티브",
-      "market": "KOSPI",
-      "tier": "A_DOUBLE_PASS",
-      "actionScore": 77.6,
-      "aiWinProbPct": null,
-      "researchScore": 78.6,
-      "badges": [
-        "🤝AI-Duo",
-        "🧠CAUTION"
-      ],
-      "preMortem": "사전부검: 거래대금 얇음(일평균 10.5억 · 슬리피지 주의)이(가) 현실화되며 바닥 반등 실패"
+      "researchScore": 85.9,
+      "badges": [],
+      "preMortem": "사전부검: 꼬리위험 높음(1일 95% CVaR -8.3%)이(가) 현실화되며 바닥 반등 실패"
     },
     {
       "code": "035720",
       "name": "카카오",
       "market": "KOSPI",
       "tier": "A_DOUBLE_PASS",
-      "actionScore": 80.3,
+      "actionScore": 83.0,
       "aiWinProbPct": null,
-      "researchScore": 78.3,
+      "researchScore": 83.0,
+      "badges": [],
+      "preMortem": "사전부검: 변동성 확대(CVaR -5.0%) 구간에서 수급 이탈 동반 급락"
+    },
+    {
+      "code": "001680",
+      "name": "대상",
+      "market": "KOSPI",
+      "tier": "A_DOUBLE_PASS",
+      "actionScore": 81.6,
+      "aiWinProbPct": null,
+      "researchScore": 81.6,
+      "badges": [],
+      "preMortem": "사전부검: 단기 통계 과열(Z +2.10)이(가) 현실화되며 바닥 반등 실패"
+    },
+    {
+      "code": "000120",
+      "name": "CJ대한통운",
+      "market": "KOSPI",
+      "tier": "A_DOUBLE_PASS",
+      "actionScore": 78.5,
+      "aiWinProbPct": null,
+      "researchScore": 81.5,
       "badges": [
-        "🧠CAUTION"
+        "🤝AI-Duo"
       ],
-      "preMortem": "사전부검: 웨이브렛 횡보 노이즈(W 1.432)이(가) 현실화되며 바닥 반등 실패"
+      "preMortem": "사전부검: 업종 모멘텀 둔화로 20일선 재이탈 및 장기 횡보(기회비용)"
     },
     {
       "code": "251270",
       "name": "넷마블",
       "market": "KOSPI",
       "tier": "A_DOUBLE_PASS",
-      "actionScore": 77.3,
+      "actionScore": 79.1,
       "aiWinProbPct": null,
-      "researchScore": 75.3,
-      "badges": [
-        "🧠CAUTION"
-      ],
+      "researchScore": 79.1,
+      "badges": [],
       "preMortem": "사전부검: 업종 모멘텀 둔화로 20일선 재이탈 및 장기 횡보(기회비용)"
+    },
+    {
+      "code": "034220",
+      "name": "LG디스플레이",
+      "market": "KOSPI",
+      "tier": "A_DOUBLE_PASS",
+      "actionScore": 78.5,
+      "aiWinProbPct": null,
+      "researchScore": 78.5,
+      "badges": [],
+      "preMortem": "사전부검: 변동성 확대(CVaR -4.9%) 구간에서 수급 이탈 동반 급락"
+    },
+    {
+      "code": "005300",
+      "name": "롯데칠성",
+      "market": "KOSPI",
+      "tier": "A_DOUBLE_PASS",
+      "actionScore": 75.8,
+      "aiWinProbPct": null,
+      "researchScore": 75.8,
+      "badges": [],
+      "preMortem": "사전부검: 거래대금 얇음(일평균 13.1억 · 슬리피지 주의)이(가) 현실화되며 바닥 반등 실패"
     }
   ],
   "nextHypothesesQueue": [
@@ -234,7 +219,10 @@
     "7b5183b11b0e",
     "9e4a86504071",
     "2718f68eb31b",
-    "4b5798342fed"
+    "4b5798342fed",
+    "1813b63ba384",
+    "9717a9059880",
+    "a8ff1795a839"
   ],
   "testedExitSignatures": [
     "b4d0a6c71c1e",
@@ -255,75 +243,12 @@
     "829f7a2d23fb",
     "4a4e574a1985",
     "3a9d81b5ad4a",
-    "80ce0cc98f0c"
+    "80ce0cc98f0c",
+    "4f7947f73042",
+    "216c451747b8",
+    "bc041d6f1a85"
   ],
   "experimentHistory": [
-    {
-      "cycle": 1,
-      "timestamp": "2026-12-26 11:28:38 KST",
-      "windowMode": "WEEKEND",
-      "domain": "ML_MODEL",
-      "hypothesis": "복합 하이퍼파라미터 탐색(α=14.0, d=5, C=0.6)",
-      "signature": "6083170240d2",
-      "oosMetrics": {
-        "ensembleAuc": 0.6912,
-        "purgedAuc": 0.6593,
-        "brierScore": 0.2221,
-        "compositeScore": 0.64034
-      },
-      "verdict": "REJECTED",
-      "reason": "챔피언 대비 개선 미달(Δ-0.0089, OOS 0.6912, Purged 0.6593)"
-    },
-    {
-      "cycle": 1,
-      "timestamp": "2026-12-26 11:28:38 KST",
-      "windowMode": "WEEKEND",
-      "domain": "ML_MODEL",
-      "hypothesis": "CalibRBF-SVC C=1.8 탐색",
-      "signature": "e6bec3e5ae68",
-      "oosMetrics": {
-        "ensembleAuc": 0.7079,
-        "purgedAuc": 0.6697,
-        "brierScore": 0.2172,
-        "compositeScore": 0.65431
-      },
-      "verdict": "PROMOTED",
-      "reason": "Purged 0.6697 / OOS 0.7079 / Brier 0.2172 (Δ+0.0051 승격)"
-    },
-    {
-      "cycle": 1,
-      "timestamp": "2026-12-26 11:28:38 KST",
-      "windowMode": "WEEKEND",
-      "domain": "ML_MODEL",
-      "hypothesis": "RobustLR L2 규제 alpha=3.5 탐색",
-      "signature": "c8cbef513a33",
-      "oosMetrics": {
-        "ensembleAuc": 0.7041,
-        "purgedAuc": 0.6675,
-        "brierScore": 0.2172,
-        "compositeScore": 0.65139
-      },
-      "verdict": "REJECTED",
-      "reason": "챔피언 대비 개선 미달(Δ-0.0029, OOS 0.7041, Purged 0.6675)"
-    },
-    {
-      "cycle": 1,
-      "timestamp": "2026-12-26 11:28:38 KST",
-      "windowMode": "WEEKEND",
-      "domain": "EXIT_STRATEGY",
-      "hypothesis": "손절폭 -8.0% 조정 검증",
-      "signature": "d02bc96cf2d0",
-      "oosMetrics": {
-        "trades": 67,
-        "winRatePct": 68.7,
-        "avgRetPct": 3.38,
-        "profitFactor": 3.58,
-        "mddPct": -5.75,
-        "score": 9.435
-      },
-      "verdict": "PROMOTED",
-      "reason": "Train 2.85 & OOS 9.44 (승률 68.7%, 평균 +3.38%, PF 3.58, MDD -5.75%)"
-    },
     {
       "cycle": 1,
       "timestamp": "2026-12-26 11:28:38 KST",
@@ -1583,6 +1508,111 @@
       },
       "verdict": "REJECTED",
       "reason": "OOS 검증 기각(Train -1.27 vs -1.33, OOS Δ+0.09, MDD -79.01%)"
+    },
+    {
+      "cycle": 14,
+      "timestamp": "2026-12-31 00:16:14 KST",
+      "windowMode": "KRX_HOLIDAY",
+      "domain": "ML_MODEL",
+      "hypothesis": "앙상블 비중 탐색 LR/ET/SVC=[0.5, 0.3, 0.2]",
+      "signature": "1813b63ba384",
+      "oosMetrics": {
+        "ensembleAuc": 0.6051,
+        "purgedAuc": 0.5268,
+        "brierScore": 0.2286,
+        "compositeScore": 0.52775
+      },
+      "verdict": "REJECTED",
+      "reason": "하한 미달(OOS 0.6051, Purged 0.5268, Brier 0.2286)"
+    },
+    {
+      "cycle": 14,
+      "timestamp": "2026-12-31 00:16:14 KST",
+      "windowMode": "KRX_HOLIDAY",
+      "domain": "ML_MODEL",
+      "hypothesis": "복합 하이퍼파라미터 탐색(α=14.0, d=5, C=0.6)",
+      "signature": "9717a9059880",
+      "oosMetrics": {
+        "ensembleAuc": 0.6079,
+        "purgedAuc": 0.5018,
+        "brierScore": 0.2281,
+        "compositeScore": 0.51533
+      },
+      "verdict": "REJECTED",
+      "reason": "하한 미달(OOS 0.6079, Purged 0.5018, Brier 0.2281)"
+    },
+    {
+      "cycle": 14,
+      "timestamp": "2026-12-31 00:16:14 KST",
+      "windowMode": "KRX_HOLIDAY",
+      "domain": "ML_MODEL",
+      "hypothesis": "복합 하이퍼파라미터 탐색(α=5.0, d=3, C=0.8)",
+      "signature": "a8ff1795a839",
+      "oosMetrics": {
+        "ensembleAuc": 0.6022,
+        "purgedAuc": 0.525,
+        "brierScore": 0.2291,
+        "compositeScore": 0.52538
+      },
+      "verdict": "REJECTED",
+      "reason": "하한 미달(OOS 0.6022, Purged 0.525, Brier 0.2291)"
+    },
+    {
+      "cycle": 14,
+      "timestamp": "2026-12-31 00:16:14 KST",
+      "windowMode": "KRX_HOLIDAY",
+      "domain": "EXIT_STRATEGY",
+      "hypothesis": "복합 청산전략(SL -7.5%, P1 +14%, ATR×2.0)",
+      "signature": "4f7947f73042",
+      "oosMetrics": {
+        "trades": 200,
+        "winRatePct": 25.0,
+        "avgRetPct": -3.94,
+        "profitFactor": 0.28,
+        "mddPct": -80.75,
+        "tailCvar5Pct": -13.56,
+        "score": -10.805
+      },
+      "verdict": "REJECTED",
+      "reason": "OOS 검증 기각(Train -1.38 vs -1.33, OOS Δ-0.13, MDD -80.75%)"
+    },
+    {
+      "cycle": 14,
+      "timestamp": "2026-12-31 00:16:14 KST",
+      "windowMode": "KRX_HOLIDAY",
+      "domain": "EXIT_STRATEGY",
+      "hypothesis": "복합 청산전략(SL -8.0%, P1 +12%, ATR×2.0)",
+      "signature": "216c451747b8",
+      "oosMetrics": {
+        "trades": 200,
+        "winRatePct": 27.0,
+        "avgRetPct": -4.06,
+        "profitFactor": 0.29,
+        "mddPct": -81.88,
+        "tailCvar5Pct": -13.56,
+        "score": -10.997
+      },
+      "verdict": "REJECTED",
+      "reason": "OOS 검증 기각(Train -1.82 vs -1.33, OOS Δ-0.32, MDD -81.88%)"
+    },
+    {
+      "cycle": 14,
+      "timestamp": "2026-12-31 00:16:14 KST",
+      "windowMode": "KRX_HOLIDAY",
+      "domain": "EXIT_STRATEGY",
+      "hypothesis": "복합 청산전략(SL -7.0%, P1 +16%, ATR×2.8)",
+      "signature": "bc041d6f1a85",
+      "oosMetrics": {
+        "trades": 200,
+        "winRatePct": 23.5,
+        "avgRetPct": -3.59,
+        "profitFactor": 0.32,
+        "mddPct": -77.86,
+        "tailCvar5Pct": -13.26,
+        "score": -10.488
+      },
+      "verdict": "REJECTED",
+      "reason": "OOS 검증 기각(Train -0.78 vs -1.33, OOS Δ+0.19, MDD -77.86%)"
     }
   ]
 }
