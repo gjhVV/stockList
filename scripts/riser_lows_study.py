@@ -170,7 +170,7 @@ def label_risers(events):
     """Mark the best and worst lows of each month, so a rising or falling market does not decide the label.
 
     Volatile stocks crowd both ends. Comparing the best with all others would call volatility a good sign,
-    so risers are compared with fallers and the model learns the whole standing (1 best, 0 worst).
+    so risers are compared with fallers.
     """
     months = defaultdict(list)
     for e in events:
@@ -180,7 +180,21 @@ def label_risers(events):
         cut = round(len(group) * RISER_TOP)
         for i, e in enumerate(ordered):
             e["riser"], e["faller"] = i < cut, i >= len(group) - cut
-            e["standing"] = 1 - (i + 0.5) / len(group)
+
+
+def standings(events):
+    """Place of each low among the given ones of its month (1 best, 0 worst), which is what the model learns.
+
+    Ranked anew for every training set: a place among the whole month would tell about results still to come.
+    """
+    months = defaultdict(list)
+    for i, e in enumerate(events):
+        months[e["date"][:7]].append(i)
+    out = np.empty(len(events))
+    for group in months.values():
+        ordered = sorted(group, key=lambda i: (-events[i]["alpha"], events[i]["code"]))
+        out[ordered] = 1 - (np.arange(len(group)) + 0.5) / len(group)
+    return out
 
 
 def matrix(rows):
@@ -192,7 +206,7 @@ def _fit_ridge(events, ridge):
     lo, hi = np.percentile(x, [1, 99], axis=0)
     x = np.clip(x, lo, hi)
     mean, std = x.mean(axis=0), np.maximum(x.std(axis=0), 1e-9)
-    z, y = (x - mean) / std, np.array([e["standing"] for e in events], dtype=float)
+    z, y = (x - mean) / std, standings(events)
     coef = np.linalg.solve(z.T @ z + ridge * len(z) * np.eye(z.shape[1]), z.T @ (y - y.mean()))
     raw = z @ coef
     return {"lo": lo.tolist(), "hi": hi.tolist(), "mean": mean.tolist(), "std": std.tolist(),
@@ -217,9 +231,9 @@ def select_ridge(events):
         x_tr = np.clip(x_tr, lo, hi)
         mean, std = x_tr.mean(axis=0), np.maximum(x_tr.std(axis=0), 1e-9)
         z_tr = (x_tr - mean) / std
-        y_tr = np.array([e["standing"] for e in train], dtype=float)
+        y_tr = standings(train)
         z_va = (np.clip(matrix([e["features"] for e in group]), lo, hi) - mean) / std
-        y_va = np.array([e["standing"] for e in group], dtype=float)
+        y_va = standings(group)
         if np.std(y_va) <= 1e-9:
             continue
         splits.append((z_tr.T @ z_tr, z_tr.T @ (y_tr - y_tr.mean()), len(z_tr), z_va, y_va))
