@@ -4,22 +4,31 @@ import os
 
 from quant_execution_core import latest_closed_session
 
-FINAL_FROM = "21:00:00"  # KST; investor flows can still change before this
+FINAL_FROM = "20:30:00"  # KST; investor flows can still change before this
 
 
-def is_done(source_updated_at, now_kst=None):
-    """source_updated_at: 'YYYY-MM-DD HH:MM:SS KST'. Missing or older data means the update must run."""
-    return str(source_updated_at or "") >= f"{latest_closed_session(now_kst)} {FINAL_FROM}"
+def is_done(track, flow, now_kst=None):
+    """True when Track A was built from a late enough download that already held the session's own investor flows."""
+    session = latest_closed_session(now_kst)
+    stamp = str(flow.get("updatedAt") or "")
+    stocks = flow.get("stocks") or []
+    fresh = sum(r.get("priceDate") == session.replace("-", "") for r in stocks)
+    return (stamp >= f"{session} {FINAL_FROM}" and track.get("latestFlowUpdatedAt") == stamp
+            and bool(stocks) and fresh >= 0.9 * len(stocks))
+
+
+def load(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
 
 
 def main():
-    try:
-        with open("data/low52_t0_similarity.json", encoding="utf-8") as f:
-            stamp = json.load(f).get("sourceUpdatedAt")
-    except (OSError, ValueError):
-        stamp = None
-    done = is_done(stamp)
-    print(f"source={stamp} skip={done}")
+    flow = load("data/latest_flow.json")
+    done = is_done(load("data/low52_t0_similarity.json"), flow)
+    print(f"flow={flow.get('updatedAt')} skip={done}")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
         f.write(f"skip={str(done).lower()}\n")
 
