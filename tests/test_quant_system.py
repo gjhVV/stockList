@@ -2098,7 +2098,7 @@ class TestDailyRiserLowsML(unittest.TestCase):
             {"updatedAt": stamp, "items": items}, {}, {}, {}, {},
             now=datetime(2026, 12, 29, 21, 35, tzinfo=kat.KST),
             study={"events": 3804, "model": {"ridge": 1.0, "cvCorr": 0.142}},
-            ai_report={"generation": 33, "status": "UNVALIDATED", "cvMetrics": {"purgedAuc": 0.5537}},
+            ai_report={"generation": 33, "status": "UNVALIDATED", "aiScoreValidated": False, "cvMetrics": {"purgedAuc": 0.5537}},
         )
         val_section = next(s for s in report["sections"] if "저PER·저PBR" in s[0])
         self.assertEqual([row[1] for row in val_section[3]], ["KT (030200)"])
@@ -2112,16 +2112,24 @@ class TestDailyRiserLowsML(unittest.TestCase):
             self.assertIn("Ridge 1", text)
             self.assertIn("UNVALIDATED", text)
 
-    def test_daily_riser_lows_ml_workflow_guards_market_hours_and_trade_ledger(self):
-        wf_path = os.path.join(ROOT_DIR, ".github", "workflows", "daily_riser_lows_ml.yml")
+        validated_report = dr.build(
+            {"updatedAt": stamp, "items": items}, {}, {}, {}, {},
+            now=datetime(2026, 12, 29, 21, 35, tzinfo=kat.KST),
+            study={"events": 3804, "model": {"ridge": 1.0, "cvCorr": 0.142}},
+            ai_report={"generation": 34, "status": "VALIDATED", "aiScoreValidated": True, "cvMetrics": {"purgedAuc": 0.68}},
+        )
+        tg_val = dr.to_telegram(validated_report)
+        self.assertIn("앙상블 검증 통과 · 저점 ML 연구용", tg_val)
+        self.assertNotIn("검증 미통과", tg_val)
+
+    def test_weekly_riser_lows_workflow_runs_saturday_only(self):
+        self.assertFalse(os.path.exists(os.path.join(ROOT_DIR, ".github", "workflows", "daily_riser_lows_ml.yml")))
+        wf_path = os.path.join(ROOT_DIR, ".github", "workflows", "refresh_52w_training_data.yml")
         self.assertTrue(os.path.exists(wf_path))
         with open(wf_path, encoding="utf-8") as f:
             text = f.read()
-        self.assertIn('cron: "15 11 * * 1-5"', text)
-        self.assertIn("group: refresh-52w-training-data", text)
-        self.assertIn("get_research_window_status", text)
-        self.assertIn("python scripts/riser_lows_study.py --keep-proposal", text)
-        self.assertIn("steps.study.outcome == 'failure'", text)
+        self.assertIn('cron: "23 0 * * 6"', text)
+        self.assertIn("python scripts/riser_lows_study.py", text)
         self.assertNotIn("kis_trade_ledger.json", text)
 
 

@@ -177,6 +177,7 @@ def build(track, growth, backtest, ledger, health, now=None, lows=None, study=No
     session = session_of(track["updatedAt"]) if track.get("updatedAt") else "-"
     return {"session": session, "warnings": warnings, "sections": sections, "top": top, "ranked": ranked, "names": names,
             "exits": exits, "lows": lows if lows_ready else None, "valueA": value_a, "mlNote": ml_note,
+            "aiValidated": bool((ai_report or {}).get("aiScoreValidated")),
             "verdict": ((backtest.get("strategies") or {}).get("weighted") or {}).get("status")}
 
 
@@ -227,7 +228,8 @@ def to_telegram(report):
     if report["warnings"]:
         out += ["", f"⚠️ 데이터 경고 {len(report['warnings'])}건"] + [f"- {w}" for w in report["warnings"][:3]]
     if report.get("mlNote"):
-        out += ["", f"🤖 ML 상태(검증 미통과, 매매에 쓰지 않음): {report['mlNote']}"]
+        ml_tag = "앙상블 검증 통과 · 저점 ML 연구용" if report.get("aiValidated") else "검증 미통과, 매매에 쓰지 않음"
+        out += ["", f"🤖 ML 상태({ml_tag}): {report['mlNote']}"]
     if report["lows"]:
         lows = report["lows"]
         out += ["", f"상승주 저점 닮은 저평가 종목 (연구용, 과거 검증: {lows['status']})"]
