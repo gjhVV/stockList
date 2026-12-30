@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: daily-riser-lows-ml
+  group: refresh-52w-training-data
   cancel-in-progress: false
 
 jobs:
@@ -82,13 +82,15 @@ jobs:
           key: public-prices-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Re-optimize riser-low walk-forward ML model
+        id: study
         if: steps.window.outputs.allowed == 'true'
+        continue-on-error: true
         timeout-minutes: 18
         env:
           OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
-        run: python scripts/riser_lows_study.py
+        run: python scripts/riser_lows_study.py --keep-proposal
 
-      - name: Commit updated riser-low ML study snapshot
+      - name: Commit updated riser-low ML study and DART cache
         if: steps.window.outputs.allowed == 'true'
         run: |
           git config user.name "github-actions[bot]"
@@ -107,3 +109,7 @@ jobs:
             done
             exit 1
           fi
+
+      - name: Report incomplete study after preserving DART progress
+        if: steps.window.outputs.allowed == 'true' && steps.study.outcome == 'failure'
+        run: exit 1

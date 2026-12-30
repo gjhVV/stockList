@@ -559,7 +559,7 @@ def collect(cfg):
     return events
 
 
-def main():
+def main(keep_proposal=False):
     load_env()
     cfg = load_config()["riser_lows"]
     try:
@@ -591,6 +591,9 @@ def main():
                 quarters[f"{e['code']}:{e['date']}"] = quarter
     market = {r["code"]: r for r in (load_json("data/latest_flow.json", {}).get("stocks") or [])}
     result = study(events, accounts, market, cfg["active"], quarters)
+    if keep_proposal:
+        # Daily runs keep the prior weekly proposal so p < 0.0125 is not peeked every trading day.
+        result["proposal"] = load_json(OUT_STUDY, {}).get("proposal")
     save_json(OUT_STUDY, {"updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"), "status": "ok", **result})
     log.info("lows=%d risers=%d tested=%d quarter=%d proposal=%s", result["events"], result["risers"], result["tested"], result["withQuarter"], result["proposal"])
     log.info("new high within %d sessions: %s | settled at the last traded price: %d | delisted: %d, of them compared: %d", HOLD,
@@ -611,4 +614,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--keep-proposal", action="store_true", help="preserve the prior weekly proposal on daily runs")
+    main(keep_proposal=parser.parse_args().keep_proposal)

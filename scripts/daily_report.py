@@ -112,14 +112,14 @@ def build(track, growth, backtest, ledger, health, now=None, lows=None, study=No
     if warnings:
         sections.append(("데이터 경고", warnings, None, []))
     if ml_note:
-        sections.append(("일일 ML 자동 최적화 현황", [ml_note], None, []))
+        sections.append(("일일 ML 상태 (연구용)", [ml_note], None, []))
     lows_ready = bool(lows) and is_current_session(lows.get("sourceUpdatedAt"), now)
     if lows_ready:
         sections += riser_sections(lows)
     if value_a:
         sections.append((
-            f"52주 저점 수급·추세 이중통과 저평가 TOP {TOP}",
-            ["A_DOUBLE_PASS 종목 중 적자·고PER(15 초과)·고PBR(1.2 초과)·밸류트랩을 제외한 실질 저평가 후보입니다."],
+            f"52주 저점 수급·추세 이중통과 저PER·저PBR 후보 TOP {TOP} (연구용)",
+            ["A_DOUBLE_PASS 종목 중 적자·PER 15 초과·PBR 1.2 초과·밸류트랩을 제외한 후보입니다. 연구용 · 과거 검증 없음 · 자동매매에 쓰지 않습니다."],
             ["순위", "종목", "현재가", "저점 대비", "Action", "PER", "PBR", "5일 수급", "Watchdog", "Box2 하단"],
             [[i, f"{r['name']} ({r['code']})", f"{r.get('currClose') or 0:,.0f}", pct(r.get("pctFromT0")),
               r.get("actionScore"), f"{(r.get('fundamentals') or {}).get('per'):.2f}",
@@ -227,7 +227,7 @@ def to_telegram(report):
     if report["warnings"]:
         out += ["", f"⚠️ 데이터 경고 {len(report['warnings'])}건"] + [f"- {w}" for w in report["warnings"][:3]]
     if report.get("mlNote"):
-        out += ["", f"🤖 ML 최적화: {report['mlNote']}"]
+        out += ["", f"🤖 ML 상태(검증 미통과, 매매에 쓰지 않음): {report['mlNote']}"]
     if report["lows"]:
         lows = report["lows"]
         out += ["", f"상승주 저점 닮은 저평가 종목 (연구용, 과거 검증: {lows['status']})"]
@@ -236,7 +236,7 @@ def to_telegram(report):
         if lows.get("proposal"):
             out.append(f"💡 순위 방식 교체 제안: {VARIANT_NAMES[lows['proposal']]}")
     if report.get("valueA"):
-        out += ["", "52주 저점 수급·추세 이중통과 저평가 TOP 5"]
+        out += ["", "52주 저점 이중통과 저PER·저PBR TOP 5 (연구용 · 과거 검증 없음)"]
         for i, r in enumerate(report["valueA"][:5], 1):
             f = r.get("fundamentals") or {}
             fl = r.get("flow") or {}
