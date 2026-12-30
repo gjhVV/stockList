@@ -1,103 +1,11 @@
 {
-  "updatedAt": "2026-12-30 15:07:51 KST",
+  "updatedAt": "2026-12-30 15:25:33 KST",
   "source": "m.stock.naver.com/api/news/stock",
   "scannedCount": 37,
   "fetchedWithNews": 37,
   "riskBlockedCount": 1,
-  "catalystCount": 5,
+  "catalystCount": 4,
   "byCode": {
-    "011210": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "“내년 M&A, 선제적 구조조정·특수상황 딜 본격화”",
-          "date": "2026-12-30",
-          "office": "헤럴드경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "\"로봇주차 시대 지하 5층 주차장 필요할까\" 건축기준 진화해야",
-          "date": "2026-12-29",
-          "office": "매일경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "'2026년도 ESG 지속가능경영 평가' 발표…삼성전자 최우수기업 선정",
-          "date": "2026-12-29",
-          "office": "프레시안",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "214430": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "이노폴리스벤처협회, '2026 대전 중소·벤처기업인의 날' 개최",
-          "date": "2026-12-23",
-          "office": "이코노미스트",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
-          "date": "2026-12-23",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "LIG D&A, 국내외 방산전시회에 협력사 초청…공동 수출 확대 모색",
-          "date": "2026-12-15",
-          "office": "디지털데일리",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "030200": {
-      "score": 22,
-      "grade": "CATALYST",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [
-        "공급계약"
-      ],
-      "articleCount": 8,
-      "catalystCount": 1,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "에프알텍, 97억 규모 중계기 공급계약",
-          "date": "2026-12-30",
-          "office": "헤럴드경제",
-          "polarity": "POSITIVE"
-        },
-        {
-          "title": "[AI·NET 임팩트 2026] “통신망이 로봇 두뇌”…산업현장 피지컬 AI 적...",
-          "date": "2026-12-30",
-          "office": "전자신문",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "[단독] KT, 3년 만에 '요고' 간판 뗀다⋯'다이렉트'로 브랜드 개편",
-          "date": "2026-12-30",
-          "office": "아이뉴스24",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "138930": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -109,15 +17,15 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "AI가 SW 삼킨다더니…韓 SW기업 영업익 50% 가까이 증가",
+          "title": "“외산 AI 반도체 의존도 낮춘다”…BNK금융, 금융지주 최초 국산 AI 반...",
           "date": "2026-12-30",
-          "office": "파이낸셜뉴스",
+          "office": "디지털데일리",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "BNK금융, 금융지주·은행권 최초 국산 AI 반도체 도입",
+          "title": "AI가 SW 삼킨다더니…韓 SW기업 영업익 50% 가까이 증가",
           "date": "2026-12-30",
-          "office": "전자신문",
+          "office": "파이낸셜뉴스",
           "polarity": "NEUTRAL"
         },
         {
@@ -158,6 +66,36 @@
         }
       ]
     },
+    "214430": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "이노폴리스벤처협회, '2026 대전 중소·벤처기업인의 날' 개최",
+          "date": "2026-12-23",
+          "office": "이코노미스트",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
+          "date": "2026-12-23",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "LIG D&A, 국내외 방산전시회에 협력사 초청…공동 수출 확대 모색",
+          "date": "2026-12-15",
+          "office": "디지털데일리",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "100090": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -188,6 +126,68 @@
         }
       ]
     },
+    "011210": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "“내년 M&A, 선제적 구조조정·특수상황 딜 본격화”",
+          "date": "2026-12-30",
+          "office": "헤럴드경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "\"로봇주차 시대 지하 5층 주차장 필요할까\" 건축기준 진화해야",
+          "date": "2026-12-29",
+          "office": "매일경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "'2026년도 ESG 지속가능경영 평가' 발표…삼성전자 최우수기업 선정",
+          "date": "2026-12-29",
+          "office": "프레시안",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "030200": {
+      "score": 22,
+      "grade": "CATALYST",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [
+        "공급계약"
+      ],
+      "articleCount": 8,
+      "catalystCount": 1,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "에프알텍, 97억 규모 중계기 공급계약",
+          "date": "2026-12-30",
+          "office": "헤럴드경제",
+          "polarity": "POSITIVE"
+        },
+        {
+          "title": "[AI·NET 임팩트 2026] KT, 조선소 피지컬 AI 확대…용접 이어 도장로봇...",
+          "date": "2026-12-30",
+          "office": "전자신문",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[AI·NET 임팩트 2026] “통신망이 로봇 두뇌”…산업현장 피지컬 AI 적...",
+          "date": "2026-12-30",
+          "office": "전자신문",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "035720": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -199,6 +199,12 @@
       "riskCount": 0,
       "headlines": [
         {
+          "title": "펀드·ETF 수익률부터 보수까지 검색...한국펀드평가, '모두의 펀드' ...",
+          "date": "2026-12-30",
+          "office": "머니투데이",
+          "polarity": "NEUTRAL"
+        },
+        {
           "title": "은행 AI 경쟁, '전력'이 갈랐다",
           "date": "2026-12-30",
           "office": "전자신문",
@@ -209,11 +215,35 @@
           "date": "2026-12-30",
           "office": "디지털데일리",
           "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "251270": {
+      "score": -18,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 1,
+      "headlines": [
+        {
+          "title": "과징금 429억 받은 구글, 수수료율은 제재 전 발표대로 간다",
+          "date": "2026-12-30",
+          "office": "국민일보",
+          "polarity": "NEGATIVE"
         },
         {
-          "title": "“변수 많아졌다”…‘원화코인 3강 구도’ 흔들리나, 금융권도 촉각...",
+          "title": "넷마블, '쿵야 레스토랑즈' 로블록스 공모전 11개 팀 수상팀 시상",
           "date": "2026-12-30",
-          "office": "헤럴드경제",
+          "office": "데일리e스포츠",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "내년에 '주목해야 할' 제약바이오 일정은? [시장 따라잡기]",
+          "date": "2026-12-30",
+          "office": "SBS Biz",
           "polarity": "NEUTRAL"
         }
       ]
@@ -274,36 +304,6 @@
           "title": "로켓배송 쫓는 네이버, 물류비 할인 맞불… 쿠팡과 셀러 쟁탈전",
           "date": "2026-12-29",
           "office": "조선비즈",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "251270": {
-      "score": -18,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 1,
-      "headlines": [
-        {
-          "title": "과징금 429억 받은 구글, 수수료율은 제재 전 발표대로 간다",
-          "date": "2026-12-30",
-          "office": "국민일보",
-          "polarity": "NEGATIVE"
-        },
-        {
-          "title": "넷마블, '쿵야 레스토랑즈' 로블록스 공모전 11개 팀 수상팀 시상",
-          "date": "2026-12-30",
-          "office": "데일리e스포츠",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "내년에 '주목해야 할' 제약바이오 일정은? [시장 따라잡기]",
-          "date": "2026-12-30",
-          "office": "SBS Biz",
           "polarity": "NEUTRAL"
         }
       ]
@@ -417,15 +417,15 @@
           "polarity": "POSITIVE"
         },
         {
-          "title": "[2026 부동산 결산]④아파트 역대급?…K건설 텃밭은 중국에",
+          "title": "“쓰던 배도 친환경으로”…K조선·해운, 친환경 선박 전환 박차",
           "date": "2026-12-30",
-          "office": "비즈워치",
+          "office": "이데일리",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "中 크레인·도크 신설만 101건… 수주 풍년에도 못 웃는 K조선",
+          "title": "[2026 부동산 결산]④아파트 역대급?…K건설 텃밭은 중국에",
           "date": "2026-12-30",
-          "office": "서울신문",
+          "office": "비즈워치",
           "polarity": "NEUTRAL"
         }
       ]
@@ -515,28 +515,28 @@
           "polarity": "NEUTRAL"
         },
         {
-          "title": "해커 표적 된 제약업계⋯한미약품 이어 GC녹십자도 뚫렸다",
+          "title": "앱클론, CAR-T 치료제 임상 2상 평가지표 충족에 4%대 강세 [Why 바이오...",
           "date": "2026-12-29",
-          "office": "아이뉴스24",
+          "office": "서울경제",
           "polarity": "NEUTRAL"
         }
       ]
     },
     "005380": {
-      "score": -18,
+      "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
       "criticalKeywords": [],
       "catalystKeywords": [],
       "articleCount": 8,
       "catalystCount": 0,
-      "riskCount": 1,
+      "riskCount": 0,
       "headlines": [
         {
-          "title": "美서 ‘늑장 리콜’ 논란 현대차·기아, 주정부와 1068억원 지급 합의",
+          "title": "현대차·기아 올해 판매목표 '빠듯'…내년 하반기 반등 노린다",
           "date": "2026-12-30",
-          "office": "동아일보",
-          "polarity": "NEGATIVE"
+          "office": "머니투데이",
+          "polarity": "NEUTRAL"
         },
         {
           "title": "코리아 그랜드 페스티벌 매출 9.2조 \"소비 진작 효과 톡톡\"",
@@ -563,9 +563,9 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "현대건설, 평택 '힐스테이트 고덕엘리스트' 분양",
+          "title": "현대건설, 평택 고덕신도시 ‘힐스테이트 고덕엘리스트’ 2122가구 분...",
           "date": "2026-12-30",
-          "office": "노컷뉴스",
+          "office": "데일리안",
           "polarity": "NEUTRAL"
         },
         {
@@ -642,38 +642,6 @@
         }
       ]
     },
-    "019170": {
-      "score": 11,
-      "grade": "POSITIVE",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [
-        "자사주 소각"
-      ],
-      "articleCount": 8,
-      "catalystCount": 1,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "제약바이오, 올들어 자사주 소각 활발…'상법 개정 영향'",
-          "date": "2026-12-03",
-          "office": "비즈워치",
-          "polarity": "POSITIVE"
-        },
-        {
-          "title": "넥스트레이드 거래종목 편출입…내년에 더 늘어난다",
-          "date": "2026-12-25",
-          "office": "데일리안",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "퇴근 후 카카오 산다…내달 넥스트레이드 거래종목 630개로 확대",
-          "date": "2026-12-24",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "361610": {
       "score": -45,
       "grade": "CRITICAL_RISK",
@@ -738,6 +706,68 @@
         }
       ]
     },
+    "019170": {
+      "score": 11,
+      "grade": "POSITIVE",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [
+        "자사주 소각"
+      ],
+      "articleCount": 8,
+      "catalystCount": 1,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "제약바이오, 올들어 자사주 소각 활발…'상법 개정 영향'",
+          "date": "2026-12-03",
+          "office": "비즈워치",
+          "polarity": "POSITIVE"
+        },
+        {
+          "title": "넥스트레이드 거래종목 편출입…내년에 더 늘어난다",
+          "date": "2026-12-25",
+          "office": "데일리안",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "퇴근 후 카카오 산다…내달 넥스트레이드 거래종목 630개로 확대",
+          "date": "2026-12-24",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "120110": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "“내년 M&A, 선제적 구조조정·특수상황 딜 본격화”",
+          "date": "2026-12-30",
+          "office": "헤럴드경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "웰크론, 獨서 1만4000장 규모 냉감침구 수주",
+          "date": "2026-12-29",
+          "office": "매일경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "웰크론, 독일 하임텍스틸 참가…유럽 냉감침구 시장 공략",
+          "date": "2026-12-29",
+          "office": "뉴스1",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "069260": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -768,36 +798,6 @@
         }
       ]
     },
-    "120110": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "“내년 M&A, 선제적 구조조정·특수상황 딜 본격화”",
-          "date": "2026-12-30",
-          "office": "헤럴드경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "웰크론, 獨서 1만4000장 규모 냉감침구 수주",
-          "date": "2026-12-29",
-          "office": "매일경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "8년 만의 회장 체제…'코오롱 4세' 이규호號, 경영 능력 시험대",
-          "date": "2026-12-29",
-          "office": "뉴스1",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "069960": {
       "score": 22,
       "grade": "CATALYST",
@@ -817,45 +817,15 @@
           "polarity": "POSITIVE"
         },
         {
+          "title": "백화점 3사, 내달 2일부터 신년 정기세일…최대 70% 할인",
+          "date": "2026-12-30",
+          "office": "아이뉴스24",
+          "polarity": "NEUTRAL"
+        },
+        {
           "title": "롯데·신세계·현대百, 내달 2~17일 신년 세일…최대 70% 할인",
           "date": "2026-12-30",
           "office": "동아일보",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "기업 적정금리와 기준금리 격차 0.75%P…자금 조달 부담 가중",
-          "date": "2026-12-30",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "196170": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "코스피, AI·반도체 우려에 5200선 아래로",
-          "date": "2026-12-30",
-          "office": "이데일리",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "임단협 타결·美 규제 완화…삼바·에피스 9%대 불기둥 [줍줍리포트]",
-          "date": "2026-12-30",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "폐장일 바이오·배터리 '불기둥' 코스닥 1.2%↑…코스피 1.7%↓[장중시...",
-          "date": "2026-12-30",
-          "office": "뉴스1",
           "polarity": "NEUTRAL"
         }
       ]
@@ -916,6 +886,36 @@
           "title": "AI 계좌이체·결제 내년 1분기 실증…최종 승인은 소비자가",
           "date": "2026-12-30",
           "office": "데일리안",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "196170": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "코스피, AI·반도체 우려에 5200선 아래로",
+          "date": "2026-12-30",
+          "office": "이데일리",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "임단협 타결·美 규제 완화…삼바·에피스 9%대 불기둥 [줍줍리포트]",
+          "date": "2026-12-30",
+          "office": "서울경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "폐장일 바이오·배터리 '불기둥' 코스닥 1.2%↑…코스피 1.7%↓[장중시...",
+          "date": "2026-12-30",
+          "office": "뉴스1",
           "polarity": "NEUTRAL"
         }
       ]
@@ -1073,33 +1073,31 @@
       ]
     },
     "003530": {
-      "score": 22,
-      "grade": "CATALYST",
+      "score": 0,
+      "grade": "NEUTRAL",
       "riskBlocked": false,
       "criticalKeywords": [],
-      "catalystKeywords": [
-        "실적 개선"
-      ],
+      "catalystKeywords": [],
       "articleCount": 8,
-      "catalystCount": 1,
+      "catalystCount": 0,
       "riskCount": 0,
       "headlines": [
         {
-          "title": "한화증권 \"中 태양광 구조조정…국내 기업 실적 개선 기대\"",
-          "date": "2026-12-30",
-          "office": "연합뉴스",
-          "polarity": "POSITIVE"
-        },
-        {
-          "title": "두나무 지분 2.2조원어치 산 금융권… 투자금 회수도 불투명",
+          "title": "경쟁사 품은 K2, 속옷 회사 산 배럴… 내년 패션업계 실적 좌우할 M&A",
           "date": "2026-12-30",
           "office": "조선비즈",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "“네이버·두나무 합병 무산”…2조2000억 투자 금융사·소액주주 어쩌...",
+          "title": "현대차·기아 올해 판매목표 '빠듯'…내년 하반기 반등 노린다",
           "date": "2026-12-30",
-          "office": "디지털데일리",
+          "office": "머니투데이",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "두나무 지분 2.2조원어치 산 금융권… 투자금 회수도 불투명",
+          "date": "2026-12-30",
+          "office": "조선비즈",
           "polarity": "NEUTRAL"
         }
       ]
@@ -1115,21 +1113,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "공정위, 네이버·두나무 결합불허...\"공정경쟁 해칠 우려\"",
+          "title": "공정위, 네이버·두나무 합병 불허…시장 독과점 우려(종합)",
           "date": "2026-12-30",
-          "office": "여성신문",
+          "office": "연합뉴스",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "두나무 지분 2.2조원어치 산 금융권… 투자금 회수도 불투명",
+          "title": "2027년 판 바꿀 게임체인저 \"스페이스X 무조건 봐야\" [오후장 체크포인...",
           "date": "2026-12-30",
-          "office": "조선비즈",
+          "office": "SBS Biz",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "네이버·두나무 기업결합 불발…3사 “결정 근거 살펴 사업 영향 최소...",
+          "title": "네이버·두나무 결합 승부수에 제동⋯전략 수정 불가피",
           "date": "2026-12-30",
-          "office": "스포츠서울",
+          "office": "아이뉴스24",
           "polarity": "NEUTRAL"
         }
       ]
