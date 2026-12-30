@@ -1,71 +1,11 @@
 {
-  "updatedAt": "2026-12-30 14:47:51 KST",
+  "updatedAt": "2026-12-30 14:49:31 KST",
   "source": "m.stock.naver.com/api/news/stock",
   "scannedCount": 37,
   "fetchedWithNews": 37,
   "riskBlockedCount": 1,
   "catalystCount": 4,
   "byCode": {
-    "214430": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "이노폴리스벤처협회, '2026 대전 중소·벤처기업인의 날' 개최",
-          "date": "2026-12-23",
-          "office": "이코노미스트",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
-          "date": "2026-12-23",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "LIG D&A, 국내외 방산전시회에 협력사 초청…공동 수출 확대 모색",
-          "date": "2026-12-15",
-          "office": "디지털데일리",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "100090": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 7,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "SK오션플랜트 신형 호위함 ‘전남함’ 해군 인도",
-          "date": "2026-12-30",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "\"백지화했다 다시 살렸다가…발전기금 할당까지\" 지역 정치에 몸살 앓...",
-          "date": "2026-12-25",
-          "office": "아시아경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "[인터뷰]\"한국 해상풍력 국산화 성과 놀라워…COP, 후속 투자 안정적 ...",
-          "date": "2026-12-23",
-          "office": "아시아경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "011210": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -186,37 +126,37 @@
         }
       ]
     },
-    "029780": {
+    "100090": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
       "criticalKeywords": [],
       "catalystKeywords": [],
-      "articleCount": 8,
+      "articleCount": 7,
       "catalystCount": 0,
       "riskCount": 0,
       "headlines": [
         {
-          "title": "“네이버·두나무 합병 무산”…2조2000억 투자 금융사·소액주주 어쩌...",
+          "title": "SK오션플랜트 신형 호위함 ‘전남함’ 해군 인도",
           "date": "2026-12-30",
-          "office": "디지털데일리",
+          "office": "서울경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "“변수 많아졌다”…‘원화코인 3강 구도’ 흔들리나, 금융권도 촉각...",
-          "date": "2026-12-30",
-          "office": "헤럴드경제",
+          "title": "\"백지화했다 다시 살렸다가…발전기금 할당까지\" 지역 정치에 몸살 앓...",
+          "date": "2026-12-25",
+          "office": "아시아경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "두나무에 2조 베팅한 금융사들…‘네이버 빅딜’ 무산에 갈린 투자 성...",
-          "date": "2026-12-30",
-          "office": "매일경제",
+          "title": "[인터뷰]\"한국 해상풍력 국산화 성과 놀라워…COP, 후속 투자 안정적 ...",
+          "date": "2026-12-23",
+          "office": "아시아경제",
           "polarity": "NEUTRAL"
         }
       ]
     },
-    "064960": {
+    "214430": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -227,21 +167,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "AI 전환 이끌고 미래차 2020억 투자 연계",
-          "date": "2026-12-28",
-          "office": "파이낸셜뉴스",
+          "title": "이노폴리스벤처협회, '2026 대전 중소·벤처기업인의 날' 개최",
+          "date": "2026-12-23",
+          "office": "이코노미스트",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "전기차·반도체·방산에 다 쓰이는데… 中 희토류 수출 통제 검토에 韓...",
-          "date": "2026-12-24",
-          "office": "조선비즈",
+          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
+          "date": "2026-12-23",
+          "office": "뉴시스",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "부산대생이 꼽은 일하고픈 지역기업 10곳 선정",
-          "date": "2026-12-17",
-          "office": "매일경제",
+          "title": "LIG D&A, 국내외 방산전시회에 협력사 초청…공동 수출 확대 모색",
+          "date": "2026-12-15",
+          "office": "디지털데일리",
           "polarity": "NEUTRAL"
         }
       ]
@@ -272,6 +212,96 @@
           "title": "공정위, 포털·간편결제사 개인정보 유출 책임 회피 등 불공정 조항 시...",
           "date": "2026-12-30",
           "office": "MBC",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "029780": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "“네이버·두나무 합병 무산”…2조2000억 투자 금융사·소액주주 어쩌...",
+          "date": "2026-12-30",
+          "office": "디지털데일리",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "“변수 많아졌다”…‘원화코인 3강 구도’ 흔들리나, 금융권도 촉각...",
+          "date": "2026-12-30",
+          "office": "헤럴드경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "두나무에 2조 베팅한 금융사들…‘네이버 빅딜’ 무산에 갈린 투자 성...",
+          "date": "2026-12-30",
+          "office": "매일경제",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "000120": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "네이버로직스, 딜리버스 인수…배송 경쟁력 높여 커머스 강화",
+          "date": "2026-12-30",
+          "office": "블로터",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "자동차 부품 정렬하고 택배 포장까지…몸 가진 'AI'가 동료로",
+          "date": "2026-12-30",
+          "office": "머니투데이",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "로켓배송 쫓는 네이버, 물류비 할인 맞불… 쿠팡과 셀러 쟁탈전",
+          "date": "2026-12-29",
+          "office": "조선비즈",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "064960": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "AI 전환 이끌고 미래차 2020억 투자 연계",
+          "date": "2026-12-28",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "전기차·반도체·방산에 다 쓰이는데… 中 희토류 수출 통제 검토에 韓...",
+          "date": "2026-12-24",
+          "office": "조선비즈",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "부산대생이 꼽은 일하고픈 지역기업 10곳 선정",
+          "date": "2026-12-17",
+          "office": "매일경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -332,36 +362,6 @@
           "title": "롯데, 바이오·AI·수소 신사업 성과 가시화",
           "date": "2026-12-22",
           "office": "서울신문",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "000120": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "네이버로직스, 딜리버스 인수…배송 경쟁력 높여 커머스 강화",
-          "date": "2026-12-30",
-          "office": "블로터",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "자동차 부품 정렬하고 택배 포장까지…몸 가진 'AI'가 동료로",
-          "date": "2026-12-30",
-          "office": "머니투데이",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "로켓배송 쫓는 네이버, 물류비 할인 맞불… 쿠팡과 셀러 쟁탈전",
-          "date": "2026-12-29",
-          "office": "조선비즈",
           "polarity": "NEUTRAL"
         }
       ]
@@ -488,36 +488,6 @@
         }
       ]
     },
-    "005380": {
-      "score": -36,
-      "grade": "CAUTION",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 2,
-      "headlines": [
-        {
-          "title": "美서 ‘늑장 리콜’ 논란 현대차·기아, 주정부와 1068억원 지급 합의",
-          "date": "2026-12-30",
-          "office": "동아일보",
-          "polarity": "NEGATIVE"
-        },
-        {
-          "title": "베트남 자동차 리콜 크게 감소..현대차 전체 물량의 41% 차지하며 1위",
-          "date": "2026-12-30",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEGATIVE"
-        },
-        {
-          "title": "유니켐, 루미아 인수로 촉각센서 진출…내년 본업 회복·영업익 흑전...",
-          "date": "2026-12-30",
-          "office": "머니투데이",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "185750": {
       "score": 22,
       "grade": "CATALYST",
@@ -550,7 +520,37 @@
         }
       ]
     },
-    "068760": {
+    "005380": {
+      "score": -36,
+      "grade": "CAUTION",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 2,
+      "headlines": [
+        {
+          "title": "美서 ‘늑장 리콜’ 논란 현대차·기아, 주정부와 1068억원 지급 합의",
+          "date": "2026-12-30",
+          "office": "동아일보",
+          "polarity": "NEGATIVE"
+        },
+        {
+          "title": "베트남 자동차 리콜 크게 감소..현대차 전체 물량의 41% 차지하며 1위",
+          "date": "2026-12-30",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEGATIVE"
+        },
+        {
+          "title": "유니켐, 루미아 인수로 촉각센서 진출…내년 본업 회복·영업익 흑전...",
+          "date": "2026-12-30",
+          "office": "머니투데이",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "000720": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -561,21 +561,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "코스피, 개인 순매도에 2%대 급락…코스닥은 강보합",
-          "date": "2026-12-28",
-          "office": "아시아경제",
+          "title": "평택 고덕신도시 '힐스테이트 고덕엘리스트' 2122가구 분양",
+          "date": "2026-12-30",
+          "office": "뉴스1",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "코스피, 장중 1%대 약세 지속…코스닥은 강세",
-          "date": "2026-12-28",
-          "office": "아시아경제",
+          "title": "정부, 태릉CC 세계유산영향평가 완료…2029년 9월 첫 삽",
+          "date": "2026-12-30",
+          "office": "서울경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "코스피, 장 초반 약세…코스닥은 상승 전환",
-          "date": "2026-12-28",
-          "office": "아시아경제",
+          "title": "LG전자 가산 연구소·샘표 창동 공장에 아파트 짓는다 [H-EXCLUSIVE]",
+          "date": "2026-12-30",
+          "office": "헤럴드경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -610,7 +610,7 @@
         }
       ]
     },
-    "000720": {
+    "068760": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -621,21 +621,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "평택 고덕신도시 '힐스테이트 고덕엘리스트' 2122가구 분양",
-          "date": "2026-12-30",
-          "office": "뉴스1",
+          "title": "코스피, 개인 순매도에 2%대 급락…코스닥은 강보합",
+          "date": "2026-12-28",
+          "office": "아시아경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "정부, 태릉CC 세계유산영향평가 완료…2029년 9월 첫 삽",
-          "date": "2026-12-30",
-          "office": "서울경제",
+          "title": "코스피, 장중 1%대 약세 지속…코스닥은 강세",
+          "date": "2026-12-28",
+          "office": "아시아경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "LG전자 가산 연구소·샘표 창동 공장에 아파트 짓는다 [H-EXCLUSIVE]",
-          "date": "2026-12-30",
-          "office": "헤럴드경제",
+          "title": "코스피, 장 초반 약세…코스닥은 상승 전환",
+          "date": "2026-12-28",
+          "office": "아시아경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -796,36 +796,6 @@
         }
       ]
     },
-    "323410": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "카카오뱅크, 대화형 AI 이용자 700만명 시대 열었다",
-          "date": "2026-12-30",
-          "office": "전자신문",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "치솟은 주담대 금리…시중은행 5% 돌파, 인뱅은 아직 4%대",
-          "date": "2026-12-30",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "AI 계좌이체·결제 내년 1분기 실증…최종 승인은 소비자가",
-          "date": "2026-12-30",
-          "office": "데일리안",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "069960": {
       "score": 22,
       "grade": "CATALYST",
@@ -884,6 +854,36 @@
           "title": "“평소 거래량의 17배 매도 쏟아질 수도”…주요지수 리밸런싱에 종목...",
           "date": "2026-12-10",
           "office": "조선비즈",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "323410": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "카카오뱅크, 대화형 AI 이용자 700만명 시대 열었다",
+          "date": "2026-12-30",
+          "office": "전자신문",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "치솟은 주담대 금리…시중은행 5% 돌파, 인뱅은 아직 4%대",
+          "date": "2026-12-30",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "AI 계좌이체·결제 내년 1분기 실증…최종 승인은 소비자가",
+          "date": "2026-12-30",
+          "office": "데일리안",
           "polarity": "NEUTRAL"
         }
       ]
@@ -1070,6 +1070,36 @@
         }
       ]
     },
+    "035420": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "두나무, 네이버와 결합 불발에 장외주가 25%↓…11만원대로 추락",
+          "date": "2026-12-30",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "두나무·네이버 불허 논란…\"혁신·해외진출 과잉 제한\" vs \"독과점 사...",
+          "date": "2026-12-30",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "'20조 핀테크 공룡' 불발...'합병 무산' 네이버·두나무 \"깊은 유감\"",
+          "date": "2026-12-30",
+          "office": "JTBC",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "003530": {
       "score": 22,
       "grade": "CATALYST",
@@ -1098,36 +1128,6 @@
           "title": "두나무에 2조 베팅한 금융사들…‘네이버 빅딜’ 무산에 갈린 투자 성...",
           "date": "2026-12-30",
           "office": "매일경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "035420": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "네이버·두나무 기업결합 불허에 낙폭 확대…두나무 장외주가 25% 급락",
-          "date": "2026-12-30",
-          "office": "뉴스1",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "두나무·네이버 불허 논란…\"혁신·해외진출 과잉 제한\" vs \"독과점 사...",
-          "date": "2026-12-30",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "'20조 핀테크 공룡' 불발...'합병 무산' 네이버·두나무 \"깊은 유감\"",
-          "date": "2026-12-30",
-          "office": "JTBC",
           "polarity": "NEUTRAL"
         }
       ]
