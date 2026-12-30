@@ -1,41 +1,11 @@
 {
-  "updatedAt": "2026-12-30 11:17:52 KST",
+  "updatedAt": "2026-12-30 11:47:54 KST",
   "source": "m.stock.naver.com/api/news/stock",
   "scannedCount": 37,
   "fetchedWithNews": 37,
   "riskBlockedCount": 1,
   "catalystCount": 4,
   "byCode": {
-    "001680": {
-      "score": -18,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 1,
-      "headlines": [
-        {
-          "title": "담합 조사 시작되면 전액 면제 없다…첫 자진신고도 과징금 25%",
-          "date": "2026-12-29",
-          "office": "디지털타임스",
-          "polarity": "NEGATIVE"
-        },
-        {
-          "title": "카레 팔기 위해 시장부터 만들었다…오뚜기의 57년 승부 [롱런의 법칙...",
-          "date": "2026-12-30",
-          "office": "디지털데일리",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "음료 넘어… 식탁 위 ‘저당 전쟁’ 불붙었다",
-          "date": "2026-12-30",
-          "office": "세계일보",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "138930": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -47,6 +17,12 @@
       "riskCount": 0,
       "headlines": [
         {
+          "title": "정기예금 금리 4.25%… 연말 수신경쟁 격화 여파",
+          "date": "2026-12-30",
+          "office": "문화일보",
+          "polarity": "NEUTRAL"
+        },
+        {
           "title": "\"가만히 돈 넣어뒀을 뿐인데\"…금·달러보다 '짭짤'",
           "date": "2026-12-30",
           "office": "한국경제TV",
@@ -56,42 +32,6 @@
           "title": "해킹 기업엔 호통치더니…대책 논의 외면한 野의 책임[기자의 눈]",
           "date": "2026-12-30",
           "office": "뉴스1",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "경남은행 노조 “99%, 은행장 퇴진 서명”…“합병 수순?”",
-          "date": "2026-12-29",
-          "office": "KBS",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "011210": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "\"로봇주차 시대 지하 5층 주차장 필요할까\" 건축기준 진화해야",
-          "date": "2026-12-29",
-          "office": "매일경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "'2026년도 ESG 지속가능경영 평가' 발표…삼성전자 최우수기업 선정",
-          "date": "2026-12-29",
-          "office": "프레시안",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "현대위아, ‘피지컬 AI’ 기술 내재화…스마트 팩토리 시장 공략 속도...",
-          "date": "2026-12-29",
-          "office": "서울경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -126,6 +66,36 @@
         }
       ]
     },
+    "011210": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "“내년 M&A, 선제적 구조조정·특수상황 딜 본격화”",
+          "date": "2026-12-30",
+          "office": "헤럴드경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "\"로봇주차 시대 지하 5층 주차장 필요할까\" 건축기준 진화해야",
+          "date": "2026-12-29",
+          "office": "매일경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "'2026년도 ESG 지속가능경영 평가' 발표…삼성전자 최우수기업 선정",
+          "date": "2026-12-29",
+          "office": "프레시안",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "030200": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -137,21 +107,21 @@
       "riskCount": 0,
       "headlines": [
         {
+          "title": "정부, '모두의 AI' 클로드 코드 활용 의혹에 \"모델 개발과 별개\"",
+          "date": "2026-12-30",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "앱 넘어 전화로 들어온 AI…SKT, 일상 속 대행 서비스 확대",
+          "date": "2026-12-30",
+          "office": "디지털타임스",
+          "polarity": "NEUTRAL"
+        },
+        {
           "title": "KT 냅냅, 데이터 아껴 쌓은 포인트로 카페·편의점 쿠폰 할인",
           "date": "2026-12-30",
           "office": "지디넷코리아",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "데이터 아껴 받은 포인트, 쓸 곳 더 늘었다…KT 냅냅 ‘타임딜’ 도입",
-          "date": "2026-12-30",
-          "office": "디지털데일리",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "외국인 몰리는 부산...바로운용, '와이즈파크 광복점' 매물로 [fn마켓...",
-          "date": "2026-12-30",
-          "office": "파이낸셜뉴스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -186,6 +156,36 @@
         }
       ]
     },
+    "001680": {
+      "score": -18,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 1,
+      "headlines": [
+        {
+          "title": "담합 조사 시작되면 전액 면제 없다…첫 자진신고도 과징금 25%",
+          "date": "2026-12-29",
+          "office": "디지털타임스",
+          "polarity": "NEGATIVE"
+        },
+        {
+          "title": "카레 팔기 위해 시장부터 만들었다…오뚜기의 57년 승부 [롱런의 법칙...",
+          "date": "2026-12-30",
+          "office": "디지털데일리",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "음료 넘어… 식탁 위 ‘저당 전쟁’ 불붙었다",
+          "date": "2026-12-30",
+          "office": "세계일보",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "035720": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -197,21 +197,21 @@
       "riskCount": 0,
       "headlines": [
         {
+          "title": "정부, '모두의 AI' 클로드 코드 활용 의혹에 \"모델 개발과 별개\"",
+          "date": "2026-12-30",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "앱 넘어 전화로 들어온 AI…SKT, 일상 속 대행 서비스 확대",
+          "date": "2026-12-30",
+          "office": "디지털타임스",
+          "polarity": "NEUTRAL"
+        },
+        {
           "title": "카카오톡에 AI 비서 '하츠' 탑재…메시지 전송부터 송금까지",
           "date": "2026-12-30",
           "office": "스포츠조선",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "가계 예대금리차 석 달 만에 다시 확대",
-          "date": "2026-12-30",
-          "office": "매일경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "AI 마케팅 기업 매드업, 6년 연속 카카오 우수 파트너사 선정",
-          "date": "2026-12-30",
-          "office": "이코노미스트",
           "polarity": "NEUTRAL"
         }
       ]
@@ -306,36 +306,6 @@
         }
       ]
     },
-    "251270": {
-      "score": -18,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 1,
-      "headlines": [
-        {
-          "title": "과징금 429억 받은 구글, 수수료율은 제재 전 발표대로 간다",
-          "date": "2026-12-30",
-          "office": "국민일보",
-          "polarity": "NEGATIVE"
-        },
-        {
-          "title": "넷마블 엠엔비, ‘쿵야 레스토랑즈’ IP 활용 로블록스 공모전 마무리",
-          "date": "2026-12-30",
-          "office": "디지털데일리",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "넷마블, ‘페이트/그랜드 오더’ 이벤트 ‘낙루의 날개’ 진행",
-          "date": "2026-12-30",
-          "office": "매일경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "004000": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -366,6 +336,36 @@
         }
       ]
     },
+    "251270": {
+      "score": -18,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 1,
+      "headlines": [
+        {
+          "title": "과징금 429억 받은 구글, 수수료율은 제재 전 발표대로 간다",
+          "date": "2026-12-30",
+          "office": "국민일보",
+          "polarity": "NEGATIVE"
+        },
+        {
+          "title": "글로벌 이용자가 선택한 ‘K-게임’은 ‘배틀그라운드’…“‘한국산...",
+          "date": "2026-12-30",
+          "office": "매일경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "넷마블 엠엔비, ‘쿵야 레스토랑즈’ IP 활용 로블록스 공모전 마무리",
+          "date": "2026-12-30",
+          "office": "디지털데일리",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "005300": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -392,36 +392,6 @@
           "title": "김장부터 취업 지원까지…롯데그룹, 부산서 ‘상생’ 보폭 넓혔다",
           "date": "2026-12-29",
           "office": "국제신문",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "015750": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "AI 전환 이끌고 미래차 2020억 투자 연계",
-          "date": "2026-12-28",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "부산대생이 꼽은 일하고픈 지역기업 10곳 선정",
-          "date": "2026-12-17",
-          "office": "매일경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "부산의 대표 기업들 “함께 사고 함께 크자”",
-          "date": "2026-12-14",
-          "office": "부산일보",
           "polarity": "NEUTRAL"
         }
       ]
@@ -458,7 +428,7 @@
         }
       ]
     },
-    "005380": {
+    "015750": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -469,21 +439,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "\"연봉 1억8천만원도 밀렸다\"…현대차·하닉 제친 '킹산직' 1위 어디길...",
-          "date": "2026-12-30",
-          "office": "매일신문",
+          "title": "AI 전환 이끌고 미래차 2020억 투자 연계",
+          "date": "2026-12-28",
+          "office": "파이낸셜뉴스",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "코스피, 장중 1%대 약세 지속 5,100대…코스닥 1% 안팎 강세",
-          "date": "2026-12-30",
-          "office": "연합뉴스",
+          "title": "부산대생이 꼽은 일하고픈 지역기업 10곳 선정",
+          "date": "2026-12-17",
+          "office": "매일경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "“중학생도 하이닉스 얘기했는데”…‘9천피’ 급등락에 증권사 애널...",
-          "date": "2026-12-30",
-          "office": "경기일보",
+          "title": "부산의 대표 기업들 “함께 사고 함께 크자”",
+          "date": "2026-12-14",
+          "office": "부산일보",
           "polarity": "NEUTRAL"
         }
       ]
@@ -518,6 +488,36 @@
         }
       ]
     },
+    "005380": {
+      "score": -18,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 1,
+      "headlines": [
+        {
+          "title": "엔진 화재·리콜 지연 분쟁…현대차·기아, 美서 1065억 합의",
+          "date": "2026-12-30",
+          "office": "시사저널",
+          "polarity": "NEGATIVE"
+        },
+        {
+          "title": "현대차·기아, 美 엔진 결함 1천억 합의",
+          "date": "2026-12-30",
+          "office": "SBS Biz",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[이 시각 주요 뉴스]",
+          "date": "2026-12-30",
+          "office": "SBS Biz",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "185750": {
       "score": 22,
       "grade": "CATALYST",
@@ -543,9 +543,9 @@
           "polarity": "NEUTRAL"
         },
         {
-          "title": "앱클론, CAR-T 치료제 임상 2상 평가지표 충족에 4%대 강세 [Why 바이오...",
+          "title": "해커 표적 된 제약업계⋯한미약품 이어 GC녹십자도 뚫렸다",
           "date": "2026-12-29",
-          "office": "서울경제",
+          "office": "아이뉴스24",
           "polarity": "NEUTRAL"
         }
       ]
@@ -561,21 +561,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "'압여목성' 큰 장에…10대 건설사 71조 역대급 수주",
+          "title": "태릉CC, 세계유산영향평가 완료…2029년 9월 주택 착공",
           "date": "2026-12-30",
-          "office": "아시아경제",
+          "office": "한겨레",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "'디에이치 반포124' 갤러리 개관…내년 1월 분양 돌입",
+          "title": "태릉CC 세계유산영향평가 완료…용적률 175% 이하 저밀 개발",
           "date": "2026-12-30",
-          "office": "한경비즈니스",
+          "office": "이데일리",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "계약금만 7억원 육박하는데…현대건설 ‘디에이치 반포124’, 성탄연휴...",
+          "title": "태릉CC 세계유산영향평가 완료…도심 주택공급 속도",
           "date": "2026-12-30",
-          "office": "스포츠서울",
+          "office": "전자신문",
           "polarity": "NEUTRAL"
         }
       ]
@@ -606,38 +606,6 @@
           "title": "'혁신형 제약기업' 발표 초읽기…국내외 제약사 촉각",
           "date": "2026-12-22",
           "office": "비즈워치",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "361610": {
-      "score": -45,
-      "grade": "CRITICAL_RISK",
-      "riskBlocked": true,
-      "criticalKeywords": [
-        "부도"
-      ],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 1,
-      "headlines": [
-        {
-          "title": "12년 만에 깨진 '부도 제로'…상향 우위 뒤 울리는 경고음",
-          "date": "2026-12-26",
-          "office": "한국경제TV",
-          "polarity": "CRITICAL_RISK"
-        },
-        {
-          "title": "이차전지 열풍 올라탔다 발 묶인 투자자들… CB 재발행·풋옵션·고발...",
-          "date": "2026-12-29",
-          "office": "조선비즈",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "더블유씨피, 주주서한 통해 경영 현황 설명…ESS 사업 확대 주력",
-          "date": "2026-12-28",
-          "office": "이데일리",
           "polarity": "NEUTRAL"
         }
       ]
@@ -704,6 +672,38 @@
         }
       ]
     },
+    "361610": {
+      "score": -45,
+      "grade": "CRITICAL_RISK",
+      "riskBlocked": true,
+      "criticalKeywords": [
+        "부도"
+      ],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 1,
+      "headlines": [
+        {
+          "title": "12년 만에 깨진 '부도 제로'…상향 우위 뒤 울리는 경고음",
+          "date": "2026-12-26",
+          "office": "한국경제TV",
+          "polarity": "CRITICAL_RISK"
+        },
+        {
+          "title": "이차전지 열풍 올라탔다 발 묶인 투자자들… CB 재발행·풋옵션·고발...",
+          "date": "2026-12-29",
+          "office": "조선비즈",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "더블유씨피, 주주서한 통해 경영 현황 설명…ESS 사업 확대 주력",
+          "date": "2026-12-28",
+          "office": "이데일리",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "019170": {
       "score": 11,
       "grade": "POSITIVE",
@@ -747,15 +747,15 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "웰크론, 獨서 1만4000장 규모 냉감침구 수주",
-          "date": "2026-12-29",
-          "office": "매일경제",
+          "title": "“내년 M&A, 선제적 구조조정·특수상황 딜 본격화”",
+          "date": "2026-12-30",
+          "office": "헤럴드경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "웰크론, 독일 하임텍스틸 참가…유럽 냉감침구 시장 공략",
+          "title": "웰크론, 獨서 1만4000장 규모 냉감침구 수주",
           "date": "2026-12-29",
-          "office": "뉴스1",
+          "office": "매일경제",
           "polarity": "NEUTRAL"
         },
         {
@@ -796,32 +796,32 @@
         }
       ]
     },
-    "005420": {
-      "score": -22,
-      "grade": "CAUTION",
+    "323410": {
+      "score": 0,
+      "grade": "NEUTRAL",
       "riskBlocked": false,
       "criticalKeywords": [],
       "catalystKeywords": [],
       "articleCount": 8,
       "catalystCount": 0,
-      "riskCount": 1,
+      "riskCount": 0,
       "headlines": [
         {
-          "title": "배임죄, '기업 옥죄기' 아닌 '경제 정의' 위한 장치",
-          "date": "2026-11-17",
-          "office": "오마이뉴스",
-          "polarity": "NEGATIVE"
-        },
-        {
-          "title": "리튬값 바닥론 솔솔…내년 中배터리 생산회복에 리튬주 반등 기대",
-          "date": "2026-12-25",
-          "office": "연합뉴스",
+          "title": "카카오뱅크, 대화형 AI 이용자 700만명 돌파",
+          "date": "2026-12-30",
+          "office": "뉴시스",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "“평소 거래량의 17배 매도 쏟아질 수도”…주요지수 리밸런싱에 종목...",
-          "date": "2026-12-10",
-          "office": "조선비즈",
+          "title": "치솟은 주담대 금리…시중은행 5% 돌파, 인뱅은 아직 4%대",
+          "date": "2026-12-30",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "AI 계좌이체·결제 내년 1분기 실증…최종 승인은 소비자가",
+          "date": "2026-12-30",
+          "office": "데일리안",
           "polarity": "NEUTRAL"
         }
       ]
@@ -858,32 +858,32 @@
         }
       ]
     },
-    "323410": {
-      "score": 0,
-      "grade": "NEUTRAL",
+    "005420": {
+      "score": -22,
+      "grade": "CAUTION",
       "riskBlocked": false,
       "criticalKeywords": [],
       "catalystKeywords": [],
       "articleCount": 8,
       "catalystCount": 0,
-      "riskCount": 0,
+      "riskCount": 1,
       "headlines": [
         {
-          "title": "카카오뱅크, 대화형 AI 이용자 700만명 돌파",
-          "date": "2026-12-30",
-          "office": "뉴시스",
+          "title": "배임죄, '기업 옥죄기' 아닌 '경제 정의' 위한 장치",
+          "date": "2026-11-17",
+          "office": "오마이뉴스",
+          "polarity": "NEGATIVE"
+        },
+        {
+          "title": "리튬값 바닥론 솔솔…내년 中배터리 생산회복에 리튬주 반등 기대",
+          "date": "2026-12-25",
+          "office": "연합뉴스",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "치솟은 주담대 금리…시중은행 5% 돌파, 인뱅은 아직 4%대",
-          "date": "2026-12-30",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "AI 계좌이체·결제 내년 1분기 실증…최종 승인은 소비자가",
-          "date": "2026-12-30",
-          "office": "데일리안",
+          "title": "“평소 거래량의 17배 매도 쏟아질 수도”…주요지수 리밸런싱에 종목...",
+          "date": "2026-12-10",
+          "office": "조선비즈",
           "polarity": "NEUTRAL"
         }
       ]
@@ -899,9 +899,15 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "코스피, 장중 1%대 약세 지속 5,100대…코스닥 1% 안팎 강세",
+          "title": "올해 마지막 거래일 코스피 5200선 내줘…삼전닉스 2~3% 하락",
           "date": "2026-12-30",
-          "office": "연합뉴스",
+          "office": "SBS Biz",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "올해 마지막 거래일...코스피, 반도체주 약세에 5150선 등락",
+          "date": "2026-12-30",
+          "office": "강원도민일보",
           "polarity": "NEUTRAL"
         },
         {
@@ -909,16 +915,10 @@
           "date": "2026-12-30",
           "office": "파이낸셜뉴스",
           "polarity": "NEUTRAL"
-        },
-        {
-          "title": "오늘이 2026년 마지막 거래일…코스피, 美 악재에 ‘뚝’ [시황]",
-          "date": "2026-12-30",
-          "office": "데일리안",
-          "polarity": "NEUTRAL"
         }
       ]
     },
-    "064260": {
+    "388720": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -929,21 +929,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "브릿지34·스테이지파이브, 웹3 요금제 개발...통신사업 본격화",
-          "date": "2026-12-28",
+          "title": "\"머리 다음은 팔다리\"…6년 뒤 1290조 시장 열린다 [피지컬AI 증시 밸류...",
+          "date": "2026-12-24",
           "office": "한국경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "다날엔터테인먼트, 일본법인 설립…글로벌 IP 사업 확장 본격화",
-          "date": "2026-12-24",
-          "office": "머니투데이",
+          "title": "美·中 각축장 뛰어든 K로봇…CES서 승부수",
+          "date": "2026-12-23",
+          "office": "이데일리",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "연말 숏커버링 기대감에…공매도 잔고 상위 종목 '주목'",
-          "date": "2026-12-22",
-          "office": "뉴시스",
+          "title": "인천항만공사·인천대, 피지컬 AI 로봇 인재 양성 지원",
+          "date": "2026-12-21",
+          "office": "연합뉴스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -980,7 +980,7 @@
         }
       ]
     },
-    "101490": {
+    "064260": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -991,51 +991,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "'100억 이상' 양띠 주식부자 74명, 네이버 이해진 1조원 육박 '1위'",
-          "date": "2026-12-29",
-          "office": "시대신문",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "트럼프, 대중 수출규제법 서명 안 한다는데…반도체株 왜 하락? [칩칩...",
+          "title": "브릿지34·스테이지파이브, 웹3 요금제 개발...통신사업 본격화",
           "date": "2026-12-28",
-          "office": "조세일보",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "ETRI, 400억 원대 극자외선 검사장비 가상 구현",
-          "date": "2026-12-21",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "388720": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "\"머리 다음은 팔다리\"…6년 뒤 1290조 시장 열린다 [피지컬AI 증시 밸류...",
-          "date": "2026-12-24",
           "office": "한국경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "美·中 각축장 뛰어든 K로봇…CES서 승부수",
-          "date": "2026-12-23",
-          "office": "이데일리",
+          "title": "다날엔터테인먼트, 일본법인 설립…글로벌 IP 사업 확장 본격화",
+          "date": "2026-12-24",
+          "office": "머니투데이",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "인천항만공사·인천대, 피지컬 AI 로봇 인재 양성 지원",
-          "date": "2026-12-21",
-          "office": "연합뉴스",
+          "title": "연말 숏커버링 기대감에…공매도 잔고 상위 종목 '주목'",
+          "date": "2026-12-22",
+          "office": "뉴시스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -1070,6 +1040,36 @@
         }
       ]
     },
+    "101490": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "'100억 이상' 양띠 주식부자 74명, 네이버 이해진 1조원 육박 '1위'",
+          "date": "2026-12-29",
+          "office": "시대신문",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "트럼프, 대중 수출규제법 서명 안 한다는데…반도체株 왜 하락? [칩칩...",
+          "date": "2026-12-28",
+          "office": "조세일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "ETRI, 400억 원대 극자외선 검사장비 가상 구현",
+          "date": "2026-12-21",
+          "office": "서울경제",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "003530": {
       "score": 22,
       "grade": "CATALYST",
@@ -1089,15 +1089,15 @@
           "polarity": "POSITIVE"
         },
         {
-          "title": "\"매각 소식 나오자 주가 껑충\" 한달 새 벌써 46% 올랐는데…CES까지 앞...",
+          "title": "빛나는 태양광株…국내 전력망 제약 완화에 설치 확대 기대",
           "date": "2026-12-30",
-          "office": "아시아경제",
+          "office": "머니투데이",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "미주 매출 1조 눈앞…아모레퍼, 뉴욕 오피스 두 배로 확장 [김연하의...",
+          "title": "\"매각 소식 나오자 주가 껑충\" 한달 새 벌써 46% 올랐는데…CES까지 앞...",
           "date": "2026-12-30",
-          "office": "서울경제",
+          "office": "아시아경제",
           "polarity": "NEUTRAL"
         }
       ]
