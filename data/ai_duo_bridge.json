@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30 20:18:58 KST",
+  "updatedAt": "2026-12-30 20:48:44 KST",
   "sourceBaseUrl": "https://gjhvv.github.io/ai-duo",
   "syncStatus": "OK",
   "counts": {
@@ -47,7 +47,7 @@
       "market": "KOSPI",
       "stockListTrack": "TRACK_B",
       "stockListTier": "C_WATCH",
-      "stockListActionScore": 84.2,
+      "stockListActionScore": 83.7,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_PULLBACK"
@@ -63,7 +63,7 @@
       "market": "KOSDAQ",
       "stockListTrack": "TRACK_B",
       "stockListTier": "B_TREND_READY",
-      "stockListActionScore": 80.0,
+      "stockListActionScore": 80.5,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_PULLBACK"
@@ -74,12 +74,29 @@
       "peakExitWarn": false
     },
     {
+      "code": "249420",
+      "name": "일동제약",
+      "market": "KOSPI",
+      "stockListTrack": "TRACK_A",
+      "stockListTier": "B_WAIT_PULLBACK",
+      "stockListActionScore": 79.3,
+      "stockListAiWinProbPct": null,
+      "aiDuoSources": [
+        "AI_DUO_RADAR",
+        "AI_DUO_T0"
+      ],
+      "aiDuoRank": 8,
+      "aiDuoScore": 67.8,
+      "aiDuoGrade": "B",
+      "peakExitWarn": false
+    },
+    {
       "code": "019170",
       "name": "신풍제약",
       "market": "KOSPI",
       "stockListTrack": "TRACK_A",
       "stockListTier": "C_WATCH",
-      "stockListActionScore": 78.9,
+      "stockListActionScore": 79.2,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_T0"
@@ -111,7 +128,7 @@
       "market": "KOSPI",
       "stockListTrack": "TRACK_B",
       "stockListTier": "C_WATCH",
-      "stockListActionScore": 72.2,
+      "stockListActionScore": 71.8,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_PULLBACK"
@@ -119,23 +136,6 @@
       "aiDuoRank": 1,
       "aiDuoScore": 94.6,
       "aiDuoGrade": "S",
-      "peakExitWarn": false
-    },
-    {
-      "code": "249420",
-      "name": "일동제약",
-      "market": "KOSPI",
-      "stockListTrack": "TRACK_A",
-      "stockListTier": "C_WATCH",
-      "stockListActionScore": 66.7,
-      "stockListAiWinProbPct": null,
-      "aiDuoSources": [
-        "AI_DUO_RADAR",
-        "AI_DUO_T0"
-      ],
-      "aiDuoRank": 8,
-      "aiDuoScore": 67.8,
-      "aiDuoGrade": "B",
       "peakExitWarn": false
     },
     {
@@ -160,7 +160,7 @@
       "market": "KOSPI",
       "stockListTrack": "TRACK_A",
       "stockListTier": "C_WATCH",
-      "stockListActionScore": 62.3,
+      "stockListActionScore": 64.7,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_RADAR"
@@ -176,7 +176,7 @@
       "market": "KOSPI",
       "stockListTrack": "TRACK_A",
       "stockListTier": "C_WATCH",
-      "stockListActionScore": 60.2,
+      "stockListActionScore": 62.7,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_RADAR",
@@ -193,7 +193,7 @@
       "market": "KOSDAQ",
       "stockListTrack": "TRACK_B",
       "stockListTier": "C_WATCH",
-      "stockListActionScore": 58.4,
+      "stockListActionScore": 58.3,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_PULLBACK"
@@ -204,28 +204,12 @@
       "peakExitWarn": false
     },
     {
-      "code": "290270",
-      "name": "휴네시온",
-      "market": "KOSDAQ",
-      "stockListTrack": "TRACK_B",
-      "stockListTier": "C_WATCH",
-      "stockListActionScore": 57.5,
-      "stockListAiWinProbPct": null,
-      "aiDuoSources": [
-        "AI_DUO_PULLBACK"
-      ],
-      "aiDuoRank": 11,
-      "aiDuoScore": 82.9,
-      "aiDuoGrade": "S",
-      "peakExitWarn": true
-    },
-    {
       "code": "058850",
       "name": "KTcs",
       "market": "KOSPI",
       "stockListTrack": "TRACK_A",
       "stockListTier": "C_WATCH",
-      "stockListActionScore": 56.9,
+      "stockListActionScore": 57.0,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_RADAR",
@@ -242,7 +226,7 @@
       "market": "KOSPI",
       "stockListTrack": "TRACK_A",
       "stockListTier": "C_WATCH",
-      "stockListActionScore": 56.5,
+      "stockListActionScore": 55.2,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_RADAR",
@@ -254,44 +238,12 @@
       "peakExitWarn": false
     },
     {
-      "code": "185750",
-      "name": "종근당",
-      "market": "KOSPI",
-      "stockListTrack": "TRACK_A",
-      "stockListTier": "B_PRICE_READY",
-      "stockListActionScore": 54.5,
-      "stockListAiWinProbPct": null,
-      "aiDuoSources": [
-        "AI_DUO_T0"
-      ],
-      "aiDuoRank": 7,
-      "aiDuoScore": 67.8,
-      "aiDuoGrade": "B",
-      "peakExitWarn": false
-    },
-    {
-      "code": "150900",
-      "name": "파수AI",
-      "market": "KOSDAQ",
-      "stockListTrack": "TRACK_B",
-      "stockListTier": "C_WATCH",
-      "stockListActionScore": 54.2,
-      "stockListAiWinProbPct": null,
-      "aiDuoSources": [
-        "AI_DUO_PULLBACK"
-      ],
-      "aiDuoRank": 8,
-      "aiDuoScore": 85.5,
-      "aiDuoGrade": "S",
-      "peakExitWarn": false
-    },
-    {
       "code": "005500",
       "name": "삼진제약",
       "market": "KOSPI",
       "stockListTrack": "TRACK_A",
       "stockListTier": "C_WATCH",
-      "stockListActionScore": 52.4,
+      "stockListActionScore": 55.1,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_RADAR"
@@ -302,12 +254,60 @@
       "peakExitWarn": false
     },
     {
+      "code": "290270",
+      "name": "휴네시온",
+      "market": "KOSDAQ",
+      "stockListTrack": "TRACK_B",
+      "stockListTier": "C_WATCH",
+      "stockListActionScore": 54.7,
+      "stockListAiWinProbPct": null,
+      "aiDuoSources": [
+        "AI_DUO_PULLBACK"
+      ],
+      "aiDuoRank": 11,
+      "aiDuoScore": 82.9,
+      "aiDuoGrade": "S",
+      "peakExitWarn": true
+    },
+    {
+      "code": "150900",
+      "name": "파수AI",
+      "market": "KOSDAQ",
+      "stockListTrack": "TRACK_B",
+      "stockListTier": "C_WATCH",
+      "stockListActionScore": 52.5,
+      "stockListAiWinProbPct": null,
+      "aiDuoSources": [
+        "AI_DUO_PULLBACK"
+      ],
+      "aiDuoRank": 8,
+      "aiDuoScore": 85.5,
+      "aiDuoGrade": "S",
+      "peakExitWarn": false
+    },
+    {
+      "code": "185750",
+      "name": "종근당",
+      "market": "KOSPI",
+      "stockListTrack": "TRACK_A",
+      "stockListTier": "B_PRICE_READY",
+      "stockListActionScore": 50.5,
+      "stockListAiWinProbPct": null,
+      "aiDuoSources": [
+        "AI_DUO_T0"
+      ],
+      "aiDuoRank": 7,
+      "aiDuoScore": 67.8,
+      "aiDuoGrade": "B",
+      "peakExitWarn": false
+    },
+    {
       "code": "212560",
       "name": "네오오토",
       "market": "KOSDAQ",
       "stockListTrack": "TRACK_B",
       "stockListTier": "C_WATCH",
-      "stockListActionScore": 49.9,
+      "stockListActionScore": 49.1,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_PULLBACK"

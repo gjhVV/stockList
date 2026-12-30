@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-12-30 20:18:48 KST",
+  "updatedAt": "2026-12-30 20:48:31 KST",
   "latestMarketDate": "2026-12-30",
   "unifiedCore": "quant_execution_core",
   "ledgerFile": "data/t0_sim_ledger.json",
   "migratedFromLegacy": false,
-  "dailyGuardSkippedTracks": [],
+  "dailyGuardSkippedTracks": [
+    "CHALLENGER_HYBRID",
+    "CHAMPION_SIM"
+  ],
   "riskReviewOpenPositions": [],
   "rules": {
     "minEntryValEok": 10.0,
@@ -118,14 +121,14 @@
     }
   },
   "todayDelta": {
-    "added": 6,
+    "added": 0,
     "byTrack": {
-      "CHAMPION_SIM": 3,
-      "CHALLENGER_HYBRID": 3,
+      "CHAMPION_SIM": 0,
+      "CHALLENGER_HYBRID": 0,
       "TRACK_B_PULLBACK": 0
     },
     "closed": 0,
-    "partialExits": 1
+    "partialExits": 0
   },
   "exitRadarSummary": {
     "counts": {
@@ -138,7 +141,7 @@
     "partialTakenCount": 1,
     "flowDivergenceCount": 0,
     "dangerDisclosureCount": 0,
-    "partialEventsToday": 1
+    "partialEventsToday": 0
   },
   "championStats": {
     "closed": 5,
