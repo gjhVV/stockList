@@ -2251,6 +2251,92 @@ class TestKoreanMarketGuards(unittest.TestCase):
             self.assertIsNotNone(large["tailCvar5Pct"])
 
 
+class TestPaperScorecard(unittest.TestCase):
+    def ledger(self):
+        return {"env": "VTS", "accountSummary": {"totalEvalAmt": 1000, "source": "KIS_VTS_LIVE"},
+                "liveHoldings": [{"code": "A", "qty": 2, "evalAmt": 400}],
+                "closedTrades": [
+                    {"code": "OLD", "name": "o", "entryDate": "2027-01-04", "exitDate": "2027-01-08", "entryPrice": 100, "exitPrice": 150},
+                    {"code": "B", "name": "b", "entryDate": "2027-01-05", "exitDate": "2027-01-20", "entryPrice": 100, "exitPrice": 100}],
+                "orders": [
+                    {"code": "B", "side": "sell", "status": "SENT", "date": "2027-01-12", "qty": 35, "refPrice": 111, "avgFillPrice": 112},
+                    {"code": "B", "side": "sell", "status": "FAILED", "date": "2027-01-13", "qty": 65, "refPrice": 500},
+                    {"code": "B", "side": "sell", "status": "SENT", "date": "2027-01-20", "qty": 65, "refPrice": 100},
+                    {"code": "B", "side": "sell", "status": "SENT", "date": "2027-03-20", "qty": 65, "refPrice": 900}]}
+
+    def test_equity_uses_closes_and_trades_count_partial_sales_after_the_start(self):
+        import paper_scorecard as ps
+
+        self.assertEqual(ps.equity(self.ledger(), lambda code: 250.0), 1100)
+        trades = ps.closed_trades(self.ledger(), "2027-01-04")
+        self.assertEqual([(t["code"], t["netPct"]) for t in trades], [("B", 3.85)])  # 35% at +12%, 65% at 0%, minus 0.35%
+        kept = ps.merge(trades, [], ("exitDate", "code", "entryDate"))
+        self.assertEqual(ps.merge(kept, trades, ("exitDate", "code", "entryDate")), trades)
+
+    def test_weeks_close_on_the_last_session_and_measure_from_the_week_before(self):
+        import paper_scorecard as ps
+
+        def days(*rows):
+            return [{"date": d, "equity": e, "KOSPI": 100.0, "KOSDAQ": 100.0} for d, e in rows]
+
+        self.assertEqual(ps.weekly(days(("2026-12-30", 100))), [])  # only the starting day; 12-31 and 01-01 are holidays
+        rows = [("2026-12-30", 100), ("2027-01-04", 110), ("2027-01-07", 99)]
+        self.assertEqual(ps.weekly(days(*rows)), [])
+        weeks = ps.weekly(days(*rows, ("2027-01-08", 120)))
+        self.assertEqual([(w["week"], w["to"], w["accountPct"]) for w in weeks], [("2027-W01", "2027-01-08", 20.0)])
+        self.assertEqual(ps.summarize(days(*rows), [])["maxDrawdownPct"], -10.0)
+
+    def test_verdict_waits_for_both_minimums_and_is_never_recalculated(self):
+        import paper_scorecard as ps
+
+        self.assertEqual(ps.CRITERIA, {"minMonths": 6, "minTrades": 50, "maxDrawdownPct": -10.0})
+        self.assertEqual(ps.months_later(datetime(2026, 8, 31).date(), 6).isoformat(), "2027-02-28")
+
+        def trades(n):
+            return [{"code": f"{i:06d}", "entryDate": "2027-01-05", "exitDate": "2027-02-01", "netPct": 1.0} for i in range(n)]
+
+        flat = {"KOSPI": 100.0, "KOSDAQ": 100.0}
+        book = ps.update({}, "2026-12-30", 100, flat, [])
+        self.assertIsNone(ps.update(book, "2027-06-29", 105, flat, trades(50))["verdict"])
+        self.assertIsNone(ps.update(book, "2027-06-30", 105, flat, trades(49))["verdict"])
+        for value, index, passed in ((105, 100.0, True), (105, 106.0, False), (89, 80.0, False)):
+            done = ps.update(book, "2027-06-30", value, {"KOSPI": index, "KOSDAQ": 80.0}, trades(50))
+            self.assertIs(done["verdict"]["passed"], passed)
+        later = ps.update(done, "2027-07-01", 500, flat, [])
+        self.assertEqual(later["verdict"], done["verdict"])
+        self.assertEqual(later["summary"]["trades"], 50)
+
+    def test_weekly_message_is_sent_once_and_missing_prices_record_nothing(self):
+        from unittest.mock import Mock, patch
+        import paper_scorecard as ps
+
+        prices = {"day": "2027.01.08"}
+        fetch = lambda symbol, count: ([{"date": prices["day"], "close": 200.0}], "")  # noqa: E731
+        send = Mock(return_value=True)
+        with tempfile.TemporaryDirectory() as d:
+            led, out = os.path.join(d, "led.json"), os.path.join(d, "out.json")
+            with open(led, "w", encoding="utf-8") as f:
+                json.dump(self.ledger(), f)
+            with open(out, "w", encoding="utf-8") as f:
+                json.dump({"start": "2027-01-04", "days": [{"date": "2027-01-04", "equity": 1000, "KOSPI": 200.0, "KOSDAQ": 200.0}]}, f)
+            with patch.multiple(ps, LEDGER=led, OUT=out, send_telegram=send, load_env=lambda: None,
+                                latest_closed_session=lambda: "2027-01-08"), patch.object(ps.history, "fetch_fchart_ohlcv", fetch):
+                ps.main(send=True)
+                ps.main(send=True)
+                self.assertEqual(send.call_count, 1)
+                self.assertIn("거래 1/50건, 2027-07-04 이후", send.call_args[0][0])
+                before = open(out, encoding="utf-8").read()
+                prices["day"] = "2027.01.07"
+                with self.assertRaises(SystemExit):
+                    ps.main(send=True)
+                self.assertEqual(open(out, encoding="utf-8").read(), before)
+
+    def test_trader_never_reads_the_scorecard(self):
+        for name in ("kis_auto_trader", "match_t0_similarity", "evolve_quant_loop"):
+            with open(os.path.join(ROOT_DIR, "scripts", f"{name}.py"), encoding="utf-8") as f:
+                self.assertNotIn("paper_scorecard", f.read())
+
+
 if __name__ == "__main__":
     unittest.main()
 

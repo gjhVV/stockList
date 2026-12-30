@@ -360,6 +360,20 @@
 
       <div class="card">
         <div class="card-head">
+          <span class="card-title">📒 모의투자 성적표</span>
+          <span id="score-meta" class="card-meta">-</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>기간</th><th class="num">모의계좌</th><th class="num">코스피</th><th class="num">코스닥</th></tr></thead>
+            <tbody id="score-tbody"><tr><td colspan="4" class="flat">아직 기록이 없습니다. 거래일 밤마다 쌓입니다.</td></tr></tbody>
+          </table>
+        </div>
+        <div id="score-note" class="kpi-sub" style="white-space:normal;padding:8px 12px 10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
           <span class="card-title">⚡ 한투 모의투자 체결 · 예정 주문 로그</span>
           <span id="kis-conn-meta" class="card-meta">-</span>
         </div>
@@ -695,6 +709,18 @@
       return String(s ?? "").replace(/[&<>"']/g, c => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
+    }
+    function renderScorecard(card) {
+      if (!card?.summary) return;
+      const s = card.summary, c = card.criteria, v = card.verdict;
+      const row = (name, r) => `<tr><td>${esc(name)}</td>${[r.accountPct, r.kospiPct, r.kosdaqPct].map(x => `<td class="num ${pctCls(x)}">${fmtPct(x, 2)}</td>`).join("")}</tr>`;
+      document.getElementById("score-tbody").innerHTML = row(`시작 이후 (${card.start}~)`, s)
+        + [...card.weeks].reverse().slice(0, 8).map(w => row(`${w.to} 주간`, w)).join("");
+      document.getElementById("score-meta").textContent = `${card.updatedAt || ""} 기준`;
+      document.getElementById("score-note").textContent =
+        `최대 하락폭 ${s.maxDrawdownPct.toFixed(2)}% (기준 ${c.maxDrawdownPct}% 이내) · 청산 거래 ${s.trades}/${c.minTrades}건`
+        + (s.trades ? ` · 승률 ${s.winRatePct}% · 평균 ${fmtPct(s.avgNetPct, 2)}` : "")
+        + ` · 실계좌 검토 기준: ${v ? `${v.passed ? "통과" : "미통과"} (${v.date} 판정, 고정)` : `아직 판정 전 (${c.minMonths}개월과 ${c.minTrades}건을 모두 채우면 한 번 판정)`}`;
     }
     function naverUrl(code) {
       return `https://m.stock.naver.com/domestic/stock/${encodeURIComponent(code)}/total`;
@@ -1838,7 +1864,7 @@
         } catch { return null; }
       };
 
-      const [sim, pb, t0Led, kis, ai, evo, latest, bp, wl, duo, newsSnap, tradeMem, researchLab, valueGrowth, growthReport, contracts, riserLows] = await Promise.all([
+      const [sim, pb, t0Led, kis, ai, evo, latest, bp, wl, duo, newsSnap, tradeMem, researchLab, valueGrowth, growthReport, contracts, riserLows, scorecard] = await Promise.all([
         getJson("./data/low52_t0_similarity.json"),
         getJson("./data/high52_pullback.json"),
         getJson("./data/t0_sim_ledger.json"),
@@ -1856,7 +1882,9 @@
         getJson("./data/growth_research.json"),
         getJson("./data/supply_contracts.json"),
         getJson("./data/riser_lows.json"),
+        getJson("./data/paper_scorecard.json"),
       ]);
+      renderScorecard(scorecard);
       const stale = valueGrowth?.trackUpdatedAt && valueGrowth.trackUpdatedAt !== sim?.updatedAt;
       state.valueGrowth = stale ? {} : valueGrowth?.items || {};
       state.growth = !stale && valueGrowth?.trackUpdatedAt === sim?.updatedAt && growthReport?.aligned && growthReport.trackUpdatedAt === sim?.updatedAt ? growthReport : null;

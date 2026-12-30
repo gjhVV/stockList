@@ -241,6 +241,15 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scripts/daily_report.py --send
 
+      - name: Record the paper account against the market
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/paper_scorecard.py --send
+
       - name: Commit and push updated data files
         run: |
           git config user.name "github-actions[bot]"
