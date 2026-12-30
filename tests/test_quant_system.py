@@ -1997,6 +1997,142 @@ class TestPublicPrices(unittest.TestCase):
                 self.assertFalse(os.path.exists(pp.day_path(days[0])))
 
 
+class TestDailyRiserLowsML(unittest.TestCase):
+    """Tests for daily walk-forward riser-low ML tuning, workflow isolation, and undervalued A_DOUBLE_PASS report."""
+
+    def test_select_ridge_uses_only_settled_past_events_and_records_cv_meta(self):
+        import numpy as np
+        import riser_lows_study as rs
+
+        rng, events = np.random.default_rng(7), []
+        for month in range(18):
+            for i in range(50):
+                day = datetime(2025, 1, 1) + timedelta(days=30 * month + i % 25)
+                f = {k: float(v) for k, v in zip(rs.FEATURES, rng.normal(size=len(rs.FEATURES)))}
+                net = float(rng.normal() * 8 - 10.0 * f["drop60"])
+                events.append({
+                    "code": f"{month:02d}{i:04d}", "date": day.strftime("%Y.%m.%d"),
+                    "exit": (day + timedelta(days=90)).strftime("%Y%m%d"),
+                    "net": net, "alpha": net, "features": f, "parts": {},
+                })
+        rs.label_risers(events)
+        model = rs.fit(events)
+        self.assertIn(model["ridge"], rs.RIDGE_GRID)
+        self.assertIsNotNone(model.get("cvCorr"))
+        self.assertGreater(model["cvCorr"], 0.2)
+
+        # Mutating future unsettled events after a cutoff must not alter ridge selection on past settled events.
+        cutoff = "20260301"
+        past_only = [dict(e) for e in events if e["exit"] < cutoff]
+        base_ridge, base_corr = rs.select_ridge(past_only)
+        # Events whose exit is after the last month in past_only cannot enter any inner training split of past_only.
+        future = [
+            {**dict(e), "date": "2026.07.01", "exit": "20261001", "standing": 1.0 - e["standing"]}
+            for e in events[:3]
+        ]  # < 5 rows so it cannot form an inner validation month either
+        self.assertEqual(rs.select_ridge(past_only + future), (base_ridge, base_corr))
+        # Also verify walk_forward scoring of an earlier month is unaffected by mutating later months' standings.
+        mutated = [dict(e, parts={}) for e in events]
+        for e in mutated:
+            if e["date"] >= "2026.04.01":
+                e["standing"] = 1.0 - e["standing"]
+        orig = [dict(e, parts={}) for e in events]
+        rs.walk_forward(orig)
+        rs.walk_forward(mutated)
+        early_orig = [e["parts"].get("pattern") for e in orig if e["date"] < "2026.04.01"]
+        early_mut = [e["parts"].get("pattern") for e in mutated if e["date"] < "2026.04.01"]
+        self.assertEqual(early_orig, early_mut)
+
+        # Too few settled months falls back deterministically to default RIDGE without cvCorr.
+        small = events[:40]
+        rs.label_risers(small)
+        fallback = rs.fit(small)
+        self.assertEqual(fallback["ridge"], rs.RIDGE)
+        self.assertNotIn("cvCorr", fallback)
+
+    def test_keep_proposal_preserves_prior_weekly_proposal(self):
+        from unittest.mock import patch
+        import riser_lows_study as rs
+
+        fake_events = [{"code": f"{i:06d}", "date": "2025.01.10", "exit": "20250410", "net": 1.0, "alpha": 1.0,
+                        "features": {k: 0.0 for k in rs.FEATURES}, "parts": {}, "delisted": False} for i in range(10)]
+        fake_result = {
+            "events": 10, "risers": 2, "tested": 10, "withQuarter": 0, "proposal": "pattern",
+            "newHigh": 0, "settled": 0, "delisted": 0, "delistedTested": 0, "leftOut": {},
+            "features": [], "variants": {}, "model": {},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = os.path.join(tmp, "riser_lows_study.json")
+            with open(out_path, "w", encoding="utf-8") as f:
+                json.dump({"proposal": "quarter"}, f)
+            with patch.object(rs, "OUT_STUDY", out_path), patch.object(rs, "MIN_EVENTS", 1), \
+                    patch.object(rs, "load_env", lambda: None), \
+                    patch.object(rs, "collect", return_value=fake_events), \
+                    patch.object(rs, "study", return_value=dict(fake_result)), \
+                    patch.dict(os.environ, {"OPENDART_API_KEY": ""}, clear=False):
+                rs.main(keep_proposal=True)
+            with open(out_path, encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["proposal"], "quarter")
+
+    def test_daily_report_filters_undervalued_double_pass_and_shows_ml_status(self):
+        import daily_report as dr
+
+        items = [
+            {"code": "030200", "name": "KT", "tier": "A_DOUBLE_PASS", "riskBlocked": False,
+             "actionScore": 79.0, "currClose": 47650, "pctFromT0": 8.67,
+             "fundamentals": {"per": 9.8, "pbr": 0.61}, "flow": {"recent5dDualIntensity": 10.2},
+             "watchdog": {"waveletRegime": "TREND", "sqzState": "RELEASE_UP", "box2Lower": 43350},
+             "bullBear": {"valueTrapBlocked": False}},
+            {"code": "001680", "name": "대상", "tier": "A_DOUBLE_PASS", "riskBlocked": False,
+             "actionScore": 84.0, "fundamentals": {"per": None, "pbr": 0.57}, "bullBear": {"valueTrapBlocked": False}},
+            {"code": "035720", "name": "카카오", "tier": "A_DOUBLE_PASS", "riskBlocked": False,
+             "actionScore": 80.3, "fundamentals": {"per": 36.22, "pbr": 1.17}, "bullBear": {"valueTrapBlocked": False}},
+            {"code": "999999", "name": "함정주", "tier": "A_DOUBLE_PASS", "riskBlocked": False,
+             "actionScore": 90.0, "fundamentals": {"per": 5.0, "pbr": 0.4}, "bullBear": {"valueTrapBlocked": True}},
+        ]
+        filtered = dr.undervalued_double_pass(items)
+        self.assertEqual([r["code"] for r in filtered], ["030200"])
+
+        stamp = "2026-12-29 21:34:00 KST"
+        report = dr.build(
+            {"updatedAt": stamp, "items": items}, {}, {}, {}, {},
+            now=datetime(2026, 12, 29, 21, 35, tzinfo=kat.KST),
+            study={"events": 3804, "model": {"ridge": 1.0, "cvCorr": 0.142}},
+            ai_report={"generation": 33, "status": "UNVALIDATED", "aiScoreValidated": False, "cvMetrics": {"purgedAuc": 0.5537}},
+        )
+        val_section = next(s for s in report["sections"] if "저PER·저PBR" in s[0])
+        self.assertEqual([row[1] for row in val_section[3]], ["KT (030200)"])
+        tg = dr.to_telegram(report)
+        self.assertNotIn("함정주", tg)
+        self.assertIn("검증 미통과, 매매에 쓰지 않음", tg)
+        for text in (dr.to_markdown(report, "now"), dr.to_html(report, "now"), tg):
+            self.assertIn("KT", text)
+            self.assertIn("연구용 · 과거 검증 없음", text)
+            self.assertNotIn("실질", text)
+            self.assertIn("Ridge 1", text)
+            self.assertIn("UNVALIDATED", text)
+
+        validated_report = dr.build(
+            {"updatedAt": stamp, "items": items}, {}, {}, {}, {},
+            now=datetime(2026, 12, 29, 21, 35, tzinfo=kat.KST),
+            study={"events": 3804, "model": {"ridge": 1.0, "cvCorr": 0.142}},
+            ai_report={"generation": 34, "status": "VALIDATED", "aiScoreValidated": True, "cvMetrics": {"purgedAuc": 0.68}},
+        )
+        tg_val = dr.to_telegram(validated_report)
+        self.assertIn("앙상블 검증 통과 · 저점 ML 연구용", tg_val)
+        self.assertNotIn("검증 미통과", tg_val)
+
+    def test_weekly_riser_lows_workflow_runs_saturday_only(self):
+        self.assertFalse(os.path.exists(os.path.join(ROOT_DIR, ".github", "workflows", "daily_riser_lows_ml.yml")))
+        wf_path = os.path.join(ROOT_DIR, ".github", "workflows", "refresh_52w_training_data.yml")
+        self.assertTrue(os.path.exists(wf_path))
+        with open(wf_path, encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn('cron: "23 0 * * 6"', text)
+        self.assertIn("python scripts/riser_lows_study.py", text)
+        self.assertNotIn("kis_trade_ledger.json", text)
+
+
 if __name__ == "__main__":
     unittest.main()
 

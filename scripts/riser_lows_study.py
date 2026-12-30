@@ -30,6 +30,8 @@ LOOKBACK = 220        # sessions a low must undercut; one-year candle downloads 
 HOLD = 60
 RISER_TOP = 0.20      # share of each month's lows, by index-relative return, that counts as risen (and as fallen)
 RIDGE = 0.1           # shrinks every coefficient, so related features share the weight
+# shortcut: 6-point L2 grid over linear model, expand to non-linear ensemble only after holdout opens or sample exceeds 10k
+RIDGE_GRID = (0.05, 0.1, 0.3, 1.0, 3.0, 10.0)
 MIN_TRAIN = 300
 MIN_EVENTS = 1000
 # Lows between these days are the one-time holdout and its margin (docs/superpowers/specs/2026-12-29-riser-lows-holdout.md).
@@ -185,17 +187,68 @@ def matrix(rows):
     return np.array([[r[k] for k in FEATURES] for r in rows], dtype=float)
 
 
-def fit(events):
-    """Shrunken linear fit of the later standing on the standardised low features."""
+def _fit_ridge(events, ridge):
     x = matrix([e["features"] for e in events])
     lo, hi = np.percentile(x, [1, 99], axis=0)
     x = np.clip(x, lo, hi)
     mean, std = x.mean(axis=0), np.maximum(x.std(axis=0), 1e-9)
     z, y = (x - mean) / std, np.array([e["standing"] for e in events], dtype=float)
-    coef = np.linalg.solve(z.T @ z + RIDGE * len(z) * np.eye(z.shape[1]), z.T @ (y - y.mean()))
+    coef = np.linalg.solve(z.T @ z + ridge * len(z) * np.eye(z.shape[1]), z.T @ (y - y.mean()))
     raw = z @ coef
     return {"lo": lo.tolist(), "hi": hi.tolist(), "mean": mean.tolist(), "std": std.tolist(),
-            "coef": coef.tolist(), "scale": np.percentile(raw, range(101)).tolist()}
+            "coef": coef.tolist(), "scale": np.percentile(raw, range(101)).tolist(), "ridge": float(ridge)}
+
+
+def select_ridge(events):
+    """Pick the L2 shrinkage with highest inner walk-forward rank correlation using only settled past lows."""
+    months = defaultdict(list)
+    for e in events:
+        months[e["date"][:7]].append(e)
+    splits = []
+    for _, group in sorted(months.items()):
+        if len(group) < 5:
+            continue
+        first = min(e["date"] for e in group).replace(".", "")
+        train = [e for e in events if e["exit"] < first]
+        if len(train) < MIN_TRAIN:
+            continue
+        x_tr = matrix([e["features"] for e in train])
+        lo, hi = np.percentile(x_tr, [1, 99], axis=0)
+        x_tr = np.clip(x_tr, lo, hi)
+        mean, std = x_tr.mean(axis=0), np.maximum(x_tr.std(axis=0), 1e-9)
+        z_tr = (x_tr - mean) / std
+        y_tr = np.array([e["standing"] for e in train], dtype=float)
+        z_va = (np.clip(matrix([e["features"] for e in group]), lo, hi) - mean) / std
+        y_va = np.array([e["standing"] for e in group], dtype=float)
+        if np.std(y_va) <= 1e-9:
+            continue
+        splits.append((z_tr.T @ z_tr, z_tr.T @ (y_tr - y_tr.mean()), len(z_tr), z_va, y_va))
+    if len(splits) < 2:
+        return RIDGE, None
+    eye = np.eye(len(FEATURES))
+    best_ridge, best_corr = RIDGE, -2.0
+    for ridge in RIDGE_GRID:
+        corrs = []
+        for ztz, zty, n_tr, z_va, y_va in splits:
+            pred = z_va @ np.linalg.solve(ztz + ridge * n_tr * eye, zty)
+            if np.std(pred) > 1e-9:
+                corrs.append(float(np.corrcoef(pred, y_va)[0, 1]))
+        score = float(np.mean(corrs)) if corrs else -1.0
+        if score > best_corr + 1e-6:
+            best_ridge, best_corr = float(ridge), score
+    return best_ridge, (round(best_corr, 4) if best_corr > -1.5 else None)
+
+
+def fit(events, ridge=None):
+    """Shrunken linear fit of the later standing on the standardised low features."""
+    if ridge is None:
+        best_ridge, cv_corr = select_ridge(events)
+    else:
+        best_ridge, cv_corr = float(ridge), None
+    model = _fit_ridge(events, best_ridge)
+    if cv_corr is not None:
+        model["cvCorr"] = cv_corr
+    return model
 
 
 def pattern_scores(model, rows):
@@ -506,7 +559,7 @@ def collect(cfg):
     return events
 
 
-def main():
+def main(keep_proposal=False):
     load_env()
     cfg = load_config()["riser_lows"]
     try:
@@ -538,6 +591,9 @@ def main():
                 quarters[f"{e['code']}:{e['date']}"] = quarter
     market = {r["code"]: r for r in (load_json("data/latest_flow.json", {}).get("stocks") or [])}
     result = study(events, accounts, market, cfg["active"], quarters)
+    if keep_proposal:
+        # Daily runs keep the prior weekly proposal so p < 0.0125 is not peeked every trading day.
+        result["proposal"] = load_json(OUT_STUDY, {}).get("proposal")
     save_json(OUT_STUDY, {"updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"), "status": "ok", **result})
     log.info("lows=%d risers=%d tested=%d quarter=%d proposal=%s", result["events"], result["risers"], result["tested"], result["withQuarter"], result["proposal"])
     log.info("new high within %d sessions: %s | settled at the last traded price: %d | delisted: %d, of them compared: %d", HOLD,
@@ -558,4 +614,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--keep-proposal", action="store_true", help="preserve the prior weekly proposal on daily runs")
+    main(keep_proposal=parser.parse_args().keep_proposal)
