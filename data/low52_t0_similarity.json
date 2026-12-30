@@ -1086,6 +1086,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "두나무 지분 2.2조원어치 산 금융권… 투자금 회수도 불투명",
+            "date": "2026-12-30",
+            "office": "조선비즈",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "“네이버·두나무 합병 무산”…2조2000억 투자 금융사·소액주주 어쩌...",
             "date": "2026-12-30",
             "office": "디지털데일리",
@@ -1095,12 +1101,6 @@
             "title": "“변수 많아졌다”…‘원화코인 3강 구도’ 흔들리나, 금융권도 촉각...",
             "date": "2026-12-30",
             "office": "헤럴드경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "두나무에 2조 베팅한 금융사들…‘네이버 빅딜’ 무산에 갈린 투자 성...",
-            "date": "2026-12-30",
-            "office": "매일경제",
             "polarity": "NEUTRAL"
           }
         ]
@@ -1386,21 +1386,21 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "은행 AI 경쟁, '전력'이 갈랐다",
+            "date": "2026-12-30",
+            "office": "전자신문",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "AI 해킹 비상…中 공안 \"기업 자금 도난\" 경보, 美는 주방위군까지",
+            "date": "2026-12-30",
+            "office": "디지털데일리",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "“변수 많아졌다”…‘원화코인 3강 구도’ 흔들리나, 금융권도 촉각...",
             "date": "2026-12-30",
             "office": "헤럴드경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "'검색도 생략' AI가 알아서 쇼핑하니까…온라인 자사몰 뜬다",
-            "date": "2026-12-30",
-            "office": "한국경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "공정위, 포털·간편결제사 개인정보 유출 책임 회피 등 불공정 조항 시...",
-            "date": "2026-12-30",
-            "office": "MBC",
             "polarity": "NEUTRAL"
           }
         ]
@@ -1692,31 +1692,33 @@
         ]
       },
       "newsSentiment": {
-        "score": 0,
-        "grade": "NEUTRAL",
+        "score": 22,
+        "grade": "CATALYST",
         "riskBlocked": false,
         "criticalKeywords": [],
-        "catalystKeywords": [],
+        "catalystKeywords": [
+          "공급계약"
+        ],
         "articleCount": 8,
-        "catalystCount": 0,
+        "catalystCount": 1,
         "riskCount": 0,
         "headlines": [
+          {
+            "title": "에프알텍, 97억 규모 중계기 공급계약",
+            "date": "2026-12-30",
+            "office": "헤럴드경제",
+            "polarity": "POSITIVE"
+          },
+          {
+            "title": "[AI·NET 임팩트 2026] “통신망이 로봇 두뇌”…산업현장 피지컬 AI 적...",
+            "date": "2026-12-30",
+            "office": "전자신문",
+            "polarity": "NEUTRAL"
+          },
           {
             "title": "[단독] KT, 3년 만에 '요고' 간판 뗀다⋯'다이렉트'로 브랜드 개편",
             "date": "2026-12-30",
             "office": "아이뉴스24",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "서울 도심 곳곳서 함께 새해 맞이…‘2027 광화문 신년 카운트다운’...",
-            "date": "2026-12-30",
-            "office": "동아일보",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "“변수 많아졌다”…‘원화코인 3강 구도’ 흔들리나, 금융권도 촉각...",
-            "date": "2026-12-30",
-            "office": "헤럴드경제",
             "polarity": "NEUTRAL"
           }
         ]
@@ -2644,9 +2646,9 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "넷마블, '쿵야 레스토랑즈' 로블록스 게임 공모전 성료…135개 팀 참가",
+            "title": "내년에 '주목해야 할' 제약바이오 일정은? [시장 따라잡기]",
             "date": "2026-12-30",
-            "office": "스포츠조선",
+            "office": "SBS Biz",
             "polarity": "NEUTRAL"
           }
         ]
@@ -5019,14 +5021,14 @@
         }
       },
       "newsSentiment": {
-        "score": -36,
-        "grade": "CAUTION",
+        "score": -18,
+        "grade": "NEUTRAL",
         "riskBlocked": false,
         "criticalKeywords": [],
         "catalystKeywords": [],
         "articleCount": 8,
         "catalystCount": 0,
-        "riskCount": 2,
+        "riskCount": 1,
         "headlines": [
           {
             "title": "美서 ‘늑장 리콜’ 논란 현대차·기아, 주정부와 1068억원 지급 합의",
@@ -5035,13 +5037,13 @@
             "polarity": "NEGATIVE"
           },
           {
-            "title": "베트남 자동차 리콜 크게 감소..현대차 전체 물량의 41% 차지하며 1위",
+            "title": "코리아 그랜드 페스티벌 매출 9.2조 \"소비 진작 효과 톡톡\"",
             "date": "2026-12-30",
             "office": "파이낸셜뉴스",
-            "polarity": "NEGATIVE"
+            "polarity": "NEUTRAL"
           },
           {
-            "title": "유니켐, 루미아 인수로 촉각센서 진출…내년 본업 회복·영업익 흑전...",
+            "title": "CES 앞두고 달아오른 로봇주…'랠리' 1월에도 이어질까",
             "date": "2026-12-30",
             "office": "머니투데이",
             "polarity": "NEUTRAL"
@@ -5297,9 +5299,9 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "평택 고덕신도시 '힐스테이트 고덕엘리스트' 2122가구 분양",
+            "title": "현대건설, 평택 '힐스테이트 고덕엘리스트' 분양",
             "date": "2026-12-30",
-            "office": "뉴스1",
+            "office": "노컷뉴스",
             "polarity": "NEUTRAL"
           },
           {
@@ -7649,15 +7651,15 @@
             "polarity": "POSITIVE"
           },
           {
-            "title": "기업 적정금리와 기준금리 격차 0.75%P…자금 조달 부담 가중",
+            "title": "롯데·신세계·현대百, 내달 2~17일 신년 세일…최대 70% 할인",
             "date": "2026-12-30",
-            "office": "서울경제",
+            "office": "동아일보",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "한국 옷 사겠다고 23만명 몰렸다…20년 만에 뒤바뀐 풍경 [권용훈의 트...",
+            "title": "기업 적정금리와 기준금리 격차 0.75%P…자금 조달 부담 가중",
             "date": "2026-12-30",
-            "office": "한국경제",
+            "office": "서울경제",
             "polarity": "NEUTRAL"
           }
         ]
@@ -10155,15 +10157,15 @@
             "polarity": "POSITIVE"
           },
           {
-            "title": "“네이버·두나무 합병 무산”…2조2000억 투자 금융사·소액주주 어쩌...",
+            "title": "두나무 지분 2.2조원어치 산 금융권… 투자금 회수도 불투명",
             "date": "2026-12-30",
-            "office": "디지털데일리",
+            "office": "조선비즈",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "두나무에 2조 베팅한 금융사들…‘네이버 빅딜’ 무산에 갈린 투자 성...",
+            "title": "“네이버·두나무 합병 무산”…2조2000억 투자 금융사·소액주주 어쩌...",
             "date": "2026-12-30",
-            "office": "매일경제",
+            "office": "디지털데일리",
             "polarity": "NEUTRAL"
           }
         ]
@@ -10451,21 +10453,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "두나무, 네이버와 결합 불발에 장외주가 25%↓…11만원대로 추락",
+            "title": "공정위, 네이버·두나무 결합불허...\"공정경쟁 해칠 우려\"",
             "date": "2026-12-30",
-            "office": "뉴시스",
+            "office": "여성신문",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "두나무·네이버 불허 논란…\"혁신·해외진출 과잉 제한\" vs \"독과점 사...",
+            "title": "두나무 지분 2.2조원어치 산 금융권… 투자금 회수도 불투명",
             "date": "2026-12-30",
-            "office": "뉴시스",
+            "office": "조선비즈",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "'20조 핀테크 공룡' 불발...'합병 무산' 네이버·두나무 \"깊은 유감\"",
+            "title": "네이버·두나무 기업결합 불발…3사 “결정 근거 살펴 사업 영향 최소...",
             "date": "2026-12-30",
-            "office": "JTBC",
+            "office": "스포츠서울",
             "polarity": "NEUTRAL"
           }
         ]
