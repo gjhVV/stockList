@@ -2137,6 +2137,67 @@ class TestDailyRiserLowsML(unittest.TestCase):
         self.assertNotIn("kis_trade_ledger.json", text)
 
 
+class TestQuantTopicUpgrades(unittest.TestCase):
+    """Tests for PSR/DSR multiple-testing guard, RankIC/ICIR summary, and 5-line decision cards."""
+
+    def test_probabilistic_and_deflated_sharpe_ratio(self):
+        import quant_indicators as qi
+
+        steady = [2.1, 1.8, 3.0, 1.5, 2.4, 2.9, 1.2, 2.6, 3.1, 1.9, 2.2, 2.5]
+        res1 = qi.compute_probabilistic_sharpe(steady, n_trials=1)
+        res20 = qi.compute_probabilistic_sharpe(steady, n_trials=20)
+        self.assertGreater(res1["psrPct"], 95.0)
+        self.assertEqual(res1["psrPct"], res1["dsrPct"])
+        self.assertLessEqual(res20["dsrPct"], res1["psrPct"])
+
+        short = qi.compute_probabilistic_sharpe([1.0, 2.0])
+        self.assertEqual(short, {"psrPct": None, "dsrPct": None})
+
+        tearsheet = qi.compute_quantstats_tearsheet(
+            [{"finalRetPct": r, "exitDate": f"2026-12-{i + 1:02d}", "holdDays": 10} for i, r in enumerate(steady)],
+            n_trials=10,
+        )
+        self.assertIsNotNone(tearsheet["probabilisticSharpePct"])
+        self.assertIsNotNone(tearsheet["deflatedSharpePct"])
+        self.assertLessEqual(tearsheet["deflatedSharpePct"], tearsheet["probabilisticSharpePct"])
+
+    def test_rank_ic_summary(self):
+        import quant_indicators as qi
+
+        buckets = [
+            [(10, 1.0), (20, 2.0), (30, 3.0), (40, 4.0), (50, 5.0)],
+            [(1, 0.5), (2, 1.5), (3, 2.5), (4, 3.5), (5, 4.5)],
+        ]
+        summary = qi.compute_rank_ic_summary(buckets)
+        self.assertEqual(summary["periods"], 2)
+        self.assertAlmostEqual(summary["meanRankIc"], 1.0, places=4)
+        self.assertEqual(summary["icWinRatePct"], 100.0)
+        self.assertEqual(qi.compute_rank_ic_summary([[(1, 1)]])["periods"], 0)
+
+    def test_decision_cards_render_stop_loss_cvar_and_premortem(self):
+        import daily_report as dr
+
+        items = [
+            {"code": "030200", "name": "KT", "tier": "A_DOUBLE_PASS", "riskBlocked": False,
+             "actionScore": 79.0, "currClose": 47650, "pctFromT0": 8.67,
+             "fundamentals": {"per": 9.8, "pbr": 0.61},
+             "flow": {"recent5dDualIntensity": 10.2, "softWarnings": []},
+             "watchdog": {"waveletRegime": "TREND", "sqzState": "RELEASE_UP", "box2Lower": 43350},
+             "bullBear": {"valueTrapBlocked": False, "preMortem": "업종 모멘텀 둔화", "tailRisk": {"cvar95Pct": 4.0}}},
+        ]
+        stamp = "2026-12-29 21:34:00 KST"
+        report = dr.build(
+            {"updatedAt": stamp, "items": items}, {}, {}, {}, {},
+            now=datetime(2026, 12, 29, 21, 35, tzinfo=kat.KST),
+        )
+        card_section = next(s for s in report["sections"] if "결정 카드" in s[0])
+        self.assertEqual(len(card_section[3]), 1)
+        tg = dr.to_telegram(report)
+        self.assertIn("Box2 하단 43,350원", tg)
+        self.assertIn("1일 CVaR -4.0%", tg)
+        self.assertIn("업종 모멘텀 둔화", tg)
+
+
 if __name__ == "__main__":
     unittest.main()
 

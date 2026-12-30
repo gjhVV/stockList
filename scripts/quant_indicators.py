@@ -425,9 +425,91 @@ def fit_hmm_market_regime(closes, n_states=3):
         }
 
 
-def compute_quantstats_tearsheet(closed_records):
+def _norm_cdf(x):
+    return 0.5 * (1.0 + math.erf(float(x) / math.sqrt(2.0)))
+
+
+def _norm_ppf_approx(p):
+    """Acklam-free binary search inverse normal CDF for DSR threshold calculation."""
+    p = min(max(float(p), 1e-9), 1.0 - 1e-9)
+    lo, hi = -8.0, 8.0
+    for _ in range(48):
+        mid = 0.5 * (lo + hi)
+        if _norm_cdf(mid) < p:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def compute_probabilistic_sharpe(rets, benchmark_sr=0.0, n_trials=1):
+    """López de Prado Probabilistic & Deflated Sharpe Ratio (accounts for skew, kurtosis, and multiple testing).
+    Returns dict with psrPct (vs benchmark_sr) and dsrPct (deflated across n_trials).
+    """
+    arr = np.asarray([] if rets is None else rets, dtype=float)
+    n = len(arr)
+    if n < 5:
+        return {"psrPct": None, "dsrPct": None}
+    std = float(np.std(arr, ddof=1))
+    if std <= 1e-9:
+        return {"psrPct": None, "dsrPct": None}
+    sr = float(np.mean(arr)) / std
+    z = (arr - float(np.mean(arr))) / std
+    skew = float(np.mean(z ** 3))
+    kurt = float(np.mean(z ** 4))  # Pearson kurtosis (normal = 3.0)
+    denom_sq = max(1e-6, 1.0 - skew * sr + ((kurt - 1.0) / 4.0) * (sr ** 2))
+    denom = math.sqrt(denom_sq / max(1, n - 1))
+
+    psr = _norm_cdf((sr - float(benchmark_sr)) / denom)
+    if int(n_trials or 1) > 1:
+        # Expected maximum SR across N independent trials under zero mean (Euler-Mascheroni approximation)
+        emc = 0.5772156649
+        n_tr = float(n_trials)
+        sr_star = ((1.0 - emc) * _norm_ppf_approx(1.0 - 1.0 / n_tr) + emc * _norm_ppf_approx(1.0 - 1.0 / (n_tr * math.e)))
+        sr_bench = max(float(benchmark_sr), sr_star / math.sqrt(max(1, n - 1)))
+        dsr = _norm_cdf((sr - sr_bench) / denom)
+    else:
+        dsr = psr
+    return {"psrPct": round(psr * 100.0, 1), "dsrPct": round(dsr * 100.0, 1)}
+
+
+def compute_rank_ic_summary(buckets):
+    """Qlib-inspired cross-sectional Spearman RankIC & ICIR across dated (pred, actual) buckets.
+    buckets: iterable of sequences of (pred_score, actual_return) pairs.
+    """
+    ics = []
+    for bucket in buckets or []:
+        if not bucket or len(bucket) < 5:
+            continue
+        preds = np.asarray([float(p) for p, _ in bucket], dtype=float)
+        acts = np.asarray([float(a) for _, a in bucket], dtype=float)
+        if np.std(preds) <= 1e-9 or np.std(acts) <= 1e-9:
+            continue
+        rp = np.argsort(np.argsort(preds)).astype(float)
+        ra = np.argsort(np.argsort(acts)).astype(float)
+        rp -= rp.mean()
+        ra -= ra.mean()
+        den = math.sqrt(float(np.sum(rp ** 2) * np.sum(ra ** 2)))
+        if den > 1e-9:
+            ics.append(float(np.sum(rp * ra)) / den)
+    if not ics:
+        return {"periods": 0, "meanRankIc": None, "icir": None, "icWinRatePct": None}
+    arr = np.asarray(ics, dtype=float)
+    mean_ic = float(np.mean(arr))
+    std_ic = float(np.std(arr, ddof=1)) if len(arr) >= 2 else 0.0
+    icir = (mean_ic / std_ic) if std_ic > 1e-9 else None
+    win_pct = float(np.mean(arr > 0.0)) * 100.0
+    return {
+        "periods": int(len(arr)),
+        "meanRankIc": round(mean_ic, 4),
+        "icir": round(icir, 3) if icir is not None else None,
+        "icWinRatePct": round(win_pct, 1),
+    }
+
+
+def compute_quantstats_tearsheet(closed_records, n_trials=1):
     """QuantStats-inspired institutional performance tearsheet from closed trades.
-    Returns Sharpe, Sortino, Calmar, Profit Factor, Half-Kelly %, Tail Ratio, Streaks.
+    Returns Sharpe, Sortino, Calmar, Profit Factor, Half-Kelly %, Tail Ratio, Streaks, PSR/DSR.
     """
     closed = [r for r in (closed_records or []) if r.get("finalRetPct") is not None]
     if not closed:
@@ -443,6 +525,8 @@ def compute_quantstats_tearsheet(closed_records):
             "maxConsecutiveWins": 0,
             "maxConsecutiveLosses": 0,
             "maxDrawdownPct": 0.0,
+            "probabilisticSharpePct": None,
+            "deflatedSharpePct": None,
         }
 
     ordered = sorted(closed, key=lambda x: str(x.get("exitDate") or ""))
@@ -510,6 +594,8 @@ def compute_quantstats_tearsheet(closed_records):
         if p05 > 1e-6:
             tail_ratio = round(p95 / p05, 2)
 
+    psr_meta = compute_probabilistic_sharpe(rets, benchmark_sr=0.0, n_trials=n_trials)
+
     return {
         "trades": int(len(rets)),
         "totalCompoundedRetPct": comp_ret_pct,
@@ -522,6 +608,8 @@ def compute_quantstats_tearsheet(closed_records):
         "maxConsecutiveWins": int(max_w_streak),
         "maxConsecutiveLosses": int(max_l_streak),
         "maxDrawdownPct": round(mdd_f, 2),
+        "probabilisticSharpePct": psr_meta["psrPct"],
+        "deflatedSharpePct": psr_meta["dsrPct"],
     }
 
 
