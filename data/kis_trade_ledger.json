@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-30 13:47:49 KST",
+  "updatedAt": "2026-12-30 14:18:02 KST",
   "unifiedCore": "quant_execution_core",
   "env": "VTS",
   "dryRun": false,
   "runMode": "sell_only",
   "marketOpenNow": true,
   "isKrxHoliday": false,
-  "connectionStatus": "CONNECTED_VTS_LIVE_ORDER",
+  "connectionStatus": "API_ERROR: 500 Server Error: Internal Server Error for url: https://openapivts.koreainvestment.com:29443/uapi/domestic-stock/v1/tra",
   "lastNotifiedSlot": "2026-12-30_PM",
   "portfolioRisk": {
     "peakEquity": 10113620,
@@ -24,11 +24,11 @@
     },
     "maxPerSector": 2,
     "sectorCounts": {
-      "은행": 1,
-      "다각화된통신서비스": 1,
-      "에너지장비및서비스": 1,
       "자동차부품": 1,
-      "식품": 1
+      "은행": 1,
+      "에너지장비및서비스": 1,
+      "식품": 1,
+      "다각화된통신서비스": 1
     },
     "atrTargetPct": 3.0,
     "maxPortfolioCorr": 0.72,
@@ -40,8 +40,8 @@
       "holdingsCount": 6,
       "sharedSessions": 89,
       "effHoldingsByWeight": 5.27,
-      "effHoldingsByRisk": 3.32,
-      "portVolAnnualPct": 26.03,
+      "effHoldingsByRisk": 3.33,
+      "portVolAnnualPct": 26.05,
       "var95Pct": 2.93,
       "cvar95Pct": 3.9,
       "portBeta": null,
@@ -80,13 +80,13 @@
           "code": "030200",
           "name": "KT",
           "weightPct": 22.0,
-          "varianceSharePct": 6.4
+          "varianceSharePct": 6.3
         },
         {
           "code": "001680",
           "name": "대상",
           "weightPct": 14.0,
-          "varianceSharePct": 6.0
+          "varianceSharePct": 6.1
         }
       ]
     }
@@ -206,7 +206,7 @@
       "effectiveStopPrice": 15721,
       "effectiveStopLabel": "구조이탈(T0/MA60)",
       "ma20DistPct": 5.27,
-      "atr20Pct": 2.3,
+      "atr20Pct": 2.31,
       "latestDual5d": 27.3,
       "consecDualSellDays": 0,
       "indivBuyStreak": 0,
@@ -240,7 +240,7 @@
       ],
       "effectiveStopPrice": 50146,
       "effectiveStopLabel": "손절(-7%)",
-      "ma20DistPct": 5.05,
+      "ma20DistPct": 6.14,
       "atr20Pct": 3.05,
       "latestDual5d": -1.82,
       "consecDualSellDays": 3,
@@ -250,10 +250,10 @@
       "flowDivergence": false,
       "dangerDisclosures": [],
       "pyramidStage": 1,
-      "waveletRatio": 0.809,
+      "waveletRatio": 0.786,
       "waveletRegime": "TREND",
       "sqzState": "EXPAND_UP",
-      "priceZ20": 1.534,
+      "priceZ20": 1.813,
       "guide": "정상 보유 · 방어선 50,146원 / 1차익절 목표 60,390원(+12%)"
     },
     {
@@ -273,8 +273,8 @@
       "exitSignals": [],
       "effectiveStopPrice": 44546,
       "effectiveStopLabel": "손절(-7%)",
-      "ma20DistPct": 2.14,
-      "atr20Pct": 2.23,
+      "ma20DistPct": 2.56,
+      "atr20Pct": 2.22,
       "latestDual5d": 9.92,
       "consecDualSellDays": 0,
       "indivBuyStreak": 0,
@@ -283,10 +283,10 @@
       "flowDivergence": false,
       "dangerDisclosures": [],
       "pyramidStage": 0,
-      "waveletRatio": 0.354,
+      "waveletRatio": 0.346,
       "waveletRegime": "TREND",
       "sqzState": "FADE",
-      "priceZ20": 0.936,
+      "priceZ20": 1.105,
       "guide": "정상 보유 · 방어선 44,546원 / 1차익절 목표 53,646원(+12%)"
     },
     {
@@ -306,8 +306,8 @@
       "exitSignals": [],
       "effectiveStopPrice": 9570,
       "effectiveStopLabel": "손절(-7%)",
-      "ma20DistPct": 5.05,
-      "atr20Pct": 4.26,
+      "ma20DistPct": 5.24,
+      "atr20Pct": 4.25,
       "latestDual5d": 21.85,
       "consecDualSellDays": 0,
       "indivBuyStreak": 0,
@@ -316,10 +316,10 @@
       "flowDivergence": false,
       "dangerDisclosures": [],
       "pyramidStage": 1,
-      "waveletRatio": 0.962,
+      "waveletRatio": 0.953,
       "waveletRegime": "TREND",
       "sqzState": "COILING",
-      "priceZ20": 2.035,
+      "priceZ20": 2.095,
       "guide": "정상 보유 · 방어선 9,570원 / 1차익절 목표 11,525원(+12%)"
     },
     {
@@ -339,8 +339,8 @@
       "exitSignals": [],
       "effectiveStopPrice": 12694,
       "effectiveStopLabel": "손절(-7%)",
-      "ma20DistPct": 1.25,
-      "atr20Pct": 3.5,
+      "ma20DistPct": 1.74,
+      "atr20Pct": 3.48,
       "latestDual5d": 8.01,
       "consecDualSellDays": 2,
       "indivBuyStreak": 2,
@@ -349,10 +349,10 @@
       "flowDivergence": false,
       "dangerDisclosures": [],
       "pyramidStage": 0,
-      "waveletRatio": 0.756,
+      "waveletRatio": 0.765,
       "waveletRegime": "TREND",
       "sqzState": "COILING",
-      "priceZ20": 0.545,
+      "priceZ20": 0.756,
       "guide": "정상 보유 · 방어선 12,694원 / 1차익절 목표 15,288원(+12%)"
     },
     {
@@ -372,7 +372,7 @@
       "exitSignals": [],
       "effectiveStopPrice": 54368,
       "effectiveStopLabel": "손절(-7%)",
-      "ma20DistPct": 9.7,
+      "ma20DistPct": 9.87,
       "atr20Pct": 5.92,
       "latestDual5d": 5.0,
       "consecDualSellDays": 0,
@@ -382,10 +382,10 @@
       "flowDivergence": false,
       "dangerDisclosures": [],
       "pyramidStage": 0,
-      "waveletRatio": 0.755,
+      "waveletRatio": 0.751,
       "waveletRegime": "TREND",
       "sqzState": "COILING",
-      "priceZ20": 2.035,
+      "priceZ20": 2.063,
       "guide": "정상 보유 · 방어선 54,368원 / 1차익절 목표 65,475원(+12%)"
     }
   ],
@@ -427,9 +427,9 @@
       "exitActionGuide": "정상 보유 · 방어선 54,368원 / 1차익절 목표 65,475원(+12%)",
       "effectiveStopPrice": 54368,
       "effectiveStopLabel": "손절(-7%)",
-      "waveletRatio": 0.755,
+      "waveletRatio": 0.751,
       "waveletRegime": "TREND",
-      "priceZ20": 2.035,
+      "priceZ20": 2.063,
       "sqzState": "COILING"
     },
     "138930": {
@@ -469,9 +469,9 @@
       "exitActionGuide": "정상 보유 · 방어선 12,694원 / 1차익절 목표 15,288원(+12%)",
       "effectiveStopPrice": 12694,
       "effectiveStopLabel": "손절(-7%)",
-      "waveletRatio": 0.756,
+      "waveletRatio": 0.765,
       "waveletRegime": "TREND",
-      "priceZ20": 0.545,
+      "priceZ20": 0.756,
       "sqzState": "COILING"
     },
     "030200": {
@@ -511,9 +511,9 @@
       "exitActionGuide": "정상 보유 · 방어선 44,546원 / 1차익절 목표 53,646원(+12%)",
       "effectiveStopPrice": 44546,
       "effectiveStopLabel": "손절(-7%)",
-      "waveletRatio": 0.354,
+      "waveletRatio": 0.346,
       "waveletRegime": "TREND",
-      "priceZ20": 0.936,
+      "priceZ20": 1.105,
       "sqzState": "FADE"
     },
     "011210": {
@@ -560,9 +560,9 @@
       "exitActionGuide": "정상 보유 · 방어선 50,146원 / 1차익절 목표 60,390원(+12%)",
       "effectiveStopPrice": 50146,
       "effectiveStopLabel": "손절(-7%)",
-      "waveletRatio": 0.809,
+      "waveletRatio": 0.786,
       "waveletRegime": "TREND",
-      "priceZ20": 1.534,
+      "priceZ20": 1.813,
       "sqzState": "EXPAND_UP"
     },
     "001680": {
@@ -658,9 +658,9 @@
       "exitActionGuide": "정상 보유 · 방어선 9,570원 / 1차익절 목표 11,525원(+12%)",
       "effectiveStopPrice": 9570,
       "effectiveStopLabel": "손절(-7%)",
-      "waveletRatio": 0.962,
+      "waveletRatio": 0.953,
       "waveletRegime": "TREND",
-      "priceZ20": 2.035,
+      "priceZ20": 2.095,
       "sqzState": "COILING"
     }
   },
