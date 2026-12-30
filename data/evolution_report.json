@@ -1,13 +1,10 @@
 {
-  "updatedAt": "2026-12-29 21:34:32 KST",
-  "latestMarketDate": "2026-12-29",
+  "updatedAt": "2026-12-30 20:18:48 KST",
+  "latestMarketDate": "2026-12-30",
   "unifiedCore": "quant_execution_core",
   "ledgerFile": "data/t0_sim_ledger.json",
   "migratedFromLegacy": false,
-  "dailyGuardSkippedTracks": [
-    "CHALLENGER_HYBRID",
-    "CHAMPION_SIM"
-  ],
+  "dailyGuardSkippedTracks": [],
   "riskReviewOpenPositions": [],
   "rules": {
     "minEntryValEok": 10.0,
@@ -35,20 +32,13 @@
     "triggered": true,
     "lookbackDays": 7,
     "maxStopsThreshold": 2,
-    "recentStopCount": 8,
+    "recentStopCount": 4,
     "recentStops": [
       {
-        "code": "317770",
-        "name": "엑스페릭스",
-        "exitDate": "2026-12-22",
-        "finalRetPct": -1.07,
-        "exitReason": "DISCLOSURE_DROP(전환사채(12.15))"
-      },
-      {
-        "code": "046940",
-        "name": "우원개발",
-        "exitDate": "2026-12-22",
-        "finalRetPct": -1.98,
+        "code": "213420",
+        "name": "덕산네오룩스",
+        "exitDate": "2026-12-24",
+        "finalRetPct": -4.04,
         "exitReason": "FLOW_THESIS_BREAK"
       },
       {
@@ -74,7 +64,7 @@
       }
     ],
     "lockUntilDate": "2027-01-04",
-    "summary": "최근 7일 내 손절 8회 발생 → 신규 매수 일시정지(2027-01-04까지)"
+    "summary": "최근 7일 내 손절 4회 발생 → 신규 매수 일시정지(2027-01-04까지)"
   },
   "regimeGate": {
     "KOSPI": "NEUTRAL",
@@ -83,29 +73,29 @@
   "regimeDetail": {
     "KOSPI": {
       "state": "NEUTRAL",
-      "lastDate": "2026-12-29",
-      "close": 5238.44,
-      "ma20": 5220.91,
-      "distMa20Pct": 0.34,
+      "lastDate": "2026-12-30",
+      "close": 5177.8,
+      "ma20": 5215.57,
+      "distMa20Pct": -0.72,
       "hmmState": "BULL_TREND",
-      "bullProbPct": 95.5,
-      "baseProbPct": 0.1,
-      "crashProbPct": 4.5,
-      "vol10dPct": 28.34,
+      "bullProbPct": 98.1,
+      "baseProbPct": 0.0,
+      "crashProbPct": 1.9,
+      "vol10dPct": 26.01,
       "hmmOverride": false,
       "source": "fchart_live"
     },
     "KOSDAQ": {
       "state": "RISK_ON",
-      "lastDate": "2026-12-29",
-      "close": 761.8,
-      "ma20": 735.64,
-      "distMa20Pct": 3.56,
+      "lastDate": "2026-12-30",
+      "close": 779.11,
+      "ma20": 738.01,
+      "distMa20Pct": 5.57,
       "hmmState": "SIDEWAYS_BASE",
       "bullProbPct": 0.0,
       "baseProbPct": 99.9,
       "crashProbPct": 0.1,
-      "vol10dPct": 22.65,
+      "vol10dPct": 24.31,
       "hmmOverride": false,
       "source": "fchart_live"
     }
@@ -128,27 +118,27 @@
     }
   },
   "todayDelta": {
-    "added": 0,
+    "added": 6,
     "byTrack": {
-      "CHAMPION_SIM": 0,
-      "CHALLENGER_HYBRID": 0,
+      "CHAMPION_SIM": 3,
+      "CHALLENGER_HYBRID": 3,
       "TRACK_B_PULLBACK": 0
     },
     "closed": 0,
-    "partialExits": 0
+    "partialExits": 1
   },
   "exitRadarSummary": {
     "counts": {
       "EXIT_NOW": 0,
       "HEAT_WARN": 0,
       "TAKE_1ST": 0,
-      "HOLD": 28
+      "HOLD": 34
     },
     "winnerRidingCount": 0,
-    "partialTakenCount": 0,
+    "partialTakenCount": 1,
     "flowDivergenceCount": 0,
     "dangerDisclosureCount": 0,
-    "partialEventsToday": 0
+    "partialEventsToday": 1
   },
   "championStats": {
     "closed": 5,
@@ -221,9 +211,11 @@
     "tailRatio": -0.17,
     "maxConsecutiveWins": 0,
     "maxConsecutiveLosses": 8,
-    "maxDrawdownPct": -32.03
+    "maxDrawdownPct": -32.03,
+    "probabilisticSharpePct": 0.0,
+    "deflatedSharpePct": null
   },
-  "openPositions": 28,
+  "openPositions": 34,
   "pendingEntries": 6,
   "featureComparison": {
     "entrySimScore": {

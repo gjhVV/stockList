@@ -1,22 +1,16 @@
 {
-  "updatedAt": "2026-12-30 16:59:29 KST",
+  "updatedAt": "2026-12-30 20:19:01 KST",
   "minSamplesForAction": 3,
   "summary": {
     "totalEpisodes": 7,
     "kisEpisodes": 0,
     "simEpisodes": 7,
     "overallWinRatePct": 0.0,
-    "activeCautionCount": 3,
+    "activeCautionCount": 2,
     "activeEdgeCount": 0,
     "mode": "ACTIVE"
   },
   "activeCautions": [
-    {
-      "key": "entryZone:SWEET_SPOT",
-      "count": 3,
-      "winRatePct": 0.0,
-      "avgRetPct": -4.61
-    },
     {
       "key": "market:KOSDAQ",
       "count": 6,
@@ -33,25 +27,25 @@
   "activeEdges": [],
   "patternStats": {
     "entryZone:EARLY_BASE": {
-      "count": 2,
-      "wins": 0,
-      "winRatePct": 0.0,
-      "avgRetPct": -7.6,
-      "status": "OBSERVING"
-    },
-    "entryZone:OVERHEATED": {
       "count": 1,
       "wins": 0,
       "winRatePct": 0.0,
-      "avgRetPct": -4.38,
+      "avgRetPct": -7.54,
+      "status": "OBSERVING"
+    },
+    "entryZone:OVERHEATED": {
+      "count": 2,
+      "wins": 0,
+      "winRatePct": 0.0,
+      "avgRetPct": -2.73,
       "status": "OBSERVING"
     },
     "entryZone:SWEET_SPOT": {
-      "count": 3,
+      "count": 2,
       "wins": 0,
       "winRatePct": 0.0,
-      "avgRetPct": -4.61,
-      "status": "CAUTION"
+      "avgRetPct": -6.38,
+      "status": "OBSERVING"
     },
     "market:KOSDAQ": {
       "count": 6,
@@ -65,6 +59,13 @@
       "wins": 0,
       "winRatePct": 0.0,
       "avgRetPct": -4.38,
+      "status": "OBSERVING"
+    },
+    "sector:디스플레이장비및부품": {
+      "count": 1,
+      "wins": 0,
+      "winRatePct": 0.0,
+      "avgRetPct": -4.04,
       "status": "OBSERVING"
     },
     "tier:CHALLENGER_HYBRID": {
@@ -122,7 +123,7 @@
       "market": "KOSDAQ",
       "tier": "CHAMPION_SIM",
       "entryZone": "SWEET_SPOT",
-      "sector": "UNKNOWN",
+      "sector": "디스플레이장비및부품",
       "entryDate": "2026-12-21",
       "exitDate": "2026-12-24",
       "holdDays": 3,
@@ -153,7 +154,7 @@
       "name": "한울반도체",
       "market": "KOSDAQ",
       "tier": "CHALLENGER_HYBRID",
-      "entryZone": "EARLY_BASE",
+      "entryZone": "UNKNOWN",
       "sector": "UNKNOWN",
       "entryDate": "2026-12-21",
       "exitDate": "2026-12-22",
@@ -161,7 +162,7 @@
       "finalRetPct": -7.66,
       "exitReason": "STOP_LOSS(-7.0%)",
       "outcome": "LOSS",
-      "lesson": "손절이탈(-7.7%, 1일) — EARLY_BASE 구간 변동성/수급 재점검 필요"
+      "lesson": "손절이탈(-7.7%, 1일) — UNKNOWN 구간 변동성/수급 재점검 필요"
     },
     {
       "source": "SIM_T0",
@@ -185,7 +186,7 @@
       "name": "엑스페릭스",
       "market": "KOSDAQ",
       "tier": "CHALLENGER_HYBRID",
-      "entryZone": "SWEET_SPOT",
+      "entryZone": "OVERHEATED",
       "sector": "UNKNOWN",
       "entryDate": "2026-12-21",
       "exitDate": "2026-12-22",
