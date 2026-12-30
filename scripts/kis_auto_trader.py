@@ -102,6 +102,19 @@ def format_krw_short(amount):
     return f"{n:,}원"
 
 
+def pyramid_add_ready(r, meta):
+    """Whether a held stock may get the second 40% buy. Off unless the policy turns it on."""
+    if not EXECUTION_POLICY["pyramidAddEnabled"]:
+        return False
+    if int(meta.get("pyramidStage") or 0) != 1 or meta.get("pyramidAddDone") or meta.get("partial1Taken"):
+        return False
+    if not (PYRAMID_MIN_PROFIT_PCT <= to_float(r.get("pnlPct"), 0.0) <= PYRAMID_MAX_PROFIT_PCT):
+        return False
+    if r.get("exitSignal") != "HOLD" or to_float(r.get("exitScore"), 100.0) >= 35.0:
+        return False
+    return not (r.get("flowDivergence") or r.get("dangerDisclosures"))
+
+
 def build_telegram_report(
     kis_env,
     dry_run,
@@ -182,9 +195,9 @@ def build_telegram_report(
         for r in alerts[:8]:
             sig = r.get("exitSignal")
             emoji = "🚨" if sig == "EXIT_NOW" else ("💰" if sig == "TAKE_1ST" else "⚠️")
-            ret = r.get("grossRetPct", 0.0)
+            ret = r["pnlPct"]
             lines.append(
-                f"{emoji} {r['name']}({r['code']}) {ret:+.2f}% | {sig} ({r.get('exitScore', 0)}점)\n   {r.get('exitActionGuide', '')}"
+                f"{emoji} {r['name']}({r['code']}) {ret:+.2f}% | {sig} ({r.get('exitScore', 0)}점)\n   {r.get('guide', '')}"
             )
     elif live_holdings:
         lines.append("\n📦 보유종목 현황:")
@@ -1058,18 +1071,9 @@ def main():
         for r in radar_snapshot:
             code = r["code"]
             meta = pos_meta_map.get(code)
-            if not meta:
-                continue
-            if int(meta.get("pyramidStage") or 0) != 1 or meta.get("pyramidAddDone") or meta.get("partial1Taken"):
+            if not meta or not pyramid_add_ready(r, meta):
                 continue
             if (code, "PYRAMID_ADD") in done_today or (code, "BUY") in done_today:
-                continue
-            g_ret = to_float(r.get("grossRetPct"), 0.0)
-            if not (PYRAMID_MIN_PROFIT_PCT <= g_ret <= PYRAMID_MAX_PROFIT_PCT):
-                continue
-            if r.get("exitSignal") != "HOLD" or to_float(r.get("exitScore"), 100.0) >= 35.0:
-                continue
-            if r.get("flowDivergence") or r.get("dangerDisclosures"):
                 continue
 
             ref_px = int(r.get("currPrice") or 0)
@@ -1129,7 +1133,7 @@ def main():
                 "orderPrice": order_px,
                 "spreadPct": spread_pct,
                 "estAmount": int(add_qty * ref_px),
-                "reason": f"상승확인 2차 피라미딩40% (수익 {g_ret:+.1f}%, Exit {r.get('exitScore', 0)}점, {ord_tag})",
+                "reason": f"상승확인 2차 피라미딩40% (수익 {r['pnlPct']:+.1f}%, Exit {r.get('exitScore', 0)}점, {ord_tag})",
                 "status": "DRY_RUN",
             }
             planned_orders.append(add_rec)
@@ -1400,7 +1404,8 @@ def main():
             "maxPortfolioCorr": MAX_PORTFOLIO_CORR,
             "spreadGuard": f"≤{MAX_MARKET_SPREAD_PCT}% 시장가 / ≤{MAX_LIMIT_SPREAD_PCT}% 지정가",
             "intradayEntryGuard": f"갭<{MAX_GAP_UP_PCT}% · 급등<{MAX_INTRADAY_SURGE_PCT}% · 시가대비>{MIN_INTRADAY_VS_OPEN_PCT}%",
-            "pyramiding": f"1차 {int(PYRAMID_FIRST_RATIO*100)}% → +{PYRAMID_MIN_PROFIT_PCT:.0f}~{PYRAMID_MAX_PROFIT_PCT:.1f}% 안착 시 2차 {int(PYRAMID_ADD_RATIO*100)}%",
+            "pyramiding": f"1차 {int(PYRAMID_FIRST_RATIO*100)}% → +{PYRAMID_MIN_PROFIT_PCT:.0f}~{PYRAMID_MAX_PROFIT_PCT:.1f}% 안착 시 2차 {int(PYRAMID_ADD_RATIO*100)}%"
+            if EXECUTION_POLICY["pyramidAddEnabled"] else f"1차 {int(PYRAMID_FIRST_RATIO*100)}%만 매수 (추가 매수 꺼짐)",
             "stoplossGuard": f"{EXECUTION_POLICY['stoplossGuardLookbackDays']}일 내 손절 {EXECUTION_POLICY['stoplossGuardMaxStops']}회 시 매수 자동휴식",
             "unfilledOrderCleanup": "미체결 지정가 다음 회차 자동취소(VTTC8036R/VTTC0803U)",
             "volTargetedSizing": f"{VOL_SIZE_MIN_MULT}x~{VOL_SIZE_MAX_MULT}x (ATR {ATR_TARGET_PCT}%)",

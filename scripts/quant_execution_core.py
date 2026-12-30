@@ -42,6 +42,8 @@ EXECUTION_POLICY = {
     "minIntradayVsOpenPct": -3.0,
     "pyramidFirstRatio": 0.60,
     "pyramidAddRatio": 0.40,
+    # Off: the buy rule showed no edge over the market (docs/superpowers/specs/2026-12-30-trader-rule-study.md).
+    "pyramidAddEnabled": False,
     "pyramidMinProfitPct": 3.0,
     "pyramidMaxProfitPct": 9.5,
     "atrTargetPct": 3.0,
