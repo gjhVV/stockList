@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-30 04:55:45 KST",
+  "updatedAt": "2026-12-30 16:59:23 KST",
   "generation": 33,
   "status": "UNVALIDATED",
   "promotionNote": "검증 성능 바닥 미달 — AI 확률 비활성, 규칙 점수만 사용",
   "samples": {
     "bootstrapTotal": 500,
-    "bootstrapSuccess": 188,
-    "bootstrapControl": 312,
+    "bootstrapSuccess": 191,
+    "bootstrapControl": 309,
     "realClosedTotal": 8,
     "realBlendedUsed": 0,
     "realBlendThreshold": 15
@@ -14,17 +14,17 @@
   "trainingTargetVersion": "t0_pit_next_close_60d_v3",
   "cvMetrics": {
     "modelFamily": "RobustLR + ExtraTrees + CalibSVC",
-    "ensembleAuc": 0.5833,
-    "lrAuc": 0.5693,
-    "etAuc": 0.6175,
-    "svcAuc": 0.5884,
-    "brierScore": 0.2302,
-    "top30HitRatePct": 48.7,
-    "baseHitRatePct": 37.6,
-    "top30Lift": 1.29,
-    "purgedAuc": 0.5537,
-    "purgedBrier": 0.2442,
-    "purgedBaseBrier": 0.2376,
+    "ensembleAuc": 0.6074,
+    "lrAuc": 0.5861,
+    "etAuc": 0.6385,
+    "svcAuc": 0.6112,
+    "brierScore": 0.2283,
+    "top30HitRatePct": 50.0,
+    "baseHitRatePct": 38.2,
+    "top30Lift": 1.31,
+    "purgedAuc": 0.5283,
+    "purgedBrier": 0.2464,
+    "purgedBaseBrier": 0.2386,
     "walkForwardFolds": [
       {
         "fold": 1,
@@ -32,32 +32,32 @@
         "trainSamples": 55,
         "validFrom": "2025-11-H1",
         "validThrough": "2026-02-H1",
-        "samples": 48,
-        "positiveSamples": 12,
-        "auc": 0.6343,
-        "brier": 0.2178
+        "samples": 49,
+        "positiveSamples": 13,
+        "auc": 0.5577,
+        "brier": 0.2299
       },
       {
         "fold": 2,
         "trainThrough": "2025-11-H1",
-        "trainSamples": 90,
+        "trainSamples": 91,
         "validFrom": "2026-02-H2",
         "validThrough": "2026-05-H2",
-        "samples": 119,
+        "samples": 120,
         "positiveSamples": 28,
-        "auc": 0.5012,
-        "brier": 0.1837
+        "auc": 0.4946,
+        "brier": 0.1836
       },
       {
         "fold": 3,
         "trainThrough": "2026-02-H2",
-        "trainSamples": 132,
+        "trainSamples": 133,
         "validFrom": "2026-06-H1",
         "validThrough": "2026-09-H2",
-        "samples": 250,
-        "positiveSamples": 122,
-        "auc": 0.5257,
-        "brier": 0.2781
+        "samples": 248,
+        "positiveSamples": 123,
+        "auc": 0.5327,
+        "brier": 0.28
       }
     ],
     "validationVersion": "walk_forward_embargoed_pit60d_v4"
@@ -78,80 +78,80 @@
     {
       "feature": "pre20_vol_ratio_vs60",
       "label": "거래량 20/60비",
-      "importancePct": 15.4,
+      "importancePct": 15.6,
       "direction": "lower"
     },
     {
       "feature": "pre20_avg_range_pct",
       "label": "20일 변동폭(%)",
-      "importancePct": 13.6,
+      "importancePct": 13.7,
       "direction": "higher"
     },
     {
       "feature": "pre10_ret_pct",
       "label": "10일 등락(%)",
-      "importancePct": 11.3,
-      "direction": "higher"
-    },
-    {
-      "feature": "pre60_rs_pct",
-      "label": "60일 상대강도(%)",
-      "importancePct": 10.3,
+      "importancePct": 12.8,
       "direction": "higher"
     },
     {
       "feature": "pre60_avg_range_pct",
       "label": "60일 변동폭(%)",
-      "importancePct": 10.1,
+      "importancePct": 9.5,
       "direction": "higher"
     },
     {
-      "feature": "sqz_ratio",
-      "label": "변동성 스퀴즈비(BB/KC)",
-      "importancePct": 7.3,
-      "direction": "lower"
-    },
-    {
-      "feature": "pre10_vs_pre20_dual_int",
-      "label": "저점 전 10일 수급 변화(20일 대비)",
-      "importancePct": 7.1,
+      "feature": "pre60_rs_pct",
+      "label": "60일 상대강도(%)",
+      "importancePct": 9.0,
       "direction": "higher"
     },
     {
       "feature": "pre20_ret_pct",
       "label": "20일 등락(%)",
-      "importancePct": 6.2,
+      "importancePct": 6.9,
+      "direction": "lower"
+    },
+    {
+      "feature": "pre10_vs_pre20_dual_int",
+      "label": "저점 전 10일 수급 변화(20일 대비)",
+      "importancePct": 6.6,
+      "direction": "higher"
+    },
+    {
+      "feature": "pre10_vol_ratio_vs60",
+      "label": "거래량 10/60비",
+      "importancePct": 6.0,
+      "direction": "higher"
+    },
+    {
+      "feature": "sqz_ratio",
+      "label": "변동성 스퀴즈비(BB/KC)",
+      "importancePct": 6.0,
       "direction": "lower"
     },
     {
       "feature": "sqz_mom_pct",
       "label": "스퀴즈 모멘텀(%)",
-      "importancePct": 6.1,
+      "importancePct": 5.7,
       "direction": "lower"
-    },
-    {
-      "feature": "pre10_vol_ratio_vs60",
-      "label": "거래량 10/60비",
-      "importancePct": 5.5,
-      "direction": "higher"
     },
     {
       "feature": "pre10_dual_pos_rate",
       "label": "저점전10일 쌍매수비율(%)",
-      "importancePct": 2.6,
+      "importancePct": 3.9,
       "direction": "lower"
     },
     {
       "feature": "kalman_dev_pct",
       "label": "칼만필터 괴리율(%)",
-      "importancePct": 2.3,
+      "importancePct": 2.4,
       "direction": "higher"
     },
     {
       "feature": "pre20_dual_int",
       "label": "저점전20일 수급강도(%)",
-      "importancePct": 2.1,
-      "direction": "lower"
+      "importancePct": 2.0,
+      "direction": "higher"
     }
   ],
   "evolvedParams": {
@@ -177,31 +177,31 @@
       "similarityScore": 45.7,
       "flowTrendSimScore": 49.8,
       "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 32.3,
+      "aiModelDiagnosticProbPct": 33.2,
       "aiRankScore": 84.0,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
-      "aiUncertaintyPct": 2.8,
+      "aiUncertaintyPct": 3.0,
       "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre10_vs_pre20_dual_int",
           "label": "저점 전 10일 수급 변화(20일 대비)",
-          "impactPct": -3.9,
+          "impactPct": -3.5,
           "value": -15.86
-        },
-        {
-          "feature": "pre20_avg_range_pct",
-          "label": "20일 변동폭(%)",
-          "impactPct": -2.6,
-          "value": 2.97
         },
         {
           "feature": "pre20_ret_pct",
           "label": "20일 등락(%)",
-          "impactPct": -2.4,
+          "impactPct": -3.1,
           "value": -1.31
+        },
+        {
+          "feature": "pre20_avg_range_pct",
+          "label": "20일 변동폭(%)",
+          "impactPct": -2.7,
+          "value": 2.97
         }
       ],
       "bullBearVerdict": "STRONG_BUY",
@@ -237,31 +237,31 @@
       "similarityScore": 65.3,
       "flowTrendSimScore": 53.9,
       "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 35.1,
+      "aiModelDiagnosticProbPct": 34.7,
       "aiRankScore": 82.9,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
-      "aiUncertaintyPct": 2.7,
+      "aiUncertaintyPct": 3.0,
       "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre20_vol_ratio_vs60",
           "label": "거래량 20/60비",
-          "impactPct": 2.8,
+          "impactPct": 2.9,
           "value": 0.47
-        },
-        {
-          "feature": "sqz_ratio",
-          "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": -2.6,
-          "value": 2.52
         },
         {
           "feature": "pre10_ret_pct",
           "label": "10일 등락(%)",
-          "impactPct": -2.0,
+          "impactPct": -2.6,
           "value": -17.15
+        },
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": -2.4,
+          "value": 2.52
         }
       ],
       "bullBearVerdict": "BUY",
@@ -297,31 +297,31 @@
       "similarityScore": 48.7,
       "flowTrendSimScore": 55.2,
       "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 35.9,
+      "aiModelDiagnosticProbPct": 36.4,
       "aiRankScore": 82.3,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
-      "aiUncertaintyPct": 1.2,
+      "aiUncertaintyPct": 1.0,
       "aiOodFlag": false,
       "aiDrivers": [
         {
-          "feature": "pre20_avg_range_pct",
-          "label": "20일 변동폭(%)",
-          "impactPct": -3.6,
-          "value": 2.68
-        },
-        {
           "feature": "pre10_ret_pct",
           "label": "10일 등락(%)",
-          "impactPct": 3.5,
+          "impactPct": 4.4,
           "value": -2.67
         },
         {
-          "feature": "pre60_rs_pct",
-          "label": "60일 상대강도(%)",
-          "impactPct": 3.3,
-          "value": 12.25
+          "feature": "pre20_avg_range_pct",
+          "label": "20일 변동폭(%)",
+          "impactPct": -4.0,
+          "value": 2.68
+        },
+        {
+          "feature": "pre20_ret_pct",
+          "label": "20일 등락(%)",
+          "impactPct": -3.8,
+          "value": -2.08
         }
       ],
       "bullBearVerdict": "STRONG_BUY",
@@ -362,26 +362,26 @@
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
-      "aiUncertaintyPct": 2.0,
+      "aiUncertaintyPct": 2.5,
       "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": -2.5,
+          "impactPct": -3.2,
           "value": 3.23
         },
         {
           "feature": "pre10_ret_pct",
           "label": "10일 등락(%)",
-          "impactPct": 1.8,
+          "impactPct": 2.3,
           "value": -7.81
         },
         {
-          "feature": "pre60_rs_pct",
-          "label": "60일 상대강도(%)",
-          "impactPct": 1.1,
-          "value": -12.58
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": -1.5,
+          "value": 80.0
         }
       ],
       "bullBearVerdict": "STRONG_BUY",
@@ -417,35 +417,35 @@
       "similarityScore": 39.1,
       "flowTrendSimScore": 34.1,
       "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 27.1,
+      "aiModelDiagnosticProbPct": 28.7,
       "aiRankScore": 79.0,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
-      "aiUncertaintyPct": 7.4,
+      "aiUncertaintyPct": 8.2,
       "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre20_vol_ratio_vs60",
           "label": "거래량 20/60비",
-          "impactPct": -3.0,
+          "impactPct": -3.4,
           "value": 1.34
         },
         {
           "feature": "pre10_vs_pre20_dual_int",
           "label": "저점 전 10일 수급 변화(20일 대비)",
-          "impactPct": -2.7,
+          "impactPct": -2.0,
           "value": -18.45
         },
         {
-          "feature": "sqz_ratio",
-          "label": "변동성 스퀴즈비(BB/KC)",
+          "feature": "pre20_avg_range_pct",
+          "label": "20일 변동폭(%)",
           "impactPct": -1.0,
-          "value": 2.13
+          "value": 3.7
         }
       ],
       "bullBearVerdict": "STRONG_BUY",
-      "bullBearSummary": "강세 근거 4건 우세 · 리스크 0건 (적극 검토)",
+      "bullBearSummary": "강세 근거 5건 우세 · 리스크 0건 (적극 검토)",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 10.2,
       "deltaDualIntensity": 4.96,
@@ -477,24 +477,24 @@
       "similarityScore": 33.9,
       "flowTrendSimScore": 23.8,
       "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 37.9,
+      "aiModelDiagnosticProbPct": 37.5,
       "aiRankScore": 79.0,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
-      "aiUncertaintyPct": 0.9,
+      "aiUncertaintyPct": 2.1,
       "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": -4.1,
+          "impactPct": -4.9,
           "value": 2.46
         },
         {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": 3.5,
+          "impactPct": 3.7,
           "value": 3.84
         },
         {
@@ -537,30 +537,30 @@
       "similarityScore": 57.3,
       "flowTrendSimScore": 60.5,
       "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 36.1,
+      "aiModelDiagnosticProbPct": 36.8,
       "aiRankScore": 77.6,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
-      "aiUncertaintyPct": 0.8,
+      "aiUncertaintyPct": 0.9,
       "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": -2.3,
+          "impactPct": -2.8,
           "value": 3.48
         },
         {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": 1.7,
+          "impactPct": 1.9,
           "value": -6.58
         },
         {
           "feature": "pre10_ret_pct",
           "label": "10일 등락(%)",
-          "impactPct": 1.1,
+          "impactPct": 1.4,
           "value": -9.73
         }
       ],
@@ -597,24 +597,24 @@
       "similarityScore": 45.9,
       "flowTrendSimScore": 28.7,
       "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 36.9,
+      "aiModelDiagnosticProbPct": 37.0,
       "aiRankScore": 77.3,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
-      "aiUncertaintyPct": 1.7,
+      "aiUncertaintyPct": 2.5,
       "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": 2.9,
+          "impactPct": 3.3,
           "value": 6.66
         },
         {
           "feature": "pre10_vs_pre20_dual_int",
           "label": "저점 전 10일 수급 변화(20일 대비)",
-          "impactPct": -2.7,
+          "impactPct": -2.8,
           "value": -8.89
         },
         {
@@ -625,7 +625,7 @@
         }
       ],
       "bullBearVerdict": "STRONG_BUY",
-      "bullBearSummary": "강세 근거 3건 우세 · 리스크 0건 (적극 검토)",
+      "bullBearSummary": "강세 근거 2건 우세 · 리스크 0건 (적극 검토)",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 20.71,
       "deltaDualIntensity": 36.35,
@@ -657,30 +657,30 @@
       "similarityScore": 51.5,
       "flowTrendSimScore": 35.5,
       "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 27.9,
+      "aiModelDiagnosticProbPct": 27.5,
       "aiRankScore": 76.1,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
-      "aiUncertaintyPct": 4.7,
+      "aiUncertaintyPct": 4.6,
       "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre10_ret_pct",
           "label": "10일 등락(%)",
-          "impactPct": -3.5,
+          "impactPct": -4.7,
           "value": -22.76
         },
         {
           "feature": "sqz_ratio",
           "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": -2.1,
+          "impactPct": -1.8,
           "value": 2.29
         },
         {
           "feature": "pre10_vs_pre20_dual_int",
           "label": "저점 전 10일 수급 변화(20일 대비)",
-          "impactPct": -1.6,
+          "impactPct": -1.5,
           "value": -8.19
         }
       ],
@@ -717,30 +717,30 @@
       "similarityScore": 46.0,
       "flowTrendSimScore": 38.2,
       "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 33.6,
+      "aiModelDiagnosticProbPct": 33.1,
       "aiRankScore": 74.6,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
-      "aiUncertaintyPct": 2.3,
+      "aiUncertaintyPct": 2.9,
       "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre20_vol_ratio_vs60",
           "label": "거래량 20/60비",
-          "impactPct": -2.2,
+          "impactPct": -2.4,
           "value": 1.1
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": -2.1,
+          "impactPct": -2.4,
           "value": 3.47
         },
         {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": 1.9,
+          "impactPct": 1.8,
           "value": -4.29
         }
       ],
@@ -777,31 +777,31 @@
       "similarityScore": 29.6,
       "flowTrendSimScore": 18.4,
       "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 40.2,
+      "aiModelDiagnosticProbPct": 41.3,
       "aiRankScore": 73.5,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
-      "aiUncertaintyPct": 4.2,
-      "aiOodFlag": true,
+      "aiUncertaintyPct": 4.4,
+      "aiOodFlag": false,
       "aiDrivers": [
+        {
+          "feature": "pre10_ret_pct",
+          "label": "10일 등락(%)",
+          "impactPct": 5.2,
+          "value": -0.84
+        },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": -4.2,
+          "impactPct": -4.8,
           "value": 2.16
         },
         {
           "feature": "pre10_vs_pre20_dual_int",
           "label": "저점 전 10일 수급 변화(20일 대비)",
-          "impactPct": 4.0,
+          "impactPct": 4.3,
           "value": 12.92
-        },
-        {
-          "feature": "pre10_ret_pct",
-          "label": "10일 등락(%)",
-          "impactPct": 3.9,
-          "value": -0.84
         }
       ],
       "bullBearVerdict": "BUY",
@@ -837,7 +837,7 @@
       "similarityScore": 47.0,
       "flowTrendSimScore": 40.8,
       "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 39.5,
+      "aiModelDiagnosticProbPct": 41.5,
       "aiRankScore": 73.0,
       "aiPass": false,
       "aiScoreValidated": false,
@@ -848,20 +848,20 @@
         {
           "feature": "pre10_ret_pct",
           "label": "10일 등락(%)",
-          "impactPct": 2.4,
+          "impactPct": 3.2,
           "value": -6.4
         },
         {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": 2.4,
+          "impactPct": 2.6,
           "value": 1.0
         },
         {
-          "feature": "sqz_ratio",
-          "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": 1.9,
-          "value": 0.71
+          "feature": "pre20_vol_ratio_vs60",
+          "label": "거래량 20/60비",
+          "impactPct": -1.6,
+          "value": 1.04
         }
       ],
       "bullBearVerdict": "STRONG_BUY",
@@ -897,30 +897,30 @@
       "similarityScore": 53.6,
       "flowTrendSimScore": 43.3,
       "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 33.2,
+      "aiModelDiagnosticProbPct": 34.0,
       "aiRankScore": 76.5,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
-      "aiUncertaintyPct": 3.5,
+      "aiUncertaintyPct": 3.7,
       "aiOodFlag": false,
       "aiDrivers": [
         {
-          "feature": "pre20_vol_ratio_vs60",
-          "label": "거래량 20/60비",
-          "impactPct": -2.3,
-          "value": 1.15
-        },
-        {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": 2.2,
+          "impactPct": 2.6,
           "value": -2.01
+        },
+        {
+          "feature": "pre20_vol_ratio_vs60",
+          "label": "거래량 20/60비",
+          "impactPct": -2.4,
+          "value": 1.15
         },
         {
           "feature": "pre10_ret_pct",
           "label": "10일 등락(%)",
-          "impactPct": -1.5,
+          "impactPct": -1.9,
           "value": -16.16
         }
       ],
@@ -957,31 +957,31 @@
       "similarityScore": 50.2,
       "flowTrendSimScore": 38.2,
       "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 51.1,
+      "aiModelDiagnosticProbPct": 52.6,
       "aiRankScore": 70.1,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
-      "aiUncertaintyPct": 4.7,
+      "aiUncertaintyPct": 5.2,
       "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre10_vs_pre20_dual_int",
           "label": "저점 전 10일 수급 변화(20일 대비)",
-          "impactPct": 9.1,
+          "impactPct": 10.0,
           "value": 15.47
         },
         {
           "feature": "pre20_vol_ratio_vs60",
           "label": "거래량 20/60비",
-          "impactPct": 5.1,
+          "impactPct": 5.4,
           "value": 0.38
         },
         {
-          "feature": "pre60_avg_range_pct",
-          "label": "60일 변동폭(%)",
-          "impactPct": 1.9,
-          "value": 6.44
+          "feature": "pre20_avg_range_pct",
+          "label": "20일 변동폭(%)",
+          "impactPct": 2.1,
+          "value": 6.13
         }
       ],
       "bullBearVerdict": "BUY",
@@ -1017,31 +1017,31 @@
       "similarityScore": 39.5,
       "flowTrendSimScore": 29.6,
       "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 35.8,
+      "aiModelDiagnosticProbPct": 36.6,
       "aiRankScore": 52.6,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
-      "aiUncertaintyPct": 2.1,
+      "aiUncertaintyPct": 2.2,
       "aiOodFlag": false,
       "aiDrivers": [
         {
           "feature": "pre60_rs_pct",
           "label": "60일 상대강도(%)",
-          "impactPct": 3.7,
+          "impactPct": 3.9,
           "value": 13.67
-        },
-        {
-          "feature": "pre20_dual_int",
-          "label": "저점전20일 수급강도(%)",
-          "impactPct": -2.0,
-          "value": 15.18
         },
         {
           "feature": "pre20_avg_range_pct",
           "label": "20일 변동폭(%)",
-          "impactPct": -1.3,
+          "impactPct": -1.7,
           "value": 3.88
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": -1.5,
+          "value": 70.0
         }
       ],
       "bullBearVerdict": "BUY",
@@ -1067,14 +1067,6 @@
     }
   ],
   "history": [
-    {
-      "date": "2026-12-25",
-      "generation": 19,
-      "bootstrapSamples": 167,
-      "realClosedSamples": 6,
-      "ensembleAuc": 0.6844,
-      "promoted": true
-    },
     {
       "date": "2026-12-25",
       "generation": 20,
@@ -1320,6 +1312,15 @@
       "realClosedSamples": 8,
       "ensembleAuc": 0.5833,
       "purgedAuc": 0.5537,
+      "promoted": false
+    },
+    {
+      "date": "2026-12-30",
+      "generation": 33,
+      "bootstrapSamples": 500,
+      "realClosedSamples": 8,
+      "ensembleAuc": 0.6074,
+      "purgedAuc": 0.5283,
       "promoted": false
     }
   ]
