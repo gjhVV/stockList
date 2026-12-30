@@ -442,9 +442,10 @@ def _norm_ppf_approx(p):
     return 0.5 * (lo + hi)
 
 
-def compute_probabilistic_sharpe(rets, benchmark_sr=0.0, n_trials=1):
+def compute_probabilistic_sharpe(rets, benchmark_sr=0.0, n_trials=None):
     """López de Prado Probabilistic & Deflated Sharpe Ratio (accounts for skew, kurtosis, and multiple testing).
-    Returns dict with psrPct (vs benchmark_sr) and dsrPct (deflated across n_trials).
+    Note: overlapping holding periods are not independent, so PSR can still be overstated.
+    dsrPct is only computed when n_trials > 1 is explicitly provided; otherwise None.
     """
     arr = np.asarray([] if rets is None else rets, dtype=float)
     n = len(arr)
@@ -461,53 +462,19 @@ def compute_probabilistic_sharpe(rets, benchmark_sr=0.0, n_trials=1):
     denom = math.sqrt(denom_sq / max(1, n - 1))
 
     psr = _norm_cdf((sr - float(benchmark_sr)) / denom)
-    if int(n_trials or 1) > 1:
+    if n_trials is not None and int(n_trials) > 1:
         # Expected maximum SR across N independent trials under zero mean (Euler-Mascheroni approximation)
         emc = 0.5772156649
         n_tr = float(n_trials)
         sr_star = ((1.0 - emc) * _norm_ppf_approx(1.0 - 1.0 / n_tr) + emc * _norm_ppf_approx(1.0 - 1.0 / (n_tr * math.e)))
         sr_bench = max(float(benchmark_sr), sr_star / math.sqrt(max(1, n - 1)))
-        dsr = _norm_cdf((sr - sr_bench) / denom)
+        dsr_pct = round(_norm_cdf((sr - sr_bench) / denom) * 100.0, 1)
     else:
-        dsr = psr
-    return {"psrPct": round(psr * 100.0, 1), "dsrPct": round(dsr * 100.0, 1)}
+        dsr_pct = None
+    return {"psrPct": round(psr * 100.0, 1), "dsrPct": dsr_pct}
 
 
-def compute_rank_ic_summary(buckets):
-    """Qlib-inspired cross-sectional Spearman RankIC & ICIR across dated (pred, actual) buckets.
-    buckets: iterable of sequences of (pred_score, actual_return) pairs.
-    """
-    ics = []
-    for bucket in buckets or []:
-        if not bucket or len(bucket) < 5:
-            continue
-        preds = np.asarray([float(p) for p, _ in bucket], dtype=float)
-        acts = np.asarray([float(a) for _, a in bucket], dtype=float)
-        if np.std(preds) <= 1e-9 or np.std(acts) <= 1e-9:
-            continue
-        rp = np.argsort(np.argsort(preds)).astype(float)
-        ra = np.argsort(np.argsort(acts)).astype(float)
-        rp -= rp.mean()
-        ra -= ra.mean()
-        den = math.sqrt(float(np.sum(rp ** 2) * np.sum(ra ** 2)))
-        if den > 1e-9:
-            ics.append(float(np.sum(rp * ra)) / den)
-    if not ics:
-        return {"periods": 0, "meanRankIc": None, "icir": None, "icWinRatePct": None}
-    arr = np.asarray(ics, dtype=float)
-    mean_ic = float(np.mean(arr))
-    std_ic = float(np.std(arr, ddof=1)) if len(arr) >= 2 else 0.0
-    icir = (mean_ic / std_ic) if std_ic > 1e-9 else None
-    win_pct = float(np.mean(arr > 0.0)) * 100.0
-    return {
-        "periods": int(len(arr)),
-        "meanRankIc": round(mean_ic, 4),
-        "icir": round(icir, 3) if icir is not None else None,
-        "icWinRatePct": round(win_pct, 1),
-    }
-
-
-def compute_quantstats_tearsheet(closed_records, n_trials=1):
+def compute_quantstats_tearsheet(closed_records, n_trials=None):
     """QuantStats-inspired institutional performance tearsheet from closed trades.
     Returns Sharpe, Sortino, Calmar, Profit Factor, Half-Kelly %, Tail Ratio, Streaks, PSR/DSR.
     """
