@@ -1,130 +1,130 @@
 {
-  "checkedAt": "2026-12-29 21:35:26 KST",
+  "checkedAt": "2026-12-30 20:49:23 KST",
   "files": {
     "latest_flow": {
       "path": "data/latest_flow.json",
       "ok": true,
-      "updatedAt": "2026-12-29 21:32:02 KST",
+      "updatedAt": "2026-12-30 20:45:46 KST",
       "lagDays": 0
     },
     "low52": {
       "path": "data/low52_signals.json",
       "ok": true,
-      "updatedAt": "2026-12-29 21:32:03 KST",
+      "updatedAt": "2026-12-30 20:45:47 KST",
       "lagDays": 0
     },
     "high52": {
       "path": "data/high52_backtest.json",
       "ok": true,
-      "updatedAt": "2026-12-29 21:33:09 KST",
+      "updatedAt": "2026-12-30 20:46:55 KST",
       "lagDays": 0
     },
     "value_growth": {
       "path": "data/low52_value_growth.json",
       "ok": true,
-      "updatedAt": "2026-12-29T12:35:06.715312+00:00",
+      "updatedAt": "2026-12-30T11:49:06.606103+00:00",
       "lagDays": 0
     },
     "riser_lows": {
       "path": "data/riser_lows.json",
       "ok": true,
-      "updatedAt": "2026-12-29 21:32:02 KST",
+      "updatedAt": "2026-12-30 20:45:46 KST",
       "lagDays": 0
     },
     "high52_log": {
       "path": "data/high52_history_log.json",
       "ok": true,
-      "updatedAt": "2026-12-29 21:33:43 KST",
+      "updatedAt": "2026-12-30 20:47:32 KST",
       "lagDays": 0
     },
     "watchlist": {
       "path": "data/low52_watchlist.json",
       "ok": true,
-      "updatedAt": "2026-12-29 21:33:44 KST",
+      "updatedAt": "2026-12-30 20:47:33 KST",
       "lagDays": 0
     },
     "similarity": {
       "path": "data/low52_t0_similarity.json",
       "ok": true,
-      "updatedAt": "2026-12-29 21:32:03 KST",
+      "updatedAt": "2026-12-30 20:45:47 KST",
       "lagDays": 0
     },
     "pullback": {
       "path": "data/high52_pullback.json",
       "ok": true,
-      "updatedAt": "2026-12-29 21:34:32 KST",
+      "updatedAt": "2026-12-30 20:48:31 KST",
       "lagDays": 0
     },
     "deep_flow": {
       "path": "data/deep_flow_picks.json",
       "ok": true,
-      "updatedAt": "2026-12-29 21:33:24 KST",
+      "updatedAt": "2026-12-30 20:47:12 KST",
       "lagDays": 0
     },
     "blueprint": {
       "path": "data/blueprint_52w_report.json",
       "ok": true,
       "updatedAt": "2026-12-22 15:11:59 KST",
-      "lagDays": 8
+      "lagDays": 9
     },
     "ledger": {
       "path": "data/signal_ledger.json",
       "ok": true,
-      "updatedAt": "2026-12-29 21:33:38 KST",
+      "updatedAt": "2026-12-30 20:47:27 KST",
       "lagDays": 0
     },
     "t0_ledger": {
       "path": "data/t0_sim_ledger.json",
       "ok": true,
-      "updatedAt": "2026-12-29 21:34:32 KST",
+      "updatedAt": "2026-12-30 20:48:31 KST",
       "lagDays": 0
     },
     "evolution": {
       "path": "data/evolution_report.json",
       "ok": true,
-      "updatedAt": "2026-12-29 21:34:32 KST",
+      "updatedAt": "2026-12-30 20:48:31 KST",
       "lagDays": 0
     }
   },
   "alerts": [],
   "similarity": {
-    "successCount": 96,
-    "candidateCount": 341,
+    "successCount": 97,
+    "candidateCount": 317,
     "droppedLowLiq": 27,
-    "watchlistOverlap": 149,
-    "topScore": 45.7,
-    "doublePassCount": 12
+    "watchlistOverlap": 129,
+    "topScore": 64.6,
+    "doublePassCount": 11
   },
   "pullback": {
-    "matchedCount": 55,
+    "matchedCount": 57,
     "doublePassCount": 0,
-    "deepFlowJoinedCount": 6,
-    "summaryFlowJoinedCount": 49
+    "deepFlowJoinedCount": 7,
+    "summaryFlowJoinedCount": 50
   },
   "high52Log": {
-    "accumulatedDays": 6,
-    "uniqueCodesCount": 64,
-    "latestTradingDate": "2026-12-29"
+    "accumulatedDays": 7,
+    "uniqueCodesCount": 70,
+    "latestTradingDate": "2026-12-30"
   },
   "ledger": {
     "totalRecords": 18,
-    "openPositions": 14,
+    "openPositions": 15,
     "closedPositions": 3
   },
   "t0Ledger": {
-    "totalRecords": 42,
-    "openPositions": 28,
+    "totalRecords": 48,
+    "openPositions": 34,
     "closedPositions": 8,
     "byTrackOpen": {
-      "CHAMPION_SIM": 11,
-      "CHALLENGER_HYBRID": 14,
+      "CHAMPION_SIM": 14,
+      "CHALLENGER_HYBRID": 17,
       "TRACK_B_PULLBACK": 3
     },
     "exitSignalCounts": {
       "EXIT_NOW": 0,
       "HEAT_WARN": 0,
       "TAKE_1ST": 0,
-      "HOLD": 28
+      "HOLD": 34
     },
     "riskReviewOpenPositions": []
   }

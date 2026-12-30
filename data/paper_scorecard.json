@@ -1,0 +1,29 @@
+{
+  "start": "2026-12-30",
+  "criteria": {
+    "minMonths": 6,
+    "minTrades": 50,
+    "maxDrawdownPct": -10.0
+  },
+  "summary": {
+    "accountPct": 0.0,
+    "kospiPct": 0.0,
+    "kosdaqPct": 0.0,
+    "maxDrawdownPct": 0.0,
+    "trades": 0,
+    "winRatePct": null,
+    "avgNetPct": null
+  },
+  "weeks": [],
+  "verdict": null,
+  "days": [
+    {
+      "date": "2026-12-30",
+      "equity": 10081520,
+      "KOSPI": 5177.8,
+      "KOSDAQ": 779.11
+    }
+  ],
+  "trades": [],
+  "updatedAt": "2026-12-30 20:49:26 KST"
+}
