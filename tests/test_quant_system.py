@@ -1138,10 +1138,20 @@ class TestRankingAndReport(unittest.TestCase):
         from daily_update_done import is_done
 
         late = datetime(2026, 12, 29, 4, 10, tzinfo=kat.KST)
-        self.assertTrue(is_done("2026-12-28 21:33:00 KST", late))
-        self.assertFalse(is_done("2026-12-28 17:00:00 KST", late))  # flows were not final yet
-        self.assertFalse(is_done("2026-12-24 21:33:00 KST", late))
-        self.assertFalse(is_done(None, late))
+
+        def done(stamp, dates=("20261228",) * 10, track=None):
+            flow = {"updatedAt": stamp, "stocks": [{"priceDate": d} for d in dates]}
+            return is_done({"latestFlowUpdatedAt": track or stamp}, flow, late)
+
+        self.assertTrue(done("2026-12-28 20:41:00 KST"))
+        self.assertTrue(done("2026-12-28 20:41:00 KST", ("20261228",) * 9 + (None,)))
+        self.assertFalse(done("2026-12-28 20:41:00 KST", ("20261224",) * 10))  # Naver still served the day before
+        self.assertFalse(done("2026-12-28 20:41:00 KST", ("20261228",) * 8 + ("20261224",) * 2))
+        self.assertFalse(done("2026-12-28 20:41:00 KST", track="2026-12-24 21:33:00 KST"))  # Track A was not rebuilt
+        self.assertFalse(done("2026-12-28 17:00:00 KST"))  # flows were not final yet
+        self.assertFalse(done("2026-12-24 21:33:00 KST", ("20261224",) * 10))
+        self.assertFalse(done("2026-12-28 20:41:00 KST", ()))
+        self.assertFalse(is_done({}, {}, late))
 
     def test_kis_login_retries_connect_timeouts_but_orders_do_not(self):
         import requests
