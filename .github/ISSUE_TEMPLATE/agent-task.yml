@@ -1,0 +1,16 @@
+name: AI 작업
+description: Claude Code 또는 Antigravity에 맡길 작업. 저장한 뒤 "ready" 라벨을 붙이면 시작합니다.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 무엇을 바꾸나요?
+      description: 한 이슈에 한 가지만 적어 주세요. 이 저장소는 공개이므로 키, 토큰, 계좌번호는 적지 마세요.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: 어떻게 되면 끝난 건가요?
+    validations:
+      required: true

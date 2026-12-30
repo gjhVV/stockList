@@ -22,6 +22,7 @@ Read `CONSTRAINTS.md` and `.agents/rules/ponytail.md` before making non-trivial 
 - **CI Workflows**:
   - `.github/workflows/kis_paper_trader.yml` (intraday trading only; no ML retraining)
   - `.github/workflows/autonomous_quant_research.yml` (after-hours, weekends, KRX holidays)
+  - `.github/workflows/agent_queue.yml` (issue queue for Claude Code and Antigravity; see `docs/AGENT_QUEUE.md`)
   - `.github/workflows/update_low52high52_json.yml` (daily market data & Track A/B refresh)
 
 ## 2. Mandatory Verification Commands

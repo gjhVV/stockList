@@ -34,6 +34,7 @@ Every threshold below is enforced by `tests/test_quant_system.py` and GitHub Act
 - Simulated ledgers MUST enter at the first tradable close after the signal session, never at the signal session's own close.
 - The weighted ranking and its backtest are research only: `kis_auto_trader.py`, `match_t0_similarity.py` and `evolve_quant_loop.py` MUST NOT read them. Do not tune its weights on the backtest sample.
 - The riser-low study (`riser_lows*.py`, `data/riser_lows*.json`) is research only under the same rule. It MUST compare lows that rose with lows that did not, use only data known on the signal day, and only propose a new method; a person changes `riser_lows.active`.
+- The agent issue queue (`agent_queue.yml`) MUST only run issues written and approved by the owner, MUST NOT give an agent write access or trading, data or Telegram secrets, MUST refuse the paths in `agent_queue.PROTECTED`, and MUST NOT merge.
 - The paper scorecard (`paper_scorecard.py`, `data/paper_scorecard.json`) only records results. The files above MUST NOT read it, and its criteria MUST NOT change after results are seen.
 - The trading rule study (`trader_rule_study.py`, `data/trader_rule_study.json`) only measures the live rules. The files above MUST NOT read it.
 - `IsolationForest` OOD detector MUST flag extreme out-of-distribution inputs (`predict == -1`) and pass median in-distribution samples (`predict == 1`).

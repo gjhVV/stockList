@@ -2337,6 +2337,163 @@ class TestPaperScorecard(unittest.TestCase):
                 self.assertNotIn("paper_scorecard", f.read())
 
 
+class TestAgentQueue(unittest.TestCase):
+    def test_only_the_owners_ready_issues_run_oldest_first(self):
+        from agent_queue import choose
+
+        def issue(n, user="gjhVV", labels=("ready",), **extra):
+            return {"number": n, "user": {"login": user}, "labels": [{"name": x} for x in labels], **extra}
+
+        issues = [issue(9), issue(2, user="stranger"), issue(3, labels=("claude",)), issue(4, pull_request={}),
+                  issue(5, labels=("ready", "running")), issue(7, labels=("ready", "antigravity"))]
+        picked, worker = choose(issues, "gjhvv")
+        self.assertEqual((picked["number"], worker), (7, "antigravity"))
+        self.assertEqual(choose([issue(9)], "gjhVV")[1], "claude")
+        self.assertEqual(choose(issues[1:5], "gjhVV"), (None, None))
+
+    def test_daily_limit_counts_runs_of_the_korean_day(self):
+        from agent_queue import started_today
+
+        def event(at, name="running", kind="labeled"):
+            return {"event": kind, "label": {"name": name}, "created_at": at}
+
+        events = [event("2026-12-30T15:30:00Z"), event("2026-12-30T14:30:00Z"), event("2026-12-30T16:00:00Z", "ready"),
+                  event("2026-12-30T16:00:00Z", kind="unlabeled")]
+        self.assertEqual(started_today(events, datetime.fromisoformat("2026-12-31T01:00:00+00:00")), 1)
+
+    def test_everything_the_trader_imports_is_protected(self):
+        import ast
+        from agent_queue import PROTECTED
+
+        with open(os.path.join(ROOT_DIR, "scripts", "kis_auto_trader.py"), encoding="utf-8") as f:
+            tree = ast.parse(f.read())
+        names = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+        names |= {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+        local = {f"scripts/{n}.py" for n in names if n and os.path.exists(os.path.join(ROOT_DIR, "scripts", f"{n}.py"))}
+        self.assertIn("scripts/quant_indicators.py", local)
+        self.assertEqual(local - set(PROTECTED), set())
+
+    def test_check_refuses_protected_paths_links_and_removed_tests(self):
+        import subprocess
+
+        checker = os.path.join(ROOT_DIR, "scripts", "agent_queue.py")
+        with tempfile.TemporaryDirectory() as d:
+            def git(*args):
+                subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=d, check=True, capture_output=True)
+
+            def write(path, text):
+                os.makedirs(os.path.dirname(os.path.join(d, path)), exist_ok=True)
+                with open(os.path.join(d, path), "w", encoding="utf-8") as f:
+                    f.write(text)
+
+            def verdict(change):
+                git("reset", "-q", "--hard")
+                git("clean", "-fdq")
+                change()
+                git("add", "-A")
+                out = subprocess.run([sys.executable, "-I", checker, "check"], cwd=d, capture_output=True, text=True)
+                return out.returncode, out.stderr.strip()
+
+            git("init", "-q")
+            write("scripts/kis_auto_trader.py", "a = 1\nb = 2\nc = 3\n")
+            write("tests/t.py", "def test_a():\n    pass\n")
+            git("add", "-A")
+            git("commit", "-qm", "x")
+            self.assertEqual(verdict(lambda: write("scripts/new.py", "x = 1\n")), (0, ""))
+            self.assertEqual(verdict(lambda: None), (1, "no change"))
+            moved = verdict(lambda: os.rename(os.path.join(d, "scripts/kis_auto_trader.py"), os.path.join(d, "scripts/moved.py")))
+            self.assertEqual(moved, (1, "protected path: scripts/kis_auto_trader.py"))
+            self.assertEqual(verdict(lambda: write("data/한글.json", "{}")), (1, "protected path: data/한글.json"))
+            self.assertEqual(verdict(lambda: os.symlink("/etc/passwd", os.path.join(d, "link"))), (1, "not a regular file: link"))
+            self.assertEqual(verdict(lambda: write("tests/t.py", "")), (1, "test removed: test_a"))
+
+    def test_finish_publishes_without_unpacking_and_reports_failures(self):
+        import subprocess
+        from unittest.mock import Mock, patch
+        import agent_queue as q
+        import quant_common
+
+        here = os.getcwd()
+        with tempfile.TemporaryDirectory() as d:
+            repo, remote, inbox = (os.path.join(d, x) for x in ("repo", "remote", "in"))
+
+            def git(*args, cwd=repo):
+                return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=cwd, check=True,
+                                      capture_output=True, text=True).stdout
+
+            for folder in (repo, os.path.join(inbox, "task"), os.path.join(inbox, "change")):
+                os.makedirs(folder)
+            git("init", "-q", "--bare", remote, cwd=d)
+            git("init", "-q")
+            git("commit", "-q", "--allow-empty", "-m", "x")
+            git("remote", "add", "origin", remote)
+            with open(os.path.join(repo, "new.py"), "w") as f:
+                f.write("x = 1\n")
+            git("add", "-A")
+            for name, text in (("task/task.json", json.dumps({"number": 7, "title": "제목", "body": ""})),
+                               ("change/change.patch", git("diff", "--cached", "--binary")), ("change/summary.txt", "끝 @someone")):
+                with open(os.path.join(inbox, name), "w", encoding="utf-8") as f:
+                    f.write(text)
+            git("reset", "-q", "--hard")
+            env = {"GITHUB_REPOSITORY": "o/r", "GITHUB_RUN_ID": "1", "WORKER": "claude", "WORK_RESULT": "success", "CHECK_RESULT": "success"}
+            api, send = Mock(return_value={"html_url": "URL"}), Mock()
+            with patch.dict(os.environ, env), patch.object(q, "api", api), patch.object(quant_common, "send_telegram", send):
+                try:
+                    os.chdir(repo)
+                    q.finish(inbox)
+                    self.assertFalse(os.path.exists("new.py"))
+                    self.assertEqual(git("show", "agent/issue-7-1:new.py", cwd=remote), "x = 1\n")
+                    pull = next(c for c in api.call_args_list if c.args[0] == "pulls")
+                    self.assertIn("검토하지 못했습니다", pull.kwargs["body"])
+                    self.assertNotIn("@someone", pull.kwargs["body"])
+                    api.reset_mock()
+                    with patch.dict(os.environ, {"CHECK_RESULT": "failure"}), self.assertRaises(SystemExit):
+                        q.finish(inbox)
+                    self.assertNotIn("pulls", [c.args[0] for c in api.call_args_list])
+                    api.assert_any_call("issues/7/labels", "POST", labels=["blocked"])
+                    self.assertEqual(send.call_count, 2)
+                finally:
+                    os.chdir(here)
+
+    def test_runner_keeps_nothing_that_contains_the_key(self):
+        import subprocess
+
+        script = os.path.join(ROOT_DIR, "scripts", "run_agent.sh")
+        with tempfile.TemporaryDirectory() as d:
+            for name, text in (("npm", "exit 0"), ("claude", 'cat > /dev/null; printf "%s\\n" "$FAKE"; head -c 300000 /dev/zero | tr "\\0" "x"')):
+                with open(os.path.join(d, name), "w") as f:
+                    f.write(f"#!/bin/bash\n{text}\n")
+                os.chmod(os.path.join(d, name), 0o755)
+            subprocess.run("git init -q r && cd r && git -c user.name=t -c user.email=t@t commit -q --allow-empty -m x && echo p > ../p",
+                           shell=True, cwd=d, check=True)
+
+            def run(fake, key):
+                env = {**os.environ, "PATH": d + os.pathsep + os.environ["PATH"], "FAKE": fake, "AGENT_KEY": key, "BASE_SHA": "HEAD"}
+                code = subprocess.run(["bash", script, "claude", "work", "../p", "../out"], cwd=os.path.join(d, "r"), env=env,
+                                      capture_output=True).returncode
+                return code, os.path.exists(os.path.join(d, "out"))
+
+            self.assertEqual(run("done", ""), (1, False))
+            self.assertEqual(run("done", "secret-key-1"), (0, True))
+            self.assertEqual(run("oops secret-key-1", "secret-key-1"), (1, False))
+
+    def test_workflow_gives_agents_no_write_access_or_other_secrets(self):
+        import yaml
+
+        with open(os.path.join(ROOT_DIR, ".github", "workflows", "agent_queue.yml"), encoding="utf-8") as f:
+            text = f.read()
+        flow = yaml.safe_load(text)
+        self.assertEqual(flow["permissions"], {})
+        for name in ("work", "check", "review"):
+            self.assertEqual(flow["jobs"][name]["permissions"], {"contents": "read"})
+            self.assertFalse(flow["jobs"][name]["steps"][0]["with"]["persist-credentials"])
+            self.assertNotIn("github.token", str(flow["jobs"][name]))
+        used = {name: set(re.findall(r"'([A-Z_]+)'\]|secrets\.([A-Z_]+)", str(job))) for name, job in flow["jobs"].items()}
+        self.assertEqual([n for n, s in used.items() if "TELEGRAM" in str(s)], ["finish"])
+        for word in ("KIS_", "DART", "PRICE_DATA", "DATA_GO", "auto_merge", "/merge"):
+            self.assertNotIn(word, text)
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -1,0 +1,171 @@
+name: Agent Issue Queue
+
+# One issue at a time: agent works -> checks -> other agent reviews -> pull request. A person merges. See docs/AGENT_QUEUE.md.
+on:
+  issues:
+    types: [labeled]
+  schedule:
+    - cron: "17 7,9,11,13 * * *" # 16:17, 18:17, 20:17 and 22:17 KST, for issues that were waiting
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: agent-queue
+  cancel-in-progress: false
+
+jobs:
+  pick:
+    if: github.event_name != 'issues' || (github.event.label.name == 'ready' && github.event.sender.login == github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      issue: ${{ steps.pick.outputs.issue }}
+      worker: ${{ steps.pick.outputs.worker }}
+      reviewer: ${{ steps.pick.outputs.reviewer }}
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/agent_queue.py pick "$RUNNER_TEMP/task"
+      - uses: actions/upload-artifact@v4
+        if: steps.pick.outputs.issue
+        with:
+          name: task
+          path: ${{ runner.temp }}/task
+
+  work:
+    needs: pick
+    if: needs.pick.outputs.issue
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      BASE_SHA: ${{ needs.pick.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.pick.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: task
+          path: ${{ runner.temp }}/task
+      - name: Work on the issue
+        env:
+          AGENT: ${{ needs.pick.outputs.worker }}
+          AGENT_KEY: ${{ secrets[needs.pick.outputs.worker == 'claude' && 'CLAUDE_KEY' || 'GEMINI_API_KEY'] }}
+        run: |
+          mkdir "$RUNNER_TEMP/change"
+          scripts/run_agent.sh "$AGENT" work "$RUNNER_TEMP/task/work.txt" "$RUNNER_TEMP/change/summary.txt"
+      - name: Save the change
+        run: git diff --cached --binary "$BASE_SHA" > "$RUNNER_TEMP/change/change.patch"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: change
+          path: ${{ runner.temp }}/change
+      - name: Stop if nothing changed
+        run: test -s "$RUNNER_TEMP/change/change.patch"
+
+  check:
+    needs: [pick, work]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.pick.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: change
+          path: ${{ runner.temp }}/change
+      - name: Refuse protected paths and removed tests
+        run: |
+          cp scripts/agent_queue.py "$RUNNER_TEMP/checker.py"
+          git apply --index "$RUNNER_TEMP/change/change.patch"
+          python -I "$RUNNER_TEMP/checker.py" check
+      - run: python scripts/security_audit_gate.py
+      - run: python -m unittest discover -s tests
+
+  review:
+    needs: [pick, work, check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      BASE_SHA: ${{ needs.pick.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.pick.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/in
+      - run: |
+          git apply "$RUNNER_TEMP/in/change/change.patch"
+          cp "$RUNNER_TEMP/in/change/change.patch" agent_change.patch
+          mkdir "$RUNNER_TEMP/review"
+      - name: Review the change
+        env:
+          AGENT: ${{ needs.pick.outputs.reviewer }}
+          AGENT_KEY: ${{ secrets[needs.pick.outputs.reviewer == 'claude' && 'CLAUDE_KEY' || 'GEMINI_API_KEY'] }}
+        run: scripts/run_agent.sh "$AGENT" review "$RUNNER_TEMP/in/task/review.txt" "$RUNNER_TEMP/review/review.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review
+          path: ${{ runner.temp }}/review
+
+  # The only job that can write. It never runs or unpacks the change.
+  finish:
+    needs: [pick, work, check, review]
+    if: always() && needs.pick.outputs.issue
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.pick.outputs.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check requests
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/in
+      - name: Open the pull request or say why not
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKER: ${{ needs.pick.outputs.worker }}
+          WORK_RESULT: ${{ needs.work.result }}
+          CHECK_RESULT: ${{ needs.check.result }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/agent_queue.py finish "$RUNNER_TEMP/in"
