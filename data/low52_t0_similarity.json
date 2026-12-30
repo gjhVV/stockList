@@ -1702,6 +1702,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "KT, 냅냅 고객 전용 '타임딜' 운영… 포인트 할인혜택 강화",
+            "date": "2026-12-30",
+            "office": "전자신문",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "외국인 몰리는 부산...바로운용, '와이즈파크 광복점' 매물로 [fn마켓...",
             "date": "2026-12-30",
             "office": "파이낸셜뉴스",
@@ -1711,12 +1717,6 @@
             "title": "뚜레쥬르, 상하목장과 케이크·모찌볼·크림빵 등 협업 신제품 출시",
             "date": "2026-12-30",
             "office": "뉴스1",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "“한 곳 뚫리면 끝” 해커들 표적된 클라우드",
-            "date": "2026-12-30",
-            "office": "조선일보",
             "polarity": "NEUTRAL"
           }
         ]
@@ -5029,21 +5029,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "코스피, 폐장일 1.5%대 하락…삼성전자·SK하이닉스 약세",
+            "title": "[특징주] 유니켐, 美 촉각센서 업체 인수로 휴머노이드 사업 본격화 기...",
             "date": "2026-12-30",
-            "office": "더팩트",
+            "office": "조선비즈",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "현대차·도요타·혼다 ‘아시아 빅3’, 美 시장서 처음 ‘디트로이트...",
+            "date": "2026-12-30",
+            "office": "디지털타임스",
             "polarity": "NEUTRAL"
           },
           {
             "title": "'마지막 거래일' 코스피, 1%대 하락…삼전닉스 동반 약세",
             "date": "2026-12-30",
             "office": "한국경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "‘엔진결함’ 현대차·기아, 미 주정부·워싱턴DC와 1000억원 소송 합...",
-            "date": "2026-12-30",
-            "office": "디지털타임스",
             "polarity": "NEUTRAL"
           }
         ]
@@ -7641,9 +7641,9 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "\"연초 지갑 열어라\"…백화점 3사, 내년 2일부터 신년세일 돌입",
+            "title": "백화점 3사, 새해 첫 세일…겨울 아우터 최대 70% 할인",
             "date": "2026-12-30",
-            "office": "아시아경제",
+            "office": "이데일리",
             "polarity": "NEUTRAL"
           },
           {
@@ -8499,9 +8499,9 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "코스피, 폐장일 1.5%대 하락…삼성전자·SK하이닉스 약세",
+            "title": "[2026 증시 결산]반도체 빼곤 내수株 대박…K콘텐츠는 최악",
             "date": "2026-12-30",
-            "office": "더팩트",
+            "office": "아시아경제",
             "polarity": "NEUTRAL"
           },
           {
@@ -8511,9 +8511,9 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "코스피 5200선 회복…연초 증시도 수급이 좌우할까 [어제장 오늘장]",
+            "title": "코스피, 폐장일 1.5%대 하락…삼성전자·SK하이닉스 약세",
             "date": "2026-12-30",
-            "office": "SBS Biz",
+            "office": "더팩트",
             "polarity": "NEUTRAL"
           }
         ]
@@ -10439,20 +10439,20 @@
         }
       },
       "newsSentiment": {
-        "score": -18,
+        "score": 0,
         "grade": "NEUTRAL",
         "riskBlocked": false,
         "criticalKeywords": [],
         "catalystKeywords": [],
         "articleCount": 8,
         "catalystCount": 0,
-        "riskCount": 1,
+        "riskCount": 0,
         "headlines": [
           {
-            "title": "과징금·새벽배송 규제·경쟁사 공세…쿠팡CLS 노사, 위기 극복에 '맞...",
+            "title": "쿠팡로지스틱스서비스 노사, 위기극복 공동선언…\"경쟁력 강화\"",
             "date": "2026-12-30",
-            "office": "뉴스1",
-            "polarity": "NEGATIVE"
+            "office": "연합뉴스",
+            "polarity": "NEUTRAL"
           },
           {
             "title": "네이버 '버드' 맞선 카카오, '하츠'로 5000만 마음 훔칠까",
