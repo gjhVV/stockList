@@ -90,6 +90,33 @@ def ml_status_note(study, ai_report):
     return " · ".join(parts) if parts else None
 
 
+def build_decision_cards(value_a, limit=5):
+    """Compact summary cards for top undervalued A_DOUBLE_PASS candidates."""
+    cards = []
+    for r in (value_a or [])[:limit]:
+        f = r.get("fundamentals") or {}
+        fl = r.get("flow") or {}
+        wd = r.get("watchdog") or {}
+        bb = r.get("bullBear") or {}
+        tr = bb.get("tailRisk") or {}
+        warns = fl.get("softWarnings") or []
+        cvar = tr.get("cvar95Pct")
+        cvar_txt = f"1일 CVaR -{cvar:.1f}%" if cvar is not None else "CVaR -"
+        raw_risk = " · ".join(warns) if warns else (bb.get("preMortem") or "특이 공시 경고 없음")
+        risk_txt = raw_risk.removeprefix("사전부검: ").strip()
+        box2_lo = wd.get("box2Lower")
+        stop_txt = f"{box2_lo:,.0f}원" if box2_lo else "-"
+        cards.append({
+            "code": r["code"],
+            "name": r["name"],
+            "line1": f"{r['name']} ({r['code']}) · 현재가 {r.get('currClose') or 0:,.0f}원 (저점 대비 {pct(r.get('pctFromT0'))})",
+            "line2": f"근거: Action {r.get('actionScore')} · PER {f.get('per'):.1f} · PBR {f.get('pbr'):.2f} · 5일수급 {pct(fl.get('recent5dDualIntensity'))}",
+            "line3": f"추세/참고: {wd.get('waveletRegime') or '-'}/{wd.get('sqzState') or '-'} · Box2 하단(참고) {stop_txt} · {cvar_txt}",
+            "line4": f"리스크: {risk_txt}",
+        })
+    return cards
+
+
 def build(track, growth, backtest, ledger, health, now=None, lows=None, study=None, ai_report=None):
     """List of (title, paragraphs, header, rows) sections shared by every output format."""
     rows = track.get("items") or []
@@ -106,6 +133,7 @@ def build(track, growth, backtest, ledger, health, now=None, lows=None, study=No
     current = [r["code"] for r in rows if r.get("riskBlocked") is False][:TOP]
     current_rank = {r["code"]: i for i, r in enumerate((r for r in rows if r.get("riskBlocked") is False), 1)}
     value_a = undervalued_double_pass(rows)[:TOP]
+    cards = build_decision_cards(value_a, limit=5)
     ml_note = ml_status_note(study, ai_report)
 
     sections = []
@@ -119,8 +147,8 @@ def build(track, growth, backtest, ledger, health, now=None, lows=None, study=No
     if value_a:
         sections.append((
             f"52주 저점 수급·추세 이중통과 저PER·저PBR 후보 TOP {TOP} (연구용)",
-            ["A_DOUBLE_PASS 종목 중 적자·PER 15 초과·PBR 1.2 초과·밸류트랩을 제외한 후보입니다. 연구용 · 과거 검증 없음 · 자동매매에 쓰지 않습니다."],
-            ["순위", "종목", "현재가", "저점 대비", "Action", "PER", "PBR", "5일 수급", "Watchdog", "Box2 하단"],
+            ["A_DOUBLE_PASS 종목 중 적자·PER 15 초과·PBR 1.2 초과·밸류트랩을 제외한 후보입니다. 연구용 · 과거 검증: 우위 확인 안 됨 · 자동매매 손절은 매수가 -7%(Box2 하단은 수익 후 참고선)입니다."],
+            ["순위", "종목", "현재가", "저점 대비", "Action", "PER", "PBR", "5일 수급", "Watchdog", "Box2 하단(참고)"],
             [[i, f"{r['name']} ({r['code']})", f"{r.get('currClose') or 0:,.0f}", pct(r.get("pctFromT0")),
               r.get("actionScore"), f"{(r.get('fundamentals') or {}).get('per'):.2f}",
               f"{(r.get('fundamentals') or {}).get('pbr'):.2f}",
@@ -128,6 +156,13 @@ def build(track, growth, backtest, ledger, health, now=None, lows=None, study=No
               f"{(r.get('watchdog') or {}).get('waveletRegime') or '-'}/{(r.get('watchdog') or {}).get('sqzState') or '-'}",
               f"{(r.get('watchdog') or {}).get('box2Lower') or 0:,.0f}"]
              for i, r in enumerate(value_a, 1)],
+        ))
+        sections.append((
+            "핵심 후보 요약 TOP 5 (연구용 · 과거 검증: 우위 확인 안 됨)",
+            ["각 후보의 진입 근거·Box2 하단(참고, 자동매매 손절은 매수가 -7%)·꼬리위험(CVaR)·사전부검 요약입니다."],
+            ["종목", "현재가·저점대비", "근거(Action·PER·PBR·수급)", "추세·Box2(참고)·CVaR", "리스크·사전부검"],
+            [[f"{c['name']} ({c['code']})", c["line1"].split(" · ", 1)[1], c["line2"].replace("근거: ", ""),
+              c["line3"].replace("추세/참고: ", ""), c["line4"].replace("리스크: ", "")] for c in cards],
         ))
     sections.append((
         f"저평가 성장주 종합 랭킹 TOP {TOP}",
@@ -176,7 +211,7 @@ def build(track, growth, backtest, ledger, health, now=None, lows=None, study=No
     ))
     session = session_of(track["updatedAt"]) if track.get("updatedAt") else "-"
     return {"session": session, "warnings": warnings, "sections": sections, "top": top, "ranked": ranked, "names": names,
-            "exits": exits, "lows": lows if lows_ready else None, "valueA": value_a, "mlNote": ml_note,
+            "exits": exits, "lows": lows if lows_ready else None, "valueA": value_a, "cards": cards, "mlNote": ml_note,
             "aiValidated": bool((ai_report or {}).get("aiScoreValidated")),
             "verdict": ((backtest.get("strategies") or {}).get("weighted") or {}).get("status")}
 
@@ -238,11 +273,9 @@ def to_telegram(report):
         if lows.get("proposal"):
             out.append(f"💡 순위 방식 교체 제안: {VARIANT_NAMES[lows['proposal']]}")
     if report.get("valueA"):
-        out += ["", "52주 저점 이중통과 저PER·저PBR TOP 5 (연구용 · 과거 검증 없음)"]
-        for i, r in enumerate(report["valueA"][:5], 1):
-            f = r.get("fundamentals") or {}
-            fl = r.get("flow") or {}
-            out.append(f"{i}. {r['name']} Act {r.get('actionScore')} (PER {f.get('per'):.1f}, PBR {f.get('pbr'):.2f}, 5일수급 {pct(fl.get('recent5dDualIntensity'))})")
+        out += ["", "52주 저점 이중통과 저PER·저PBR 후보 요약 TOP 3 (과거 검증: 우위 확인 안 됨 · 손절 -7%)"]
+        for i, c in enumerate((report.get("cards") or [])[:3], 1):
+            out += [f"{i}. {c['line1']}", f"   {c['line2']}", f"   {c['line3']}", f"   {c['line4']}"]
     if report["top"]:
         out += ["", "저평가 성장주 종합 랭킹 (연구용)"]
         for c in report["top"][:5]:

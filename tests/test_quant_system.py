@@ -2133,7 +2133,7 @@ class TestDailyRiserLowsML(unittest.TestCase):
         self.assertIn("검증 미통과, 매매에 쓰지 않음", tg)
         for text in (dr.to_markdown(report, "now"), dr.to_html(report, "now"), tg):
             self.assertIn("KT", text)
-            self.assertIn("연구용 · 과거 검증 없음", text)
+            self.assertIn("우위 확인 안 됨", text)
             self.assertNotIn("실질", text)
             self.assertIn("Ridge 1", text)
             self.assertIn("UNVALIDATED", text)
@@ -2157,6 +2157,57 @@ class TestDailyRiserLowsML(unittest.TestCase):
         self.assertIn('cron: "23 0 * * 6"', text)
         self.assertIn("python scripts/riser_lows_study.py", text)
         self.assertNotIn("kis_trade_ledger.json", text)
+
+
+class TestQuantTopicUpgrades(unittest.TestCase):
+    """Tests for PSR/DSR multiple-testing guard and summary cards in daily_report."""
+
+    def test_probabilistic_and_deflated_sharpe_ratio(self):
+        import quant_indicators as qi
+
+        steady = [2.1, 1.8, 3.0, 1.5, 2.4, 2.9, 1.2, 2.6, 3.1, 1.9, 2.2, 2.5]
+        res_none = qi.compute_probabilistic_sharpe(steady)
+        res20 = qi.compute_probabilistic_sharpe(steady, n_trials=20)
+        self.assertGreater(res_none["psrPct"], 95.0)
+        self.assertIsNone(res_none["dsrPct"])
+        self.assertLessEqual(res20["dsrPct"], res_none["psrPct"])
+
+        short = qi.compute_probabilistic_sharpe([1.0, 2.0])
+        self.assertEqual(short, {"psrPct": None, "dsrPct": None})
+
+        recs = [{"finalRetPct": r, "exitDate": f"2026-12-{i + 1:02d}", "holdDays": 10} for i, r in enumerate(steady)]
+        ts_default = qi.compute_quantstats_tearsheet(recs)
+        self.assertIsNotNone(ts_default["probabilisticSharpePct"])
+        self.assertIsNone(ts_default["deflatedSharpePct"])
+
+        ts_trials = qi.compute_quantstats_tearsheet(recs, n_trials=10)
+        self.assertIsNotNone(ts_trials["deflatedSharpePct"])
+        self.assertLessEqual(ts_trials["deflatedSharpePct"], ts_trials["probabilisticSharpePct"])
+
+    def test_summary_cards_render_reference_stop_cvar_and_single_risk_prefix(self):
+        import daily_report as dr
+
+        items = [
+            {"code": "030200", "name": "KT", "tier": "A_DOUBLE_PASS", "riskBlocked": False,
+             "actionScore": 79.0, "currClose": 47650, "pctFromT0": 8.67,
+             "fundamentals": {"per": 9.8, "pbr": 0.61},
+             "flow": {"recent5dDualIntensity": 10.2, "softWarnings": []},
+             "watchdog": {"waveletRegime": "TREND", "sqzState": "RELEASE_UP", "box2Lower": 43350},
+             "bullBear": {"valueTrapBlocked": False, "preMortem": "사전부검: 업종 모멘텀 둔화", "tailRisk": {"cvar95Pct": 4.0}}},
+        ]
+        stamp = "2026-12-29 21:34:00 KST"
+        report = dr.build(
+            {"updatedAt": stamp, "items": items}, {}, {}, {}, {},
+            now=datetime(2026, 12, 29, 21, 35, tzinfo=kat.KST),
+        )
+        card_section = next(s for s in report["sections"] if "후보 요약" in s[0])
+        self.assertEqual(len(card_section[3]), 1)
+        tg = dr.to_telegram(report)
+        self.assertIn("후보 요약 TOP 3", tg)
+        self.assertIn("Box2 하단(참고) 43,350원", tg)
+        self.assertIn("1일 CVaR -4.0%", tg)
+        self.assertIn("리스크: 업종 모멘텀 둔화", tg)
+        self.assertNotIn("리스크: 사전부검:", tg)
 
 
 if __name__ == "__main__":
