@@ -1,0 +1,165 @@
+{
+  "updatedAt": "2026-12-30 15:53:15 KST",
+  "from": "20200102",
+  "to": "20261228",
+  "price": {
+    "status": "우위 확인 안 됨",
+    "trades": 4840,
+    "quarters": 17,
+    "avgNetPct": -2.09,
+    "medianNetPct": -5.16,
+    "winRatePct": 38.3,
+    "marketNetPct": -2.38,
+    "excessPct": 0.29,
+    "excessEarly": 0.83,
+    "excessLate": -0.55,
+    "pValue": 0.3557,
+    "delisted": 170,
+    "liveExit": {
+      "avgNetPct": -0.31,
+      "medianNetPct": -3.19,
+      "winRatePct": 39.4,
+      "randomNetPct": -0.74,
+      "excessEarlyLate": [
+        0.71,
+        0.0
+      ]
+    }
+  },
+  "rule": {
+    "status": "우위 확인 안 됨",
+    "trades": 3348,
+    "quarters": 17,
+    "avgNetPct": -1.48,
+    "medianNetPct": -4.42,
+    "winRatePct": 39.1,
+    "marketNetPct": -2.3,
+    "excessPct": 0.82,
+    "excessEarly": 1.23,
+    "excessLate": 0.18,
+    "pValue": 0.1937,
+    "delisted": 113,
+    "liveExit": {
+      "avgNetPct": -0.2,
+      "medianNetPct": -2.73,
+      "winRatePct": 40.1,
+      "randomNetPct": -0.44,
+      "excessEarlyLate": [
+        0.3,
+        0.15
+      ]
+    }
+  },
+  "noFlowPct": 0.0,
+  "gap20": {
+    "status": "관계 확인 안 됨",
+    "trades": 6315,
+    "pValue": 0.2192,
+    "slopeEarlyLate": [
+      0.05,
+      0.28
+    ],
+    "bins": [
+      {
+        "from": -100,
+        "to": -2,
+        "trades": 2958,
+        "avgNetPct": -1.58,
+        "excessPct": -0.8,
+        "excessEarlyLate": [
+          -0.41,
+          -1.35
+        ]
+      },
+      {
+        "from": -2,
+        "to": 3,
+        "trades": 2105,
+        "avgNetPct": -1.8,
+        "excessPct": 0.44,
+        "excessEarlyLate": [
+          1.27,
+          -0.78
+        ]
+      },
+      {
+        "from": 3,
+        "to": 9,
+        "trades": 1209,
+        "avgNetPct": -3.3,
+        "excessPct": -0.41,
+        "excessEarlyLate": [
+          0.57,
+          -1.76
+        ]
+      },
+      {
+        "from": 9,
+        "to": 1000,
+        "trades": 43,
+        "avgNetPct": -6.75,
+        "excessPct": -8.05,
+        "excessEarlyLate": [
+          -6.03,
+          -8.92
+        ]
+      }
+    ]
+  },
+  "gap60": {
+    "status": "관계 확인 안 됨",
+    "trades": 6315,
+    "pValue": 0.0739,
+    "slopeEarlyLate": [
+      0.28,
+      0.28
+    ],
+    "bins": [
+      {
+        "from": -100,
+        "to": -10,
+        "trades": 2233,
+        "avgNetPct": -1.69,
+        "excessPct": -1.04,
+        "excessEarlyLate": [
+          -0.62,
+          -1.61
+        ]
+      },
+      {
+        "from": -10,
+        "to": -3,
+        "trades": 1804,
+        "avgNetPct": -1.9,
+        "excessPct": -0.0,
+        "excessEarlyLate": [
+          0.64,
+          -0.93
+        ]
+      },
+      {
+        "from": -3,
+        "to": 3,
+        "trades": 1570,
+        "avgNetPct": -1.92,
+        "excessPct": 0.63,
+        "excessEarlyLate": [
+          1.44,
+          -0.59
+        ]
+      },
+      {
+        "from": 3,
+        "to": 1000,
+        "trades": 708,
+        "avgNetPct": -3.58,
+        "excessPct": -1.32,
+        "excessEarlyLate": [
+          -0.08,
+          -2.94
+        ]
+      }
+    ]
+  },
+  "source": "금융위원회_주식시세정보(공공데이터포털), 네이버 증권 투자자별 매매동향"
+}

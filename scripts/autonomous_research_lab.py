@@ -183,7 +183,7 @@ def simulate_stock_trade(stock, exit_policy, entry_offset=5, max_hold=60):
 def evaluate_exit_policy_subset(stocks, exit_policy):
     trades = [t for s in stocks if (t := simulate_stock_trade(s, exit_policy)) is not None]
     if not trades:
-        return {"trades": 0, "winRatePct": 0.0, "avgRetPct": 0.0, "profitFactor": 0.0, "mddPct": 0.0, "score": -99.0}
+        return {"trades": 0, "winRatePct": 0.0, "avgRetPct": 0.0, "profitFactor": 0.0, "mddPct": 0.0, "tailCvar5Pct": None, "score": -99.0}
 
     rets = [t["finalRetPct"] for t in trades]
     wins = [r for r in rets if r > 0]
@@ -204,9 +204,12 @@ def evaluate_exit_policy_subset(stocks, exit_policy):
         if dd < mdd:
             mdd = dd
 
-    ordered_rets = sorted(rets)
-    tail_n = max(1, int(round(len(ordered_rets) * 0.05)))
-    tail_cvar5 = round(sum(ordered_rets[:tail_n]) / tail_n, 2)
+    if len(rets) >= 40:
+        ordered_rets = sorted(rets)
+        tail_n = max(1, int(round(len(ordered_rets) * 0.05)))
+        tail_cvar5 = round(sum(ordered_rets[:tail_n]) / tail_n, 2)
+    else:
+        tail_cvar5 = None
 
     score = avg_ret * min(3.0, pf) - 0.12 * abs(mdd)
     return {

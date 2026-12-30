@@ -35,6 +35,28 @@ class TestUnifiedExecutionCore(unittest.TestCase):
         self.assertEqual(kat.PYRAMID_FIRST_RATIO, qec.EXECUTION_POLICY["pyramidFirstRatio"])
         self.assertAlmostEqual(kat.PYRAMID_FIRST_RATIO + kat.PYRAMID_ADD_RATIO, 1.0, places=6)
 
+    def test_add_on_buy_is_off_and_reads_the_real_return_when_turned_on(self):
+        from unittest.mock import patch
+
+        held = {"pnlPct": 4.0, "exitSignal": "HOLD", "exitScore": 10.0}
+        self.assertFalse(kat.pyramid_add_ready(held, {"pyramidStage": 1}))
+        with patch.dict(kat.EXECUTION_POLICY, {"pyramidAddEnabled": True}):
+            self.assertTrue(kat.pyramid_add_ready(held, {"pyramidStage": 1}))
+            for row, meta in (({"pnlPct": -4.0}, {}), ({"pnlPct": 10.0}, {}), ({"exitSignal": "HEAT_WARN"}, {}), ({"exitScore": 35.0}, {}),
+                              ({"flowDivergence": True}, {}), ({"dangerDisclosures": ["x"]}, {}), ({}, {"pyramidStage": 0}),
+                              ({}, {"pyramidAddDone": True}), ({}, {"partial1Taken": True})):
+                self.assertFalse(kat.pyramid_add_ready({**held, **row}, {"pyramidStage": 1, **meta}), (row, meta))
+
+    def test_sell_alert_shows_return_and_guide_from_the_holdings_snapshot(self):
+        with open(os.path.join(ROOT_DIR, "scripts", "kis_auto_trader.py"), encoding="utf-8") as f:
+            snapshot = f.read().split("radar_snapshot.append({")[1].split("})")[0]
+        row = {"name": "대상", "code": "001680", "exitSignal": "EXIT_NOW", "exitScore": 80, "pnlPct": -7.25, "guide": "전량 매도"}
+        for key in row:
+            self.assertIn(f'"{key}":', snapshot)
+        msg = kat.build_telegram_report("VTS", True, True, "ok", "now", {}, [], [row], [], [], {})
+        self.assertIn("대상(001680) -7.25% | EXIT_NOW", msg)
+        self.assertIn("전량 매도", msg)
+
     def test_vol_targeted_sizing_bounds_and_drawdown_scale(self):
         b_low, m_low = qec.calc_vol_targeted_budget(1_500_000, atr_pct=1.5, dd_scale=1.0)
         self.assertEqual(m_low, 1.35)
@@ -2111,7 +2133,7 @@ class TestDailyRiserLowsML(unittest.TestCase):
         self.assertIn("검증 미통과, 매매에 쓰지 않음", tg)
         for text in (dr.to_markdown(report, "now"), dr.to_html(report, "now"), tg):
             self.assertIn("KT", text)
-            self.assertIn("연구용 · 과거 검증 없음", text)
+            self.assertIn("우위 확인 안 됨", text)
             self.assertNotIn("실질", text)
             self.assertIn("Ridge 1", text)
             self.assertIn("UNVALIDATED", text)
@@ -2137,8 +2159,59 @@ class TestDailyRiserLowsML(unittest.TestCase):
         self.assertNotIn("kis_trade_ledger.json", text)
 
 
+class TestQuantTopicUpgrades(unittest.TestCase):
+    """Tests for PSR/DSR multiple-testing guard and summary cards in daily_report."""
+
+    def test_probabilistic_and_deflated_sharpe_ratio(self):
+        import quant_indicators as qi
+
+        steady = [2.1, 1.8, 3.0, 1.5, 2.4, 2.9, 1.2, 2.6, 3.1, 1.9, 2.2, 2.5]
+        res_none = qi.compute_probabilistic_sharpe(steady)
+        res20 = qi.compute_probabilistic_sharpe(steady, n_trials=20)
+        self.assertGreater(res_none["psrPct"], 95.0)
+        self.assertIsNone(res_none["dsrPct"])
+        self.assertLessEqual(res20["dsrPct"], res_none["psrPct"])
+
+        short = qi.compute_probabilistic_sharpe([1.0, 2.0])
+        self.assertEqual(short, {"psrPct": None, "dsrPct": None})
+
+        recs = [{"finalRetPct": r, "exitDate": f"2026-12-{i + 1:02d}", "holdDays": 10} for i, r in enumerate(steady)]
+        ts_default = qi.compute_quantstats_tearsheet(recs)
+        self.assertIsNotNone(ts_default["probabilisticSharpePct"])
+        self.assertIsNone(ts_default["deflatedSharpePct"])
+
+        ts_trials = qi.compute_quantstats_tearsheet(recs, n_trials=10)
+        self.assertIsNotNone(ts_trials["deflatedSharpePct"])
+        self.assertLessEqual(ts_trials["deflatedSharpePct"], ts_trials["probabilisticSharpePct"])
+
+    def test_summary_cards_render_reference_stop_cvar_and_single_risk_prefix(self):
+        import daily_report as dr
+
+        items = [
+            {"code": "030200", "name": "KT", "tier": "A_DOUBLE_PASS", "riskBlocked": False,
+             "actionScore": 79.0, "currClose": 47650, "pctFromT0": 8.67,
+             "fundamentals": {"per": 9.8, "pbr": 0.61},
+             "flow": {"recent5dDualIntensity": 10.2, "softWarnings": []},
+             "watchdog": {"waveletRegime": "TREND", "sqzState": "RELEASE_UP", "box2Lower": 43350},
+             "bullBear": {"valueTrapBlocked": False, "preMortem": "사전부검: 업종 모멘텀 둔화", "tailRisk": {"cvar95Pct": 4.0}}},
+        ]
+        stamp = "2026-12-29 21:34:00 KST"
+        report = dr.build(
+            {"updatedAt": stamp, "items": items}, {}, {}, {}, {},
+            now=datetime(2026, 12, 29, 21, 35, tzinfo=kat.KST),
+        )
+        card_section = next(s for s in report["sections"] if "후보 요약" in s[0])
+        self.assertEqual(len(card_section[3]), 1)
+        tg = dr.to_telegram(report)
+        self.assertIn("후보 요약 TOP 3", tg)
+        self.assertIn("Box2 하단(참고) 43,350원", tg)
+        self.assertIn("1일 CVaR -4.0%", tg)
+        self.assertIn("리스크: 업종 모멘텀 둔화", tg)
+        self.assertNotIn("리스크: 사전부검:", tg)
+
+
 class TestKoreanMarketGuards(unittest.TestCase):
-    """Tests for KRX +30% upper-limit entry executability guard and tail-risk CVaR/ES tearsheet metrics."""
+    """Tests for KRX +30% upper-limit entry executability guard and exit backtest tail CVaR."""
 
     def test_upper_limit_lock_detection_and_simulator_skip(self):
         import autonomous_research_lab as arl
@@ -2149,10 +2222,13 @@ class TestKoreanMarketGuards(unittest.TestCase):
         self.assertFalse(qec.is_upper_limit_locked(1000, 1100, low=1100))  # not upper limit
 
         base_rows = [{"h": 1020, "l": 980, "c": 1000} for _ in range(25)]
-        # Entry at t0Pos(20)+5=25 is locked at +30% (1300), next day (26) trades normally at 1350.
-        rows_1lock = list(base_rows) + [{"h": 1300, "l": 1300, "c": 1300}] + [{"h": 1400, "l": 1330, "c": 1350} for _ in range(10)]
+        # Entry at t0Pos(20)+5=25 is locked at +30% (1300), so simulator must defer to bar 26 (1350):
+        # 10 bars at 1350 -> 0% gross, -0.35% net, holdDays=10 (entering at 1300 would give +3.50%, holdDays=11).
+        rows_1lock = list(base_rows) + [{"h": 1300, "l": 1300, "c": 1300}] + [{"h": 1400, "l": 1330, "c": 1350} for _ in range(11)]
         res = arl.simulate_stock_trade({"code": "000001", "t0Pos": 20, "rows": rows_1lock}, arl.DEFAULT_EXIT_POLICY)
         self.assertIsNotNone(res)
+        self.assertEqual(res["holdDays"], 10)
+        self.assertAlmostEqual(res["finalRetPct"], -0.35, places=2)
 
         # 3 consecutive locked bars at entry -> trade skipped as unfillable.
         rows_3lock = list(base_rows)
@@ -2163,22 +2239,16 @@ class TestKoreanMarketGuards(unittest.TestCase):
         rows_3lock += [{"h": px, "l": px * 0.99, "c": px} for _ in range(10)]
         self.assertIsNone(arl.simulate_stock_trade({"code": "000002", "t0Pos": 20, "rows": rows_3lock}, arl.DEFAULT_EXIT_POLICY))
 
-    def test_tearsheet_and_exit_backtest_include_tail_expected_shortfall(self):
+    def test_exit_backtest_tail_cvar_requires_minimum_sample(self):
         import autonomous_research_lab as arl
-        import quant_indicators as qi
 
-        recs = [
-            {"finalRetPct": r, "exitDate": f"2026-12-{i + 1:02d}", "holdDays": 10}
-            for i, r in enumerate([-12.0, -8.0, -2.0, 1.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0])
-        ]
-        ts = qi.compute_quantstats_tearsheet(recs)
-        self.assertEqual(ts["worstTradePct"], -12.0)
-        self.assertEqual(ts["expectedShortfall5Pct"], -12.0)
-
-        stocks = arl.load_historical_stocks()[:25]
-        if stocks:
-            sub = arl.evaluate_exit_policy_subset(stocks, arl.DEFAULT_EXIT_POLICY)
-            self.assertIn("tailCvar5Pct", sub)
+        self.assertIsNone(arl.evaluate_exit_policy_subset([], arl.DEFAULT_EXIT_POLICY)["tailCvar5Pct"])
+        stocks = arl.load_historical_stocks()[:60]
+        if len(stocks) >= 50:
+            small = arl.evaluate_exit_policy_subset(stocks[:15], arl.DEFAULT_EXIT_POLICY)
+            self.assertIsNone(small["tailCvar5Pct"])
+            large = arl.evaluate_exit_policy_subset(stocks, arl.DEFAULT_EXIT_POLICY)
+            self.assertIsNotNone(large["tailCvar5Pct"])
 
 
 if __name__ == "__main__":
