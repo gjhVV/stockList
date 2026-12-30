@@ -2210,6 +2210,47 @@ class TestQuantTopicUpgrades(unittest.TestCase):
         self.assertNotIn("리스크: 사전부검:", tg)
 
 
+class TestKoreanMarketGuards(unittest.TestCase):
+    """Tests for KRX +30% upper-limit entry executability guard and exit backtest tail CVaR."""
+
+    def test_upper_limit_lock_detection_and_simulator_skip(self):
+        import autonomous_research_lab as arl
+        import quant_execution_core as qec
+
+        self.assertTrue(qec.is_upper_limit_locked(1000, 1300, low=1300))
+        self.assertFalse(qec.is_upper_limit_locked(1000, 1300, low=1250))  # intraday pullback was fillable
+        self.assertFalse(qec.is_upper_limit_locked(1000, 1100, low=1100))  # not upper limit
+
+        base_rows = [{"h": 1020, "l": 980, "c": 1000} for _ in range(25)]
+        # Entry at t0Pos(20)+5=25 is locked at +30% (1300), so simulator must defer to bar 26 (1350):
+        # 10 bars at 1350 -> 0% gross, -0.35% net, holdDays=10 (entering at 1300 would give +3.50%, holdDays=11).
+        rows_1lock = list(base_rows) + [{"h": 1300, "l": 1300, "c": 1300}] + [{"h": 1400, "l": 1330, "c": 1350} for _ in range(11)]
+        res = arl.simulate_stock_trade({"code": "000001", "t0Pos": 20, "rows": rows_1lock}, arl.DEFAULT_EXIT_POLICY)
+        self.assertIsNotNone(res)
+        self.assertEqual(res["holdDays"], 10)
+        self.assertAlmostEqual(res["finalRetPct"], -0.35, places=2)
+
+        # 3 consecutive locked bars at entry -> trade skipped as unfillable.
+        rows_3lock = list(base_rows)
+        px = 1000
+        for _ in range(3):
+            px = px * 1.30
+            rows_3lock.append({"h": px, "l": px, "c": px})
+        rows_3lock += [{"h": px, "l": px * 0.99, "c": px} for _ in range(10)]
+        self.assertIsNone(arl.simulate_stock_trade({"code": "000002", "t0Pos": 20, "rows": rows_3lock}, arl.DEFAULT_EXIT_POLICY))
+
+    def test_exit_backtest_tail_cvar_requires_minimum_sample(self):
+        import autonomous_research_lab as arl
+
+        self.assertIsNone(arl.evaluate_exit_policy_subset([], arl.DEFAULT_EXIT_POLICY)["tailCvar5Pct"])
+        stocks = arl.load_historical_stocks()[:60]
+        if len(stocks) >= 50:
+            small = arl.evaluate_exit_policy_subset(stocks[:15], arl.DEFAULT_EXIT_POLICY)
+            self.assertIsNone(small["tailCvar5Pct"])
+            large = arl.evaluate_exit_policy_subset(stocks, arl.DEFAULT_EXIT_POLICY)
+            self.assertIsNotNone(large["tailCvar5Pct"])
+
+
 if __name__ == "__main__":
     unittest.main()
 

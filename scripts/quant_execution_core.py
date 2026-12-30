@@ -244,6 +244,20 @@ def next_close_fill(bars, signal_date, closed_through):
     return None
 
 
+def is_upper_limit_locked(prev_close, close, low=None):
+    """True when a KRX bar is locked at the +30% upper limit (closing-auction buys cannot fill)."""
+    pc = to_float_safe(prev_close)
+    cp = to_float_safe(close)
+    if pc <= 0 or cp <= 0:
+        return False
+    if cp < pc * 1.295:
+        return False
+    if low is None:
+        return True
+    lp = to_float_safe(low)
+    return lp >= cp * 0.999
+
+
 def is_krx_market_hours(now_kst):
     """KRX 정규장 주문 허용 시간: 평일(비공휴일) 09:05 ~ 15:18 KST"""
     dt = _as_kst(now_kst)

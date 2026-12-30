@@ -32,6 +32,7 @@ from quant_execution_core import (  # noqa: E402
     KST,
     compute_net_return_pct,
     get_research_window_status,
+    is_upper_limit_locked,
 )
 from trade_reflection_memory import recall_trade_lessons  # noqa: E402
 
@@ -83,6 +84,17 @@ def simulate_stock_trade(stock, exit_policy, entry_offset=5, max_hold=60):
         return None
     entry_idx = int(t0_pos) + int(entry_offset)
     if entry_idx < 20 or entry_idx >= len(rows) - 3:
+        return None
+    for _ in range(3):
+        if entry_idx >= len(rows) - 3:
+            return None
+        prev_c = float(rows[entry_idx - 1].get("c") or 0.0)
+        cur_c = float(rows[entry_idx].get("c") or 0.0)
+        cur_l = rows[entry_idx].get("l")
+        if not is_upper_limit_locked(prev_c, cur_c, cur_l):
+            break
+        entry_idx += 1
+    else:
         return None
 
     ep = float(rows[entry_idx].get("c") or 0.0)
@@ -171,7 +183,7 @@ def simulate_stock_trade(stock, exit_policy, entry_offset=5, max_hold=60):
 def evaluate_exit_policy_subset(stocks, exit_policy):
     trades = [t for s in stocks if (t := simulate_stock_trade(s, exit_policy)) is not None]
     if not trades:
-        return {"trades": 0, "winRatePct": 0.0, "avgRetPct": 0.0, "profitFactor": 0.0, "mddPct": 0.0, "score": -99.0}
+        return {"trades": 0, "winRatePct": 0.0, "avgRetPct": 0.0, "profitFactor": 0.0, "mddPct": 0.0, "tailCvar5Pct": None, "score": -99.0}
 
     rets = [t["finalRetPct"] for t in trades]
     wins = [r for r in rets if r > 0]
@@ -192,6 +204,13 @@ def evaluate_exit_policy_subset(stocks, exit_policy):
         if dd < mdd:
             mdd = dd
 
+    if len(rets) >= 40:
+        ordered_rets = sorted(rets)
+        tail_n = max(1, int(round(len(ordered_rets) * 0.05)))
+        tail_cvar5 = round(sum(ordered_rets[:tail_n]) / tail_n, 2)
+    else:
+        tail_cvar5 = None
+
     score = avg_ret * min(3.0, pf) - 0.12 * abs(mdd)
     return {
         "trades": len(trades),
@@ -199,6 +218,7 @@ def evaluate_exit_policy_subset(stocks, exit_policy):
         "avgRetPct": round(avg_ret, 2),
         "profitFactor": round(pf, 2),
         "mddPct": round(mdd, 2),
+        "tailCvar5Pct": tail_cvar5,
         "score": round(score, 3),
     }
 
