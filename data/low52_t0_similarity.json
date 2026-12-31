@@ -1081,31 +1081,33 @@
         }
       },
       "newsSentiment": {
-        "score": 0,
-        "grade": "NEUTRAL",
+        "score": 22,
+        "grade": "CATALYST",
         "riskBlocked": false,
         "criticalKeywords": [],
-        "catalystKeywords": [],
+        "catalystKeywords": [
+          "공급계약"
+        ],
         "articleCount": 8,
-        "catalystCount": 0,
+        "catalystCount": 1,
         "riskCount": 0,
         "headlines": [
           {
-            "title": "[격변 2026] 확장 택한 네이버·체질 바꾸는 카카오…종착지는 'AI'",
+            "title": "카카오모빌리티, 中자전거업체<세그웨이>와 ‘300억’ 공급계약",
             "date": "2026-12-31",
-            "office": "데일리안",
+            "office": "헤럴드경제",
+            "polarity": "POSITIVE"
+          },
+          {
+            "title": "AI가 할 수 있는 것은?",
+            "date": "2026-12-31",
+            "office": "연합뉴스",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "[새해 달라지는 것들/AI] 제조 AX 교육생에 월 100만원…공공 현장에 ...",
+            "title": "직접 AI 시연 선보이는 엄열 인공지능정책실장",
             "date": "2026-12-31",
-            "office": "전자신문",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "\"AI가 맡기지 않은 일까지 하진 않았나\"…카카오, 새 윤리 기준 적용",
-            "date": "2026-12-31",
-            "office": "머니투데이",
+            "office": "연합뉴스",
             "polarity": "NEUTRAL"
           }
         ]
@@ -1689,21 +1691,21 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "넷마블 '스톤에이지' 신작·엔씨 '미스트바운드' 중국 판호 획득",
+            "date": "2026-12-31",
+            "office": "연합뉴스",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "700만 판매 '붉은사막'·40만 동접 '아이온2'… 스팀 '올해의 신작' 플...",
+            "date": "2026-12-31",
+            "office": "데일리e스포츠",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "넷마블 ‘일곱 개의 대죄: 오리진’, 신규 영웅 ‘어설트 모드 멜리오...",
             "date": "2026-12-31",
             "office": "매일경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "'스톤에이지' 신작 中 판호 획득…韓 게임사, 장수 IP로 대륙 공략",
-            "date": "2026-12-31",
-            "office": "아이뉴스24",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "해돋이 대신 게임 접속…넥슨·NC·넷마블, 한 달짜리 연말연시 보상...",
-            "date": "2026-12-31",
-            "office": "머니투데이",
             "polarity": "NEUTRAL"
           }
         ]
@@ -2313,9 +2315,9 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "CJ대한통운 평택 야적장서 근로자 숨져…선적 대기 차량서 발견",
+            "title": "기아, 로봇 아틀라스·PBV 묶어 2880억달러 배송시장 공략 [CES 2027]",
             "date": "2026-12-30",
-            "office": "이데일리",
+            "office": "데일리안",
             "polarity": "NEUTRAL"
           }
         ]
@@ -3204,6 +3206,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "생필품은 ‘가성비’, 취향엔 ‘프리미엄’…소비 키워드는 ‘V.A.L.U....",
+            "date": "2026-12-31",
+            "office": "헤럴드경제",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "상품 추천 넘어 쇼핑까지...유통업계, 새해 AI 역량 키운다",
             "date": "2026-12-31",
             "office": "머니투데이",
@@ -3211,12 +3219,6 @@
           },
           {
             "title": "배당은 기본, 백화점 라운지까지…쇼핑 할인에 VIP 혜택까지 내건 유...",
-            "date": "2026-12-31",
-            "office": "뉴스1",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "[단독] 한국 오기 전부터 외국인 잡는다…신세계百, 내년 상반기 글로...",
             "date": "2026-12-31",
             "office": "뉴스1",
             "polarity": "NEUTRAL"
@@ -5287,21 +5289,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "[수출 1조달러 해외현장 보고] ⑩‘메이드 인’을 넘어 ‘위드 카자흐...",
+            "title": "현대차그룹, 엔비디아·테슬라·애플 출신 대거 영입…빅테크 인재로...",
             "date": "2026-12-31",
-            "office": "디지털타임스",
+            "office": "뉴시스",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "정의선 현대차그룹 회장, 완성차 넘어 ‘피지컬 AI’로 질주[2026 올해...",
+            "title": "외인 232조 ‘폭풍 매도’할 때 기타법인<자사주 등> 순매수 8배 급증",
             "date": "2026-12-31",
-            "office": "한경비즈니스",
+            "office": "헤럴드경제",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "박용진 규제합리화위 부위원장 “안전성 전제로 테슬라 FSD 국내 도입...",
+            "title": "시총 톱10서 사라진 ‘조방원’...삼성전기·셀트리온이 대체",
             "date": "2026-12-31",
-            "office": "매일경제",
+            "office": "헤럴드경제",
             "polarity": "NEUTRAL"
           }
         ]
@@ -5838,6 +5840,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "고덕 최중심에 2122가구…힐스테이트 고덕엘리스트",
+            "date": "2026-12-31",
+            "office": "헤럴드경제",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "‘지식산업센터 메카’ 가산마저…8500억 분양 노린 부지 LH에 판다",
             "date": "2026-12-31",
             "office": "한국경제",
@@ -5847,12 +5855,6 @@
             "title": "올해 정비사업 15개사 수주액 83조 '역대 최대'…현대·삼성이 30조",
             "date": "2026-12-31",
             "office": "뉴시스",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "\"피라미드에 로봇개가\"…장항준이 연출한 이 아파트 광고",
-            "date": "2026-12-31",
-            "office": "한국경제",
             "polarity": "NEUTRAL"
           }
         ]
@@ -9327,15 +9329,15 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "[격변 2026] 확장 택한 네이버·체질 바꾸는 카카오…종착지는 'AI'",
+            "title": "카카오, AI 안전 기준 강화…결제·계약 땐 사람 승인 필수",
             "date": "2026-12-31",
-            "office": "데일리안",
+            "office": "서울경제",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "카카오, AI 에이전트 안전기준 강화…결제·계약 사람 승인 필수",
+            "title": "[격변 2026] 확장 택한 네이버·체질 바꾸는 카카오…종착지는 'AI'",
             "date": "2026-12-31",
-            "office": "이데일리",
+            "office": "데일리안",
             "polarity": "NEUTRAL"
           },
           {
@@ -30867,21 +30869,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "[새해 달라지는 것들/AI] 제조 AX 교육생에 월 100만원…공공 현장에 ...",
+            "title": "AI가 할 수 있는 것은?",
             "date": "2026-12-31",
-            "office": "전자신문",
+            "office": "연합뉴스",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "KT AI 서비스 '이음큐브', KTX 열차 조회·예매·결제 지원",
+            "title": "직접 AI 시연 선보이는 엄열 인공지능정책실장",
             "date": "2026-12-31",
-            "office": "SBS",
+            "office": "연합뉴스",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "어르신도 AI 어렵지 않게…'모두의 AI' 확산 시동",
+            "title": "AI 비서에 맡긴 내 정보, 안전할까…눈길 가는 국산 모델",
             "date": "2026-12-31",
-            "office": "이데일리",
+            "office": "시대신문",
             "polarity": "NEUTRAL"
           }
         ]
