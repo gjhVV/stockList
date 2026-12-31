@@ -1803,6 +1803,29 @@ class TestRiserLows(unittest.TestCase):
         self.assertEqual((out["month1"]["pattern"]["excess"], out["month3"]["value"]["excess"]), (10, -10))
 
 
+class TestSealedUseCheck(unittest.TestCase):
+    def test_finds_purchases_delayed_into_the_sealed_period_by_a_halt(self):
+        import check_sealed_use as check
+        import riser_lows_study as rs
+
+        days, d = [], datetime(2022, 6, 1)
+        while len(days) < 500:
+            if d.weekday() < 5:
+                days.append(d.strftime("%Y%m%d"))
+            d += timedelta(days=1)
+        t = days.index("20221229")
+
+        def bought(halted):
+            volume = [0.0 if i in halted else 1e6 for i in range(500)]
+            return check.purchase(rs.Series(days, [1000.0] * 500, [1010.0] * 500, [990.0] * 500, volume), t, days)
+
+        self.assertFalse(any(map(check.sealed, bought(()))))
+        _, buy, sale = bought(range(t + 1, t + 150))       # halted right after the signal
+        self.assertTrue(check.sealed(buy) and check.sealed(sale))
+        _, buy, sale = bought(range(t + 5, t + 150))       # bought in time, halted until later
+        self.assertTrue(not check.sealed(buy) and check.sealed(sale))
+
+
 class TestPublicPrices(unittest.TestCase):
     @staticmethod
     def rows(*items):
