@@ -2507,6 +2507,141 @@ class TestQualityLowVolRegimeStudy(unittest.TestCase):
         self.assertAlmostEqual(c50["quarterEndMddPct"], c50["constWeight"]["quarterEndMddPct"], places=2)
         self.assertEqual(c50["tailDefenseStatus"], "하방 방어 미확인")
 
+    def test_t1_halt_exclusion_and_buffer_end_settlement_seal_holdout(self):
+        import numpy as np
+        import quality_lowvol_study as qv
+        import riser_lows_study as rs
+
+        # Weekday calendar spanning early open (2021-2022), buffer (2023Q1), sealed holdout (2023-04..2024-09), late open.
+        days, d = [], datetime(2021, 1, 4)
+        while d <= datetime(2026, 8, 31):
+            if d.weekday() < 5:
+                days.append(d.strftime("%Y%m%d"))
+            d += timedelta(days=1)
+
+        rebalance_days = qv.rebalance_schedule(days, hold=60)
+        last_early = max(day for day in rebalance_days if day <= qv.EARLY_UNTIL)
+        last_early_i = days.index(last_early)
+        next_day_i = last_early_i + 1
+
+        def build_stocks(holdout_price):
+            stocks = {}
+            # 10 normal liquid stocks so the pool always meets >= 10 stocks.
+            for k in range(10):
+                code = f"0000{k:02d}"
+                close = np.full(len(days), 10000.0)
+                s = rs.Series(days, close, close * 1.02, close * 0.98, [2e6] * len(days))
+                stocks[code] = {"name": f"N{k}", "market": "KOSPI", "last": days[-1], "series": s, "cap": [1e11] * len(days)}
+
+            # Mandatory 1a: Halted on t+1 after last_early until 2023-10 -> MUST be excluded on last_early.
+            close_a = np.full(len(days), 10000.0)
+            vol_a = [2e6] * len(days)
+            for i, day in enumerate(days):
+                if i >= next_day_i and day < "20231005":
+                    vol_a[i] = 0.0
+                if day >= "20231005":
+                    close_a[i] = holdout_price
+            sa = rs.Series(days, close_a, close_a * 1.02, close_a * 0.98, vol_a)
+            stocks["900001"] = {"name": "HaltT1", "market": "KOSPI", "last": days[-1], "series": sa, "cap": [1e11] * len(days)}
+
+            # Mandatory 1b: Enters on t+1, trades up to 2023-02-15 at 11000, then halted through 2023-10-05.
+            # Must settle at last traded close <= BUFFER_END (11000), NEVER reading holdout_price.
+            close_b = np.full(len(days), 10000.0)
+            vol_b = [2e6] * len(days)
+            for i, day in enumerate(days):
+                if next_day_i < i and day <= "20230215":
+                    close_b[i] = 11000.0
+                elif "20230215" < day < "20231005":
+                    close_b[i] = 11000.0
+                    vol_b[i] = 0.0
+                elif day >= "20231005":
+                    close_b[i] = holdout_price
+            sb = rs.Series(days, close_b, close_b * 1.02, close_b * 0.98, vol_b)
+            stocks["900002"] = {"name": "HaltHoldout", "market": "KOSPI", "last": days[-1], "series": sb, "cap": [1e11] * len(days)}
+            return stocks
+
+        _, pools_low = qv.collect_pools(build_stocks(500.0), days, hold=60, min_value_krw=0)
+        _, pools_high = qv.collect_pools(build_stocks(99000.0), days, hold=60, min_value_krw=0)
+        pool_low = dict((c["code"], c) for d_p, _, p in pools_low if d_p == last_early for c in p)
+        pool_high = dict((c["code"], c) for d_p, _, p in pools_high if d_p == last_early for c in p)
+
+        # 1a: Halted on t+1 is strictly excluded.
+        self.assertNotIn("900001", pool_low)
+        self.assertNotIn("900001", pool_high)
+        # 1b: Halted into sealed holdout settles at <= BUFFER_END (11000 vs 10000), completely invariant to holdout prices.
+        self.assertIn("900002", pool_low)
+        self.assertAlmostEqual(pool_low["900002"]["net"], pool_high["900002"]["net"], places=6)
+        self.assertGreater(pool_low["900002"]["net"], 9.0)
+        self.assertLess(pool_low["900002"]["net"], 10.5)
+
+    def test_mixed_market_permutation_mdd_matches_reported_and_coverage_logged(self):
+        import numpy as np
+        import quality_lowvol_study as qv
+        import riser_lows_study as rs
+
+        days, d = [], datetime(2021, 1, 4)
+        while d <= datetime(2026, 8, 31):
+            if d.weekday() < 5:
+                days.append(d.strftime("%Y%m%d"))
+            d += timedelta(days=1)
+
+        # KOSPI steadily rising (always >= MA120 -> w=1.0), KOSDAQ steadily falling (always < MA120 -> w=0.0).
+        kospi_idx = np.linspace(100.0, 260.0, len(days))
+        kosdaq_idx = np.linspace(260.0, 60.0, len(days))
+        index_by_mkt = {
+            "KOSPI": {day: float(v) for day, v in zip(days, kospi_idx)},
+            "KOSDAQ": {day: float(v) for day, v in zip(days, kosdaq_idx)},
+        }
+
+        # Build 12 stocks: 6 KOSPI (falling slightly to create drawdown) + 6 KOSDAQ (falling sharply).
+        stocks, accounts = {}, {}
+        for k in range(12):
+            code = f"{k + 1:06d}"
+            mkt = "KOSPI" if k < 6 else "KOSDAQ"
+            close = np.linspace(10000.0, 6000.0 if mkt == "KOSPI" else 2000.0, len(days))
+            s = rs.Series(days, close, close * 1.02, close * 0.98, [2e6] * len(days))
+            stocks[code] = {"name": f"M{k}", "market": mkt, "last": days[-1], "series": s, "cap": (close * 100).tolist()}
+            if code != "000012":  # Leave 000012 without DART corp code / financials to verify coverage logging.
+                for y in range(2019, 2027):
+                    accounts[f"{code}:{y}"] = {"revenue": 1000.0, "operatingIncome": 120.0, "equity": 500.0, "liabilities": 200.0}
+
+        res = qv.run_quarterly_study(stocks, index_by_mkt, accounts, hold=60, min_value_krw=0, missing_corp_codes=["000012"])
+
+        # Mandatory 2: Verify exact match between unpermuted _regime_returns MDD and reported quarterEndMddPct
+        # when KOSPI and KOSDAQ have opposite regime signals.
+        c100 = res["strategies"]["qv_lowvol_cash100"]
+        c50 = res["strategies"]["qv_lowvol_cash50"]
+        self.assertEqual(c100["avgWeights"], {"KOSPI": 1.0, "KOSDAQ": 0.0})
+        self.assertEqual(c50["avgWeights"], {"KOSPI": 1.0, "KOSDAQ": 0.5})
+        # Since KOSPI w is constant 1.0 and KOSDAQ w is constant 0.0/0.5, constWeight MDD must equal reported MDD identically!
+        self.assertEqual(c100["quarterEndMddPct"], c100["constWeight"]["quarterEndMddPct"])
+        self.assertEqual(c50["quarterEndMddPct"], c50["constWeight"]["quarterEndMddPct"])
+
+        # Directly verify _regime_returns matches per-quarter reported net even with varying (KOSPI, KOSDAQ) pairs.
+        sample_rows = [
+            {"contrib": {"KOSPI": -10.0, "KOSDAQ": -25.0}, "weights": {"KOSPI": 1.0, "KOSDAQ": 0.0}},
+            {"contrib": {"KOSPI": -15.0, "KOSDAQ": 5.0}, "weights": {"KOSPI": 1.0, "KOSDAQ": 0.0}},
+            {"contrib": {"KOSPI": 4.0, "KOSDAQ": -20.0}, "weights": {"KOSPI": 0.0, "KOSDAQ": 1.0}},
+            {"contrib": {"KOSPI": -12.0, "KOSDAQ": -8.0}, "weights": {"KOSPI": 1.0, "KOSDAQ": 1.0}},
+        ]
+        reported_nets = [r["contrib"]["KOSPI"] * r["weights"]["KOSPI"] + r["contrib"]["KOSDAQ"] * r["weights"]["KOSDAQ"] for r in sample_rows]
+        test_nets = qv._regime_returns(sample_rows, [r["weights"] for r in sample_rows])
+        self.assertAlmostEqual(qv._quarter_end_mdd(test_nets), qv._quarter_end_mdd(reported_nets), places=9)
+
+        # Recommended 4: Regime strategies must NOT emit misleading judge_alpha 'status'.
+        self.assertNotIn("status", c100)
+        self.assertNotIn("status", c50)
+        self.assertIn("tailDefenseStatus", c100)
+        self.assertIn("tailDefenseStatus", c50)
+
+        # Recommended 5: Coverage records pool, withFinancials, and missingCorpCode per quarter.
+        self.assertEqual(res["coverage"]["uniqueMissingCorpCodes"], 1)
+        self.assertGreater(len(res["coverage"]["quarters"]), 0)
+        first_cov = res["coverage"]["quarters"][0]
+        self.assertEqual(first_cov["pool"], 12)
+        self.assertEqual(first_cov["withFinancials"], 11)
+        self.assertEqual(first_cov["missingCorpCode"], 1)
+
     def test_study_quality_lowvol_workflow_guards_market_hours_dart_and_ledger(self):
         wf_path = os.path.join(ROOT_DIR, ".github", "workflows", "study_quality_lowvol.yml")
         self.assertTrue(os.path.exists(wf_path))

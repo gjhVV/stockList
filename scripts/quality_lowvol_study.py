@@ -20,6 +20,7 @@ from quant_execution_core import KST, compute_net_return_pct, is_upper_limit_loc
 from riser_lows_study import EARLY_UNTIL, HOLD, REPORTS, Reports, is_open, settle, traded_value
 
 OUT = "data/quality_lowvol_study.json"
+BUFFER_END = "20230331"  # last buffer day before sealed holdout (2023-04-01 .. 2024-09-30)
 MIN_VALUE_KRW = 1_000_000_000
 MAX_PICKS = 20
 TOP_SHARE = 0.20
@@ -148,18 +149,31 @@ def _sign_flip_pvalue(diffs, draws=DRAWS):
     return round(float(((signs * arr).mean(axis=1) >= obs).mean()), 4)
 
 
-def _regime_mdd_pvalue(base_rets, weights, draws=DRAWS):
-    """One-sided permutation p-value: probability that shuffling regime weights across quarters achieves >= observed MDD."""
-    b = np.asarray(base_rets, dtype=float)
-    w = np.asarray(weights, dtype=float)
-    if len(b) < 4 or np.std(w) <= 1e-9:
+def _regime_returns(rows, weights_seq):
+    """Exact quarter returns using per-market contributions and (KOSPI, KOSDAQ) weight pairs."""
+    return np.array([
+        r["contrib"]["KOSPI"] * w["KOSPI"] + r["contrib"]["KOSDAQ"] * w["KOSDAQ"]
+        for r, w in zip(rows, weights_seq)
+    ], dtype=float)
+
+
+def _regime_mdd_pvalue(rows, draws=DRAWS):
+    """One-sided permutation p-value: shuffle (KOSPI, KOSDAQ) weight pairs across quarters with exact report formula."""
+    if len(rows) < 4:
         return None
-    obs_mdd = _quarter_end_mdd(b * w)
+    weights = [r["weights"] for r in rows]
+    wk = np.array([w["KOSPI"] for w in weights], dtype=float)
+    wq = np.array([w["KOSDAQ"] for w in weights], dtype=float)
+    if np.std(wk) <= 1e-9 and np.std(wq) <= 1e-9:
+        return None
+    ck = np.array([r["contrib"]["KOSPI"] for r in rows], dtype=float)
+    cq = np.array([r["contrib"]["KOSDAQ"] for r in rows], dtype=float)
+    obs_mdd = _quarter_end_mdd(ck * wk + cq * wq)
     rng = np.random.default_rng(20261231)
     better = 0
     for _ in range(draws):
-        perm = rng.permutation(w)
-        if _quarter_end_mdd(b * perm) >= obs_mdd - 1e-9:
+        perm = rng.permutation(len(rows))
+        if _quarter_end_mdd(ck * wk[perm] + cq * wq[perm]) >= obs_mdd - 1e-9:
             better += 1
     return round(better / draws, 4)
 
@@ -182,12 +196,33 @@ def rebalance_schedule(days, hold=HOLD):
     return out
 
 
+def _settle_open_only(series, entry, days):
+    """Settle a position without ever reading prices inside the sealed holdout (2023-04-01 .. 2024-09-30)."""
+    sold = settle(series, entry, days)
+    if sold is None:
+        return None
+    sale, exit_day = sold
+    if series.d[entry] <= BUFFER_END and series.d[sale] > BUFFER_END:
+        # Stock bought before holdout was halted past BUFFER_END (into or across sealed holdout):
+        # settle at the last traded close on or before BUFFER_END so no sealed-holdout price is read.
+        valid = [i for i in range(entry, len(series.c)) if series.d[i] <= BUFFER_END and series.v[i] > 0]
+        if not valid:
+            return None
+        return valid[-1], series.d[valid[-1]]
+    return sale, exit_day
+
+
 def collect_pools(stocks, days, hold=HOLD, min_value_krw=MIN_VALUE_KRW):
     """Build per-rebalance liquidity- and trading-day-filtered stock pools (no financials yet)."""
+    day_to_idx = {d: i for i, d in enumerate(days)}
     stock_pos = {code: {d: i for i, d in enumerate(st["series"].d)} for code, st in stocks.items()}
     rebalance_days = rebalance_schedule(days, hold=hold)
     pools = []
     for day in rebalance_days:
+        day_i = day_to_idx[day]
+        if day_i + 1 >= len(days):
+            continue
+        next_day = days[day_i + 1]
         year = filed_year(f"{day[:4]}.{day[4:6]}.{day[6:]}")
         pool = []
         for code, st in stocks.items():
@@ -195,10 +230,13 @@ def collect_pools(stocks, days, hold=HOLD, min_value_krw=MIN_VALUE_KRW):
             s = st["series"]
             if p is None or p < VOL_WINDOW or s.v[p] <= 0 or traded_value(s, p) < min_value_krw:
                 continue
-            entry = next((i for i in range(p + 1, len(s.c)) if s.v[i] > 0), None)
-            if entry is None or is_upper_limit_locked(s.c[p], s.c[entry], s.l[entry]):
+            # Strictly t+1 market day fill: if halted or missing on t+1, skip rather than waiting into sealed holdout.
+            entry = stock_pos[code].get(next_day)
+            if entry is None or s.v[entry] <= 0 or s.c[entry] <= 0:
                 continue
-            sold = settle(s, entry, days)
+            if is_upper_limit_locked(s.c[p], s.c[entry], s.l[entry]):
+                continue
+            sold = _settle_open_only(s, entry, days)
             if sold is None:
                 continue
             sale, _ = sold
@@ -213,14 +251,16 @@ def collect_pools(stocks, days, hold=HOLD, min_value_krw=MIN_VALUE_KRW):
     return rebalance_days, pools
 
 
-def run_quarterly_study(stocks, index_by_mkt, accounts, hold=HOLD, min_value_krw=MIN_VALUE_KRW):
+def run_quarterly_study(stocks, index_by_mkt, accounts, hold=HOLD, min_value_krw=MIN_VALUE_KRW, missing_corp_codes=None):
     """Run non-overlapping 60-session quarterly rebalances across open periods only."""
     days = sorted(index_by_mkt["KOSPI"])
     day_to_idx = {d: i for i, d in enumerate(days)}
     idx_closes = {m: np.array([index_by_mkt[m][d] for d in days], dtype=float) for m in ("KOSPI", "KOSDAQ")}
     rebalance_days, pools = collect_pools(stocks, days, hold=hold, min_value_krw=min_value_krw)
+    missing_set = set(missing_corp_codes or ())
 
     series_rows = {k: [] for k in ("pool_equal", "quality_value_lowvol", "lowvol_only", "qv_lowvol_cash50", "qv_lowvol_cash100")}
+    coverage_rows = []
 
     for day, year, raw_pool in pools:
         idx_i = day_to_idx[day]
@@ -228,6 +268,10 @@ def run_quarterly_study(stocks, index_by_mkt, accounts, hold=HOLD, min_value_krw
         w0 = {m: market_regime_weight(idx_closes[m], idx_i, MA_PERIOD, 0.0) for m in ("KOSPI", "KOSDAQ")}
 
         pool = [{**c, "qv": quality_value_metrics(accounts.get(f"{c['code']}:{year}"), c["cap"], c["vol60"])} for c in raw_pool]
+        with_fin = sum(1 for c in raw_pool if f"{c['code']}:{year}" in accounts)
+        no_corp = sum(1 for c in raw_pool if c["code"] in missing_set)
+        coverage_rows.append({"day": day, "pool": len(raw_pool), "withFinancials": with_fin, "missingCorpCode": no_corp})
+
         pool_net = float(np.mean([c["net"] for c in pool]))
         series_rows["pool_equal"].append({"day": day, "net": pool_net})
 
@@ -239,14 +283,17 @@ def run_quarterly_study(stocks, index_by_mkt, accounts, hold=HOLD, min_value_krw
         qv_pool = [c for c in pool if c["qv"] is not None]
         if len(qv_pool) >= 5:
             qv_picks = select_qv_lowvol(qv_pool)
-            qv_net = float(np.mean([c["net"] for c in qv_picks]))
-            avg_w50 = float(np.mean([w50[c["market"]] for c in qv_picks]))
-            avg_w0 = float(np.mean([w0[c["market"]] for c in qv_picks]))
-            qv_c50 = float(np.mean([c["net"] * w50[c["market"]] for c in qv_picks]))
-            qv_c100 = float(np.mean([c["net"] * w0[c["market"]] for c in qv_picks]))
+            n_picks = len(qv_picks)
+            contrib = {
+                "KOSPI": float(sum(c["net"] for c in qv_picks if c["market"] == "KOSPI") / n_picks),
+                "KOSDAQ": float(sum(c["net"] for c in qv_picks if c["market"] == "KOSDAQ") / n_picks),
+            }
+            qv_net = contrib["KOSPI"] + contrib["KOSDAQ"]
+            qv_c50 = contrib["KOSPI"] * w50["KOSPI"] + contrib["KOSDAQ"] * w50["KOSDAQ"]
+            qv_c100 = contrib["KOSPI"] * w0["KOSPI"] + contrib["KOSDAQ"] * w0["KOSDAQ"]
             series_rows["quality_value_lowvol"].append({"day": day, "net": qv_net, "excess": qv_net - pool_net})
-            series_rows["qv_lowvol_cash50"].append({"day": day, "net": qv_c50, "baseNet": qv_net, "weight": avg_w50, "excess": qv_c50 - pool_net})
-            series_rows["qv_lowvol_cash100"].append({"day": day, "net": qv_c100, "baseNet": qv_net, "weight": avg_w0, "excess": qv_c100 - pool_net})
+            series_rows["qv_lowvol_cash50"].append({"day": day, "net": qv_c50, "contrib": contrib, "weights": dict(w50), "excess": qv_c50 - pool_net})
+            series_rows["qv_lowvol_cash100"].append({"day": day, "net": qv_c100, "contrib": contrib, "weights": dict(w0), "excess": qv_c100 - pool_net})
 
     def judge_alpha(rows):
         stats = _portfolio_stats(rows)
@@ -267,35 +314,56 @@ def run_quarterly_study(stocks, index_by_mkt, accounts, hold=HOLD, min_value_krw
         }
 
     def judge_regime(rows):
-        res = judge_alpha(rows)
+        stats = _portfolio_stats(rows)
+        periods = _split_periods(rows)
+        diffs = [r["excess"] for r in rows]
         if not rows:
-            res.update({"avgWeight": None, "constWeight": _portfolio_stats([]), "mddPValue": None, "tailDefenseStatus": "하방 방어 미확인"})
-            return res
-        avg_w = float(np.mean([r["weight"] for r in rows]))
-        const_rows = [{"day": r["day"], "net": r["baseNet"] * avg_w} for r in rows]
+            return {
+                **stats,
+                "avgExcessPct": None,
+                "periods": periods,
+                "avgWeights": None,
+                "constWeight": _portfolio_stats([]),
+                "mddPValue": None,
+                "tailDefenseStatus": "하방 방어 미확인",
+            }
+        avg_w = {
+            "KOSPI": float(np.mean([r["weights"]["KOSPI"] for r in rows])),
+            "KOSDAQ": float(np.mean([r["weights"]["KOSDAQ"] for r in rows])),
+        }
+        const_nets = _regime_returns(rows, [avg_w] * len(rows))
+        const_rows = [{"day": r["day"], "net": float(cn)} for r, cn in zip(rows, const_nets)]
         const_stats = _portfolio_stats(const_rows)
         const_periods = _split_periods(const_rows)
-        mdd_pval = _regime_mdd_pvalue([r["baseNet"] for r in rows], [r["weight"] for r in rows])
+        mdd_pval = _regime_mdd_pvalue(rows)
 
-        mdd_ok = res["quarterEndMddPct"] is not None and const_stats["quarterEndMddPct"] is not None and res["quarterEndMddPct"] > const_stats["quarterEndMddPct"]
-        worst_ok = res["worstQuarterPct"] is not None and const_stats["worstQuarterPct"] is not None and res["worstQuarterPct"] > const_stats["worstQuarterPct"]
-        e_mdd, ce_mdd = res["periods"]["early"]["quarterEndMddPct"], const_periods["early"]["quarterEndMddPct"]
-        l_mdd, cl_mdd = res["periods"]["late"]["quarterEndMddPct"], const_periods["late"]["quarterEndMddPct"]
+        mdd_ok = stats["quarterEndMddPct"] is not None and const_stats["quarterEndMddPct"] is not None and stats["quarterEndMddPct"] > const_stats["quarterEndMddPct"]
+        worst_ok = stats["worstQuarterPct"] is not None and const_stats["worstQuarterPct"] is not None and stats["worstQuarterPct"] > const_stats["worstQuarterPct"]
+        e_mdd, ce_mdd = periods["early"]["quarterEndMddPct"], const_periods["early"]["quarterEndMddPct"]
+        l_mdd, cl_mdd = periods["late"]["quarterEndMddPct"], const_periods["late"]["quarterEndMddPct"]
         e_ok = e_mdd is not None and ce_mdd is not None and e_mdd >= ce_mdd
         l_ok = l_mdd is not None and cl_mdd is not None and l_mdd >= cl_mdd
         p_ok = mdd_pval is not None and mdd_pval < P_THRESHOLD
 
-        res["avgWeight"] = round(avg_w, 3)
-        res["constWeight"] = {**const_stats, "periods": const_periods}
-        res["mddPValue"] = mdd_pval
-        res["tailDefenseStatus"] = "하방 방어 확인" if (mdd_ok and worst_ok and e_ok and l_ok and p_ok) else "하방 방어 미확인"
-        return res
+        return {
+            **stats,
+            "avgExcessPct": round(float(np.mean(diffs)), 2) if diffs else None,
+            "periods": periods,
+            "avgWeights": {m: round(v, 3) for m, v in avg_w.items()},
+            "constWeight": {**const_stats, "periods": const_periods},
+            "mddPValue": mdd_pval,
+            "tailDefenseStatus": "하방 방어 확인" if (mdd_ok and worst_ok and e_ok and l_ok and p_ok) else "하방 방어 미확인",
+        }
 
     return {
         "holdSessions": hold,
         "rebalanceCount": len(series_rows["pool_equal"]),
         "from": days[bisect_left(days, rebalance_days[0])] if rebalance_days else None,
         "to": rebalance_days[-1] if rebalance_days else None,
+        "coverage": {
+            "quarters": coverage_rows,
+            "uniqueMissingCorpCodes": len(missing_set),
+        },
         "poolEqual": {**_portfolio_stats(series_rows["pool_equal"]), "periods": _split_periods(series_rows["pool_equal"])},
         "strategies": {
             "quality_value_lowvol": judge_alpha(series_rows["quality_value_lowvol"]),
@@ -312,9 +380,11 @@ def fetch_all_pool_accounts(pools, key, reports_path=REPORTS, budget_sec=DART_BU
     if not key:
         raise SystemExit("OPENDART_API_KEY is required so every rebalance-pool stock is fetched fairly. Previous study kept.")
     wanted = defaultdict(set)
+    all_codes = set()
     for _, year, pool in pools:
         for c in pool:
             wanted[(year, "11011")].add(c["code"])
+            all_codes.add(c["code"])
     reports = Reports(reports_path, key, retry_days=30)
     try:
         left = reports.fetch(wanted, budget_sec)
@@ -322,13 +392,14 @@ def fetch_all_pool_accounts(pools, key, reports_path=REPORTS, budget_sec=DART_BU
         raise SystemExit(f"DART stopped ({type(exc).__name__}). Previous study kept.") from None
     if left:
         raise SystemExit(f"{left} DART reports still missing. Previous study kept; the next run continues.")
+    missing_corp = sorted(c for c in all_codes if c not in reports.corp)
     accounts = {}
     for (year, _), codes in wanted.items():
         for code in codes:
             acc = reports.annual(code, year)
             if acc:
                 accounts[f"{code}:{year}"] = acc
-    return accounts
+    return accounts, missing_corp
 
 
 def main():
@@ -346,19 +417,20 @@ def main():
     stocks = public_prices.load(common_days)
 
     _, pools = collect_pools(stocks, common_days)
-    accounts = fetch_all_pool_accounts(pools, os.environ.get("OPENDART_API_KEY", ""))
-    result = run_quarterly_study(stocks, index_by_mkt, accounts)
+    accounts, missing_corp = fetch_all_pool_accounts(pools, os.environ.get("OPENDART_API_KEY", ""))
+    result = run_quarterly_study(stocks, index_by_mkt, accounts, missing_corp_codes=missing_corp)
     payload = {
         "updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"),
         "status": "ok",
         **result,
     }
     save_json(OUT, payload)
-    log.info("rebalances=%d", result["rebalanceCount"])
+    log.info("rebalances=%d missingCorpCodes=%d", result["rebalanceCount"], len(missing_corp))
     for name, v in result["strategies"].items():
-        log.info("%s: %s | avg=%s%% excess=%s%% p=%s qmdd=%s%% worst=%s%% tail=%s(p=%s)",
-                 name, v["status"], v["avgNetPct"], v["avgExcessPct"], v["pValue"],
-                 v["quarterEndMddPct"], v["worstQuarterPct"], v.get("tailDefenseStatus"), v.get("mddPValue"))
+        verdict = v.get("tailDefenseStatus") or v.get("status")
+        log.info("%s: %s | avg=%s%% excess=%s%% p=%s qmdd=%s%% worst=%s%% mddP=%s",
+                 name, verdict, v["avgNetPct"], v["avgExcessPct"], v.get("pValue"),
+                 v["quarterEndMddPct"], v["worstQuarterPct"], v.get("mddPValue"))
 
 
 if __name__ == "__main__":
