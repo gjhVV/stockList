@@ -1873,6 +1873,21 @@ class TestMarketTrendStudy(unittest.TestCase):
         self.assertEqual(found([days[1], days[0]] + days[2:], close), ["KOSDAQ: days repeated or out of order"])
         self.assertEqual(mt.problems("KOSPI", [], close[:0], {}), ["KOSPI: no prices"])
 
+    def test_loads_the_period_only_and_stops_before_any_result(self):
+        from unittest.mock import MagicMock, patch
+        import market_trend_study as mt
+
+        rows = [{"localDate": d, "closePrice": c} for d, c in (("19891228", 9), ("19900104", 908.59), ("19900105", 0), ("20191230", 2197.67), ("20200102", 9))]
+        with patch.object(mt, "http_get", return_value=MagicMock(json=lambda: rows)) as get:
+            self.assertEqual(mt.naver_closes("KOSPI"), [("19900104", 908.59), ("20191230", 2197.67)])
+        with patch.object(mt, "http_get", return_value=MagicMock(json=lambda: {"priceInfos": rows})):
+            self.assertEqual(len(mt.naver_closes("KOSPI")), 2)
+            self.assertEqual(mt.naver_closes("KOSDAQ"), [("20191230", 2197.67)])  # nothing before the gap of 1996
+        self.assertIn("index/KOSPI/day?startDateTime=199001030000&endDateTime=201912312359", get.call_args[0][0])
+        with patch.object(mt, "naver_closes", return_value=[]), patch.object(mt, "yahoo_closes", return_value={}):
+            with self.assertRaisesRegex(SystemExit, "KOSPI: no prices; KOSDAQ: no prices"):
+                mt.load()
+
     def test_result_is_computed_only_when_asked_and_only_once(self):
         from unittest.mock import patch
         import market_trend_study as mt
