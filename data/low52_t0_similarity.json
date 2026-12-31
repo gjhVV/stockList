@@ -1081,33 +1081,31 @@
         }
       },
       "newsSentiment": {
-        "score": 22,
-        "grade": "CATALYST",
+        "score": 0,
+        "grade": "NEUTRAL",
         "riskBlocked": false,
         "criticalKeywords": [],
-        "catalystKeywords": [
-          "공급계약"
-        ],
+        "catalystKeywords": [],
         "articleCount": 8,
-        "catalystCount": 1,
+        "catalystCount": 0,
         "riskCount": 0,
         "headlines": [
           {
-            "title": "카카오모빌리티, 中자전거업체<세그웨이>와 ‘300억’ 공급계약",
+            "title": "카카오, 새로운 AI 윤리 원칙 마련…에이전트 안전 관리 강화",
             "date": "2026-12-31",
-            "office": "헤럴드경제",
-            "polarity": "POSITIVE"
-          },
-          {
-            "title": "카카오, AI 에이전트에 안전장치…윤리 기준 마련",
-            "date": "2026-12-31",
-            "office": "파이낸셜뉴스",
+            "office": "노컷뉴스",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "카카오 '프로젝트 단골' 성과…강원 가게 12곳, 온라인 매출 3.7배↑",
+            "title": "카카오 손잡은 동네 맛집 12곳…온라인 매출 3.7배 '껑충'",
             "date": "2026-12-31",
-            "office": "전자신문",
+            "office": "한국경제",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "'모두의 AI' 3종 모두 KTX 예매 지원…KT 이음큐브도 합류",
+            "date": "2026-12-31",
+            "office": "파이낸셜뉴스",
             "polarity": "NEUTRAL"
           }
         ]
@@ -1691,21 +1689,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "게임박물관부터 선수단까지…문화·나눔으로 게임 가치 확장한 ‘넷마...",
+            "title": "넷마블문화재단, 게임으로 문화·교육·나눔 잇는다",
             "date": "2026-12-31",
-            "office": "디지털데일리",
+            "office": "파이낸셜뉴스",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "박물관 열고 AI교육까지…넷마블문화재단 '나눔' 잰걸음",
+            "date": "2026-12-31",
+            "office": "비즈워치",
             "polarity": "NEUTRAL"
           },
           {
             "title": "새해 어떤 게임 즐길까…2027년 국산 기대작 8선",
             "date": "2026-12-31",
             "office": "지디넷코리아",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "'둠스데이' 호불호에도 웃는 넷마블…IP 게임 글로벌 '역주행'",
-            "date": "2026-12-31",
-            "office": "연합뉴스",
             "polarity": "NEUTRAL"
           }
         ]
@@ -2603,6 +2601,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "주머니 사정 빠듯한데…새해에도 먹거리·생활물가 줄줄이 오른다",
+            "date": "2026-12-31",
+            "office": "머니투데이",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "롯데칠성음료, 플라스틱 줄이고 재생원료 늘린다",
             "date": "2026-12-31",
             "office": "조선비즈",
@@ -2612,12 +2616,6 @@
             "title": "5000원 패딩 조끼도, 컵라면도…고민할 틈도 없이 '품절' [2026 트렌드워...",
             "date": "2026-12-31",
             "office": "한국경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "[2026 유통 결산]술 안 마시는 세상…침통한 주류업계",
-            "date": "2026-12-31",
-            "office": "비즈워치",
             "polarity": "NEUTRAL"
           }
         ]
@@ -5289,6 +5287,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "고려대, 버려진 폐차·공장 찌꺼기로 석유 원료 생산",
+            "date": "2026-12-31",
+            "office": "파이낸셜뉴스",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "개인 '삼전닉스' 사고 ‘셀트리온’ 팔고…외국인과 정반대 행보",
             "date": "2026-12-31",
             "office": "이데일리",
@@ -5298,12 +5302,6 @@
             "title": "美 구리 관세 신설·中 배터리 혜택 폐지…1월 1일 바뀌는 주요국 통상",
             "date": "2026-12-31",
             "office": "이데일리",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "반도체가 끌고 전쟁이 갈랐다…재계 달라진 돈벌이 순위 [2026 기업 결...",
-            "date": "2026-12-31",
-            "office": "시사저널",
             "polarity": "NEUTRAL"
           }
         ]
@@ -5840,9 +5838,9 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "고덕 최중심에 2122가구…힐스테이트 고덕엘리스트",
+            "title": "현대건설, ‘힐스테이트 고덕엘리스트’ 분양",
             "date": "2026-12-31",
-            "office": "헤럴드경제",
+            "office": "매일경제",
             "polarity": "NEUTRAL"
           },
           {
@@ -7585,9 +7583,9 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "롯데, 신사업 고도화 속도…바이오·AI 소재서 성장 발판 마련",
+            "title": "롯데, 롯데, AI 커머스·바이오·첨단소재 신사업 성과 본격화",
             "date": "2026-12-31",
-            "office": "블로터",
+            "office": "경향신문",
             "polarity": "NEUTRAL"
           },
           {
@@ -9341,9 +9339,9 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "[격변 2026] 확장 택한 네이버·체질 바꾸는 카카오…종착지는 'AI'",
+            "title": "카카오, AI 안전 기준 강화…결제·계약 땐 사람 승인 필수",
             "date": "2026-12-31",
-            "office": "데일리안",
+            "office": "서울경제",
             "polarity": "NEUTRAL"
           }
         ]
@@ -30869,9 +30867,9 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "KT, '이음큐브'로 KTX 예매·결제 지원…환승 열차도 한번에",
+            "title": "'모두의 AI' 3종 모두 KTX 예매 지원…KT 이음큐브도 합류",
             "date": "2026-12-31",
-            "office": "더팩트",
+            "office": "파이낸셜뉴스",
             "polarity": "NEUTRAL"
           },
           {
