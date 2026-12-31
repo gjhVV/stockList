@@ -799,9 +799,9 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "SK오션플랜트 신형 호위함 ‘전남함’ 해군 인도",
+            "title": "SK오션플랜트, 한국 해군 최신예 호위함 ‘전남함’ 적기 인도",
             "date": "2026-12-30",
-            "office": "서울경제",
+            "office": "한국경제TV",
             "polarity": "NEUTRAL"
           },
           {
@@ -1081,33 +1081,31 @@
         }
       },
       "newsSentiment": {
-        "score": 22,
-        "grade": "CATALYST",
+        "score": 0,
+        "grade": "NEUTRAL",
         "riskBlocked": false,
         "criticalKeywords": [],
-        "catalystKeywords": [
-          "공급계약"
-        ],
+        "catalystKeywords": [],
         "articleCount": 8,
-        "catalystCount": 1,
+        "catalystCount": 0,
         "riskCount": 0,
         "headlines": [
           {
-            "title": "카카오모빌리티, 中자전거업체<세그웨이>와 ‘300억’ 공급계약",
+            "title": "[NOW AI] \"연결돼야 돈 된다\"…피클·버드·하츠, 생태계 확장 사활",
             "date": "2026-12-31",
-            "office": "헤럴드경제",
-            "polarity": "POSITIVE"
-          },
-          {
-            "title": "카카오, 새로운 AI 윤리 원칙 마련…에이전트 안전 관리 강화",
-            "date": "2026-12-31",
-            "office": "노컷뉴스",
+            "office": "블로터",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "카카오 손잡은 동네 맛집 12곳…온라인 매출 3.7배 '껑충'",
+            "title": "카카오, 소상공인 AI 활용 지원 확대…강원 단골가게 온라인 매출 3.7...",
             "date": "2026-12-31",
-            "office": "한국경제",
+            "office": "지디넷코리아",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "챗봇 때와는 차원이 다르다 30년차 엔지니어 \"AI 보안의 현실\" [셀럽의...",
+            "date": "2026-12-31",
+            "office": "SBS Biz",
             "polarity": "NEUTRAL"
           }
         ]
@@ -1681,31 +1679,33 @@
         }
       },
       "newsSentiment": {
-        "score": 0,
-        "grade": "NEUTRAL",
+        "score": 22,
+        "grade": "CATALYST",
         "riskBlocked": false,
         "criticalKeywords": [],
-        "catalystKeywords": [],
+        "catalystKeywords": [
+          "최대 실적"
+        ],
         "articleCount": 8,
-        "catalystCount": 0,
+        "catalystCount": 1,
         "riskCount": 0,
         "headlines": [
           {
-            "title": "넷마블문화재단, 게임으로 문화·교육·나눔 잇는다",
+            "title": "[2026결산]최대 실적에 웃고 신작 공백에 울고...극과 극 오간 게임사",
             "date": "2026-12-31",
-            "office": "파이낸셜뉴스",
+            "office": "포모스",
+            "polarity": "POSITIVE"
+          },
+          {
+            "title": "[2026결산]히트작 터지고, 주인 바뀌고...게임계 흔든 10가지 소식",
+            "date": "2026-12-31",
+            "office": "포모스",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "새해 어떤 게임 즐길까…2027년 국산 기대작 8선",
+            "title": "[2027전망]IP 입은 RPG류 신작 러시",
             "date": "2026-12-31",
-            "office": "지디넷코리아",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "'둠스데이' 호불호에도 웃는 넷마블…IP 게임 글로벌 '역주행'",
-            "date": "2026-12-31",
-            "office": "연합뉴스",
+            "office": "포모스",
             "polarity": "NEUTRAL"
           }
         ]
@@ -2315,9 +2315,9 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "CJ대한통운 평택 야적장서 근로자 숨져…선적 대기 차량서 발견",
+            "title": "기아, 로봇 아틀라스·PBV 묶어 2880억달러 배송시장 공략 [CES 2027]",
             "date": "2026-12-30",
-            "office": "이데일리",
+            "office": "데일리안",
             "polarity": "NEUTRAL"
           }
         ]
@@ -2905,6 +2905,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "홈플러스, 1월 전 매장 '셧다운' 예고… 입점업체에 철수 통보",
+            "date": "2026-12-31",
+            "office": "매일신문",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "개인 '삼전닉스' 사고 ‘셀트리온’ 팔고…외국인과 정반대 행보",
             "date": "2026-12-31",
             "office": "이데일리",
@@ -2914,12 +2920,6 @@
             "title": "반도체가 끌고 전쟁이 갈랐다…재계 달라진 돈벌이 순위 [2026 기업 결...",
             "date": "2026-12-31",
             "office": "시사저널",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "박정희는 왜 컬러TV를 허용하지 않았을까... 읽히지 못한 간곡한 편지...",
-            "date": "2026-12-31",
-            "office": "한국일보",
             "polarity": "NEUTRAL"
           }
         ]
@@ -5289,21 +5289,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "고려대, 버려진 폐차·공장 찌꺼기로 석유 원료 생산",
+            "title": "쏘렌토 앞선 모델 Y, 수입차 최초 ‘국내 판매 1위’ 눈앞",
+            "date": "2026-12-31",
+            "office": "서울경제",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "트럼프, 중국차 미국 반입 금지 법안 서명... 최소 2024년까지 차단",
             "date": "2026-12-31",
             "office": "파이낸셜뉴스",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "개인 '삼전닉스' 사고 ‘셀트리온’ 팔고…외국인과 정반대 행보",
+            "title": "고려대, 버려진 폐차·공장 찌꺼기로 석유 원료 생산",
             "date": "2026-12-31",
-            "office": "이데일리",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "美 구리 관세 신설·中 배터리 혜택 폐지…1월 1일 바뀌는 주요국 통상",
-            "date": "2026-12-31",
-            "office": "이데일리",
+            "office": "파이낸셜뉴스",
             "polarity": "NEUTRAL"
           }
         ]
@@ -5573,6 +5573,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "<신제품·신기술>일동제약, 색소침착 치료제 ‘멜로덤크림’",
+            "date": "2026-12-31",
+            "office": "헤럴드경제",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "[격변 2026] 기술수출 20조 넘겼는데…제약업계 덮친 '약가 인하'",
             "date": "2026-12-31",
             "office": "데일리안",
@@ -5582,12 +5588,6 @@
             "title": "[인사] 일동제약",
             "date": "2026-12-31",
             "office": "뉴스1",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "[미리 보는 2027]허가 기대되는 차기 국산 신약 후보는",
-            "date": "2026-12-31",
-            "office": "비즈워치",
             "polarity": "NEUTRAL"
           }
         ]
@@ -5840,6 +5840,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "코오롱글로벌, 정항기號 출범…경쟁력 강화 '시험대'",
+            "date": "2026-12-31",
+            "office": "더팩트",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "현대건설, ‘힐스테이트 고덕엘리스트’ 분양",
             "date": "2026-12-31",
             "office": "매일경제",
@@ -5849,12 +5855,6 @@
             "title": "‘지식산업센터 메카’ 가산마저…8500억 분양 노린 부지 LH에 판다",
             "date": "2026-12-31",
             "office": "한국경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "올해 정비사업 15개사 수주액 83조 '역대 최대'…현대·삼성이 30조",
-            "date": "2026-12-31",
-            "office": "뉴시스",
             "polarity": "NEUTRAL"
           }
         ]
@@ -9329,15 +9329,15 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "카카오뱅크, 코카-콜라와 세뱃돈 이벤트 진행",
+            "title": "카카오, AI 에이전트 출시 맞춰 ‘AI 안전·윤리 기준 강화’",
             "date": "2026-12-31",
-            "office": "TV조선",
+            "office": "문화일보",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "AI가 멋대로 결제·계약 못하게…카카오, AI 에이전트 안전 기준 강화",
+            "title": "카카오뱅크, 코카-콜라와 세뱃돈 이벤트 진행",
             "date": "2026-12-31",
-            "office": "지디넷코리아",
+            "office": "TV조선",
             "polarity": "NEUTRAL"
           },
           {
@@ -30869,21 +30869,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "“KTX 예매도 말 한마디로”…KT 이음큐브, 열차 예약 서비스 개시",
-            "date": "2026-12-31",
-            "office": "매일경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "문자 13배 폭증 예고에 “터지기 전에 막자”…이통사, 먹통과의 사투",
-            "date": "2026-12-31",
-            "office": "매일경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "[유미의 시선] 전산실 꼬리표 끝?…AI에 꽂힌 정용진, 신세계I&C에 힘...",
+            "title": "[NOW AI] \"연결돼야 돈 된다\"…피클·버드·하츠, 생태계 확장 사활",
             "date": "2026-12-31",
             "office": "블로터",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "[NOW AI]4.6조 풀리는데 엔비디아만 웃나…프론티어AI, 국내 기업 몫은...",
+            "date": "2026-12-31",
+            "office": "블로터",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "KT ‘모두의 AI’ 이음큐브 15일 출시…TV·전화로도 이용",
+            "date": "2026-12-31",
+            "office": "서울경제",
             "polarity": "NEUTRAL"
           }
         ]
