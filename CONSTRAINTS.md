@@ -33,7 +33,7 @@ Every threshold below is enforced by `tests/test_quant_system.py` and GitHub Act
 - T0 lows MUST be chosen with prices known on that day. Never drop or relabel an event because its low was later broken.
 - Simulated ledgers MUST enter at the first tradable close after the signal session, never at the signal session's own close.
 - The weighted ranking and its backtest are research only: `kis_auto_trader.py`, `match_t0_similarity.py` and `evolve_quant_loop.py` MUST NOT read them. Do not tune its weights on the backtest sample.
-- The riser-low study (`riser_lows*.py`, `data/riser_lows*.json`) is research only under the same rule. It MUST compare lows that rose with lows that did not, use only data known on the signal day, and only propose a new method; a person changes `riser_lows.active`.
+- The riser-low study (`riser_lows*.py`, `data/riser_lows*.json`) and quarterly quality-value/low-vol regime study (`quality_lowvol_study.py`, `data/quality_lowvol_study.json`) are research only under the same rule. The riser-low study MUST compare lows that rose with lows that did not, use only data known on the signal day, and only propose a new method; a person changes `riser_lows.active`.
 - `data/raw_52w_daily.json.gz` holds raw prices and MUST NOT be committed here again. Jobs read and store it through `scripts/raw_prices.sh`.
 - The paper scorecard (`paper_scorecard.py`, `data/paper_scorecard.json`) only records results. The files above MUST NOT read it, and its criteria MUST NOT change after results are seen.
 - The trading rule study (`trader_rule_study.py`, `data/trader_rule_study.json`) only measures the live rules. The files above MUST NOT read it.

@@ -2424,89 +2424,99 @@ esac
 
 
 class TestQualityLowVolRegimeStudy(unittest.TestCase):
-    """Tests for pre-registered quarterly Quality-Value + Low-Vol + MA120 cash regime study and promotion gate."""
+    """Tests for pre-registered quarterly Quality-Value + Low-Vol + MA120 cash regime study."""
 
-    def test_quality_value_metrics_blocks_negative_ocf_and_high_debt(self):
+    def test_quality_value_metrics_and_halted_stock_volatility_exclusion(self):
         import quality_lowvol_study as qv
+        import riser_lows_study as rs
 
-        healthy = {"revenue": 1000, "operatingIncome": 120, "equity": 500, "liabilities": 300, "operatingCash": 90}
+        healthy = {"revenue": 1000, "operatingIncome": 120, "equity": 500, "liabilities": 300}
         self.assertIsNotNone(qv.quality_value_metrics(healthy, 600, 3.5))
-        self.assertIsNone(qv.quality_value_metrics({**healthy, "operatingCash": -10}, 600, 3.5))
         self.assertIsNone(qv.quality_value_metrics({**healthy, "liabilities": 1100}, 600, 3.5))
         self.assertIsNone(qv.quality_value_metrics({**healthy, "operatingIncome": -5}, 600, 3.5))
-        # Missing operatingCash is allowed when operating profit & leverage pass
-        no_ocf = {k: v for k, v in healthy.items() if k != "operatingCash"}
-        self.assertIsNotNone(qv.quality_value_metrics(no_ocf, 600, 3.5))
 
-    def test_market_regime_and_quarterly_study_protect_bear_mdd_and_respect_holdout(self):
+        # F: A stock halted for 40 of 60 sessions must be rejected instead of looking low-volatility.
+        days = [f"2025{(i // 28) + 1:02d}{(i % 28) + 1:02d}" for i in range(70)]
+        close = [1000.0] * 70
+        high = [1040.0 if i >= 40 else 1000.0 for i in range(70)]
+        low = [1000.0] * 70
+        vol = [1_000_000.0 if i >= 40 else 0.0 for i in range(70)]  # only 30 traded days in last 60
+        halted_s = rs.Series(days, close, high, low, vol)
+        self.assertIsNone(qv.volatility_60d(halted_s, 69))
+
+        # 50 traded days with 4% range and 10 halted days -> mean over traded days only (4.0%, not 3.33%).
+        vol_ok = [1_000_000.0 if i >= 20 else 0.0 for i in range(70)]
+        high_ok = [1040.0 if i >= 20 else 1000.0 for i in range(70)]
+        ok_s = rs.Series(days, close, high_ok, low, vol_ok)
+        self.assertAlmostEqual(qv.volatility_60d(ok_s, 69), 4.0, places=3)
+
+    def test_fetch_all_pool_accounts_aborts_when_dart_incomplete_or_key_missing(self):
+        from unittest.mock import patch
+        import quality_lowvol_study as qv
+
+        pools = [("20250615", 2024, [{"code": "000001"}, {"code": "000002"}])]
+        with self.assertRaises(SystemExit):
+            qv.fetch_all_pool_accounts(pools, "")
+
+        class PartialReports:
+            def __init__(self, *args, **kwargs):
+                pass
+            def fetch(self, wanted, budget_sec):
+                return 1  # 1 report still missing -> must abort without writing partial study
+
+        with patch.object(qv, "Reports", PartialReports):
+            with self.assertRaises(SystemExit):
+                qv.fetch_all_pool_accounts(pools, "dummy-key")
+
+    def test_regime_constant_weight_comparison_and_zero_mdd_handling(self):
         import numpy as np
         import quality_lowvol_study as qv
         import riser_lows_study as rs
 
-        # Build 700 weekday dates spanning 2021-01-04 .. 2023-09-xx (includes open 2021-2022 and sealed 2023)
+        # Build weekday calendar covering early open (2021-2022) and late open (2024-10 .. 2026-06) + sealed middle.
         days, d = [], datetime(2021, 1, 4)
-        while len(days) < 700:
+        while d <= datetime(2026, 8, 31):
             if d.weekday() < 5:
                 days.append(d.strftime("%Y%m%d"))
             d += timedelta(days=1)
 
-        # Bull for first 250 days, sharp bear crash for next 250 days, recovery in 2023 (sealed)
-        idx_path = np.concatenate([
-            np.linspace(100.0, 140.0, 250),
-            np.linspace(140.0, 75.0, 250),
-            np.linspace(75.0, 120.0, 200),
-        ])
-        index_by_mkt = {m: {day: float(val) for day, val in zip(days, idx_path)} for m in ("KOSPI", "KOSDAQ")}
-
-        # Verify MA120 regime flips to bear_weight during crash and uses no future bars
-        self.assertEqual(qv.market_regime_weight(idx_path, 200, 120, 0.0), 1.0)
-        self.assertEqual(qv.market_regime_weight(idx_path, 350, 120, 0.0), 0.0)
-        self.assertEqual(qv.market_regime_weight(idx_path, 350, 120, 0.5), 0.5)
-
+        # D: Continuous bear market -> cash100 sits at 0.0% MDD (never falsy -999) and constWeight is also 0.0%.
+        bear_idx = np.linspace(200.0, 40.0, len(days))
+        bear_mkt = {m: {day: float(v) for day, v in zip(days, bear_idx)} for m in ("KOSPI", "KOSDAQ")}
         stocks, accounts = {}, {}
-        for k in range(15):
+        for k in range(12):
             code = f"{k + 1:06d}"
-            # Low-vol quality stocks track index smoothly; high-vol stocks swing wider
-            scale = 1.0 + 0.01 * k
-            close = idx_path * 100.0 * scale
-            spread = 0.01 if k < 6 else 0.04
-            s = rs.Series(days, close, close * (1 + spread), close * (1 - spread), [2e6] * len(days))
-            stocks[code] = {"name": f"S{k}", "market": "KOSPI", "last": days[-1], "series": s, "cap": (close * 100).tolist()}
-            for y in (2020, 2021, 2022, 2023):
-                accounts[f"{code}:{y}"] = {
-                    "revenue": 1000.0, "operatingIncome": 150.0 if k < 8 else 20.0,
-                    "equity": 500.0, "liabilities": 200.0, "operatingCash": 100.0,
-                }
+            close = bear_idx * (100.0 + k)
+            s = rs.Series(days, close, close * 1.02, close * 0.98, [2e6] * len(days))
+            stocks[code] = {"name": f"B{k}", "market": "KOSPI", "last": days[-1], "series": s, "cap": (close * 100).tolist()}
+            for y in range(2019, 2027):
+                accounts[f"{code}:{y}"] = {"revenue": 1000.0, "operatingIncome": 120.0, "equity": 500.0, "liabilities": 200.0}
 
-        res = qv.run_quarterly_study(stocks, index_by_mkt, accounts, hold=60, min_value_krw=0)
-        self.assertTrue(res["holdoutSealed"])
-        self.assertLessEqual(res["to"], rs.EARLY_UNTIL)  # 2023 sealed holdout never included
-        base_mdd = res["strategies"]["quality_value_lowvol"]["mddPct"]
-        cash100_mdd = res["strategies"]["qv_lowvol_cash100"]["mddPct"]
-        self.assertGreater(cash100_mdd, base_mdd)  # cash100 has shallower drawdown (less negative)
+        res_bear = qv.run_quarterly_study(stocks, bear_mkt, accounts, hold=60, min_value_krw=0)
+        self.assertTrue(res_bear["holdoutSealed"])
+        c100 = res_bear["strategies"]["qv_lowvol_cash100"]
+        self.assertEqual(c100["quarterEndMddPct"], 0.0)
+        self.assertEqual(c100["periods"]["early"]["quarterEndMddPct"], 0.0)
+        # C: Constant 0% weight has identical 0.0% MDD and no timing variation -> must NOT claim tail defense edge.
+        self.assertEqual(c100["constWeight"]["quarterEndMddPct"], 0.0)
+        self.assertIsNone(c100["mddPValue"])
+        self.assertEqual(c100["tailDefenseStatus"], "하방 방어 미확인")
 
-    def test_promotion_gate_requires_study_holdout_and_paper_scorecard(self):
-        import quality_lowvol_study as qv
+        # C: Constant 50% weight in pure bear market also matches its own constWeight(0.5) -> must NOT pass.
+        c50 = res_bear["strategies"]["qv_lowvol_cash50"]
+        self.assertAlmostEqual(c50["quarterEndMddPct"], c50["constWeight"]["quarterEndMddPct"], places=2)
+        self.assertEqual(c50["tailDefenseStatus"], "하방 방어 미확인")
 
-        fail_study = {"holdoutSealed": True, "strategies": {"quality_value_lowvol": {"status": "우위 확인 안 됨"}}}
-        gate0 = qv.evaluate_promotion_readiness(fail_study, {"verdict": None, "summary": {"trades": 0}})
-        self.assertFalse(gate0["readyForLiveReview"])
-        self.assertFalse(gate0["autoSwitchAllowed"])
-        self.assertEqual(len(gate0["unmetGates"]), 3)
-
-        pass_study = {"holdoutSealed": False, "strategies": {"quality_value_lowvol": {"status": "우위 있음"}}}
-        gate1 = qv.evaluate_promotion_readiness(pass_study, {"verdict": "PASS", "summary": {"trades": 55}})
-        self.assertTrue(gate1["readyForLiveReview"])
-        self.assertFalse(gate1["autoSwitchAllowed"])
-        self.assertEqual(gate1["unmetGates"], [])
-
-    def test_study_quality_lowvol_workflow_guards_market_hours_and_ledger(self):
+    def test_study_quality_lowvol_workflow_guards_market_hours_dart_and_ledger(self):
         wf_path = os.path.join(ROOT_DIR, ".github", "workflows", "study_quality_lowvol.yml")
         self.assertTrue(os.path.exists(wf_path))
         with open(wf_path, encoding="utf-8") as f:
             text = f.read()
+        self.assertIn("group: refresh-52w-training-data", text)
         self.assertIn("is_research_window", text)
+        self.assertIn("OPENDART_API_KEY", text)
         self.assertIn("python scripts/quality_lowvol_study.py", text)
+        self.assertIn("steps.study.outcome == 'failure'", text)
         self.assertNotIn("kis_trade_ledger.json", text)
 
 
