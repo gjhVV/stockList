@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-30 20:48:01 KST",
-  "sourceUpdatedAt": "2026-12-30 20:45:47 KST",
+  "updatedAt": "2026-12-31 20:44:28 KST",
+  "sourceUpdatedAt": "2026-12-31 20:41:56 KST",
   "sessions": [
     "2026-08-20",
     "2026-08-21",
@@ -109,29 +109,29 @@
   },
   "successCount": 97,
   "successFlowProfileCount": 97,
-  "candidateCount": 317,
+  "candidateCount": 315,
   "flowPoolSize": 44,
   "onDemandEnrichedCount": 45,
   "flowTrendSimMatchedCount": 45,
   "latestFlowSource": "data/latest_flow.json",
-  "latestFlowUpdatedAt": "2026-12-30 20:45:46 KST",
+  "latestFlowUpdatedAt": "2026-12-31 20:41:56 KST",
   "latestFlowUniverseCount": 4345,
-  "flowJoinedCount": 317,
-  "deepFlowJoinedCount": 75,
-  "summaryFlowJoinedCount": 242,
+  "flowJoinedCount": 315,
+  "deepFlowJoinedCount": 74,
+  "summaryFlowJoinedCount": 241,
   "doublePassCount": 11,
   "volSpikeFadeCount": 22,
-  "lowLiqTaggedCount": 133,
+  "lowLiqTaggedCount": 132,
   "tierCounts": {
     "A_DOUBLE_PASS": 11,
     "B_PRICE_READY": 5,
     "B_WAIT_PULLBACK": 5,
-    "C_WATCH": 137,
-    "D_SKIP": 154,
+    "C_WATCH": 136,
+    "D_SKIP": 153,
     "RISK_BLOCK": 5
   },
-  "droppedLowLiq": 27,
-  "droppedStaleT0": 62,
+  "droppedLowLiq": 28,
+  "droppedStaleT0": 63,
   "droppedShortHist": 11,
   "targetProfile": {
     "pre60_avg_range_pct": {
@@ -1081,31 +1081,31 @@
         }
       },
       "newsSentiment": {
-        "score": 0,
+        "score": -18,
         "grade": "NEUTRAL",
         "riskBlocked": false,
         "criticalKeywords": [],
         "catalystKeywords": [],
         "articleCount": 8,
         "catalystCount": 0,
-        "riskCount": 0,
+        "riskCount": 1,
         "headlines": [
           {
-            "title": "카카오, AI 에이전트 자율성에 안전장치… 결제·계약 시 사람 승인 의...",
+            "title": "목표가 하향 리포트 50% 급증…반도체·車 ‘희비’",
             "date": "2026-12-31",
-            "office": "조선비즈",
+            "office": "서울경제",
+            "polarity": "NEGATIVE"
+          },
+          {
+            "title": "\"세차장 가는데 차 두고 가라니\"…AI 비서에 물었다가 '황당' [AI비서 ...",
+            "date": "2026-12-31",
+            "office": "한국경제",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "KT 이음큐브, KTX 조회부터 결제·발권까지 한 번에 가능",
+            "title": "與도 네이버-두나무 결합 불허 비판…박민규 “혁신성장 발목 잡는 결...",
             "date": "2026-12-31",
-            "office": "이데일리",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "[NOW AI] \"연결돼야 돈 된다\"…피클·버드·하츠, 생태계 확장 사활",
-            "date": "2026-12-31",
-            "office": "블로터",
+            "office": "헤럴드경제",
             "polarity": "NEUTRAL"
           }
         ]
@@ -1397,15 +1397,15 @@
             "polarity": "NEGATIVE"
           },
           {
-            "title": "카레 팔기 위해 시장부터 만들었다…오뚜기의 57년 승부 [롱런의 법칙...",
-            "date": "2026-12-30",
-            "office": "디지털데일리",
+            "title": "새해부터 간장·식용유에 ‘GMO 완전표시제’ 적용",
+            "date": "2026-12-31",
+            "office": "부산일보",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "음료 넘어… 식탁 위 ‘저당 전쟁’ 불붙었다",
+            "title": "카레 팔기 위해 시장부터 만들었다…오뚜기의 57년 승부 [롱런의 법칙...",
             "date": "2026-12-30",
-            "office": "세계일보",
+            "office": "디지털데일리",
             "polarity": "NEUTRAL"
           }
         ]
@@ -1657,11 +1657,10 @@
       ],
       "bullBear": {
         "verdict": "STRONG_BUY",
-        "summary": "강세 근거 3건 우세 · 리스크 0건 (적극 검토)",
+        "summary": "강세 근거 2건 우세 · 리스크 0건 (적극 검토)",
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "뉴스 호재 촉매(최대 실적)",
           "외인·기관 5일 수급 유입(+24.5%)",
           "칼만 추세선 상향 돌파(+6.9%)"
         ],
@@ -1680,8 +1679,8 @@
         }
       },
       "newsSentiment": {
-        "score": 22,
-        "grade": "CATALYST",
+        "score": 4,
+        "grade": "NEUTRAL",
         "riskBlocked": false,
         "criticalKeywords": [],
         "catalystKeywords": [
@@ -1689,7 +1688,7 @@
         ],
         "articleCount": 8,
         "catalystCount": 1,
-        "riskCount": 0,
+        "riskCount": 1,
         "headlines": [
           {
             "title": "[2026결산]최대 실적에 웃고 신작 공백에 울고...극과 극 오간 게임사",
@@ -1698,15 +1697,15 @@
             "polarity": "POSITIVE"
           },
           {
-            "title": "[2026결산]히트작 터지고, 주인 바뀌고...게임계 흔든 10가지 소식",
+            "title": "목표가 하향 리포트 50% 급증…반도체·車 ‘희비’",
             "date": "2026-12-31",
-            "office": "포모스",
-            "polarity": "NEUTRAL"
+            "office": "서울경제",
+            "polarity": "NEGATIVE"
           },
           {
-            "title": "[2027전망]IP 입은 RPG류 신작 러시",
+            "title": "탄탄한 현금 창출력에 성장성 갖춰…렌털업계 지각 변동 ‘촉각’ [시...",
             "date": "2026-12-31",
-            "office": "포모스",
+            "office": "서울경제",
             "polarity": "NEUTRAL"
           }
         ]
@@ -2304,6 +2303,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "택배 60억개 시대… 빅3 수익은 악화",
+            "date": "2026-12-31",
+            "office": "파이낸셜뉴스",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "[격변 2026] 확장 택한 네이버·체질 바꾸는 카카오…종착지는 'AI'",
             "date": "2026-12-31",
             "office": "데일리안",
@@ -2313,12 +2318,6 @@
             "title": "CJ대한통운, 평택 야적장서 근로자 1명 사망…선적 대기 차량서 발견",
             "date": "2026-12-30",
             "office": "서울경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "기아, 로봇 아틀라스·PBV 묶어 2880억달러 배송시장 공략 [CES 2027]",
-            "date": "2026-12-30",
-            "office": "데일리안",
             "polarity": "NEUTRAL"
           }
         ]
@@ -2906,21 +2905,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "홈플러스, 1월 전 매장 '셧다운' 예고… 입점업체에 철수 통보",
+            "title": "중부발전, 에너지공단 공모 ‘2026년도 커뮤니티솔라 사업’ 최종 선...",
+            "date": "2026-12-31",
+            "office": "부산일보",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "[2026 에너지·친환경 기술大賞] 패트론엔젤, 산업현장 맞춤형 ‘안전...",
+            "date": "2026-12-31",
+            "office": "중앙일보",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "홈플러스, 1월 전 매장 '셧다운' 예고…입점업체에 철수 통보",
             "date": "2026-12-31",
             "office": "매일신문",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "개인 '삼전닉스' 사고 ‘셀트리온’ 팔고…외국인과 정반대 행보",
-            "date": "2026-12-31",
-            "office": "이데일리",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "반도체가 끌고 전쟁이 갈랐다…재계 달라진 돈벌이 순위 [2026 기업 결...",
-            "date": "2026-12-31",
-            "office": "시사저널",
             "polarity": "NEUTRAL"
           }
         ]
@@ -3207,15 +3206,15 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "첫 '4조 점포' 탄생한 백화점…'3강 체제' 흔들린 대형마트",
+            "title": "60만원 vs. 2만원 케이크 둘 다 ‘완판’…이게 요즘 한국 소비 트렌드",
             "date": "2026-12-31",
-            "office": "아이뉴스24",
+            "office": "헤럴드경제",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "생필품은 ‘가성비’, 취향엔 ‘프리미엄’…소비 키워드는 ‘V.A.L.U....",
+            "title": "첫 '4조 점포' 탄생한 백화점…'3강 체제' 흔들린 대형마트",
             "date": "2026-12-31",
-            "office": "헤럴드경제",
+            "office": "아이뉴스24",
             "polarity": "NEUTRAL"
           },
           {
@@ -3266,7 +3265,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": -17.94,
         "postDualIntensity": -10.49,
-        "launchSimPct": 55.8,
+        "launchSimPct": 55.5,
         "rs5d": 8.76,
         "rs20d": 8.29,
         "volSurgeRatio": 0.69,
@@ -3816,7 +3815,7 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "삼성重 독무대 FLNG 시장에 中 이어 싱가포르까지…경쟁 격화",
+            "title": "삼성重 주도 FLNG시장… 中·싱가포르 가세",
             "date": "2026-12-31",
             "office": "파이낸셜뉴스",
             "polarity": "NEUTRAL"
@@ -4970,13 +4969,13 @@
       ],
       "bullBear": {
         "verdict": "BUY",
-        "summary": "강세 4 vs 경계 1 · 분할 진입 적합",
+        "summary": "강세 3 vs 경계 1 · 분할 진입 적합",
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
-          "뉴스 호재 촉매(임상 성공)",
           "칼만 추세선 상향 돌파(+1.2%)",
-          "업종 대장주 대비 키맞추기 갭(-14.2%)"
+          "업종 대장주 대비 키맞추기 갭(-14.2%)",
+          "저평가 우량 재무(PER 11.4 · ROE 8.2%)"
         ],
         "bears": [
           "거래대금 얇음(일평균 13.2억 · 슬리피지 주의)"
@@ -5279,31 +5278,31 @@
         }
       },
       "newsSentiment": {
-        "score": 0,
+        "score": -18,
         "grade": "NEUTRAL",
         "riskBlocked": false,
         "criticalKeywords": [],
         "catalystKeywords": [],
         "articleCount": 8,
         "catalystCount": 0,
-        "riskCount": 0,
+        "riskCount": 1,
         "headlines": [
           {
-            "title": "쏘렌토 앞선 모델 Y, 수입차 최초 ‘국내 판매 1위’ 눈앞",
+            "title": "목표가 하향 리포트 50% 급증…반도체·車 ‘희비’",
             "date": "2026-12-31",
             "office": "서울경제",
+            "polarity": "NEGATIVE"
+          },
+          {
+            "title": "‘ESS 바람’ 탄 K배터리…‘본업’ 전기차에선 중국에 밀려 ‘후진’",
+            "date": "2026-12-31",
+            "office": "경향신문",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "트럼프, 중국차 미국 반입 금지 법안 서명... 최소 2024년까지 적용",
+            "title": "“로봇이 인간 고용하는 세상 온다”…제조업 ‘머신 에르고노믹스’...",
             "date": "2026-12-31",
-            "office": "파이낸셜뉴스",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "고려대, 버려진 폐차·공장 찌꺼기로 석유 원료 생산",
-            "date": "2026-12-31",
-            "office": "파이낸셜뉴스",
+            "office": "서울경제",
             "polarity": "NEUTRAL"
           }
         ]
@@ -5339,7 +5338,7 @@
       "reboundScore": 67.9,
       "flowScore": 100.0,
       "flow": {
-        "deepScore": 79.9,
+        "deepScore": 80.1,
         "recent5dDualIntensity": 28.22,
         "deltaDualIntensity": 24.39,
         "deltaIntensity5v5": 28.51,
@@ -5348,7 +5347,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": 11.18,
         "postDualIntensity": 35.57,
-        "launchSimPct": 61.6,
+        "launchSimPct": 62.5,
         "rs5d": 5.44,
         "rs20d": 9.53,
         "volSurgeRatio": 1.0,
@@ -5840,9 +5839,9 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "반포124에 '부정청약 전수조사' 경고",
+            "title": "광명·분당으로… 재건축 수주전 무대 바뀐다",
             "date": "2026-12-31",
-            "office": "매일경제",
+            "office": "파이낸셜뉴스",
             "polarity": "NEUTRAL"
           },
           {
@@ -6149,15 +6148,15 @@
       "doublePass": false,
       "riskBlocked": false,
       "eventPinned": false,
-      "actionScore": 70.0,
+      "actionScore": 70.1,
       "similarityScore": 84.0,
       "rawSimilarityScore": 81.6,
       "priceVolSimScore": 84.0,
       "flowTrendSimScore": null,
       "reboundScore": 56.9,
-      "flowScore": 62.7,
+      "flowScore": 62.9,
       "flow": {
-        "deepScore": 37.7,
+        "deepScore": 37.9,
         "recent5dDualIntensity": 12.95,
         "deltaDualIntensity": 11.99,
         "deltaIntensity5v5": 6.46,
@@ -6166,7 +6165,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": -4.82,
         "postDualIntensity": 7.17,
-        "launchSimPct": 66.4,
+        "launchSimPct": 67.5,
         "rs5d": -2.78,
         "rs20d": -4.51,
         "volSurgeRatio": 0.5,
@@ -6310,7 +6309,7 @@
       "priceDate": "2026-12-30",
       "aiModelDiagnosticProbPct": 43.5,
       "aiWinProbPct": null,
-      "aiRankScore": 70.0,
+      "aiRankScore": 70.1,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiUncertaintyPct": 2.3,
@@ -7245,7 +7244,7 @@
       ],
       "bullBear": {
         "verdict": "HOLD_WATCH",
-        "summary": "경계 요인 3건 우세 · 추세/수급 추가 확인 필요",
+        "summary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
@@ -7254,11 +7253,10 @@
           "업종 대장주 대비 키맞추기 갭(-12.0%)"
         ],
         "bears": [
-          "속보 뉴스 악재(부도)",
           "공시/재무 주의(최근분기적자)",
           "꼬리위험 높음(1일 95% CVaR -8.0%)"
         ],
-        "preMortem": "사전부검: 속보 뉴스 악재(부도)이(가) 현실화되며 바닥 반등 실패",
+        "preMortem": "사전부검: 공시/재무 주의(최근분기적자)이(가) 현실화되며 바닥 반등 실패",
         "thesisBreakers": [
           "동적 Box2 하단(10,440원) 종가 이탈",
           "외인·기관 5일 합산 수급 음전환(-2% 이하)"
@@ -7585,7 +7583,7 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "롯데, 롯데, AI 커머스·바이오·첨단소재 신사업 성과 본격화",
+            "title": "롯데, AI 커머스·바이오·첨단소재 신사업 성과 본격화",
             "date": "2026-12-31",
             "office": "경향신문",
             "polarity": "NEUTRAL"
@@ -7653,7 +7651,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -8510,15 +8508,15 @@
       "doublePass": false,
       "riskBlocked": false,
       "eventPinned": false,
-      "actionScore": 74.4,
+      "actionScore": 74.3,
       "similarityScore": 65.5,
       "rawSimilarityScore": 63.6,
       "priceVolSimScore": 65.5,
       "flowTrendSimScore": null,
       "reboundScore": 81.4,
-      "flowScore": 68.8,
+      "flowScore": 68.7,
       "flow": {
-        "deepScore": 58.8,
+        "deepScore": 58.7,
         "recent5dDualIntensity": 18.28,
         "deltaDualIntensity": 6.79,
         "deltaIntensity5v5": 29.81,
@@ -8527,7 +8525,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": 8.71,
         "postDualIntensity": 15.5,
-        "launchSimPct": 55.3,
+        "launchSimPct": 54.8,
         "rs5d": -3.81,
         "rs20d": -2.45,
         "volSurgeRatio": 0.27,
@@ -8671,7 +8669,7 @@
       "priceDate": "2026-12-30",
       "aiModelDiagnosticProbPct": 44.6,
       "aiWinProbPct": null,
-      "aiRankScore": 74.4,
+      "aiRankScore": 74.3,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiUncertaintyPct": 8.4,
@@ -9341,9 +9339,9 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "[격변 2026] 확장 택한 네이버·체질 바꾸는 카카오…종착지는 'AI'",
+            "title": "카카오그룹 \"AI 최대 리스크는 개인정보\"…보안 통제 '강화'",
             "date": "2026-12-31",
-            "office": "데일리안",
+            "office": "블로터",
             "polarity": "NEUTRAL"
           }
         ]
@@ -9397,7 +9395,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -9594,6 +9592,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "“로봇이 인간 고용하는 세상 온다”…제조업 ‘머신 에르고노믹스’...",
+            "date": "2026-12-31",
+            "office": "서울경제",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "'피지컬 AI 정조준' 삼성·LG전자…낙수효과 노리는 K-로봇 소부장",
             "date": "2026-12-17",
             "office": "블로터",
@@ -9603,12 +9607,6 @@
             "title": "“삼성·현대차·LG 총출동”... 로봇株, 세계 최대 IT전시회 CES 앞두...",
             "date": "2026-12-16",
             "office": "조선일보",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "[이 시각 시황] 코스닥 1%대 강세…전선·로봇주 동반 질주",
-            "date": "2026-12-07",
-            "office": "SBS Biz",
             "polarity": "NEUTRAL"
           }
         ]
@@ -9940,15 +9938,15 @@
       "doublePass": false,
       "riskBlocked": false,
       "eventPinned": false,
-      "actionScore": 71.6,
+      "actionScore": 71.5,
       "similarityScore": 61.2,
       "rawSimilarityScore": 59.4,
       "priceVolSimScore": 61.2,
       "flowTrendSimScore": null,
       "reboundScore": 81.2,
-      "flowScore": 70.9,
+      "flowScore": 70.7,
       "flow": {
-        "deepScore": 60.9,
+        "deepScore": 60.7,
         "recent5dDualIntensity": 0.72,
         "deltaDualIntensity": 6.15,
         "deltaIntensity5v5": -4.97,
@@ -9957,7 +9955,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": 14.95,
         "postDualIntensity": 21.1,
-        "launchSimPct": 64.4,
+        "launchSimPct": 63.7,
         "rs5d": 2.24,
         "rs20d": 6.57,
         "volSurgeRatio": 2.92,
@@ -10101,7 +10099,7 @@
       "priceDate": "2026-12-30",
       "aiModelDiagnosticProbPct": 45.5,
       "aiWinProbPct": null,
-      "aiRankScore": 71.6,
+      "aiRankScore": 71.5,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiUncertaintyPct": 2.9,
@@ -10534,7 +10532,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -10799,7 +10797,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -11035,7 +11033,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -11271,7 +11269,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -11506,7 +11504,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -12002,7 +12000,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -12236,7 +12234,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -12471,7 +12469,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -12952,9 +12950,9 @@
       "priceVolSimScore": 69.9,
       "flowTrendSimScore": null,
       "reboundScore": 66.2,
-      "flowScore": 57.1,
+      "flowScore": 57.2,
       "flow": {
-        "deepScore": 47.1,
+        "deepScore": 47.2,
         "recent5dDualIntensity": 31.96,
         "deltaDualIntensity": 14.02,
         "deltaIntensity5v5": 42.91,
@@ -12963,7 +12961,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": -5.5,
         "postDualIntensity": 8.52,
-        "launchSimPct": 64.5,
+        "launchSimPct": 65.2,
         "rs5d": 12.72,
         "rs20d": 10.95,
         "volSurgeRatio": 0.68,
@@ -13210,7 +13208,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -13694,9 +13692,9 @@
       "priceVolSimScore": 74.8,
       "flowTrendSimScore": null,
       "reboundScore": 50.3,
-      "flowScore": 68.8,
+      "flowScore": 68.7,
       "flow": {
-        "deepScore": 68.8,
+        "deepScore": 68.7,
         "recent5dDualIntensity": 23.89,
         "deltaDualIntensity": -37.55,
         "deltaIntensity5v5": 26.87,
@@ -13705,7 +13703,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": 29.47,
         "postDualIntensity": -8.08,
-        "launchSimPct": 57.7,
+        "launchSimPct": 57.1,
         "rs5d": -2.24,
         "rs20d": 1.84,
         "volSurgeRatio": 0.4,
@@ -13952,7 +13950,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -14162,15 +14160,15 @@
       "doublePass": false,
       "riskBlocked": false,
       "eventPinned": false,
-      "actionScore": 67.0,
+      "actionScore": 66.9,
       "similarityScore": 90.4,
       "rawSimilarityScore": 87.8,
       "priceVolSimScore": 90.4,
       "flowTrendSimScore": null,
       "reboundScore": 53.8,
-      "flowScore": 53.8,
+      "flowScore": 53.6,
       "flow": {
-        "deepScore": 53.8,
+        "deepScore": 53.6,
         "recent5dDualIntensity": 5.81,
         "deltaDualIntensity": -17.01,
         "deltaIntensity5v5": 0.59,
@@ -14179,7 +14177,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": 12.51,
         "postDualIntensity": -4.5,
-        "launchSimPct": 73.7,
+        "launchSimPct": 72.7,
         "rs5d": -3.04,
         "rs20d": -7.52,
         "volSurgeRatio": 0.24,
@@ -14323,7 +14321,7 @@
       "priceDate": "2026-12-30",
       "aiModelDiagnosticProbPct": 39.9,
       "aiWinProbPct": null,
-      "aiRankScore": 67.0,
+      "aiRankScore": 66.9,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiUncertaintyPct": 3.1,
@@ -14425,7 +14423,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -14658,7 +14656,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -15144,7 +15142,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -15379,7 +15377,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -15614,7 +15612,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -15848,7 +15846,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -16083,7 +16081,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -16319,7 +16317,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -16833,7 +16831,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -17068,7 +17066,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -17293,7 +17291,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": -1.52,
         "postDualIntensity": 4.15,
-        "launchSimPct": 60.5,
+        "launchSimPct": 60.2,
         "rs5d": -2.09,
         "rs20d": -4.81,
         "volSurgeRatio": 0.29,
@@ -17540,7 +17538,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -17774,7 +17772,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -17988,9 +17986,9 @@
       "priceVolSimScore": 72.2,
       "flowTrendSimScore": null,
       "reboundScore": 68.5,
-      "flowScore": 45.7,
+      "flowScore": 45.8,
       "flow": {
-        "deepScore": 35.7,
+        "deepScore": 35.8,
         "recent5dDualIntensity": 17.08,
         "deltaDualIntensity": 4.26,
         "deltaIntensity5v5": 21.52,
@@ -17999,7 +17997,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": -4.19,
         "postDualIntensity": 0.07,
-        "launchSimPct": 64.4,
+        "launchSimPct": 64.8,
         "rs5d": 9.19,
         "rs20d": -2.66,
         "volSurgeRatio": 0.69,
@@ -18245,7 +18243,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -18434,241 +18432,6 @@
       }
     },
     {
-      "code": "004170",
-      "name": "신세계",
-      "market": "KOSPI",
-      "source": "low52_sig",
-      "watchlistStatus": "CANDIDATE",
-      "adoptsMatched": "",
-      "avgVal20dEok": 192.6,
-      "liqPass10Eok": true,
-      "t0Date": "2026.10.30",
-      "t0Close": 240500,
-      "daysFromT0": 42,
-      "currClose": 293000,
-      "pctFromT0": 21.83,
-      "rangePosPct": 9.5,
-      "ret5dPct": 5.21,
-      "entryZone": "OVERHEATED",
-      "overheatPenalty": 9.9,
-      "tier": "C_WATCH",
-      "doublePass": false,
-      "riskBlocked": false,
-      "eventPinned": false,
-      "actionScore": 62.9,
-      "similarityScore": 68.5,
-      "rawSimilarityScore": 69.9,
-      "priceVolSimScore": 68.5,
-      "flowTrendSimScore": null,
-      "reboundScore": 64.3,
-      "flowScore": 48.3,
-      "flow": {
-        "deepScore": null,
-        "recent5dDualIntensity": 1.3,
-        "deltaDualIntensity": null,
-        "deltaIntensity5v5": null,
-        "flowFadeWarn": false,
-        "rebalanceFlag": false,
-        "rebalanceSpikeDates": [],
-        "indivDominatedWarn": false,
-        "foreign5dQty": -73856,
-        "inst5dQty": 78127,
-        "dual5dEokEst": 12.51,
-        "foreignStreak": 0,
-        "instStreak": 1,
-        "indivStreak": 0,
-        "marketValueEok": 26682.0,
-        "safetyGrade": "UNKNOWN",
-        "flowTier": "SUMMARY_5D",
-        "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
-      },
-      "t0FlowFeatures": null,
-      "watchdog": {
-        "waveletRatio": 0.873,
-        "waveletRegime": "TREND",
-        "sqzRatio": 1.26,
-        "sqzOn": false,
-        "sqzRelease": true,
-        "sqzMomPct": 4.872,
-        "sqzMomRising": true,
-        "sqzState": "RELEASE_UP",
-        "kalmanPrice": 291402.6,
-        "kalmanDevPct": 0.548,
-        "kalmanSlope5Pct": 6.209,
-        "kalmanAbove": true,
-        "box2Period": 20,
-        "box2Upper": 296500.0,
-        "box2Lower": 235000.0,
-        "box2PosPct": 94.3,
-        "box2BreakoutUp": false,
-        "box2BreakDown": false,
-        "priceZ20": 1.785,
-        "volZ20": -0.929
-      },
-      "watchdogBonus": 4.0,
-      "volReboundRatio": 1.06,
-      "volRecent5Ratio": 0.74,
-      "volReboundMean": 1.05,
-      "volSpikeFade": false,
-      "volConfirmed": false,
-      "ma20ReclaimPct": 9.9,
-      "spark60": [
-        325500.0,
-        318000.0,
-        305500.0,
-        301500.0,
-        294500.0,
-        287000.0,
-        262000.0,
-        276000.0,
-        292000.0,
-        266000.0,
-        270500.0,
-        258500.0,
-        252000.0,
-        245500.0,
-        244500.0,
-        255500.0,
-        248000.0,
-        240500.0,
-        261000.0,
-        258500.0,
-        263500.0,
-        262000.0,
-        253500.0,
-        245500.0,
-        246000.0,
-        244500.0,
-        240500.0,
-        249500.0,
-        251000.0,
-        264500.0,
-        276500.0,
-        296500.0,
-        290000.0,
-        271000.0,
-        266000.0,
-        273000.0,
-        277500.0,
-        263500.0,
-        268500.0,
-        260500.0,
-        259000.0,
-        267000.0,
-        256000.0,
-        260000.0,
-        274500.0,
-        269000.0,
-        262500.0,
-        251500.0,
-        256500.0,
-        245000.0,
-        241000.0,
-        260000.0,
-        254500.0,
-        261500.0,
-        278500.0,
-        291000.0,
-        288000.0,
-        276500.0,
-        287000.0,
-        293000.0
-      ],
-      "t0PosInSpark": 17,
-      "nearestPeer": {
-        "code": "122350",
-        "name": "삼기",
-        "t0Date": "2026.06.01",
-        "maxRallyPct": 88.84,
-        "peerSim": 81.7
-      },
-      "topMatches": [
-        {
-          "key": "pre10_ret_pct",
-          "label": "10일 등락",
-          "value": -12.86,
-          "targetMedian": -15.23,
-          "sim": 80.1
-        },
-        {
-          "key": "pre10_vol_ratio_vs60",
-          "label": "거래량 10/60",
-          "value": 0.756,
-          "targetMedian": 0.634,
-          "sim": 79.1
-        }
-      ],
-      "features": {
-        "pre60_avg_range_pct": 5.208,
-        "pre20_avg_range_pct": 4.938,
-        "pre20_vol_ratio_vs60": 0.864,
-        "pre10_vol_ratio_vs60": 0.756,
-        "pre10_ret_pct": -12.86,
-        "pre20_ret_pct": -28.64,
-        "pre60_rs_pct": -30.03,
-        "kalman_dev_pct": -1.143,
-        "sqz_ratio": 2.711,
-        "sqz_mom_pct": -21.012
-      },
-      "priceDate": "2026-12-30",
-      "aiModelDiagnosticProbPct": 32.8,
-      "aiWinProbPct": null,
-      "aiRankScore": 62.9,
-      "aiPass": false,
-      "aiScoreValidated": false,
-      "aiUncertaintyPct": 3.8,
-      "aiConfidence": "LOW",
-      "aiOodFlag": false,
-      "aiDrivers": [
-        {
-          "feature": "sqz_ratio",
-          "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": -3.9,
-          "value": 2.71
-        },
-        {
-          "feature": "sqz_mom_pct",
-          "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 0.9,
-          "value": -21.01
-        },
-        {
-          "feature": "pre60_rs_pct",
-          "label": "60일 상대강도(%)",
-          "impactPct": -0.4,
-          "value": -30.03
-        }
-      ],
-      "bullBear": {
-        "verdict": "HOLD_WATCH",
-        "summary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
-        "valueTrapBlocked": false,
-        "valueTrapFlags": [],
-        "bulls": [
-          "스퀴즈 모멘텀 상방(RELEASE_UP)",
-          "칼만 추세선 상향 돌파(+6.2%)",
-          "과거 52주 신고가 T0 패턴 고유사도(68.5)"
-        ],
-        "bears": [
-          "꼬리위험 높음(1일 95% CVaR -8.1%)",
-          "T0 대비 단기 급등 과열 구간"
-        ],
-        "preMortem": "사전부검: 꼬리위험 높음(1일 95% CVaR -8.1%)이(가) 현실화되며 바닥 반등 실패",
-        "thesisBreakers": [
-          "동적 Box2 하단(235,000원) 종가 이탈",
-          "외인·기관 5일 합산 수급 음전환(-2% 이하)"
-        ],
-        "tailRisk": {
-          "var95Pct": 6.55,
-          "cvar95Pct": 8.06,
-          "vol20dPct": 60.75,
-          "mddPct": -26.11,
-          "splitLikeDrop": false
-        }
-      }
-    },
-    {
       "code": "139480",
       "name": "이마트",
       "market": "KOSPI",
@@ -18716,7 +18479,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -18966,7 +18729,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -19199,7 +18962,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -19435,7 +19198,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -19669,7 +19432,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -19903,7 +19666,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -20137,7 +19900,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -20371,7 +20134,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -20607,7 +20370,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -20840,7 +20603,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -21073,7 +20836,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -21308,7 +21071,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -21542,7 +21305,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -21776,7 +21539,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -22009,7 +21772,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -22242,7 +22005,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -22477,7 +22240,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -22713,7 +22476,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -22949,7 +22712,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -23184,7 +22947,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -23419,7 +23182,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -23925,7 +23688,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -24161,7 +23924,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -24664,7 +24427,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -24899,7 +24662,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -25134,7 +24897,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -25367,7 +25130,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -25602,7 +25365,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -26109,7 +25872,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -26342,7 +26105,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -26845,7 +26608,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -27365,7 +27128,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -27595,7 +27358,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -27828,7 +27591,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -28333,7 +28096,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -28568,7 +28331,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -28796,7 +28559,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -29031,7 +28794,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -29265,7 +29028,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -29497,7 +29260,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -29729,7 +29492,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -29963,7 +29726,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -30193,7 +29956,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -30426,7 +30189,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -30662,7 +30425,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -30869,21 +30632,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "KT 이음큐브, KTX 조회부터 결제·발권까지 한 번에 가능",
+            "title": "\"세차장 가는데 차 두고 가라니\"…AI 비서에 물었다가 '황당' [AI비서 ...",
             "date": "2026-12-31",
-            "office": "이데일리",
+            "office": "한국경제",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "[2026 통신 결산]무선사업 성장 둔화…AI로 승부수",
+            "title": "태어나 처음 아빠와 캠핑 간 아이...통신 기술이 전한 온기",
             "date": "2026-12-31",
-            "office": "비즈워치",
+            "office": "지디넷코리아",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "[NOW AI] \"연결돼야 돈 된다\"…피클·버드·하츠, 생태계 확장 사활",
+            "title": "[굿바이 2026] 24컷에 담은 대한민국의 1년",
             "date": "2026-12-31",
-            "office": "블로터",
+            "office": "데일리안",
             "polarity": "NEUTRAL"
           }
         ]
@@ -30937,7 +30700,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -31186,7 +30949,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -31417,7 +31180,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -31650,7 +31413,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -31882,7 +31645,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -32113,7 +31876,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -32343,7 +32106,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -32576,7 +32339,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -32809,7 +32572,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -33037,7 +32800,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -33269,7 +33032,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -33502,7 +33265,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -33734,7 +33497,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -33965,7 +33728,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -34195,7 +33958,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -34425,7 +34188,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -34657,7 +34420,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -34889,7 +34652,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -35117,7 +34880,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -35351,7 +35114,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -35583,7 +35346,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -35813,7 +35576,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -36047,7 +35810,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -36277,7 +36040,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -36509,7 +36272,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -36741,7 +36504,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -37247,7 +37010,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -37478,7 +37241,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -37709,7 +37472,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -37941,7 +37704,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -38174,7 +37937,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -38950,7 +38713,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -39181,7 +38944,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -39412,7 +39175,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -39633,7 +39396,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": 2.9,
         "postDualIntensity": -0.48,
-        "launchSimPct": 63.7,
+        "launchSimPct": 63.8,
         "rs5d": -3.84,
         "rs20d": -9.12,
         "volSurgeRatio": 0.26,
@@ -39877,7 +39640,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -40113,7 +39876,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -40348,7 +40111,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -40574,7 +40337,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": 6.73,
         "postDualIntensity": -1.8,
-        "launchSimPct": 63.4,
+        "launchSimPct": 63.5,
         "rs5d": 5.13,
         "rs20d": 12.12,
         "volSurgeRatio": 1.49,
@@ -40801,9 +40564,9 @@
       "priceVolSimScore": 82.7,
       "flowTrendSimScore": null,
       "reboundScore": 51.2,
-      "flowScore": 97.5,
+      "flowScore": 97.4,
       "flow": {
-        "deepScore": 72.5,
+        "deepScore": 72.4,
         "recent5dDualIntensity": 21.56,
         "deltaDualIntensity": 6.75,
         "deltaIntensity5v5": 27.43,
@@ -40812,7 +40575,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": 3.48,
         "postDualIntensity": 10.23,
-        "launchSimPct": 61.8,
+        "launchSimPct": 61.4,
         "rs5d": 0.06,
         "rs20d": 0.22,
         "volSurgeRatio": 0.92,
@@ -41548,7 +41311,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -42018,7 +41781,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -42252,7 +42015,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -42951,15 +42714,15 @@
       "doublePass": false,
       "riskBlocked": false,
       "eventPinned": false,
-      "actionScore": 71.9,
+      "actionScore": 71.8,
       "similarityScore": 61.8,
       "rawSimilarityScore": 66.5,
       "priceVolSimScore": 61.8,
       "flowTrendSimScore": null,
       "reboundScore": 57.9,
-      "flowScore": 87.9,
+      "flowScore": 87.8,
       "flow": {
-        "deepScore": 62.9,
+        "deepScore": 62.8,
         "recent5dDualIntensity": 18.59,
         "deltaDualIntensity": 8.56,
         "deltaIntensity5v5": 23.61,
@@ -42968,7 +42731,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": 8.36,
         "postDualIntensity": 16.92,
-        "launchSimPct": 60.8,
+        "launchSimPct": 60.3,
         "rs5d": -2.16,
         "rs20d": -9.15,
         "volSurgeRatio": 0.74,
@@ -43112,7 +42875,7 @@
       "priceDate": "2026-12-30",
       "aiModelDiagnosticProbPct": 45.3,
       "aiWinProbPct": null,
-      "aiRankScore": 71.9,
+      "aiRankScore": 71.8,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiUncertaintyPct": 2.5,
@@ -43214,7 +42977,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -43449,7 +43212,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -43682,7 +43445,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -43931,7 +43694,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -44165,7 +43928,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -44381,9 +44144,9 @@
       "priceVolSimScore": 54.5,
       "flowTrendSimScore": null,
       "reboundScore": 65.3,
-      "flowScore": 71.2,
+      "flowScore": 71.3,
       "flow": {
-        "deepScore": 71.2,
+        "deepScore": 71.3,
         "recent5dDualIntensity": 33.45,
         "deltaDualIntensity": -0.36,
         "deltaIntensity5v5": 36.0,
@@ -44392,7 +44155,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": 3.49,
         "postDualIntensity": 3.13,
-        "launchSimPct": 59.2,
+        "launchSimPct": 59.6,
         "rs5d": 3.02,
         "rs20d": -1.88,
         "volSurgeRatio": 1.27,
@@ -44638,7 +44401,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -44871,7 +44634,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -45107,7 +44870,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -45342,7 +45105,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -45574,7 +45337,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -46062,7 +45825,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -46288,7 +46051,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": -14.47,
         "postDualIntensity": 5.32,
-        "launchSimPct": 70.3,
+        "launchSimPct": 70.1,
         "rs5d": -4.52,
         "rs20d": 12.88,
         "volSurgeRatio": 0.73,
@@ -46484,242 +46247,6 @@
       }
     },
     {
-      "code": "004770",
-      "name": "써니전자",
-      "market": "KOSPI",
-      "source": "low52_sig",
-      "watchlistStatus": "CANDIDATE",
-      "adoptsMatched": "",
-      "avgVal20dEok": 7.8,
-      "liqPass10Eok": false,
-      "t0Date": "2026.11.23",
-      "t0Close": 1264,
-      "daysFromT0": 26,
-      "currClose": 1559,
-      "pctFromT0": 23.34,
-      "rangePosPct": 20.5,
-      "ret5dPct": -1.02,
-      "entryZone": "OVERHEATED",
-      "overheatPenalty": 10.7,
-      "tier": "D_SKIP",
-      "doublePass": false,
-      "riskBlocked": false,
-      "eventPinned": false,
-      "actionScore": 66.4,
-      "similarityScore": 55.8,
-      "rawSimilarityScore": 54.2,
-      "priceVolSimScore": 55.8,
-      "flowTrendSimScore": null,
-      "reboundScore": 70.1,
-      "flowScore": 66.0,
-      "flow": {
-        "deepScore": 41.0,
-        "recent5dDualIntensity": 3.45,
-        "deltaDualIntensity": 29.53,
-        "deltaIntensity5v5": 5.94,
-        "flowFadeWarn": false,
-        "rebalanceFlag": false,
-        "rebalanceSpikeDates": [],
-        "preDualIntensity": -15.9,
-        "postDualIntensity": 13.63,
-        "launchSimPct": 67.1,
-        "rs5d": -1.1,
-        "rs20d": 16.09,
-        "volSurgeRatio": 0.62,
-        "safetyGrade": "SAFE",
-        "flowTier": "DEEP_VERIFIED",
-        "flowSource": "deep_flow_picks",
-        "flowUpdatedAt": "2026.12.30",
-        "foreignStreak": 4,
-        "instStreak": 3,
-        "indivStreak": 0,
-        "marketValueEok": 554.0
-      },
-      "t0FlowFeatures": null,
-      "watchdog": {
-        "waveletRatio": 1.0,
-        "waveletRegime": "MIXED",
-        "sqzRatio": 1.145,
-        "sqzOn": false,
-        "sqzRelease": false,
-        "sqzMomPct": 3.024,
-        "sqzMomRising": true,
-        "sqzState": "EXPAND_UP",
-        "kalmanPrice": 1556.0,
-        "kalmanDevPct": 0.19,
-        "kalmanSlope5Pct": -1.398,
-        "kalmanAbove": true,
-        "box2Period": 8,
-        "box2Upper": 1758.0,
-        "box2Lower": 1370.0,
-        "box2PosPct": 47.4,
-        "box2BreakoutUp": false,
-        "box2BreakDown": false,
-        "priceZ20": 1.208,
-        "volZ20": -0.186
-      },
-      "watchdogBonus": 1.5,
-      "volReboundRatio": 0.76,
-      "volRecent5Ratio": 1.37,
-      "volReboundMean": 2.18,
-      "volSpikeFade": false,
-      "volConfirmed": true,
-      "ma20ReclaimPct": 5.86,
-      "spark60": [
-        1801.0,
-        1764.0,
-        1765.0,
-        1679.0,
-        1623.0,
-        1639.0,
-        1600.0,
-        1641.0,
-        1678.0,
-        1620.0,
-        1621.0,
-        1624.0,
-        1587.0,
-        1555.0,
-        1533.0,
-        1532.0,
-        1525.0,
-        1519.0,
-        1522.0,
-        1519.0,
-        1506.0,
-        1483.0,
-        1427.0,
-        1403.0,
-        1428.0,
-        1450.0,
-        1444.0,
-        1421.0,
-        1386.0,
-        1331.0,
-        1361.0,
-        1366.0,
-        1344.0,
-        1264.0,
-        1313.0,
-        1264.0,
-        1268.0,
-        1330.0,
-        1386.0,
-        1383.0,
-        1381.0,
-        1417.0,
-        1420.0,
-        1421.0,
-        1430.0,
-        1423.0,
-        1420.0,
-        1445.0,
-        1440.0,
-        1440.0,
-        1433.0,
-        1412.0,
-        1413.0,
-        1629.0,
-        1575.0,
-        1575.0,
-        1544.0,
-        1532.0,
-        1544.0,
-        1559.0
-      ],
-      "t0PosInSpark": 33,
-      "nearestPeer": {
-        "code": "147830",
-        "name": "제룡산업",
-        "t0Date": "2026.07.28",
-        "maxRallyPct": 41.21,
-        "peerSim": 84.2
-      },
-      "topMatches": [
-        {
-          "key": "pre60_avg_range_pct",
-          "label": "60일 변동폭",
-          "value": 6.676,
-          "targetMedian": 6.513,
-          "sim": 96.0
-        },
-        {
-          "key": "pre20_ret_pct",
-          "label": "20일 등락",
-          "value": -18.71,
-          "targetMedian": -23.63,
-          "sim": 72.8
-        }
-      ],
-      "features": {
-        "pre60_avg_range_pct": 6.676,
-        "pre20_avg_range_pct": 3.857,
-        "pre20_vol_ratio_vs60": 0.117,
-        "pre10_vol_ratio_vs60": 0.094,
-        "pre10_ret_pct": -9.91,
-        "pre20_ret_pct": -18.71,
-        "pre60_rs_pct": 0.78,
-        "kalman_dev_pct": -1.003,
-        "sqz_ratio": 1.776,
-        "sqz_mom_pct": -10.006
-      },
-      "priceDate": "2026-12-30",
-      "aiModelDiagnosticProbPct": 46.6,
-      "aiWinProbPct": null,
-      "aiRankScore": 66.4,
-      "aiPass": false,
-      "aiScoreValidated": false,
-      "aiUncertaintyPct": 2.3,
-      "aiConfidence": "LOW",
-      "aiOodFlag": false,
-      "aiDrivers": [
-        {
-          "feature": "pre20_vol_ratio_vs60",
-          "label": "거래량 20/60비",
-          "impactPct": 7.0,
-          "value": 0.12
-        },
-        {
-          "feature": "pre60_rs_pct",
-          "label": "60일 상대강도(%)",
-          "impactPct": 3.2,
-          "value": 0.78
-        },
-        {
-          "feature": "pre20_avg_range_pct",
-          "label": "20일 변동폭(%)",
-          "impactPct": -3.0,
-          "value": 3.86
-        }
-      ],
-      "bullBear": {
-        "verdict": "HOLD_WATCH",
-        "summary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
-        "valueTrapBlocked": false,
-        "valueTrapFlags": [],
-        "bulls": [
-          "외인·기관 5일 수급 유입(+3.5%)",
-          "스퀴즈 모멘텀 상방(EXPAND_UP)"
-        ],
-        "bears": [
-          "T0 대비 단기 급등 과열 구간",
-          "거래대금 얇음(일평균 7.8억 · 슬리피지 주의)"
-        ],
-        "preMortem": "사전부검: T0 대비 단기 급등 과열 구간이(가) 현실화되며 바닥 반등 실패",
-        "thesisBreakers": [
-          "동적 Box2 하단(1,370원) 종가 이탈",
-          "외인·기관 5일 합산 수급 음전환(-2% 이하)"
-        ],
-        "tailRisk": {
-          "var95Pct": 3.97,
-          "cvar95Pct": 4.93,
-          "vol20dPct": 58.17,
-          "mddPct": -29.82,
-          "splitLikeDrop": false
-        }
-      }
-    },
-    {
       "code": "225570",
       "name": "넥슨게임즈",
       "market": "KOSDAQ",
@@ -46767,7 +46294,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -46955,6 +46482,242 @@
       }
     },
     {
+      "code": "004770",
+      "name": "써니전자",
+      "market": "KOSPI",
+      "source": "low52_sig",
+      "watchlistStatus": "CANDIDATE",
+      "adoptsMatched": "",
+      "avgVal20dEok": 7.8,
+      "liqPass10Eok": false,
+      "t0Date": "2026.11.23",
+      "t0Close": 1264,
+      "daysFromT0": 26,
+      "currClose": 1559,
+      "pctFromT0": 23.34,
+      "rangePosPct": 20.5,
+      "ret5dPct": -1.02,
+      "entryZone": "OVERHEATED",
+      "overheatPenalty": 10.7,
+      "tier": "D_SKIP",
+      "doublePass": false,
+      "riskBlocked": false,
+      "eventPinned": false,
+      "actionScore": 66.3,
+      "similarityScore": 55.8,
+      "rawSimilarityScore": 54.2,
+      "priceVolSimScore": 55.8,
+      "flowTrendSimScore": null,
+      "reboundScore": 70.1,
+      "flowScore": 65.8,
+      "flow": {
+        "deepScore": 40.8,
+        "recent5dDualIntensity": 3.45,
+        "deltaDualIntensity": 29.53,
+        "deltaIntensity5v5": 5.94,
+        "flowFadeWarn": false,
+        "rebalanceFlag": false,
+        "rebalanceSpikeDates": [],
+        "preDualIntensity": -15.9,
+        "postDualIntensity": 13.63,
+        "launchSimPct": 65.8,
+        "rs5d": -1.1,
+        "rs20d": 16.09,
+        "volSurgeRatio": 0.62,
+        "safetyGrade": "SAFE",
+        "flowTier": "DEEP_VERIFIED",
+        "flowSource": "deep_flow_picks",
+        "flowUpdatedAt": "2026.12.30",
+        "foreignStreak": 4,
+        "instStreak": 3,
+        "indivStreak": 0,
+        "marketValueEok": 554.0
+      },
+      "t0FlowFeatures": null,
+      "watchdog": {
+        "waveletRatio": 1.0,
+        "waveletRegime": "MIXED",
+        "sqzRatio": 1.145,
+        "sqzOn": false,
+        "sqzRelease": false,
+        "sqzMomPct": 3.024,
+        "sqzMomRising": true,
+        "sqzState": "EXPAND_UP",
+        "kalmanPrice": 1556.0,
+        "kalmanDevPct": 0.19,
+        "kalmanSlope5Pct": -1.398,
+        "kalmanAbove": true,
+        "box2Period": 8,
+        "box2Upper": 1758.0,
+        "box2Lower": 1370.0,
+        "box2PosPct": 47.4,
+        "box2BreakoutUp": false,
+        "box2BreakDown": false,
+        "priceZ20": 1.208,
+        "volZ20": -0.186
+      },
+      "watchdogBonus": 1.5,
+      "volReboundRatio": 0.76,
+      "volRecent5Ratio": 1.37,
+      "volReboundMean": 2.18,
+      "volSpikeFade": false,
+      "volConfirmed": true,
+      "ma20ReclaimPct": 5.86,
+      "spark60": [
+        1801.0,
+        1764.0,
+        1765.0,
+        1679.0,
+        1623.0,
+        1639.0,
+        1600.0,
+        1641.0,
+        1678.0,
+        1620.0,
+        1621.0,
+        1624.0,
+        1587.0,
+        1555.0,
+        1533.0,
+        1532.0,
+        1525.0,
+        1519.0,
+        1522.0,
+        1519.0,
+        1506.0,
+        1483.0,
+        1427.0,
+        1403.0,
+        1428.0,
+        1450.0,
+        1444.0,
+        1421.0,
+        1386.0,
+        1331.0,
+        1361.0,
+        1366.0,
+        1344.0,
+        1264.0,
+        1313.0,
+        1264.0,
+        1268.0,
+        1330.0,
+        1386.0,
+        1383.0,
+        1381.0,
+        1417.0,
+        1420.0,
+        1421.0,
+        1430.0,
+        1423.0,
+        1420.0,
+        1445.0,
+        1440.0,
+        1440.0,
+        1433.0,
+        1412.0,
+        1413.0,
+        1629.0,
+        1575.0,
+        1575.0,
+        1544.0,
+        1532.0,
+        1544.0,
+        1559.0
+      ],
+      "t0PosInSpark": 33,
+      "nearestPeer": {
+        "code": "147830",
+        "name": "제룡산업",
+        "t0Date": "2026.07.28",
+        "maxRallyPct": 41.21,
+        "peerSim": 84.2
+      },
+      "topMatches": [
+        {
+          "key": "pre60_avg_range_pct",
+          "label": "60일 변동폭",
+          "value": 6.676,
+          "targetMedian": 6.513,
+          "sim": 96.0
+        },
+        {
+          "key": "pre20_ret_pct",
+          "label": "20일 등락",
+          "value": -18.71,
+          "targetMedian": -23.63,
+          "sim": 72.8
+        }
+      ],
+      "features": {
+        "pre60_avg_range_pct": 6.676,
+        "pre20_avg_range_pct": 3.857,
+        "pre20_vol_ratio_vs60": 0.117,
+        "pre10_vol_ratio_vs60": 0.094,
+        "pre10_ret_pct": -9.91,
+        "pre20_ret_pct": -18.71,
+        "pre60_rs_pct": 0.78,
+        "kalman_dev_pct": -1.003,
+        "sqz_ratio": 1.776,
+        "sqz_mom_pct": -10.006
+      },
+      "priceDate": "2026-12-30",
+      "aiModelDiagnosticProbPct": 46.6,
+      "aiWinProbPct": null,
+      "aiRankScore": 66.3,
+      "aiPass": false,
+      "aiScoreValidated": false,
+      "aiUncertaintyPct": 2.3,
+      "aiConfidence": "LOW",
+      "aiOodFlag": false,
+      "aiDrivers": [
+        {
+          "feature": "pre20_vol_ratio_vs60",
+          "label": "거래량 20/60비",
+          "impactPct": 7.0,
+          "value": 0.12
+        },
+        {
+          "feature": "pre60_rs_pct",
+          "label": "60일 상대강도(%)",
+          "impactPct": 3.2,
+          "value": 0.78
+        },
+        {
+          "feature": "pre20_avg_range_pct",
+          "label": "20일 변동폭(%)",
+          "impactPct": -3.0,
+          "value": 3.86
+        }
+      ],
+      "bullBear": {
+        "verdict": "HOLD_WATCH",
+        "summary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
+        "valueTrapBlocked": false,
+        "valueTrapFlags": [],
+        "bulls": [
+          "외인·기관 5일 수급 유입(+3.5%)",
+          "스퀴즈 모멘텀 상방(EXPAND_UP)"
+        ],
+        "bears": [
+          "T0 대비 단기 급등 과열 구간",
+          "거래대금 얇음(일평균 7.8억 · 슬리피지 주의)"
+        ],
+        "preMortem": "사전부검: T0 대비 단기 급등 과열 구간이(가) 현실화되며 바닥 반등 실패",
+        "thesisBreakers": [
+          "동적 Box2 하단(1,370원) 종가 이탈",
+          "외인·기관 5일 합산 수급 음전환(-2% 이하)"
+        ],
+        "tailRisk": {
+          "var95Pct": 3.97,
+          "cvar95Pct": 4.93,
+          "vol20dPct": 58.17,
+          "mddPct": -29.82,
+          "splitLikeDrop": false
+        }
+      }
+    },
+    {
       "code": "011690",
       "name": "와이투솔루션",
       "market": "KOSPI",
@@ -47002,7 +46765,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -47238,7 +47001,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -47473,7 +47236,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -47708,7 +47471,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -47943,7 +47706,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -48176,7 +47939,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -48410,7 +48173,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -48645,7 +48408,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -48879,7 +48642,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -49113,7 +48876,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -49302,240 +49065,6 @@
       }
     },
     {
-      "code": "003090",
-      "name": "대웅",
-      "market": "KOSPI",
-      "source": "low52_sig",
-      "watchlistStatus": "CANDIDATE",
-      "adoptsMatched": "",
-      "avgVal20dEok": 8.13,
-      "liqPass10Eok": false,
-      "t0Date": "2026.10.27",
-      "t0Close": 14480,
-      "daysFromT0": 45,
-      "currClose": 18220,
-      "pctFromT0": 25.83,
-      "rangePosPct": 23.2,
-      "ret5dPct": 4.95,
-      "entryZone": "OVERHEATED",
-      "overheatPenalty": 15.7,
-      "tier": "D_SKIP",
-      "doublePass": false,
-      "riskBlocked": false,
-      "eventPinned": false,
-      "actionScore": 63.7,
-      "similarityScore": 51.3,
-      "rawSimilarityScore": 52.3,
-      "priceVolSimScore": 51.3,
-      "flowTrendSimScore": null,
-      "reboundScore": 60.7,
-      "flowScore": 71.5,
-      "flow": {
-        "deepScore": null,
-        "recent5dDualIntensity": 18.54,
-        "deltaDualIntensity": null,
-        "deltaIntensity5v5": null,
-        "flowFadeWarn": false,
-        "rebalanceFlag": false,
-        "rebalanceSpikeDates": [],
-        "indivDominatedWarn": false,
-        "foreign5dQty": 25978,
-        "inst5dQty": 15388,
-        "dual5dEokEst": 7.54,
-        "foreignStreak": 1,
-        "instStreak": 0,
-        "indivStreak": 0,
-        "marketValueEok": 10593.0,
-        "safetyGrade": "UNKNOWN",
-        "flowTier": "SUMMARY_5D",
-        "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
-      },
-      "t0FlowFeatures": null,
-      "watchdog": {
-        "waveletRatio": 1.093,
-        "waveletRegime": "MIXED",
-        "sqzRatio": 0.875,
-        "sqzOn": true,
-        "sqzRelease": false,
-        "sqzMomPct": 1.389,
-        "sqzMomRising": true,
-        "sqzState": "COILING",
-        "kalmanPrice": 18161.4,
-        "kalmanDevPct": 0.323,
-        "kalmanSlope5Pct": 4.779,
-        "kalmanAbove": true,
-        "box2Period": 20,
-        "box2Upper": 18330.0,
-        "box2Lower": 16380.0,
-        "box2PosPct": 92.9,
-        "box2BreakoutUp": false,
-        "box2BreakDown": false,
-        "priceZ20": 1.901,
-        "volZ20": 1.165
-      },
-      "watchdogBonus": 1.0,
-      "volReboundRatio": 1.04,
-      "volRecent5Ratio": 0.52,
-      "volReboundMean": 0.96,
-      "volSpikeFade": false,
-      "volConfirmed": false,
-      "ma20ReclaimPct": 4.78,
-      "spark60": [
-        15340.0,
-        15480.0,
-        15420.0,
-        15170.0,
-        15400.0,
-        15600.0,
-        15590.0,
-        15650.0,
-        15790.0,
-        15640.0,
-        15190.0,
-        14920.0,
-        14850.0,
-        14560.0,
-        14480.0,
-        14620.0,
-        14950.0,
-        15020.0,
-        15750.0,
-        15890.0,
-        16010.0,
-        16590.0,
-        16100.0,
-        15990.0,
-        16010.0,
-        15740.0,
-        16140.0,
-        16010.0,
-        16150.0,
-        16300.0,
-        15810.0,
-        16260.0,
-        16610.0,
-        15570.0,
-        16190.0,
-        16650.0,
-        16500.0,
-        17250.0,
-        17270.0,
-        17300.0,
-        17300.0,
-        17100.0,
-        16880.0,
-        17110.0,
-        17400.0,
-        17990.0,
-        17840.0,
-        17300.0,
-        17800.0,
-        17340.0,
-        16750.0,
-        16530.0,
-        16820.0,
-        17190.0,
-        17360.0,
-        17840.0,
-        17530.0,
-        17760.0,
-        17700.0,
-        18220.0
-      ],
-      "t0PosInSpark": 14,
-      "nearestPeer": {
-        "code": "121440",
-        "name": "골프존홀딩스",
-        "t0Date": "2026.06.05",
-        "maxRallyPct": 95.04,
-        "peerSim": 84.8
-      },
-      "topMatches": [
-        {
-          "key": "pre10_vol_ratio_vs60",
-          "label": "거래량 10/60",
-          "value": 0.825,
-          "targetMedian": 0.634,
-          "sim": 69.3
-        },
-        {
-          "key": "pre60_rs_pct",
-          "label": "60일 상대강도",
-          "value": -6.53,
-          "targetMedian": -18.44,
-          "sim": 63.0
-        }
-      ],
-      "features": {
-        "pre60_avg_range_pct": 3.839,
-        "pre20_avg_range_pct": 3.78,
-        "pre20_vol_ratio_vs60": 1.002,
-        "pre10_vol_ratio_vs60": 0.825,
-        "pre10_ret_pct": -5.97,
-        "pre20_ret_pct": -8.76,
-        "pre60_rs_pct": -6.53,
-        "kalman_dev_pct": -0.043,
-        "sqz_ratio": 0.856,
-        "sqz_mom_pct": -2.311
-      },
-      "priceDate": "2026-12-30",
-      "aiModelDiagnosticProbPct": 38.0,
-      "aiWinProbPct": null,
-      "aiRankScore": 63.7,
-      "aiPass": false,
-      "aiScoreValidated": false,
-      "aiUncertaintyPct": 1.6,
-      "aiConfidence": "LOW",
-      "aiOodFlag": false,
-      "aiDrivers": [
-        {
-          "feature": "pre10_ret_pct",
-          "label": "10일 등락(%)",
-          "impactPct": 3.4,
-          "value": -5.97
-        },
-        {
-          "feature": "pre20_avg_range_pct",
-          "label": "20일 변동폭(%)",
-          "impactPct": -2.4,
-          "value": 3.78
-        },
-        {
-          "feature": "pre60_rs_pct",
-          "label": "60일 상대강도(%)",
-          "impactPct": 1.9,
-          "value": -6.53
-        }
-      ],
-      "bullBear": {
-        "verdict": "HOLD_WATCH",
-        "summary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
-        "valueTrapBlocked": false,
-        "valueTrapFlags": [],
-        "bulls": [
-          "외인·기관 5일 수급 유입(+18.5%)",
-          "칼만 추세선 상향 돌파(+4.8%)"
-        ],
-        "bears": [
-          "T0 대비 단기 급등 과열 구간",
-          "거래대금 얇음(일평균 8.1억 · 슬리피지 주의)"
-        ],
-        "preMortem": "사전부검: T0 대비 단기 급등 과열 구간이(가) 현실화되며 바닥 반등 실패",
-        "thesisBreakers": [
-          "동적 Box2 하단(16,380원) 종가 이탈",
-          "외인·기관 5일 합산 수급 음전환(-2% 이하)"
-        ],
-        "tailRisk": {
-          "var95Pct": 3.03,
-          "cvar95Pct": 4.23,
-          "vol20dPct": 33.75,
-          "mddPct": -8.3,
-          "splitLikeDrop": false
-        }
-      }
-    },
-    {
       "code": "136480",
       "name": "하림",
       "market": "KOSDAQ",
@@ -49583,7 +49112,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -49816,7 +49345,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -50051,7 +49580,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -50284,7 +49813,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -50517,7 +50046,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -50752,7 +50281,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -50985,7 +50514,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -51219,7 +50748,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -51455,7 +50984,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -51704,7 +51233,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -51937,7 +51466,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -52172,7 +51701,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -52423,7 +51952,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -52674,7 +52203,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -52909,7 +52438,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -53144,7 +52673,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -53377,7 +52906,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -53608,7 +53137,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -53843,7 +53372,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -54079,7 +53608,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -54314,7 +53843,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -54529,9 +54058,9 @@
       "priceVolSimScore": 39.8,
       "flowTrendSimScore": null,
       "reboundScore": 59.8,
-      "flowScore": 71.5,
+      "flowScore": 71.6,
       "flow": {
-        "deepScore": 46.5,
+        "deepScore": 46.6,
         "recent5dDualIntensity": 6.13,
         "deltaDualIntensity": 25.43,
         "deltaIntensity5v5": -8.71,
@@ -54540,7 +54069,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": -16.89,
         "postDualIntensity": 8.54,
-        "launchSimPct": 65.3,
+        "launchSimPct": 65.8,
         "rs5d": -3.91,
         "rs20d": 0.43,
         "volSurgeRatio": 0.64,
@@ -54800,7 +54329,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -55033,7 +54562,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -55268,7 +54797,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -55501,7 +55030,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -55737,7 +55266,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -55987,7 +55516,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -56220,7 +55749,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -56455,7 +55984,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -56690,7 +56219,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -56926,7 +56455,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -57159,7 +56688,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -57395,7 +56924,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -57628,7 +57157,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -57863,7 +57392,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -58098,7 +57627,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -58332,7 +57861,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -58565,7 +58094,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -58798,7 +58327,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -59033,7 +58562,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -59269,7 +58798,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -59503,7 +59032,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -59737,7 +59266,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -59969,7 +59498,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -60201,7 +59730,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -60432,7 +59961,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -60666,7 +60195,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -60900,7 +60429,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -61134,7 +60663,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -61369,7 +60898,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -61600,7 +61129,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -61834,7 +61363,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -62019,6 +61548,240 @@
       }
     },
     {
+      "code": "039420",
+      "name": "케이엘넷",
+      "market": "KOSDAQ",
+      "source": "low52_sig",
+      "watchlistStatus": "CANDIDATE",
+      "adoptsMatched": "",
+      "avgVal20dEok": 5.41,
+      "liqPass10Eok": false,
+      "t0Date": "2026.11.06",
+      "t0Close": 2350,
+      "daysFromT0": 37,
+      "currClose": 2675,
+      "pctFromT0": 13.83,
+      "rangePosPct": 35.7,
+      "ret5dPct": 1.33,
+      "entryZone": "SWEET_SPOT",
+      "overheatPenalty": 0.0,
+      "tier": "D_SKIP",
+      "doublePass": false,
+      "riskBlocked": false,
+      "eventPinned": false,
+      "actionScore": 56.1,
+      "similarityScore": 44.9,
+      "rawSimilarityScore": 45.8,
+      "priceVolSimScore": 44.9,
+      "flowTrendSimScore": null,
+      "reboundScore": 55.8,
+      "flowScore": 63.3,
+      "flow": {
+        "deepScore": 38.3,
+        "recent5dDualIntensity": 17.66,
+        "deltaDualIntensity": 39.25,
+        "deltaIntensity5v5": -5.07,
+        "flowFadeWarn": false,
+        "rebalanceFlag": false,
+        "rebalanceSpikeDates": [],
+        "preDualIntensity": -11.68,
+        "postDualIntensity": 27.57,
+        "launchSimPct": 51.3,
+        "rs5d": -3.35,
+        "rs20d": -5.08,
+        "volSurgeRatio": 0.13,
+        "safetyGrade": "SAFE",
+        "flowTier": "DEEP_VERIFIED",
+        "flowSource": "deep_flow_picks",
+        "flowUpdatedAt": "2026.12.30",
+        "foreignStreak": 9,
+        "instStreak": 0,
+        "indivStreak": 0,
+        "marketValueEok": 614.0
+      },
+      "t0FlowFeatures": null,
+      "watchdog": {
+        "waveletRatio": 1.293,
+        "waveletRegime": "MIXED",
+        "sqzRatio": 0.491,
+        "sqzOn": true,
+        "sqzRelease": false,
+        "sqzMomPct": -3.314,
+        "sqzMomRising": false,
+        "sqzState": "COILING",
+        "kalmanPrice": 2675.1,
+        "kalmanDevPct": -0.003,
+        "kalmanSlope5Pct": 1.087,
+        "kalmanAbove": false,
+        "box2Period": 17,
+        "box2Upper": 3095.0,
+        "box2Lower": 2605.0,
+        "box2PosPct": 14.3,
+        "box2BreakoutUp": false,
+        "box2BreakDown": false,
+        "priceZ20": -0.566,
+        "volZ20": -0.254
+      },
+      "watchdogBonus": 0.0,
+      "volReboundRatio": 1.58,
+      "volRecent5Ratio": 1.45,
+      "volReboundMean": 7.97,
+      "volSpikeFade": true,
+      "volConfirmed": false,
+      "ma20ReclaimPct": -0.96,
+      "spark60": [
+        2675.0,
+        2645.0,
+        2600.0,
+        2555.0,
+        2580.0,
+        2570.0,
+        2510.0,
+        2560.0,
+        2565.0,
+        2550.0,
+        2550.0,
+        2535.0,
+        2555.0,
+        2480.0,
+        2520.0,
+        2480.0,
+        2485.0,
+        2475.0,
+        2465.0,
+        2440.0,
+        2440.0,
+        2400.0,
+        2350.0,
+        2375.0,
+        2425.0,
+        2370.0,
+        2385.0,
+        2395.0,
+        2375.0,
+        2380.0,
+        2405.0,
+        2360.0,
+        2525.0,
+        2525.0,
+        2575.0,
+        2695.0,
+        2580.0,
+        2650.0,
+        2740.0,
+        2660.0,
+        2640.0,
+        2660.0,
+        2730.0,
+        2735.0,
+        2770.0,
+        2750.0,
+        2685.0,
+        2670.0,
+        2795.0,
+        2765.0,
+        2735.0,
+        2715.0,
+        2710.0,
+        2695.0,
+        2640.0,
+        2650.0,
+        2685.0,
+        2635.0,
+        2680.0,
+        2675.0
+      ],
+      "t0PosInSpark": 22,
+      "nearestPeer": {
+        "code": "121440",
+        "name": "골프존홀딩스",
+        "t0Date": "2026.06.05",
+        "maxRallyPct": 95.04,
+        "peerSim": 84.1
+      },
+      "topMatches": [
+        {
+          "key": "pre20_vol_ratio_vs60",
+          "label": "거래량 20/60",
+          "value": 0.954,
+          "targetMedian": 0.649,
+          "sim": 55.1
+        },
+        {
+          "key": "pre10_ret_pct",
+          "label": "10일 등락",
+          "value": -8.02,
+          "targetMedian": -15.23,
+          "sim": 51.0
+        }
+      ],
+      "features": {
+        "pre60_avg_range_pct": 2.897,
+        "pre20_avg_range_pct": 3.364,
+        "pre20_vol_ratio_vs60": 0.954,
+        "pre10_vol_ratio_vs60": 1.018,
+        "pre10_ret_pct": -8.02,
+        "pre20_ret_pct": -9.62,
+        "pre60_rs_pct": 3.42,
+        "kalman_dev_pct": -0.094,
+        "sqz_ratio": 0.947,
+        "sqz_mom_pct": -4.078
+      },
+      "priceDate": "2026-12-30",
+      "aiModelDiagnosticProbPct": 38.5,
+      "aiWinProbPct": null,
+      "aiRankScore": 56.1,
+      "aiPass": false,
+      "aiScoreValidated": false,
+      "aiUncertaintyPct": 1.2,
+      "aiConfidence": "LOW",
+      "aiOodFlag": false,
+      "aiDrivers": [
+        {
+          "feature": "pre60_rs_pct",
+          "label": "60일 상대강도(%)",
+          "impactPct": 3.5,
+          "value": 3.42
+        },
+        {
+          "feature": "pre20_avg_range_pct",
+          "label": "20일 변동폭(%)",
+          "impactPct": -3.1,
+          "value": 3.36
+        },
+        {
+          "feature": "pre10_ret_pct",
+          "label": "10일 등락(%)",
+          "impactPct": 2.4,
+          "value": -8.02
+        }
+      ],
+      "bullBear": {
+        "verdict": "HOLD_WATCH",
+        "summary": "경계 요인 1건 우세 · 추세/수급 추가 확인 필요",
+        "valueTrapBlocked": false,
+        "valueTrapFlags": [],
+        "bulls": [
+          "외인·기관 5일 수급 유입(+17.7%)"
+        ],
+        "bears": [
+          "거래대금 얇음(일평균 5.4억 · 슬리피지 주의)"
+        ],
+        "preMortem": "사전부검: 거래대금 얇음(일평균 5.4억 · 슬리피지 주의)이(가) 현실화되며 바닥 반등 실패",
+        "thesisBreakers": [
+          "동적 Box2 하단(2,605원) 종가 이탈",
+          "외인·기관 5일 합산 수급 음전환(-2% 이하)"
+        ],
+        "tailRisk": {
+          "var95Pct": 2.92,
+          "cvar95Pct": 3.37,
+          "vol20dPct": 26.69,
+          "mddPct": -12.15,
+          "splitLikeDrop": false
+        }
+      }
+    },
+    {
       "code": "200670",
       "name": "휴메딕스",
       "market": "KOSDAQ",
@@ -62066,7 +61829,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -62252,240 +62015,6 @@
       }
     },
     {
-      "code": "039420",
-      "name": "케이엘넷",
-      "market": "KOSDAQ",
-      "source": "low52_sig",
-      "watchlistStatus": "CANDIDATE",
-      "adoptsMatched": "",
-      "avgVal20dEok": 5.41,
-      "liqPass10Eok": false,
-      "t0Date": "2026.11.06",
-      "t0Close": 2350,
-      "daysFromT0": 37,
-      "currClose": 2675,
-      "pctFromT0": 13.83,
-      "rangePosPct": 35.7,
-      "ret5dPct": 1.33,
-      "entryZone": "SWEET_SPOT",
-      "overheatPenalty": 0.0,
-      "tier": "D_SKIP",
-      "doublePass": false,
-      "riskBlocked": false,
-      "eventPinned": false,
-      "actionScore": 56.0,
-      "similarityScore": 44.9,
-      "rawSimilarityScore": 45.8,
-      "priceVolSimScore": 44.9,
-      "flowTrendSimScore": null,
-      "reboundScore": 55.8,
-      "flowScore": 63.0,
-      "flow": {
-        "deepScore": 38.0,
-        "recent5dDualIntensity": 17.66,
-        "deltaDualIntensity": 39.25,
-        "deltaIntensity5v5": -5.07,
-        "flowFadeWarn": false,
-        "rebalanceFlag": false,
-        "rebalanceSpikeDates": [],
-        "preDualIntensity": -11.68,
-        "postDualIntensity": 27.57,
-        "launchSimPct": 50.0,
-        "rs5d": -3.35,
-        "rs20d": -5.08,
-        "volSurgeRatio": 0.13,
-        "safetyGrade": "SAFE",
-        "flowTier": "DEEP_VERIFIED",
-        "flowSource": "deep_flow_picks",
-        "flowUpdatedAt": "2026.12.30",
-        "foreignStreak": 9,
-        "instStreak": 0,
-        "indivStreak": 0,
-        "marketValueEok": 614.0
-      },
-      "t0FlowFeatures": null,
-      "watchdog": {
-        "waveletRatio": 1.293,
-        "waveletRegime": "MIXED",
-        "sqzRatio": 0.491,
-        "sqzOn": true,
-        "sqzRelease": false,
-        "sqzMomPct": -3.314,
-        "sqzMomRising": false,
-        "sqzState": "COILING",
-        "kalmanPrice": 2675.1,
-        "kalmanDevPct": -0.003,
-        "kalmanSlope5Pct": 1.087,
-        "kalmanAbove": false,
-        "box2Period": 17,
-        "box2Upper": 3095.0,
-        "box2Lower": 2605.0,
-        "box2PosPct": 14.3,
-        "box2BreakoutUp": false,
-        "box2BreakDown": false,
-        "priceZ20": -0.566,
-        "volZ20": -0.254
-      },
-      "watchdogBonus": 0.0,
-      "volReboundRatio": 1.58,
-      "volRecent5Ratio": 1.45,
-      "volReboundMean": 7.97,
-      "volSpikeFade": true,
-      "volConfirmed": false,
-      "ma20ReclaimPct": -0.96,
-      "spark60": [
-        2675.0,
-        2645.0,
-        2600.0,
-        2555.0,
-        2580.0,
-        2570.0,
-        2510.0,
-        2560.0,
-        2565.0,
-        2550.0,
-        2550.0,
-        2535.0,
-        2555.0,
-        2480.0,
-        2520.0,
-        2480.0,
-        2485.0,
-        2475.0,
-        2465.0,
-        2440.0,
-        2440.0,
-        2400.0,
-        2350.0,
-        2375.0,
-        2425.0,
-        2370.0,
-        2385.0,
-        2395.0,
-        2375.0,
-        2380.0,
-        2405.0,
-        2360.0,
-        2525.0,
-        2525.0,
-        2575.0,
-        2695.0,
-        2580.0,
-        2650.0,
-        2740.0,
-        2660.0,
-        2640.0,
-        2660.0,
-        2730.0,
-        2735.0,
-        2770.0,
-        2750.0,
-        2685.0,
-        2670.0,
-        2795.0,
-        2765.0,
-        2735.0,
-        2715.0,
-        2710.0,
-        2695.0,
-        2640.0,
-        2650.0,
-        2685.0,
-        2635.0,
-        2680.0,
-        2675.0
-      ],
-      "t0PosInSpark": 22,
-      "nearestPeer": {
-        "code": "121440",
-        "name": "골프존홀딩스",
-        "t0Date": "2026.06.05",
-        "maxRallyPct": 95.04,
-        "peerSim": 84.1
-      },
-      "topMatches": [
-        {
-          "key": "pre20_vol_ratio_vs60",
-          "label": "거래량 20/60",
-          "value": 0.954,
-          "targetMedian": 0.649,
-          "sim": 55.1
-        },
-        {
-          "key": "pre10_ret_pct",
-          "label": "10일 등락",
-          "value": -8.02,
-          "targetMedian": -15.23,
-          "sim": 51.0
-        }
-      ],
-      "features": {
-        "pre60_avg_range_pct": 2.897,
-        "pre20_avg_range_pct": 3.364,
-        "pre20_vol_ratio_vs60": 0.954,
-        "pre10_vol_ratio_vs60": 1.018,
-        "pre10_ret_pct": -8.02,
-        "pre20_ret_pct": -9.62,
-        "pre60_rs_pct": 3.42,
-        "kalman_dev_pct": -0.094,
-        "sqz_ratio": 0.947,
-        "sqz_mom_pct": -4.078
-      },
-      "priceDate": "2026-12-30",
-      "aiModelDiagnosticProbPct": 38.5,
-      "aiWinProbPct": null,
-      "aiRankScore": 56.0,
-      "aiPass": false,
-      "aiScoreValidated": false,
-      "aiUncertaintyPct": 1.2,
-      "aiConfidence": "LOW",
-      "aiOodFlag": false,
-      "aiDrivers": [
-        {
-          "feature": "pre60_rs_pct",
-          "label": "60일 상대강도(%)",
-          "impactPct": 3.5,
-          "value": 3.42
-        },
-        {
-          "feature": "pre20_avg_range_pct",
-          "label": "20일 변동폭(%)",
-          "impactPct": -3.1,
-          "value": 3.36
-        },
-        {
-          "feature": "pre10_ret_pct",
-          "label": "10일 등락(%)",
-          "impactPct": 2.4,
-          "value": -8.02
-        }
-      ],
-      "bullBear": {
-        "verdict": "HOLD_WATCH",
-        "summary": "경계 요인 1건 우세 · 추세/수급 추가 확인 필요",
-        "valueTrapBlocked": false,
-        "valueTrapFlags": [],
-        "bulls": [
-          "외인·기관 5일 수급 유입(+17.7%)"
-        ],
-        "bears": [
-          "거래대금 얇음(일평균 5.4억 · 슬리피지 주의)"
-        ],
-        "preMortem": "사전부검: 거래대금 얇음(일평균 5.4억 · 슬리피지 주의)이(가) 현실화되며 바닥 반등 실패",
-        "thesisBreakers": [
-          "동적 Box2 하단(2,605원) 종가 이탈",
-          "외인·기관 5일 합산 수급 음전환(-2% 이하)"
-        ],
-        "tailRisk": {
-          "var95Pct": 2.92,
-          "cvar95Pct": 3.37,
-          "vol20dPct": 26.69,
-          "mddPct": -12.15,
-          "splitLikeDrop": false
-        }
-      }
-    },
-    {
       "code": "095190",
       "name": "신화프리텍",
       "market": "KOSDAQ",
@@ -62533,7 +62062,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -62765,7 +62294,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -62999,7 +62528,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -63230,7 +62759,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -63463,7 +62992,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -63698,7 +63227,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -63934,7 +63463,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -64170,7 +63699,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -64420,7 +63949,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -64653,7 +64182,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -64885,7 +64414,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -65118,7 +64647,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -65353,7 +64882,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -65584,7 +65113,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -65820,7 +65349,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -66052,7 +65581,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -66285,7 +65814,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -66519,7 +66048,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -66753,7 +66282,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -66988,7 +66517,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -67220,7 +66749,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -67452,7 +66981,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -67685,7 +67214,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -67917,7 +67446,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -68152,7 +67681,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -68384,7 +67913,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -68615,7 +68144,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -68846,7 +68375,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -69079,7 +68608,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -69313,7 +68842,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -69545,7 +69074,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -69779,7 +69308,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -70011,7 +69540,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -70244,7 +69773,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -70430,6 +69959,237 @@
       }
     },
     {
+      "code": "091700",
+      "name": "파트론",
+      "market": "KOSDAQ",
+      "source": "watchlist",
+      "watchlistStatus": "SIGNAL",
+      "adoptsMatched": "",
+      "avgVal20dEok": 11.03,
+      "liqPass10Eok": true,
+      "t0Date": "2026.11.25",
+      "t0Close": 3435,
+      "daysFromT0": 24,
+      "currClose": 3795,
+      "pctFromT0": 10.48,
+      "rangePosPct": 6.8,
+      "ret5dPct": -6.06,
+      "entryZone": "EARLY_BASE",
+      "overheatPenalty": 0.0,
+      "tier": "D_SKIP",
+      "doublePass": false,
+      "riskBlocked": false,
+      "eventPinned": false,
+      "actionScore": 46.0,
+      "similarityScore": 61.5,
+      "rawSimilarityScore": 59.7,
+      "priceVolSimScore": 61.5,
+      "flowTrendSimScore": null,
+      "reboundScore": 59.4,
+      "flowScore": 12.0,
+      "flow": {
+        "deepScore": null,
+        "recent5dDualIntensity": -40.63,
+        "deltaDualIntensity": null,
+        "deltaIntensity5v5": null,
+        "flowFadeWarn": false,
+        "rebalanceFlag": false,
+        "rebalanceSpikeDates": [],
+        "indivDominatedWarn": true,
+        "foreign5dQty": -590044,
+        "inst5dQty": -448,
+        "dual5dEokEst": -22.41,
+        "foreignStreak": 0,
+        "instStreak": 1,
+        "indivStreak": 20,
+        "marketValueEok": 1898.0,
+        "safetyGrade": "UNKNOWN",
+        "flowTier": "SUMMARY_5D",
+        "flowSource": "latest_flow_5d",
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
+      },
+      "t0FlowFeatures": null,
+      "watchdog": {
+        "waveletRatio": 0.965,
+        "waveletRegime": "TREND",
+        "sqzRatio": 1.128,
+        "sqzOn": false,
+        "sqzRelease": false,
+        "sqzMomPct": 4.285,
+        "sqzMomRising": false,
+        "sqzState": "FADE",
+        "kalmanPrice": 3801.8,
+        "kalmanDevPct": -0.179,
+        "kalmanSlope5Pct": -5.914,
+        "kalmanAbove": false,
+        "box2Period": 13,
+        "box2Upper": 4170.0,
+        "box2Lower": 3570.0,
+        "box2PosPct": 27.9,
+        "box2BreakoutUp": false,
+        "box2BreakDown": false,
+        "priceZ20": -0.673,
+        "volZ20": -0.587
+      },
+      "watchdogBonus": 0.0,
+      "volReboundRatio": 1.28,
+      "volRecent5Ratio": 1.78,
+      "volReboundMean": 1.38,
+      "volSpikeFade": false,
+      "volConfirmed": true,
+      "ma20ReclaimPct": -2.4,
+      "spark60": [
+        5250.0,
+        5210.0,
+        5130.0,
+        5010.0,
+        4970.0,
+        4980.0,
+        4740.0,
+        4790.0,
+        4770.0,
+        4765.0,
+        4775.0,
+        4850.0,
+        4770.0,
+        4780.0,
+        4755.0,
+        4915.0,
+        4865.0,
+        4625.0,
+        4520.0,
+        4330.0,
+        4200.0,
+        4050.0,
+        3865.0,
+        3910.0,
+        3970.0,
+        3950.0,
+        3840.0,
+        3850.0,
+        3805.0,
+        3660.0,
+        3685.0,
+        3700.0,
+        3480.0,
+        3455.0,
+        3560.0,
+        3435.0,
+        3475.0,
+        3705.0,
+        3800.0,
+        3730.0,
+        3725.0,
+        3805.0,
+        3755.0,
+        3690.0,
+        3720.0,
+        3725.0,
+        3760.0,
+        3810.0,
+        3910.0,
+        3945.0,
+        3985.0,
+        3990.0,
+        4025.0,
+        4050.0,
+        4040.0,
+        4040.0,
+        4115.0,
+        4080.0,
+        3805.0,
+        3795.0
+      ],
+      "t0PosInSpark": 35,
+      "nearestPeer": {
+        "code": "214450",
+        "name": "파마리서치",
+        "t0Date": "2026.06.08",
+        "maxRallyPct": 67.21,
+        "peerSim": 76.2
+      },
+      "topMatches": [
+        {
+          "key": "pre60_rs_pct",
+          "label": "60일 상대강도",
+          "value": -14.41,
+          "targetMedian": -18.44,
+          "sim": 85.5
+        },
+        {
+          "key": "pre10_ret_pct",
+          "label": "10일 등락",
+          "value": -13.04,
+          "targetMedian": -15.23,
+          "sim": 81.5
+        }
+      ],
+      "features": {
+        "pre60_avg_range_pct": 3.511,
+        "pre20_avg_range_pct": 4.73,
+        "pre20_vol_ratio_vs60": 1.242,
+        "pre10_vol_ratio_vs60": 0.94,
+        "pre10_ret_pct": -13.04,
+        "pre20_ret_pct": -30.11,
+        "pre60_rs_pct": -14.41,
+        "kalman_dev_pct": -0.51,
+        "sqz_ratio": 2.566,
+        "sqz_mom_pct": -20.674
+      },
+      "priceDate": "2026-12-30",
+      "aiModelDiagnosticProbPct": 30.8,
+      "aiWinProbPct": null,
+      "aiRankScore": 46.0,
+      "aiPass": false,
+      "aiScoreValidated": false,
+      "aiUncertaintyPct": 2.5,
+      "aiConfidence": "LOW",
+      "aiOodFlag": false,
+      "aiDrivers": [
+        {
+          "feature": "sqz_ratio",
+          "label": "변동성 스퀴즈비(BB/KC)",
+          "impactPct": -3.7,
+          "value": 2.57
+        },
+        {
+          "feature": "pre20_vol_ratio_vs60",
+          "label": "거래량 20/60비",
+          "impactPct": -3.5,
+          "value": 1.24
+        },
+        {
+          "feature": "sqz_mom_pct",
+          "label": "스퀴즈 모멘텀(%)",
+          "impactPct": 0.7,
+          "value": -20.67
+        }
+      ],
+      "bullBear": {
+        "verdict": "HOLD_WATCH",
+        "summary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
+        "valueTrapBlocked": false,
+        "valueTrapFlags": [],
+        "bulls": [],
+        "bears": [
+          "최근 5일 세력 수급 이탈(-40.6%)",
+          "거래대금 얇음(일평균 11.0억 · 슬리피지 주의)"
+        ],
+        "preMortem": "사전부검: 최근 5일 세력 수급 이탈(-40.6%)이(가) 현실화되며 바닥 반등 실패",
+        "thesisBreakers": [
+          "동적 Box2 하단(3,570원) 종가 이탈",
+          "외인·기관 5일 합산 수급 음전환(-2% 이하)"
+        ],
+        "tailRisk": {
+          "var95Pct": 4.93,
+          "cvar95Pct": 5.87,
+          "vol20dPct": 30.92,
+          "mddPct": -34.57,
+          "splitLikeDrop": false
+        }
+      }
+    },
+    {
       "code": "352480",
       "name": "씨앤씨인터내셔널",
       "market": "KOSDAQ",
@@ -70477,7 +70237,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -70711,7 +70471,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -70945,7 +70705,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -71179,7 +70939,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -71684,7 +71444,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -71916,7 +71676,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -72147,7 +71907,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -72378,7 +72138,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -72609,7 +72369,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -72793,239 +72553,6 @@
       }
     },
     {
-      "code": "091700",
-      "name": "파트론",
-      "market": "KOSDAQ",
-      "source": "watchlist",
-      "watchlistStatus": "SIGNAL",
-      "adoptsMatched": "",
-      "avgVal20dEok": 11.03,
-      "liqPass10Eok": true,
-      "t0Date": "2026.11.25",
-      "t0Close": 3435,
-      "daysFromT0": 24,
-      "currClose": 3795,
-      "pctFromT0": 10.48,
-      "rangePosPct": 6.8,
-      "ret5dPct": -6.06,
-      "entryZone": "EARLY_BASE",
-      "overheatPenalty": 0.0,
-      "tier": "D_SKIP",
-      "doublePass": false,
-      "riskBlocked": false,
-      "eventPinned": false,
-      "actionScore": 41.2,
-      "similarityScore": 61.5,
-      "rawSimilarityScore": 59.7,
-      "priceVolSimScore": 61.5,
-      "flowTrendSimScore": null,
-      "reboundScore": 59.4,
-      "flowScore": 0.0,
-      "flow": {
-        "deepScore": 8.7,
-        "recent5dDualIntensity": -35.26,
-        "deltaDualIntensity": -17.49,
-        "deltaIntensity5v5": -13.26,
-        "flowFadeWarn": true,
-        "rebalanceFlag": false,
-        "rebalanceSpikeDates": [],
-        "preDualIntensity": -9.15,
-        "postDualIntensity": -26.64,
-        "launchSimPct": 43.3,
-        "rs5d": -10.74,
-        "rs20d": -4.53,
-        "volSurgeRatio": 1.21,
-        "safetyGrade": "SAFE",
-        "flowTier": "DEEP_VERIFIED",
-        "flowSource": "deep_flow_picks",
-        "flowUpdatedAt": "2026.12.30",
-        "foreignStreak": 0,
-        "instStreak": 1,
-        "indivStreak": 20,
-        "marketValueEok": 1898.0
-      },
-      "t0FlowFeatures": null,
-      "watchdog": {
-        "waveletRatio": 0.965,
-        "waveletRegime": "TREND",
-        "sqzRatio": 1.128,
-        "sqzOn": false,
-        "sqzRelease": false,
-        "sqzMomPct": 4.285,
-        "sqzMomRising": false,
-        "sqzState": "FADE",
-        "kalmanPrice": 3801.8,
-        "kalmanDevPct": -0.179,
-        "kalmanSlope5Pct": -5.914,
-        "kalmanAbove": false,
-        "box2Period": 13,
-        "box2Upper": 4170.0,
-        "box2Lower": 3570.0,
-        "box2PosPct": 27.9,
-        "box2BreakoutUp": false,
-        "box2BreakDown": false,
-        "priceZ20": -0.673,
-        "volZ20": -0.587
-      },
-      "watchdogBonus": 0.0,
-      "volReboundRatio": 1.28,
-      "volRecent5Ratio": 1.78,
-      "volReboundMean": 1.38,
-      "volSpikeFade": false,
-      "volConfirmed": true,
-      "ma20ReclaimPct": -2.4,
-      "spark60": [
-        5250.0,
-        5210.0,
-        5130.0,
-        5010.0,
-        4970.0,
-        4980.0,
-        4740.0,
-        4790.0,
-        4770.0,
-        4765.0,
-        4775.0,
-        4850.0,
-        4770.0,
-        4780.0,
-        4755.0,
-        4915.0,
-        4865.0,
-        4625.0,
-        4520.0,
-        4330.0,
-        4200.0,
-        4050.0,
-        3865.0,
-        3910.0,
-        3970.0,
-        3950.0,
-        3840.0,
-        3850.0,
-        3805.0,
-        3660.0,
-        3685.0,
-        3700.0,
-        3480.0,
-        3455.0,
-        3560.0,
-        3435.0,
-        3475.0,
-        3705.0,
-        3800.0,
-        3730.0,
-        3725.0,
-        3805.0,
-        3755.0,
-        3690.0,
-        3720.0,
-        3725.0,
-        3760.0,
-        3810.0,
-        3910.0,
-        3945.0,
-        3985.0,
-        3990.0,
-        4025.0,
-        4050.0,
-        4040.0,
-        4040.0,
-        4115.0,
-        4080.0,
-        3805.0,
-        3795.0
-      ],
-      "t0PosInSpark": 35,
-      "nearestPeer": {
-        "code": "214450",
-        "name": "파마리서치",
-        "t0Date": "2026.06.08",
-        "maxRallyPct": 67.21,
-        "peerSim": 76.2
-      },
-      "topMatches": [
-        {
-          "key": "pre60_rs_pct",
-          "label": "60일 상대강도",
-          "value": -14.41,
-          "targetMedian": -18.44,
-          "sim": 85.5
-        },
-        {
-          "key": "pre10_ret_pct",
-          "label": "10일 등락",
-          "value": -13.04,
-          "targetMedian": -15.23,
-          "sim": 81.5
-        }
-      ],
-      "features": {
-        "pre60_avg_range_pct": 3.511,
-        "pre20_avg_range_pct": 4.73,
-        "pre20_vol_ratio_vs60": 1.242,
-        "pre10_vol_ratio_vs60": 0.94,
-        "pre10_ret_pct": -13.04,
-        "pre20_ret_pct": -30.11,
-        "pre60_rs_pct": -14.41,
-        "kalman_dev_pct": -0.51,
-        "sqz_ratio": 2.566,
-        "sqz_mom_pct": -20.674
-      },
-      "priceDate": "2026-12-30",
-      "aiModelDiagnosticProbPct": 30.6,
-      "aiWinProbPct": null,
-      "aiRankScore": 41.2,
-      "aiPass": false,
-      "aiScoreValidated": false,
-      "aiUncertaintyPct": 2.4,
-      "aiConfidence": "LOW",
-      "aiOodFlag": false,
-      "aiDrivers": [
-        {
-          "feature": "sqz_ratio",
-          "label": "변동성 스퀴즈비(BB/KC)",
-          "impactPct": -3.7,
-          "value": 2.57
-        },
-        {
-          "feature": "pre20_vol_ratio_vs60",
-          "label": "거래량 20/60비",
-          "impactPct": -3.7,
-          "value": 1.24
-        },
-        {
-          "feature": "sqz_mom_pct",
-          "label": "스퀴즈 모멘텀(%)",
-          "impactPct": 0.7,
-          "value": -20.67
-        }
-      ],
-      "bullBear": {
-        "verdict": "HOLD_WATCH",
-        "summary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
-        "valueTrapBlocked": false,
-        "valueTrapFlags": [],
-        "bulls": [],
-        "bears": [
-          "최근 5일 세력 수급 이탈(-35.3%)",
-          "거래대금 얇음(일평균 11.0억 · 슬리피지 주의)"
-        ],
-        "preMortem": "사전부검: 최근 5일 세력 수급 이탈(-35.3%)이(가) 현실화되며 바닥 반등 실패",
-        "thesisBreakers": [
-          "동적 Box2 하단(3,570원) 종가 이탈",
-          "외인·기관 5일 합산 수급 음전환(-2% 이하)"
-        ],
-        "tailRisk": {
-          "var95Pct": 4.93,
-          "cvar95Pct": 5.87,
-          "vol20dPct": 30.92,
-          "mddPct": -34.57,
-          "splitLikeDrop": false
-        }
-      }
-    },
-    {
       "code": "114090",
       "name": "GKL",
       "market": "KOSPI",
@@ -73073,7 +72600,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -73304,7 +72831,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -73535,7 +73062,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -73757,7 +73284,7 @@
         "rebalanceSpikeDates": [],
         "preDualIntensity": -35.74,
         "postDualIntensity": -9.42,
-        "launchSimPct": 55.6,
+        "launchSimPct": 55.5,
         "rs5d": -8.62,
         "rs20d": -0.28,
         "volSurgeRatio": 0.11,
@@ -73999,7 +73526,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -74232,7 +73759,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -74463,7 +73990,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -74693,7 +74220,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -74924,7 +74451,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -75157,7 +74684,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -75388,7 +74915,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -75621,7 +75148,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {
@@ -75853,7 +75380,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "t0FlowFeatures": null,
       "watchdog": {

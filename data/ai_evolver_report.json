@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31 16:59:57 KST",
+  "updatedAt": "2026-12-31 20:45:11 KST",
   "generation": 33,
   "status": "UNVALIDATED",
   "promotionNote": "검증 성능 바닥 미달 — AI 확률 비활성, 규칙 점수만 사용",
@@ -445,7 +445,7 @@
         }
       ],
       "bullBearVerdict": "STRONG_BUY",
-      "bullBearSummary": "강세 근거 3건 우세 · 리스크 0건 (적극 검토)",
+      "bullBearSummary": "강세 근거 2건 우세 · 리스크 0건 (적극 검토)",
       "safetyGrade": "SAFE",
       "recent5dDualIntensity": 24.48,
       "deltaDualIntensity": 36.89,
@@ -1069,14 +1069,6 @@
   "history": [
     {
       "date": "2026-12-25",
-      "generation": 25,
-      "bootstrapSamples": 167,
-      "realClosedSamples": 6,
-      "ensembleAuc": 0.7018,
-      "promoted": true
-    },
-    {
-      "date": "2026-12-25",
       "generation": 26,
       "bootstrapSamples": 167,
       "realClosedSamples": 6,
@@ -1294,6 +1286,15 @@
     },
     {
       "date": "2026-12-30",
+      "generation": 33,
+      "bootstrapSamples": 500,
+      "realClosedSamples": 8,
+      "ensembleAuc": 0.6074,
+      "purgedAuc": 0.5283,
+      "promoted": false
+    },
+    {
+      "date": "2026-12-31",
       "generation": 33,
       "bootstrapSamples": 500,
       "realClosedSamples": 8,

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30 20:48:31 KST",
+  "updatedAt": "2026-12-31 20:45:02 KST",
   "scannedSources": [
     "high52_backtest.json",
     "high52_history_log.json",
@@ -7,24 +7,24 @@
     "signal_ledger.json"
   ],
   "latestFlowSource": "data/latest_flow.json",
-  "latestFlowUpdatedAt": "2026-12-30 20:45:46 KST",
+  "latestFlowUpdatedAt": "2026-12-31 20:41:56 KST",
   "latestFlowUniverseCount": 4345,
   "candidatePoolCount": 180,
-  "matchedCount": 57,
-  "flowJoinedCount": 57,
+  "matchedCount": 58,
+  "flowJoinedCount": 58,
   "deepFlowJoinedCount": 7,
-  "summaryFlowJoinedCount": 50,
+  "summaryFlowJoinedCount": 51,
   "doublePassCount": 0,
   "eventPinnedCount": 4,
   "tierCounts": {
     "B_TREND_READY": 1,
-    "C_WATCH": 33,
+    "C_WATCH": 34,
     "D_SKIP": 19,
     "RISK_BLOCK": 4
   },
   "droppedLowLiq": 62,
   "droppedDownTrend": 1,
-  "droppedDeepDD": 58,
+  "droppedDeepDD": 57,
   "droppedShortHist": 2,
   "items": [
     {
@@ -72,7 +72,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         13260.0,
@@ -271,10 +271,10 @@
       "riskBlocked": false,
       "eventPinned": false,
       "trendScore": 90.0,
-      "flowScore": 76.0,
-      "actionScore": 83.7,
+      "flowScore": 76.2,
+      "actionScore": 83.8,
       "flow": {
-        "deepScore": 51.0,
+        "deepScore": 51.2,
         "recent5dDualIntensity": 30.69,
         "deltaDualIntensity": 3.98,
         "deltaIntensity5v5": 1.4,
@@ -402,7 +402,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         13770.0,
@@ -468,6 +468,116 @@
       ]
     },
     {
+      "code": "294870",
+      "name": "IPARK현대산업개발",
+      "market": "KOSPI",
+      "marketUnknown": false,
+      "source": "high52_history_log.json",
+      "currClose": 27500,
+      "high240": 27800,
+      "ma20": 25777,
+      "ma60": 24048,
+      "stopLow20d": 23150,
+      "avgVal20dEok": 29.07,
+      "liqPass10Eok": true,
+      "drawdownFromHigh240Pct": -1.08,
+      "ma20ReclaimPct": 6.68,
+      "ma60DistPct": 14.35,
+      "volDryRatio": 0.81,
+      "rs60Pct": 49.11,
+      "pullbackZone": "BREAKOUT_ZONE",
+      "tier": "C_WATCH",
+      "doublePass": false,
+      "riskBlocked": false,
+      "eventPinned": false,
+      "trendScore": 80.0,
+      "flowScore": 73.0,
+      "actionScore": 76.8,
+      "flow": {
+        "deepScore": null,
+        "recent5dDualIntensity": 24.97,
+        "deltaDualIntensity": null,
+        "deltaIntensity5v5": null,
+        "flowFadeWarn": false,
+        "rebalanceFlag": false,
+        "rebalanceSpikeDates": [],
+        "indivDominatedWarn": false,
+        "foreign5dQty": 48739,
+        "inst5dQty": 83211,
+        "dual5dEokEst": 36.29,
+        "foreignStreak": 3,
+        "instStreak": 2,
+        "indivStreak": 0,
+        "marketValueEok": 18125.0,
+        "safetyGrade": "UNKNOWN",
+        "flowTier": "SUMMARY_5D",
+        "flowSource": "latest_flow_5d",
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
+      },
+      "spark60": [
+        21750.0,
+        22000.0,
+        21850.0,
+        21600.0,
+        21600.0,
+        21800.0,
+        20750.0,
+        21250.0,
+        21050.0,
+        20450.0,
+        20750.0,
+        20950.0,
+        21850.0,
+        22350.0,
+        23900.0,
+        24250.0,
+        24850.0,
+        24050.0,
+        25150.0,
+        25000.0,
+        25150.0,
+        24850.0,
+        23900.0,
+        23250.0,
+        24650.0,
+        24000.0,
+        23900.0,
+        24400.0,
+        24450.0,
+        23900.0,
+        24800.0,
+        24950.0,
+        24250.0,
+        23250.0,
+        23200.0,
+        23700.0,
+        23550.0,
+        23200.0,
+        23400.0,
+        23400.0,
+        24600.0,
+        24650.0,
+        24300.0,
+        25400.0,
+        25650.0,
+        25650.0,
+        25250.0,
+        25150.0,
+        25100.0,
+        24550.0,
+        24800.0,
+        25950.0,
+        25600.0,
+        26300.0,
+        26450.0,
+        26850.0,
+        27600.0,
+        26950.0,
+        27250.0,
+        27500.0
+      ]
+    },
+    {
       "code": "006120",
       "name": "SK디스커버리",
       "market": "KOSPI",
@@ -512,7 +622,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         66500.0,
@@ -622,7 +732,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         10150.0,
@@ -732,7 +842,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         2060.0,
@@ -842,7 +952,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         5630.0,
@@ -952,7 +1062,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         15810.0,
@@ -1062,7 +1172,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         14870.0,
@@ -1172,7 +1282,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         8060.0,
@@ -1282,7 +1392,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         24500.0,
@@ -1392,7 +1502,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         60200.0,
@@ -1502,7 +1612,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         3975.0,
@@ -1612,7 +1722,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         29400.0,
@@ -1722,7 +1832,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         2930.0,
@@ -1832,7 +1942,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         1617.0,
@@ -1942,7 +2052,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         3725.0,
@@ -2052,7 +2162,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         4550.0,
@@ -2162,7 +2272,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         64200.0,
@@ -2272,7 +2382,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         12580.0,
@@ -2382,7 +2492,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         1413.0,
@@ -2492,7 +2602,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         11760.0,
@@ -2602,7 +2712,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         3995.0,
@@ -2712,7 +2822,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         11030.0,
@@ -2822,7 +2932,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         7200.0,
@@ -2932,7 +3042,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         6630.0,
@@ -3042,7 +3152,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         2930.0,
@@ -3152,7 +3262,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         90200.0,
@@ -3262,7 +3372,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         3265.0,
@@ -3372,7 +3482,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         3990.0,
@@ -3482,7 +3592,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         8770.0,
@@ -3592,7 +3702,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         2280.0,
@@ -3702,7 +3812,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         11730.0,
@@ -3791,10 +3901,10 @@
       "riskBlocked": false,
       "eventPinned": false,
       "trendScore": 90.0,
-      "flowScore": 98.9,
-      "actionScore": 94.0,
+      "flowScore": 99.3,
+      "actionScore": 94.2,
       "flow": {
-        "deepScore": 73.9,
+        "deepScore": 74.3,
         "recent5dDualIntensity": 27.17,
         "deltaDualIntensity": 25.99,
         "deltaIntensity5v5": 8.89,
@@ -4142,7 +4252,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         130900.0,
@@ -4362,7 +4472,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         13290.0,
@@ -4472,7 +4582,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         12440.0,
@@ -4582,7 +4692,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         89000.0,
@@ -4692,7 +4802,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         48050.0,
@@ -4802,7 +4912,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         4410.0,
@@ -4912,7 +5022,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         5490.0,
@@ -5022,7 +5132,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         24200.0,
@@ -5132,7 +5242,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         6490.0,
@@ -5242,7 +5352,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         9050.0,
@@ -5352,7 +5462,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         695.0,
@@ -5462,7 +5572,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         1979.0,
@@ -5572,7 +5682,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         1136.0,
@@ -5682,7 +5792,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         13050.0,
@@ -5792,7 +5902,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         3250.0,
@@ -5902,7 +6012,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         50900.0,
@@ -6012,7 +6122,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         3450.0,
@@ -6101,10 +6211,10 @@
       "riskBlocked": false,
       "eventPinned": true,
       "trendScore": 41.2,
-      "flowScore": 63.0,
-      "actionScore": 51.0,
+      "flowScore": 63.3,
+      "actionScore": 51.1,
       "flow": {
-        "deepScore": 38.0,
+        "deepScore": 38.3,
         "recent5dDualIntensity": 17.66,
         "deltaDualIntensity": 39.25,
         "deltaIntensity5v5": -5.07,
@@ -6232,7 +6342,7 @@
         "safetyGrade": "UNKNOWN",
         "flowTier": "SUMMARY_5D",
         "flowSource": "latest_flow_5d",
-        "flowUpdatedAt": "2026-12-30 20:45:46 KST"
+        "flowUpdatedAt": "2026-12-31 20:41:56 KST"
       },
       "spark60": [
         6610.0,

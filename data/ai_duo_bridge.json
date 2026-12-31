@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-31 17:00:00 KST",
+  "updatedAt": "2026-12-31 20:45:14 KST",
   "sourceBaseUrl": "https://gjhvv.github.io/ai-duo",
   "syncStatus": "OK",
   "counts": {
     "aiDuoBuyPool": 50,
     "aiDuoPeakAlerts": 14,
-    "crossConsensus": 19
+    "crossConsensus": 20
   },
   "crossConsensusPicks": [
     {
@@ -47,7 +47,7 @@
       "market": "KOSPI",
       "stockListTrack": "TRACK_B",
       "stockListTier": "C_WATCH",
-      "stockListActionScore": 83.7,
+      "stockListActionScore": 83.8,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_PULLBACK"
@@ -120,6 +120,22 @@
       "aiDuoRank": 13,
       "aiDuoScore": 65.7,
       "aiDuoGrade": "B",
+      "peakExitWarn": false
+    },
+    {
+      "code": "294870",
+      "name": "IPARK현대산업개발",
+      "market": "KOSPI",
+      "stockListTrack": "TRACK_B",
+      "stockListTier": "C_WATCH",
+      "stockListActionScore": 76.8,
+      "stockListAiWinProbPct": null,
+      "aiDuoSources": [
+        "AI_DUO_PULLBACK"
+      ],
+      "aiDuoRank": 10,
+      "aiDuoScore": 83.1,
+      "aiDuoGrade": "S",
       "peakExitWarn": false
     },
     {
@@ -1337,7 +1353,7 @@
       "challengerAuc": 0.6749,
       "challengerLoggedPicks": 162,
       "challengerLiveHit20d": null,
-      "crossConsensusCount": 19,
+      "crossConsensusCount": 20,
       "peakAlertCount": 14
     }
   ]
