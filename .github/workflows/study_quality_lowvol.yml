@@ -1,0 +1,60 @@
+name: Study Quality-Value Low-Vol & Regime
+
+# Run by hand, outside market hours. Evaluates quarterly quality-value/low-vol and MA120 cash regime on 2020-2026 public prices.
+# Research only: changes no live trading setting or paper trade state.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-52w-training-data
+  cancel-in-progress: false
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Stop during market hours
+        run: python -c "import sys; sys.path.insert(0, 'scripts'); from quant_execution_core import is_research_window; sys.exit(0 if is_research_window() else 'KRX hours. Run this after 15:40 KST.')"
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/public_prices
+          key: public-prices-${{ github.run_id }}
+          restore-keys: public-prices-
+      - name: Unpack public prices archive
+        env:
+          GH_TOKEN: ${{ secrets.PRICE_DATA_TOKEN }}
+        run: scripts/unpack_public_prices.sh
+      - name: Run quarterly Quality-Value + Low-Vol + MA120 Regime study
+        id: study
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
+        run: python scripts/quality_lowvol_study.py
+      - name: Commit study result and DART progress
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in data/quality_lowvol_study.json data/riser_lows_reports.json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          git diff --staged --quiet && exit 0
+          git commit -m "Update quality-value low-vol and regime study"
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin HEAD && git push && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Report incomplete study after preserving DART progress
+        if: steps.study.outcome == 'failure'
+        run: exit 1
