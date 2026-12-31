@@ -10,7 +10,6 @@ from datetime import datetime
 
 import numpy as np
 
-import collect_52w_history as history
 from quant_common import get_logger, http_get, save_json
 from quant_execution_core import EXECUTION_POLICY, KST
 
@@ -101,6 +100,14 @@ def reference(kospi, low):
 
 # ── Data ──
 
+def naver_closes(market):
+    """(day, close) of the whole period. The candle request used elsewhere is refused beyond a few thousand days."""
+    rows = http_get(f"https://api.stock.naver.com/chart/domestic/index/{market}/day?startDateTime={FIRST_DAY}0000&endDateTime={LAST_DAY}2359",
+                    headers={"User-Agent": "Mozilla/5.0"}).json()
+    rows = [(str(r["localDate"]), float(r["closePrice"])) for r in rows]
+    return [(d, c) for d, c in rows if FIRST_DAY <= d <= LAST_DAY and c > 0]
+
+
 def yahoo_closes(market):
     rows = http_get(f"https://query1.finance.yahoo.com/v8/finance/chart/{YAHOO[market]}?period1=0&period2=1577836800&interval=1d",
                     headers={"User-Agent": "Mozilla/5.0"}).json()["chart"]["result"][0]
@@ -130,14 +137,10 @@ def problems(market, days, close, other):
 
 def load():
     closes, bad = {}, []
-    try:
-        for market in LATEST_START:
-            rows = [(r["date"].replace(".", ""), r["close"]) for r in history.fetch_fchart_ohlcv(market, count=12000)[0]]
-            rows = [(d, c) for d, c in rows if FIRST_DAY <= d <= LAST_DAY]
-            days, closes[market] = [d for d, _ in rows], np.array([c for _, c in rows], dtype=float)
-            bad += problems(market, days, closes[market], yahoo_closes(market))
-    finally:
-        history.close_all_sessions()
+    for market in LATEST_START:
+        rows = naver_closes(market)
+        days, closes[market] = [d for d, _ in rows], np.array([c for _, c in rows], dtype=float)
+        bad += problems(market, days, closes[market], yahoo_closes(market))
     if bad:
         raise SystemExit("Stopped before any result: " + "; ".join(bad))
     return closes

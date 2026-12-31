@@ -8,10 +8,6 @@ on:
         description: "Compute the result (once) after the data check"
         type: boolean
         default: false
-      probe:
-        description: "Only log which dates each Naver request returns"
-        type: boolean
-        default: false
 
 permissions:
   contents: write
@@ -33,17 +29,13 @@ jobs:
       - run: python -m pip install --disable-pip-version-check -r requirements.txt
       - name: Stop during market hours
         run: python -c "import sys; sys.path.insert(0, 'scripts'); from quant_execution_core import is_research_window; sys.exit(0 if is_research_window() else 'KRX hours. Run this after 15:40 KST.')"
-      - name: Find a request that reaches back before 2020
-        if: ${{ inputs.probe }}
-        run: python scripts/probe_index_dates.py
       - name: Check the index data
-        if: ${{ !inputs.probe }}
         run: python scripts/market_trend_study.py
       - name: Compute the result
-        if: ${{ inputs.run && !inputs.probe }}
+        if: ${{ inputs.run }}
         run: python scripts/market_trend_study.py --run
       - name: Commit the result
-        if: ${{ inputs.run && !inputs.probe }}
+        if: ${{ inputs.run }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
