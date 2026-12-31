@@ -2347,6 +2347,82 @@ class TestPaperScorecard(unittest.TestCase):
                 self.assertNotIn("paper_scorecard", f.read())
 
 
+class TestPrivateRawPrices(unittest.TestCase):
+    # A stand-in for gh: each file in store/ is one asset, and its name is its id.
+    GH = """#!/bin/bash
+args="$*"
+if [ -n "$DOWN" ]; then exit 1; fi
+case "$args" in
+  "release create"*) mkdir store ;;
+  "release upload"*) [ -z "$NOWRITE" ] || exit 1; cp "$4" store/ ;;
+  *"-X DELETE"*) rm "store/${args##*/}" ;;
+  *releases/assets/*) cat "store/${args##*/}" ;;
+  *) [ -d store ] || exit 1; case "$args" in *--jq*) ls store ;; esac ;;
+esac
+"""
+
+    def test_storage_keeps_recent_copies_and_reading_falls_back_until_removed(self):
+        import gzip
+        import subprocess
+
+        script = os.path.join(ROOT_DIR, "scripts", "raw_prices.sh")
+        with tempfile.TemporaryDirectory() as d:
+            raw, store = os.path.join(d, "data", "raw_52w_daily.json.gz"), os.path.join(d, "store")
+            os.makedirs(os.path.dirname(raw))
+            with open(os.path.join(d, "gh"), "w") as f:
+                f.write(self.GH)
+            os.chmod(os.path.join(d, "gh"), 0o755)
+
+            def run(command, **extra):
+                env = {**os.environ, "PATH": d + os.pathsep + os.environ["PATH"], "RETRY_WAIT": "0", **extra}
+                return subprocess.run(["bash", script, command], cwd=d, env=env, capture_output=True, text=True)
+
+            def write(path, text):
+                with gzip.open(path, "wt") as f:
+                    f.write(text)
+
+            def read():
+                with gzip.open(raw, "rt") as f:
+                    return f.read()
+
+            self.assertEqual(run("get").returncode, 1)
+            write(raw, "public")
+            self.assertIn("::warning::", run("get").stdout)
+            self.assertEqual(read(), "public")
+            self.assertEqual(run("put").returncode, 0)
+            self.assertEqual(len(os.listdir(store)), 1)
+            for year in range(2020, 2026):
+                write(os.path.join(store, f"raw_52w_daily-{year}0101-000000.json.gz"), str(year))
+            write(raw, "new")
+            before = sorted(os.listdir(store))
+            self.assertNotEqual(run("put", NOWRITE="1").returncode, 0)
+            self.assertEqual(sorted(os.listdir(store)), before)
+            newest = os.path.join(store, "raw_52w_daily-99990101-000000.json.gz")
+            write(newest, "latest")
+            self.assertEqual(run("put").returncode, 0)
+            self.assertEqual(len(os.listdir(store)), 4)
+            self.assertEqual(run("get").returncode, 0)
+            self.assertEqual(read(), "latest")
+            with open(newest, "wb") as f:
+                f.write(b"cut off")
+            self.assertIn("::warning::", run("get").stdout)
+            self.assertEqual(read(), "latest")
+            os.remove(raw)
+            self.assertEqual(run("get", DOWN="1").returncode, 1)
+
+    def test_jobs_fetch_raw_prices_and_never_commit_them(self):
+        for name, users in (("refresh_52w_training_data", ["collect_52w_history.py"]),
+                            ("autonomous_quant_research", ["autonomous_research_lab.py", "ai_self_evolver.py"]),
+                            ("update_low52high52_json", ["collect_52w_history.py", "match_t0_similarity.py"])):
+            with open(os.path.join(ROOT_DIR, ".github", "workflows", f"{name}.yml"), encoding="utf-8") as f:
+                text = f.read()
+            for user in users:
+                self.assertLess(text.index("raw_prices.sh get"), text.index(user))
+            self.assertNotIn("git add -A data/\n", text)
+        with open(os.path.join(ROOT_DIR, ".gitignore"), encoding="utf-8") as f:
+            self.assertIn("data/raw_52w_daily.json.gz\n", f.read())
+
+
 if __name__ == "__main__":
     unittest.main()
 
