@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01 00:21:53 KST",
+  "updatedAt": "2027-01-01 04:49:36 KST",
   "generation": 33,
   "status": "UNVALIDATED",
   "promotionNote": "검증 성능 바닥 미달 — AI 확률 비활성, 규칙 점수만 사용",
@@ -1068,14 +1068,6 @@
   ],
   "history": [
     {
-      "date": "2026-12-25",
-      "generation": 27,
-      "bootstrapSamples": 167,
-      "realClosedSamples": 6,
-      "ensembleAuc": 0.7018,
-      "promoted": true
-    },
-    {
       "date": "2026-12-26",
       "generation": 28,
       "bootstrapSamples": 167,
@@ -1314,6 +1306,15 @@
     },
     {
       "date": "2026-12-31",
+      "generation": 33,
+      "bootstrapSamples": 500,
+      "realClosedSamples": 8,
+      "ensembleAuc": 0.6074,
+      "purgedAuc": 0.5283,
+      "promoted": false
+    },
+    {
+      "date": "2027-01-01",
       "generation": 33,
       "bootstrapSamples": 500,
       "realClosedSamples": 8,
