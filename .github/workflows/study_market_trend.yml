@@ -1,0 +1,48 @@
+name: Study Market Trend
+
+# Run by hand, outside market hours. Without `run` it only checks the index data. The result may be computed once.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "Compute the result (once) after the data check"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: study-market-trend
+  cancel-in-progress: false
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Stop during market hours
+        run: python -c "import sys; sys.path.insert(0, 'scripts'); from quant_execution_core import is_research_window; sys.exit(0 if is_research_window() else 'KRX hours. Run this after 15:40 KST.')"
+      - name: Check the index data
+        run: python scripts/market_trend_study.py
+      - name: Compute the result
+        if: ${{ inputs.run }}
+        run: python scripts/market_trend_study.py --run
+      - name: Commit the result
+        if: ${{ inputs.run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/market_trend_study.json
+          git commit -m "Add the market trend study result"
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin HEAD && git push && exit 0
+            sleep 5
+          done
+          exit 1
