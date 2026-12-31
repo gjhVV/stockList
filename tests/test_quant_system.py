@@ -1279,7 +1279,7 @@ class TestRankingAndReport(unittest.TestCase):
         for name in ("kis_auto_trader", "match_t0_similarity", "evolve_quant_loop"):
             with open(os.path.join(ROOT_DIR, "scripts", f"{name}.py"), encoding="utf-8") as f:
                 text = f.read()
-            for source in ("stock_ranker", "backtest_report", "growth_research", "daily_report", "riser_lows", "trader_rule_study"):
+            for source in ("stock_ranker", "backtest_report", "growth_research", "daily_report", "riser_lows", "trader_rule_study", "market_trend_study"):
                 self.assertNotIn(source, text, name)
 
 
@@ -1801,6 +1801,80 @@ class TestRiserLows(unittest.TestCase):
         self.assertEqual(book[sessions[0]]["exit20"], sessions[21])
         self.assertEqual(book[sessions[0]]["exitDate"], sessions[61])
         self.assertEqual((out["month1"]["pattern"]["excess"], out["month3"]["value"]["excess"]), (10, -10))
+
+
+class TestMarketTrendStudy(unittest.TestCase):
+    def test_signal_uses_no_later_close_and_trades_one_day_after_it(self):
+        import numpy as np
+        import market_trend_study as mt
+
+        up = 100 * 1.001 ** np.arange(400)
+        w = mt.weights(up, 0.0)
+        self.assertEqual((len(w), set(w)), (400 - 1 - mt.START, {1.0}))
+        later = up.copy()
+        later[181:] *= 0.5                                # falls the day after the second signal (index 180)
+        self.assertEqual(mt.weights(later, 0.0)[:120].tolist(), [1.0] * 120)
+        self.assertEqual(mt.weights(later, 0.0)[120], 0.0)  # seen at index 240, held from index 241
+        later[180] *= 0.5
+        self.assertEqual(mt.weights(later, 0.0)[59:61].tolist(), [1.0, 0.0])
+
+    def test_costs_falls_and_growth(self):
+        import numpy as np
+        import market_trend_study as mt
+
+        flat = np.zeros(4)
+        self.assertAlmostEqual(mt.value(np.array([1.0, 0.0, 0.0, 0.5]), flat)[-1], (1 - 0.00175) * (1 - 0.000875))
+        self.assertAlmostEqual(float(mt.mdd(np.array([0.9, 1.2, 0.6, 0.8]))), 50.0)
+        self.assertAlmostEqual(float(mt.mdd(np.array([0.9, 1.2]))), 10.0)  # a fall from the start counts
+        self.assertAlmostEqual(mt.cagr(np.full(252, 1.1)), 10.0)
+
+    def test_moved_sequences_keep_their_runs_and_the_chance_counts_equal_results(self):
+        import numpy as np
+        import market_trend_study as mt
+
+        rng = np.random.default_rng(0)
+        r, w = rng.normal(0, 0.01, 300), np.repeat([1.0, 0.0, 1.0], 100)
+        got = mt.shifted_mdds(w, r, np.array([1, 7, 150]))
+        for shift, found in zip((1, 7, 150), got):
+            self.assertAlmostEqual(found, float(mt.mdd(mt.value(np.roll(w, shift), r))))
+        self.assertAlmostEqual(mt.p_value(5.0, np.array([4.0, 5.0, 6.0])), 0.75)
+
+    def test_always_holding_half_cash_is_not_called_a_defence(self):
+        import numpy as np
+        from unittest.mock import patch
+        import market_trend_study as mt
+
+        c = 100 * np.exp(np.cumsum(np.random.default_rng(1).normal(0, 0.012, 2500)))
+        with patch.object(mt, "weights", lambda close, low: np.full(len(close) - 1 - mt.START, 0.5)):
+            out = mt.judge(c, c, 0.5, shift_step=50)
+        self.assertEqual((out["status"], out["pValue"], out["checks"]["size"]), ("확인 안 됨", 1.0, False))
+
+    def test_data_check_stops_on_late_start_rebased_index_and_disagreement(self):
+        import numpy as np
+        import market_trend_study as mt
+
+        days = [(datetime(1996, 7, 1) + timedelta(days=i)).strftime("%Y%m%d") for i in range(300)]
+        close = np.full(300, 100.0)
+        same = dict(zip(days, close))
+        self.assertEqual(mt.problems("KOSDAQ", days, close, same), [])
+        rebased = np.where(np.arange(300) < 150, 100.0, 1000.0)
+        self.assertEqual(mt.problems("KOSDAQ", days, rebased, dict(zip(days, rebased))), ["KOSDAQ: a move over the limit"])
+        self.assertEqual(mt.problems("KOSDAQ", days, close, {d: 101.0 for d in days}), ["KOSDAQ: differs from Yahoo"])
+        late = ["2019" + d[4:] for d in days[:100]]
+        self.assertIn("KOSPI: starts 20190701", mt.problems("KOSPI", late, close[:100], dict(zip(late, close))))
+        self.assertEqual(mt.problems("KOSPI", [], close[:0], {}), ["KOSPI: no prices"])
+
+    def test_result_is_computed_only_when_asked_and_only_once(self):
+        from unittest.mock import patch
+        import market_trend_study as mt
+
+        with patch.object(mt, "load", return_value={}), patch.object(mt, "judge") as judge, patch.object(sys, "argv", ["x"]):
+            mt.main()
+            judge.assert_not_called()
+        with patch.object(mt.os.path, "exists", return_value=True), patch.object(mt, "load") as load, patch.object(sys, "argv", ["x", "--run"]):
+            with self.assertRaises(SystemExit):
+                mt.main()
+            load.assert_not_called()
 
 
 class TestSealedUseCheck(unittest.TestCase):
