@@ -1099,13 +1099,13 @@
             "polarity": "POSITIVE"
           },
           {
-            "title": "AI가 할 수 있는 것은?",
+            "title": "카카오그룹 \"AI 최대 리스크는 개인정보\"…보안 통제 '강화'",
             "date": "2026-12-31",
-            "office": "연합뉴스",
+            "office": "블로터",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "직접 AI 시연 선보이는 엄열 인공지능정책실장",
+            "title": "AI가 할 수 있는 것은?",
             "date": "2026-12-31",
             "office": "연합뉴스",
             "polarity": "NEUTRAL"
@@ -1691,6 +1691,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "넷마블 '칠대죄: 오리진', 로그라이트 콘텐츠와 '어설트 모드' 멜리오...",
+            "date": "2026-12-31",
+            "office": "데일리e스포츠",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "넷마블 '스톤에이지' 신작·엔씨 '미스트바운드' 중국 판호 획득",
             "date": "2026-12-31",
             "office": "연합뉴스",
@@ -1700,12 +1706,6 @@
             "title": "700만 판매 '붉은사막'·40만 동접 '아이온2'… 스팀 '올해의 신작' 플...",
             "date": "2026-12-31",
             "office": "데일리e스포츠",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "넷마블 ‘일곱 개의 대죄: 오리진’, 신규 영웅 ‘어설트 모드 멜리오...",
-            "date": "2026-12-31",
-            "office": "매일경제",
             "polarity": "NEUTRAL"
           }
         ]
@@ -2315,9 +2315,9 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "기아, 로봇 아틀라스·PBV 묶어 2880억달러 배송시장 공략 [CES 2027]",
+            "title": "CJ대한통운 평택 야적장서 근로자 숨져…선적 대기 차량서 발견",
             "date": "2026-12-30",
-            "office": "데일리안",
+            "office": "이데일리",
             "polarity": "NEUTRAL"
           }
         ]
@@ -7575,20 +7575,22 @@
         }
       },
       "newsSentiment": {
-        "score": 0,
-        "grade": "NEUTRAL",
+        "score": 22,
+        "grade": "CATALYST",
         "riskBlocked": false,
         "criticalKeywords": [],
-        "catalystKeywords": [],
+        "catalystKeywords": [
+          "대형 수주"
+        ],
         "articleCount": 8,
-        "catalystCount": 0,
+        "catalystCount": 1,
         "riskCount": 0,
         "headlines": [
           {
-            "title": "롯데그룹, 신사업 고도화 작업 '착착'…\"혁신 성과 가시화\"",
+            "title": "롯데, 신사업 투자 성과 가시화…바이오 대형 수주·동박 매출 '최대'",
             "date": "2026-12-31",
-            "office": "더팩트",
-            "polarity": "NEUTRAL"
+            "office": "아이뉴스24",
+            "polarity": "POSITIVE"
           },
           {
             "title": "한국가스공사, LNG 부두 밀려드는 퇴적물…민·관·공, 제거 작업에 '...",
@@ -9329,9 +9331,9 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "카카오, AI 안전 기준 강화…결제·계약 땐 사람 승인 필수",
+            "title": "카카오그룹 \"AI 최대 리스크는 개인정보\"…보안 통제 '강화'",
             "date": "2026-12-31",
-            "office": "서울경제",
+            "office": "블로터",
             "polarity": "NEUTRAL"
           },
           {
