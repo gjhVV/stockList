@@ -1853,15 +1853,24 @@ class TestMarketTrendStudy(unittest.TestCase):
         import numpy as np
         import market_trend_study as mt
 
-        days = [(datetime(1996, 7, 1) + timedelta(days=i)).strftime("%Y%m%d") for i in range(300)]
-        close = np.full(300, 100.0)
-        same = dict(zip(days, close))
-        self.assertEqual(mt.problems("KOSDAQ", days, close, same), [])
-        rebased = np.where(np.arange(300) < 150, 100.0, 1000.0)
-        self.assertEqual(mt.problems("KOSDAQ", days, rebased, dict(zip(days, rebased))), ["KOSDAQ: a move over the limit"])
-        self.assertEqual(mt.problems("KOSDAQ", days, close, {d: 101.0 for d in days}), ["KOSDAQ: differs from Yahoo"])
-        late = ["2019" + d[4:] for d in days[:100]]
-        self.assertIn("KOSPI: starts 20190701", mt.problems("KOSPI", late, close[:100], dict(zip(late, close))))
+        days, d = [], datetime(1996, 7, 1)
+        while d < datetime(2020, 1, 1):
+            days.append(d.strftime("%Y%m%d"))
+            d += timedelta(days=7)
+        n = len(days)
+        close = np.full(n, 100.0)
+
+        def found(days, close, off=1.0, market="KOSDAQ"):
+            return mt.problems(market, days, np.array(close), {d: c * off for d, c in zip(days, close)})
+
+        self.assertEqual(found(days, close), [])
+        self.assertEqual(found(days, np.where(np.arange(n) < 150, 100.0, 1000.0)), ["KOSDAQ: a move over the limit"])
+        self.assertEqual(found(days, close, off=1.01), ["KOSDAQ: differs from Yahoo"])
+        self.assertEqual(found(days[100:], close[100:], market="KOSPI"), [f"KOSPI: starts {days[100]}"])
+        self.assertEqual(found(days[:500], close[:500]), [f"KOSDAQ: ends {days[499]}"])
+        self.assertEqual(found(days[:200] + days[203:], close[3:]), ["KOSDAQ: a long gap"])
+        self.assertEqual(found(days[:5] + days[4:], np.append(close, 100.0)), ["KOSDAQ: days repeated or out of order"])
+        self.assertEqual(found([days[1], days[0]] + days[2:], close), ["KOSDAQ: days repeated or out of order"])
         self.assertEqual(mt.problems("KOSPI", [], close[:0], {}), ["KOSPI: no prices"])
 
     def test_result_is_computed_only_when_asked_and_only_once(self):

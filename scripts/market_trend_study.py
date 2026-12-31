@@ -17,13 +17,14 @@ from quant_execution_core import EXECUTION_POLICY, KST
 OUT = "data/market_trend_study.json"
 FIRST_DAY, LAST_DAY = "19900103", "20191231"
 LATEST_START = {"KOSPI": "19970101", "KOSDAQ": "20010101"}
+EARLIEST_END = "20191220"
 YAHOO = {"KOSPI": "^KS11", "KOSDAQ": "^KQ11"}
 MA, STEP = 120, 60
 START = MA + 1                 # the first signal is at index 120 and is traded at the next close
 RULES = {"cash50": 0.5, "cash100": 0.0}
 COST = EXECUTION_POLICY["roundTripCostPct"] / 200  # one way, per unit of stock share moved
 MIN_SHIFT = 250                # chosen on made-up markets, see the spec
-MAX_GAP_DAYS, MAX_MOVE_PCT, AGREE_PCT, MAX_OFF_PCT = 10, 15.0, 0.5, 1.0
+MAX_GAP_DAYS, MAX_MOVE_PCT, AGREE_PCT, MAX_OFF_PCT = 15, 15.0, 0.5, 1.0
 P_LIMIT, MIN_GAIN_PCT = 0.0125, 5.0
 log = get_logger("market_trend_study")
 
@@ -120,7 +121,9 @@ def problems(market, days, close, other):
     log.info("%s: days after a long gap %s, moves over %.0f%% %s, apart from Yahoo %d of %d %s", market, gaps, MAX_MOVE_PCT, jumps,
              len(off), len(common), off[:10])
     out = [f"{market}: starts {days[0]}"] if days[0] > LATEST_START[market] else []
-    out += [f"{market}: repeated days"] if len(set(days)) < len(days) else []
+    out += [f"{market}: ends {days[-1]}"] if days[-1] < EARLIEST_END else []
+    out += [f"{market}: days repeated or out of order"] if any(a >= b for a, b in zip(days, days[1:])) else []
+    out += [f"{market}: a long gap"] if gaps else []
     out += [f"{market}: a move over the limit"] if jumps else []
     return out + ([f"{market}: differs from Yahoo"] if not common or len(off) > len(common) * MAX_OFF_PCT / 100 else [])
 
