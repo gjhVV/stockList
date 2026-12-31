@@ -2507,7 +2507,7 @@ class TestQualityLowVolRegimeStudy(unittest.TestCase):
         self.assertAlmostEqual(c50["quarterEndMddPct"], c50["constWeight"]["quarterEndMddPct"], places=2)
         self.assertEqual(c50["tailDefenseStatus"], "하방 방어 미확인")
 
-    def test_t1_halt_exclusion_and_buffer_end_settlement_seal_holdout(self):
+    def test_t1_halt_exclusion_and_resumption_price_settlement(self):
         import numpy as np
         import quality_lowvol_study as qv
         import riser_lows_study as rs
@@ -2544,14 +2544,14 @@ class TestQualityLowVolRegimeStudy(unittest.TestCase):
             sa = rs.Series(days, close_a, close_a * 1.02, close_a * 0.98, vol_a)
             stocks["900001"] = {"name": "HaltT1", "market": "KOSPI", "last": days[-1], "series": sa, "cap": [1e11] * len(days)}
 
-            # Mandatory 1b: Enters on t+1, trades up to 2023-02-15 at 11000, then halted through 2023-10-05.
-            # Must settle at last traded close <= BUFFER_END (11000), NEVER reading holdout_price.
+            # Mandatory 1b: Enters on t+1, trades nine more days at 11000, then halted over the planned sale until 2023-10-05.
+            # Must settle at the price of the day trading resumes, not at 11000, and be counted.
             close_b = np.full(len(days), 10000.0)
             vol_b = [2e6] * len(days)
             for i, day in enumerate(days):
-                if next_day_i < i and day <= "20230215":
+                if next_day_i < i < next_day_i + 10:
                     close_b[i] = 11000.0
-                elif "20230215" < day < "20231005":
+                elif next_day_i + 10 <= i and day < "20231005":
                     close_b[i] = 11000.0
                     vol_b[i] = 0.0
                 elif day >= "20231005":
@@ -2568,11 +2568,10 @@ class TestQualityLowVolRegimeStudy(unittest.TestCase):
         # 1a: Halted on t+1 is strictly excluded.
         self.assertNotIn("900001", pool_low)
         self.assertNotIn("900001", pool_high)
-        # 1b: Halted into sealed holdout settles at <= BUFFER_END (11000 vs 10000), completely invariant to holdout prices.
-        self.assertIn("900002", pool_low)
-        self.assertAlmostEqual(pool_low["900002"]["net"], pool_high["900002"]["net"], places=6)
-        self.assertGreater(pool_low["900002"]["net"], 9.0)
-        self.assertLess(pool_low["900002"]["net"], 10.5)
+        # 1b: The real resumption price decides (500 is a 95% loss), and the sale is counted as made in the sealed period.
+        self.assertAlmostEqual(pool_low["900002"]["net"], -95.35, places=1)
+        self.assertGreater(pool_high["900002"]["net"], 800)
+        self.assertEqual([c for c, x in pool_low.items() if x["soldInSealed"]], ["900002"])
 
     def test_mixed_market_permutation_mdd_matches_reported_and_coverage_logged(self):
         import numpy as np
@@ -2641,6 +2640,7 @@ class TestQualityLowVolRegimeStudy(unittest.TestCase):
         self.assertEqual(first_cov["pool"], 12)
         self.assertEqual(first_cov["withFinancials"], 11)
         self.assertEqual(first_cov["missingCorpCode"], 1)
+        self.assertEqual(first_cov["soldInSealed"], 0)
 
     def test_study_quality_lowvol_workflow_guards_market_hours_dart_and_ledger(self):
         wf_path = os.path.join(ROOT_DIR, ".github", "workflows", "study_quality_lowvol.yml")

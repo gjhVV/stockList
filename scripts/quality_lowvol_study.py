@@ -17,10 +17,10 @@ import collect_52w_history as history
 from backtest import filed_year
 from quant_common import get_logger, load_env, save_json
 from quant_execution_core import KST, compute_net_return_pct, is_upper_limit_locked
-from riser_lows_study import EARLY_UNTIL, HOLD, REPORTS, Reports, is_open, settle, traded_value
+from riser_lows_study import EARLY_UNTIL, HOLD, LATE_FROM, REPORTS, Reports, is_open, settle, traded_value
 
 OUT = "data/quality_lowvol_study.json"
-BUFFER_END = "20230331"  # last buffer day before sealed holdout (2023-04-01 .. 2024-09-30)
+SEALED_FROM = "20230401"  # the holdout runs up to LATE_FROM
 MIN_VALUE_KRW = 1_000_000_000
 MAX_PICKS = 20
 TOP_SHARE = 0.20
@@ -196,22 +196,6 @@ def rebalance_schedule(days, hold=HOLD):
     return out
 
 
-def _settle_open_only(series, entry, days):
-    """Settle a position without ever reading prices inside the sealed holdout (2023-04-01 .. 2024-09-30)."""
-    sold = settle(series, entry, days)
-    if sold is None:
-        return None
-    sale, exit_day = sold
-    if series.d[entry] <= BUFFER_END and series.d[sale] > BUFFER_END:
-        # Stock bought before holdout was halted past BUFFER_END (into or across sealed holdout):
-        # settle at the last traded close on or before BUFFER_END so no sealed-holdout price is read.
-        valid = [i for i in range(entry, len(series.c)) if series.d[i] <= BUFFER_END and series.v[i] > 0]
-        if not valid:
-            return None
-        return valid[-1], series.d[valid[-1]]
-    return sale, exit_day
-
-
 def collect_pools(stocks, days, hold=HOLD, min_value_krw=MIN_VALUE_KRW):
     """Build per-rebalance liquidity- and trading-day-filtered stock pools (no financials yet)."""
     day_to_idx = {d: i for i, d in enumerate(days)}
@@ -231,12 +215,13 @@ def collect_pools(stocks, days, hold=HOLD, min_value_krw=MIN_VALUE_KRW):
             if p is None or p < VOL_WINDOW or s.v[p] <= 0 or traded_value(s, p) < min_value_krw:
                 continue
             # Strictly t+1 market day fill: if halted or missing on t+1, skip rather than waiting into sealed holdout.
+            # A halt after the purchase is settled at the real resumption price: the last price before it would hide the loss.
             entry = stock_pos[code].get(next_day)
             if entry is None or s.v[entry] <= 0 or s.c[entry] <= 0:
                 continue
             if is_upper_limit_locked(s.c[p], s.c[entry], s.l[entry]):
                 continue
-            sold = _settle_open_only(s, entry, days)
+            sold = settle(s, entry, days)
             if sold is None:
                 continue
             sale, _ = sold
@@ -245,7 +230,8 @@ def collect_pools(stocks, days, hold=HOLD, min_value_krw=MIN_VALUE_KRW):
                 continue
             net = compute_net_return_pct(s.c[entry], s.c[sale])
             cap = float(st["cap"][p]) if st.get("cap") is not None and p < len(st["cap"]) else None
-            pool.append({"code": code, "market": st["market"], "net": float(net), "vol60": vol60, "cap": cap})
+            pool.append({"code": code, "market": st["market"], "net": float(net), "vol60": vol60, "cap": cap,
+                         "soldInSealed": SEALED_FROM <= s.d[sale] < LATE_FROM})
         if len(pool) >= 10:
             pools.append((day, year, pool))
     return rebalance_days, pools
@@ -270,7 +256,8 @@ def run_quarterly_study(stocks, index_by_mkt, accounts, hold=HOLD, min_value_krw
         pool = [{**c, "qv": quality_value_metrics(accounts.get(f"{c['code']}:{year}"), c["cap"], c["vol60"])} for c in raw_pool]
         with_fin = sum(1 for c in raw_pool if f"{c['code']}:{year}" in accounts)
         no_corp = sum(1 for c in raw_pool if c["code"] in missing_set)
-        coverage_rows.append({"day": day, "pool": len(raw_pool), "withFinancials": with_fin, "missingCorpCode": no_corp})
+        coverage_rows.append({"day": day, "pool": len(raw_pool), "withFinancials": with_fin, "missingCorpCode": no_corp,
+                              "soldInSealed": sum(c["soldInSealed"] for c in raw_pool)})
 
         pool_net = float(np.mean([c["net"] for c in pool]))
         series_rows["pool_equal"].append({"day": day, "net": pool_net})
