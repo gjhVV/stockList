@@ -1,41 +1,11 @@
 {
-  "updatedAt": "2026-12-31 20:45:14 KST",
+  "updatedAt": "2026-12-31 22:05:25 KST",
   "source": "m.stock.naver.com/api/news/stock",
   "scannedCount": 39,
   "fetchedWithNews": 39,
   "riskBlockedCount": 1,
   "catalystCount": 1,
   "byCode": {
-    "138930": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "[인사] BNK금융지주·부산은행·경남은행",
-          "date": "2026-12-31",
-          "office": "부산일보",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "'반도체 달러'에 1280원 갈 수도 vs 하반기 1400~1500원 '유턴' 가능성",
-          "date": "2026-12-31",
-          "office": "한국경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "택스아이 운영사 뉴아이 김동현 대표, 국토교통부장관 표창 수상…국...",
-          "date": "2026-12-31",
-          "office": "서울신문",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "011210": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -66,6 +36,36 @@
         }
       ]
     },
+    "138930": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "[인사] BNK금융지주·부산은행·경남은행",
+          "date": "2026-12-31",
+          "office": "부산일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "'반도체 달러'에 1280원 갈 수도 vs 하반기 1400~1500원 '유턴' 가능성",
+          "date": "2026-12-31",
+          "office": "한국경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "택스아이 운영사 뉴아이 김동현 대표, 국토교통부장관 표창 수상…국...",
+          "date": "2026-12-31",
+          "office": "서울신문",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "030200": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -77,7 +77,7 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "\"세차장 가는데 차 두고 가라니\"…AI 비서에 물었다가 '황당' [AI비서 ...",
+          "title": "\"세차장 가는데 차 두고 가라니\"…황당한 답변에 '헛웃음' [AI비서 실력...",
           "date": "2026-12-31",
           "office": "한국경제",
           "polarity": "NEUTRAL"
@@ -186,36 +186,6 @@
         }
       ]
     },
-    "035720": {
-      "score": -18,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 1,
-      "headlines": [
-        {
-          "title": "목표가 하향 리포트 50% 급증…반도체·車 ‘희비’",
-          "date": "2026-12-31",
-          "office": "서울경제",
-          "polarity": "NEGATIVE"
-        },
-        {
-          "title": "\"세차장 가는데 차 두고 가라니\"…AI 비서에 물었다가 '황당' [AI비서 ...",
-          "date": "2026-12-31",
-          "office": "한국경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "與도 네이버-두나무 결합 불허 비판…박민규 “혁신성장 발목 잡는 결...",
-          "date": "2026-12-31",
-          "office": "헤럴드경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "060370": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -242,6 +212,36 @@
           "title": "\"백지화했다 다시 살렸다가…발전기금 할당까지\" 지역 정치에 몸살 앓...",
           "date": "2026-12-25",
           "office": "아시아경제",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "035720": {
+      "score": -18,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 1,
+      "headlines": [
+        {
+          "title": "목표가 하향 리포트 50% 급증…반도체·車 ‘희비’",
+          "date": "2026-12-31",
+          "office": "서울경제",
+          "polarity": "NEGATIVE"
+        },
+        {
+          "title": "AI에 업무 맡겨도 중요 결정은 사람이…카카오, AI 윤리 원칙 마련",
+          "date": "2026-12-31",
+          "office": "매일경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "\"세차장 가는데 차 두고 가라니\"…황당한 답변에 '헛웃음' [AI비서 실력...",
+          "date": "2026-12-31",
+          "office": "한국경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -278,36 +278,6 @@
         }
       ]
     },
-    "000120": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "택배 60억개 시대… 빅3 수익은 악화",
-          "date": "2026-12-31",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "[격변 2026] 확장 택한 네이버·체질 바꾸는 카카오…종착지는 'AI'",
-          "date": "2026-12-31",
-          "office": "데일리안",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "CJ대한통운, 평택 야적장서 근로자 1명 사망…선적 대기 차량서 발견",
-          "date": "2026-12-30",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "034220": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -338,6 +308,36 @@
         }
       ]
     },
+    "000120": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "택배 대리점주 잠적…기사 28명 “수수료 2억 떼여”",
+          "date": "2026-12-31",
+          "office": "KBS",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "택배 60억개 시대… 빅3 수익은 악화",
+          "date": "2026-12-31",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[격변 2026] 확장 택한 네이버·체질 바꾸는 카카오…종착지는 'AI'",
+          "date": "2026-12-31",
+          "office": "데일리안",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "005300": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -363,6 +363,36 @@
         {
           "title": "5000원 패딩 조끼도, 컵라면도…고민할 틈도 없이 '품절' [2026 트렌드워...",
           "date": "2026-12-31",
+          "office": "한국경제",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "001120": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "美 10년물 국채금리 장중 5.118%…4주 만에 최고치",
+          "date": "2026-12-31",
+          "office": "서울경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[거버넌스 모니터] HD현대·LX·동원, 간판값 껑충…'단독 상표'와 '요...",
+          "date": "2026-12-30",
+          "office": "아이뉴스24",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "'60% 세금폭탄이 웬 말'…K배터리 기업 날벼락 맞나",
+          "date": "2026-12-30",
           "office": "한국경제",
           "polarity": "NEUTRAL"
         }
@@ -458,36 +488,6 @@
         }
       ]
     },
-    "001120": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "美 10년물 국채금리 장중 5.118%…4주 만에 최고치",
-          "date": "2026-12-31",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "[거버넌스 모니터] HD현대·LX·동원, 간판값 껑충…'단독 상표'와 '요...",
-          "date": "2026-12-30",
-          "office": "아이뉴스24",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "'60% 세금폭탄이 웬 말'…K배터리 기업 날벼락 맞나",
-          "date": "2026-12-30",
-          "office": "한국경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "024060": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -548,6 +548,36 @@
         }
       ]
     },
+    "005380": {
+      "score": -18,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 1,
+      "headlines": [
+        {
+          "title": "목표가 하향 리포트 50% 급증…반도체·車 ‘희비’",
+          "date": "2026-12-31",
+          "office": "서울경제",
+          "polarity": "NEGATIVE"
+        },
+        {
+          "title": "‘ESS 바람’ 탄 K배터리…‘본업’ 전기차에선 중국에 밀려 ‘후진’",
+          "date": "2026-12-31",
+          "office": "경향신문",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "“로봇이 인간 고용하는 세상 온다”…제조업 ‘머신 에르고노믹스’...",
+          "date": "2026-12-31",
+          "office": "서울경제",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "185750": {
       "score": 22,
       "grade": "CATALYST",
@@ -576,36 +606,6 @@
           "title": "연쇄 해킹 피해…소 잃고 외양간 고치는 제약바이오 업계",
           "date": "2026-12-29",
           "office": "디지털타임스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "005380": {
-      "score": -18,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 1,
-      "headlines": [
-        {
-          "title": "목표가 하향 리포트 50% 급증…반도체·車 ‘희비’",
-          "date": "2026-12-31",
-          "office": "서울경제",
-          "polarity": "NEGATIVE"
-        },
-        {
-          "title": "‘ESS 바람’ 탄 K배터리…‘본업’ 전기차에선 중국에 밀려 ‘후진’",
-          "date": "2026-12-31",
-          "office": "경향신문",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "“로봇이 인간 고용하는 세상 온다”…제조업 ‘머신 에르고노믹스’...",
-          "date": "2026-12-31",
-          "office": "서울경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -670,36 +670,6 @@
         }
       ]
     },
-    "009420": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "계약이 끝 아니다⋯‘수조 원 기술수출’ 진짜 성적표는 이제부터",
-          "date": "2026-12-30",
-          "office": "코메디닷컴",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "국제 유가·금리 하락에 코스피 반등…반도체·제약주 강세 [이 시각 ...",
-          "date": "2026-12-29",
-          "office": "SBS Biz",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
-          "date": "2026-12-23",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "058470": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -726,6 +696,36 @@
           "title": "‘9000’ 찍었던 코스피, 5,177로 올해 마감…반토막 수준",
           "date": "2026-12-30",
           "office": "강원일보",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "009420": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "계약이 끝 아니다⋯‘수조 원 기술수출’ 진짜 성적표는 이제부터",
+          "date": "2026-12-30",
+          "office": "코메디닷컴",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "국제 유가·금리 하락에 코스피 반등…반도체·제약주 강세 [이 시각 ...",
+          "date": "2026-12-29",
+          "office": "SBS Biz",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
+          "date": "2026-12-23",
+          "office": "뉴시스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -944,6 +944,36 @@
         }
       ]
     },
+    "323410": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "AI에 업무 맡겨도 중요 결정은 사람이…카카오, AI 윤리 원칙 마련",
+          "date": "2026-12-31",
+          "office": "매일경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "카카오, AI 에이전트 자율성에 안전장치… 결제·계약 시 사람 승인 의...",
+          "date": "2026-12-31",
+          "office": "조선비즈",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "카카오뱅크, 코카-콜라와 세뱃돈 이벤트 진행",
+          "date": "2026-12-31",
+          "office": "TV조선",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "064260": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -1004,7 +1034,7 @@
         }
       ]
     },
-    "323410": {
+    "090360": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -1015,21 +1045,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "카카오, AI 에이전트 자율성에 안전장치… 결제·계약 시 사람 승인 의...",
+          "title": "“로봇이 인간 고용하는 세상 온다”…제조업 ‘머신 에르고노믹스’...",
           "date": "2026-12-31",
-          "office": "조선비즈",
+          "office": "서울경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "카카오뱅크, 코카-콜라와 세뱃돈 이벤트 진행",
-          "date": "2026-12-31",
-          "office": "TV조선",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "카카오그룹 \"AI 최대 리스크는 개인정보\"…보안 통제 '강화'",
-          "date": "2026-12-31",
+          "title": "'피지컬 AI 정조준' 삼성·LG전자…낙수효과 노리는 K-로봇 소부장",
+          "date": "2026-12-17",
           "office": "블로터",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "“삼성·현대차·LG 총출동”... 로봇株, 세계 최대 IT전시회 CES 앞두...",
+          "date": "2026-12-16",
+          "office": "조선일보",
           "polarity": "NEUTRAL"
         }
       ]
@@ -1060,36 +1090,6 @@
           "title": "현대중공업터보기계, '7천만불 수출의 탑' 수상",
           "date": "2026-12-04",
           "office": "전자신문",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "090360": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "“로봇이 인간 고용하는 세상 온다”…제조업 ‘머신 에르고노믹스’...",
-          "date": "2026-12-31",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "'피지컬 AI 정조준' 삼성·LG전자…낙수효과 노리는 K-로봇 소부장",
-          "date": "2026-12-17",
-          "office": "블로터",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "“삼성·현대차·LG 총출동”... 로봇株, 세계 최대 IT전시회 CES 앞두...",
-          "date": "2026-12-16",
-          "office": "조선일보",
           "polarity": "NEUTRAL"
         }
       ]
