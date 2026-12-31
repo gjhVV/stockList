@@ -105,6 +105,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      # The raw prices live in the private data repository, not in this public one.
+      - name: Fetch the raw 52-week prices
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.PRICE_DATA_TOKEN }}
+        run: scripts/raw_prices.sh get
+
       # ── 1단계: 전종목 수급 · low52/high52 기본 수집 · 스냅샷 · AI 모멘텀 ──
       - name: Fetch all stocks flow (latest_flow.json)
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_daily) }}
@@ -163,6 +170,13 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_blueprint }}
         continue-on-error: true
         run: python scripts/collect_52w_history.py
+
+      - name: Store the raw prices privately
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_blueprint }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.PRICE_DATA_WRITE_TOKEN }}
+        run: scripts/raw_prices.sh put
 
       - name: Analyze optimal pre/post windows & blueprint rules
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_blueprint }}
@@ -254,7 +268,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data/
+          git add -A data/ ':!data/raw_52w_daily.json.gz'
           if git diff --staged --quiet; then
             echo "No data changes to commit."
           else

@@ -69,6 +69,14 @@ jobs:
           python scripts/security_audit_gate.py
           python -m unittest discover -s tests -v
 
+      # The raw prices live in the private data repository, not in this public one.
+      - name: Fetch the raw 52-week prices
+        if: steps.window.outputs.allowed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.PRICE_DATA_TOKEN }}
+        run: scripts/raw_prices.sh get
+
       - name: Run Autonomous Quant Research & Strategy Verification Lab
         if: steps.window.outputs.allowed == 'true'
         env:
