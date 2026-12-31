@@ -1081,31 +1081,33 @@
         }
       },
       "newsSentiment": {
-        "score": 0,
-        "grade": "NEUTRAL",
+        "score": 22,
+        "grade": "CATALYST",
         "riskBlocked": false,
         "criticalKeywords": [],
-        "catalystKeywords": [],
+        "catalystKeywords": [
+          "공급계약"
+        ],
         "articleCount": 8,
-        "catalystCount": 0,
+        "catalystCount": 1,
         "riskCount": 0,
         "headlines": [
           {
-            "title": "카카오, AI 에이전트 안전 기준 강화…결제·계약 시 사람 승인 필수",
+            "title": "카카오모빌리티, 中자전거업체<세그웨이>와 ‘300억’ 공급계약",
             "date": "2026-12-31",
-            "office": "더팩트",
+            "office": "헤럴드경제",
+            "polarity": "POSITIVE"
+          },
+          {
+            "title": "카카오, AI 에이전트에 안전장치…윤리 기준 마련",
+            "date": "2026-12-31",
+            "office": "파이낸셜뉴스",
             "polarity": "NEUTRAL"
           },
           {
             "title": "카카오 '프로젝트 단골' 성과…강원 가게 12곳, 온라인 매출 3.7배↑",
             "date": "2026-12-31",
             "office": "전자신문",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "케이앤웍스, 5년 연속 ‘카카오 프리미어 파트너’ 선정",
-            "date": "2026-12-31",
-            "office": "디지털타임스",
             "polarity": "NEUTRAL"
           }
         ]
@@ -1689,21 +1691,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "넷마블 '칠대죄: 오리진', 로그라이트 콘텐츠와 '어설트 모드' 멜리오...",
+            "title": "게임박물관부터 선수단까지…문화·나눔으로 게임 가치 확장한 ‘넷마...",
             "date": "2026-12-31",
-            "office": "데일리e스포츠",
+            "office": "디지털데일리",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "넷마블 '스톤에이지' 신작·엔씨 '미스트바운드' 중국 판호 획득",
+            "title": "새해 어떤 게임 즐길까…2027년 국산 기대작 8선",
+            "date": "2026-12-31",
+            "office": "지디넷코리아",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "'둠스데이' 호불호에도 웃는 넷마블…IP 게임 글로벌 '역주행'",
             "date": "2026-12-31",
             "office": "연합뉴스",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "700만 판매 '붉은사막'·40만 동접 '아이온2'… 스팀 '올해의 신작' 플...",
-            "date": "2026-12-31",
-            "office": "데일리e스포츠",
             "polarity": "NEUTRAL"
           }
         ]
@@ -2607,7 +2609,7 @@
             "polarity": "NEUTRAL"
           },
           {
-            "title": "50억 쓸어담고 사라졌다…160만개 팔린 '의문의 핫템' 뭐길래 [2026 트...",
+            "title": "5000원 패딩 조끼도, 컵라면도…고민할 틈도 없이 '품절' [2026 트렌드워...",
             "date": "2026-12-31",
             "office": "한국경제",
             "polarity": "NEUTRAL"
@@ -2903,21 +2905,21 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "개인 '삼전닉스' 사고 ‘셀트리온’ 팔고…외국인과 정반대 행보",
+            "date": "2026-12-31",
+            "office": "이데일리",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "반도체가 끌고 전쟁이 갈랐다…재계 달라진 돈벌이 순위 [2026 기업 결...",
+            "date": "2026-12-31",
+            "office": "시사저널",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "박정희는 왜 컬러TV를 허용하지 않았을까... 읽히지 못한 간곡한 편지...",
             "date": "2026-12-31",
             "office": "한국일보",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "중부발전, 11개 배전선로 ESS로 '햇빛소득마을' 계통접속 지원",
-            "date": "2026-12-31",
-            "office": "데일리안",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "올해 증시 막 내렸다…개미가 가장 많이 사고 판 종목은?",
-            "date": "2026-12-31",
-            "office": "데일리안",
             "polarity": "NEUTRAL"
           }
         ]
@@ -3814,6 +3816,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "삼성重 독무대 FLNG 시장에 中 이어 싱가포르까지…경쟁 격화",
+            "date": "2026-12-31",
+            "office": "파이낸셜뉴스",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "거제 연안 한산도∼가조도∼칠천도, 자율운항선박 운항해역 지정",
             "date": "2026-12-31",
             "office": "연합뉴스",
@@ -3823,12 +3831,6 @@
             "title": "한화오션 맹추격에도…삼성중공업, 수주 2위 탈환 눈앞",
             "date": "2026-12-31",
             "office": "조세일보",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "HD현대중공업 시총 6위서 20위로 추락…'조·방·원' 밀려났다 [분석+...",
-            "date": "2026-12-31",
-            "office": "한국경제",
             "polarity": "NEUTRAL"
           }
         ]
@@ -5287,21 +5289,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "실적은 반등, 점유율은 12%로 뚝…K배터리 2026 ‘ESS 착시’ 넘을까",
-            "date": "2026-12-31",
-            "office": "경향신문",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "K배터리 소재, 하이니켈 넘어 LFP로…中 의존도 낮춘다",
-            "date": "2026-12-31",
-            "office": "블로터",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "중국차, 2042년까지 美서 못 판다…트럼프 서명, 현대차·기아엔 호재...",
+            "title": "개인 '삼전닉스' 사고 ‘셀트리온’ 팔고…외국인과 정반대 행보",
             "date": "2026-12-31",
             "office": "이데일리",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "美 구리 관세 신설·中 배터리 혜택 폐지…1월 1일 바뀌는 주요국 통상",
+            "date": "2026-12-31",
+            "office": "이데일리",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "반도체가 끌고 전쟁이 갈랐다…재계 달라진 돈벌이 순위 [2026 기업 결...",
+            "date": "2026-12-31",
+            "office": "시사저널",
             "polarity": "NEUTRAL"
           }
         ]
@@ -5571,15 +5573,15 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "[인사] 일동제약",
+            "title": "[격변 2026] 기술수출 20조 넘겼는데…제약업계 덮친 '약가 인하'",
             "date": "2026-12-31",
-            "office": "뉴스1",
+            "office": "데일리안",
             "polarity": "NEUTRAL"
           },
           {
-            "title": "[인사] 일동제약그룹",
+            "title": "[인사] 일동제약",
             "date": "2026-12-31",
-            "office": "헤럴드경제",
+            "office": "뉴스1",
             "polarity": "NEUTRAL"
           },
           {
@@ -7583,9 +7585,9 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "롯데, AI·바이오·첨단소재 신사업 고도화",
+            "title": "롯데, 신사업 고도화 속도…바이오·AI 소재서 성장 발판 마련",
             "date": "2026-12-31",
-            "office": "조선비즈",
+            "office": "블로터",
             "polarity": "NEUTRAL"
           },
           {
@@ -30867,21 +30869,21 @@
         "riskCount": 0,
         "headlines": [
           {
-            "title": "주말채널/“수천번 모의해킹으로 취약점 찾는다”…97년생 서울대 1등...",
+            "title": "KT, '이음큐브'로 KTX 예매·결제 지원…환승 열차도 한번에",
             "date": "2026-12-31",
-            "office": "매일경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "KT 모두의 AI '이음큐브'도 KTX 예매·결제 된다",
-            "date": "2026-12-31",
-            "office": "한국일보",
+            "office": "더팩트",
             "polarity": "NEUTRAL"
           },
           {
             "title": "문자 13배 폭증 예고에 “터지기 전에 막자”…이통사, 먹통과의 사투",
             "date": "2026-12-31",
             "office": "매일경제",
+            "polarity": "NEUTRAL"
+          },
+          {
+            "title": "[유미의 시선] 전산실 꼬리표 끝?…AI에 꽂힌 정용진, 신세계I&C에 힘...",
+            "date": "2026-12-31",
+            "office": "블로터",
             "polarity": "NEUTRAL"
           }
         ]
