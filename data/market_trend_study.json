@@ -1,0 +1,106 @@
+{
+  "updatedAt": "2026-12-31 21:11:23 KST",
+  "to": "20191231",
+  "rules": {
+    "cash50": {
+      "status": "확인 안 됨",
+      "pValue": 0.5524708495280399,
+      "checks": {
+        "chance": false,
+        "size": false,
+        "return": true,
+        "halves": false,
+        "kosdaq": true
+      },
+      "KOSPI": {
+        "mddPct": 67.94942715236283,
+        "cagrPct": 3.9153615439496248,
+        "constMddPct": 65.8537911441576,
+        "constCagrPct": 3.1587499520811857,
+        "avgWeight": 0.7857699298883407
+      },
+      "halves": [
+        {
+          "mddPct": 67.94942715236283,
+          "cagrPct": 0.7305921566960416,
+          "constMddPct": 64.3597022035331,
+          "constCagrPct": 0.6746518170398064,
+          "avgWeight": 0.7570760841339912
+        },
+        {
+          "mddPct": 35.90055083739328,
+          "cagrPct": 7.200822844482224,
+          "constMddPct": 46.951461488593985,
+          "constCagrPct": 5.954310688571085,
+          "avgWeight": 0.8144637756426902
+        }
+      ],
+      "KOSDAQ": {
+        "mddPct": 72.36113065465572,
+        "cagrPct": 2.027571475864498,
+        "constMddPct": 81.41939678314158,
+        "constCagrPct": -1.427691033730094,
+        "avgWeight": 0.7449973437223304
+      },
+      "changes": 51,
+      "reference": {
+        "holdMddPct": 75.41163556531284,
+        "holdCagrPct": 3.341196255079937,
+        "laterStartsGainPct": [
+          -9.581093425996428,
+          12.446956582141226
+        ]
+      }
+    },
+    "cash100": {
+      "status": "확인 안 됨",
+      "pValue": 0.36715713492504165,
+      "checks": {
+        "chance": false,
+        "size": false,
+        "return": true,
+        "halves": false,
+        "kosdaq": true
+      },
+      "KOSPI": {
+        "mddPct": 62.343033892951304,
+        "cagrPct": 3.5699379368795414,
+        "constMddPct": 53.297107717953466,
+        "constCagrPct": 2.6805071830389604,
+        "avgWeight": 0.5715398597766814
+      },
+      "halves": [
+        {
+          "mddPct": 62.343033892951304,
+          "cagrPct": 0.37552215429081937,
+          "constMddPct": 49.34106654744789,
+          "constCagrPct": 1.0135683204681056,
+          "avgWeight": 0.5141521682679824
+        },
+        {
+          "mddPct": 38.14374672272144,
+          "cagrPct": 6.866014881204241,
+          "constMddPct": 38.330561243494685,
+          "constCagrPct": 4.792372479808038,
+          "avgWeight": 0.6289275512853805
+        }
+      ],
+      "KOSDAQ": {
+        "mddPct": 45.86259769225386,
+        "cagrPct": 5.960308335731113,
+        "constMddPct": 64.86824605035142,
+        "constCagrPct": -0.4408130326440052,
+        "avgWeight": 0.4899946874446609
+      },
+      "changes": 51,
+      "reference": {
+        "holdMddPct": 75.41163556531284,
+        "holdCagrPct": 3.341196255079937,
+        "laterStartsGainPct": [
+          -27.785560670618764,
+          11.747492311727456
+        ]
+      }
+    }
+  }
+}
