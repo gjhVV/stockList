@@ -1873,6 +1873,13 @@ class TestMarketTrendStudy(unittest.TestCase):
         self.assertEqual(found([days[1], days[0]] + days[2:], close), ["KOSDAQ: days repeated or out of order"])
         self.assertEqual(mt.problems("KOSPI", [], close[:0], {}), ["KOSPI: no prices"])
 
+    def test_probe_reports_dates_without_prices(self):
+        import probe_index_dates as probe
+
+        text = '<item data="20191230|1|2|3|2197.67|5" /><item data="20200102|1|2|3|2175.17|5" />'
+        self.assertEqual(probe.summary(text, r'data="(\d{8})\|'), "2 days, 20191230 to 20200102, 1 before 2020")
+        self.assertEqual(probe.summary("", r"(\d{8})"), "no days in 0 characters")
+
     def test_result_is_computed_only_when_asked_and_only_once(self):
         from unittest.mock import patch
         import market_trend_study as mt
