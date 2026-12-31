@@ -1,0 +1,339 @@
+{
+  "updatedAt": "2026-12-31 20:04:33 KST",
+  "status": "ok",
+  "holdSessions": 60,
+  "rebalanceCount": 20,
+  "from": "20200626",
+  "to": "20260922",
+  "coverage": {
+    "quarters": [
+      {
+        "day": "20200626",
+        "pool": 1315,
+        "withFinancials": 1266,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20200921",
+        "pool": 1439,
+        "withFinancials": 1386,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20201218",
+        "pool": 1494,
+        "withFinancials": 1405,
+        "missingCorpCode": 0,
+        "soldInSealed": 4
+      },
+      {
+        "day": "20210322",
+        "pool": 1484,
+        "withFinancials": 1361,
+        "missingCorpCode": 0,
+        "soldInSealed": 2
+      },
+      {
+        "day": "20210616",
+        "pool": 1614,
+        "withFinancials": 1529,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20210909",
+        "pool": 1442,
+        "withFinancials": 1365,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20211209",
+        "pool": 1286,
+        "withFinancials": 1200,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20220311",
+        "pool": 1199,
+        "withFinancials": 1106,
+        "missingCorpCode": 0,
+        "soldInSealed": 6
+      },
+      {
+        "day": "20220608",
+        "pool": 1215,
+        "withFinancials": 1165,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20220901",
+        "pool": 1170,
+        "withFinancials": 1117,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20221130",
+        "pool": 1093,
+        "withFinancials": 1021,
+        "missingCorpCode": 0,
+        "soldInSealed": 3
+      },
+      {
+        "day": "20241002",
+        "pool": 945,
+        "withFinancials": 913,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20241230",
+        "pool": 965,
+        "withFinancials": 931,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20250402",
+        "pool": 956,
+        "withFinancials": 949,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20250702",
+        "pool": 1184,
+        "withFinancials": 1163,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20250925",
+        "pool": 1045,
+        "withFinancials": 1022,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20251226",
+        "pool": 1018,
+        "withFinancials": 983,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20260330",
+        "pool": 1241,
+        "withFinancials": 1193,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20260626",
+        "pool": 1028,
+        "withFinancials": 1020,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      },
+      {
+        "day": "20260922",
+        "pool": 827,
+        "withFinancials": 814,
+        "missingCorpCode": 0,
+        "soldInSealed": 0
+      }
+    ],
+    "uniqueMissingCorpCodes": 0
+  },
+  "poolEqual": {
+    "quarters": 20,
+    "avgNetPct": 1.19,
+    "worstQuarterPct": -12.02,
+    "quarterEndMddPct": -35.87,
+    "winQuarters": 10,
+    "periods": {
+      "early": {
+        "quarters": 11,
+        "avgNetPct": 1.8,
+        "worstQuarterPct": -11.78,
+        "quarterEndMddPct": -28.8,
+        "winQuarters": 6
+      },
+      "late": {
+        "quarters": 9,
+        "avgNetPct": 0.44,
+        "worstQuarterPct": -12.02,
+        "quarterEndMddPct": -20.99,
+        "winQuarters": 4
+      }
+    }
+  },
+  "strategies": {
+    "quality_value_lowvol": {
+      "quarters": 20,
+      "avgNetPct": 2.38,
+      "worstQuarterPct": -12.46,
+      "quarterEndMddPct": -28.46,
+      "winQuarters": 12,
+      "avgExcessPct": 1.2,
+      "pValue": 0.1756,
+      "bothPeriodsPositive": true,
+      "periods": {
+        "early": {
+          "quarters": 11,
+          "avgNetPct": 2.34,
+          "worstQuarterPct": -12.46,
+          "quarterEndMddPct": -26.01,
+          "winQuarters": 7
+        },
+        "late": {
+          "quarters": 9,
+          "avgNetPct": 2.44,
+          "worstQuarterPct": -7.25,
+          "quarterEndMddPct": -9.18,
+          "winQuarters": 5
+        }
+      },
+      "status": "우위 확인 안 됨"
+    },
+    "lowvol_only": {
+      "quarters": 20,
+      "avgNetPct": 2.05,
+      "worstQuarterPct": -10.8,
+      "quarterEndMddPct": -19.08,
+      "winQuarters": 8,
+      "avgExcessPct": 0.86,
+      "pValue": 0.2675,
+      "bothPeriodsPositive": true,
+      "periods": {
+        "early": {
+          "quarters": 11,
+          "avgNetPct": 2.59,
+          "worstQuarterPct": -9.86,
+          "quarterEndMddPct": -19.08,
+          "winQuarters": 6
+        },
+        "late": {
+          "quarters": 9,
+          "avgNetPct": 1.38,
+          "worstQuarterPct": -10.8,
+          "quarterEndMddPct": -16.13,
+          "winQuarters": 2
+        }
+      },
+      "status": "우위 확인 안 됨"
+    },
+    "qv_lowvol_cash50": {
+      "quarters": 20,
+      "avgNetPct": 2.27,
+      "worstQuarterPct": -7.25,
+      "quarterEndMddPct": -17.27,
+      "winQuarters": 12,
+      "avgExcessPct": 1.08,
+      "periods": {
+        "early": {
+          "quarters": 11,
+          "avgNetPct": 3.3,
+          "worstQuarterPct": -6.23,
+          "quarterEndMddPct": -16.95,
+          "winQuarters": 7
+        },
+        "late": {
+          "quarters": 9,
+          "avgNetPct": 1.01,
+          "worstQuarterPct": -7.25,
+          "quarterEndMddPct": -8.99,
+          "winQuarters": 5
+        }
+      },
+      "avgWeights": {
+        "KOSPI": 0.775,
+        "KOSDAQ": 0.775
+      },
+      "constWeight": {
+        "quarters": 20,
+        "avgNetPct": 1.85,
+        "worstQuarterPct": -9.66,
+        "quarterEndMddPct": -22.62,
+        "winQuarters": 12,
+        "periods": {
+          "early": {
+            "quarters": 11,
+            "avgNetPct": 1.81,
+            "worstQuarterPct": -9.66,
+            "quarterEndMddPct": -20.6,
+            "winQuarters": 7
+          },
+          "late": {
+            "quarters": 9,
+            "avgNetPct": 1.89,
+            "worstQuarterPct": -5.62,
+            "quarterEndMddPct": -7.15,
+            "winQuarters": 5
+          }
+        }
+      },
+      "mddPValue": 0.057,
+      "tailDefenseStatus": "하방 방어 미확인"
+    },
+    "qv_lowvol_cash100": {
+      "quarters": 20,
+      "avgNetPct": 2.16,
+      "worstQuarterPct": -7.25,
+      "quarterEndMddPct": -11.88,
+      "winQuarters": 8,
+      "avgExcessPct": 0.97,
+      "periods": {
+        "early": {
+          "quarters": 11,
+          "avgNetPct": 4.27,
+          "worstQuarterPct": -5.96,
+          "quarterEndMddPct": -7.34,
+          "winQuarters": 6
+        },
+        "late": {
+          "quarters": 9,
+          "avgNetPct": -0.41,
+          "worstQuarterPct": -7.25,
+          "quarterEndMddPct": -8.8,
+          "winQuarters": 2
+        }
+      },
+      "avgWeights": {
+        "KOSPI": 0.55,
+        "KOSDAQ": 0.55
+      },
+      "constWeight": {
+        "quarters": 20,
+        "avgNetPct": 1.31,
+        "worstQuarterPct": -6.86,
+        "quarterEndMddPct": -16.47,
+        "winQuarters": 12,
+        "periods": {
+          "early": {
+            "quarters": 11,
+            "avgNetPct": 1.29,
+            "worstQuarterPct": -6.86,
+            "quarterEndMddPct": -14.95,
+            "winQuarters": 7
+          },
+          "late": {
+            "quarters": 9,
+            "avgNetPct": 1.34,
+            "worstQuarterPct": -3.99,
+            "quarterEndMddPct": -5.09,
+            "winQuarters": 5
+          }
+        }
+      },
+      "mddPValue": 0.1558,
+      "tailDefenseStatus": "하방 방어 미확인"
+    }
+  },
+  "holdoutSealed": true
+}
