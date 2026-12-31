@@ -1880,6 +1880,8 @@ class TestMarketTrendStudy(unittest.TestCase):
         rows = [{"localDate": d, "closePrice": c} for d, c in (("19891228", 9), ("19900104", 908.59), ("19900105", 0), ("20191230", 2197.67), ("20200102", 9))]
         with patch.object(mt, "http_get", return_value=MagicMock(json=lambda: rows)) as get:
             self.assertEqual(mt.naver_closes("KOSPI"), [("19900104", 908.59), ("20191230", 2197.67)])
+        with patch.object(mt, "http_get", return_value=MagicMock(json=lambda: {"priceInfos": rows})):
+            self.assertEqual(len(mt.naver_closes("KOSPI")), 2)
         self.assertIn("index/KOSPI/day?startDateTime=199001030000&endDateTime=201912312359", get.call_args[0][0])
         with patch.object(mt, "naver_closes", return_value=[]), patch.object(mt, "yahoo_closes", return_value={}):
             with self.assertRaisesRegex(SystemExit, "KOSPI: no prices; KOSDAQ: no prices"):

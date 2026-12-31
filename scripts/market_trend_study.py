@@ -102,8 +102,9 @@ def reference(kospi, low):
 
 def naver_closes(market):
     """(day, close) of the whole period. The candle request used elsewhere is refused beyond a few thousand days."""
-    rows = http_get(f"https://api.stock.naver.com/chart/domestic/index/{market}/day?startDateTime={FIRST_DAY}0000&endDateTime={LAST_DAY}2359",
+    data = http_get(f"https://api.stock.naver.com/chart/domestic/index/{market}/day?startDateTime={FIRST_DAY}0000&endDateTime={LAST_DAY}2359",
                     headers={"User-Agent": "Mozilla/5.0"}).json()
+    rows = data if isinstance(data, list) else data.get("priceInfos", [])
     rows = [(str(r["localDate"]), float(r["closePrice"])) for r in rows]
     return [(d, c) for d, c in rows if FIRST_DAY <= d <= LAST_DAY and c > 0]
 
