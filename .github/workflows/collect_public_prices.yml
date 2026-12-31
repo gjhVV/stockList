@@ -3,6 +3,11 @@ name: Collect Public Prices
 # Run by hand. Raw prices go to the Actions cache only; nothing is committed.
 on:
   workflow_dispatch:
+    inputs:
+      sealed_check:
+        description: "Only count past-study purchases that touch the sealed period"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -40,15 +45,20 @@ jobs:
         run: scripts/unpack_public_prices.sh
       - name: Check the stored days
         run: python scripts/public_prices.py --check
+        if: ${{ !inputs.sealed_check }}
+      - name: Count purchases that touch the sealed period
+        if: ${{ inputs.sealed_check }}
+        run: python scripts/check_sealed_use.py
       - name: Collect the missing days
         id: prices
+        if: ${{ !inputs.sealed_check }}
         timeout-minutes: 50
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: python scripts/public_prices.py
       # Kept even after a failure, so the next run continues from the days already received.
       - uses: actions/cache/save@v4
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !inputs.sealed_check }}
         with:
           path: .cache/public_prices
           key: public-prices-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
