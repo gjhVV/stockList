@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01 12:18:04 KST",
+  "updatedAt": "2027-01-01 12:47:50 KST",
   "unifiedCore": "quant_execution_core",
   "env": "VTS",
   "dryRun": false,
@@ -24,9 +24,9 @@
     },
     "maxPerSector": 2,
     "sectorCounts": {
-      "자동차부품": 1,
       "에너지장비및서비스": 1,
-      "식품": 1
+      "식품": 1,
+      "자동차부품": 1
     },
     "atrTargetPct": 3.0,
     "maxPortfolioCorr": 0.72,

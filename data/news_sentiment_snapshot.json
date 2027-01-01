@@ -1,12 +1,42 @@
 {
-  "updatedAt": "2027-01-01 12:18:01 KST",
+  "updatedAt": "2027-01-01 12:47:47 KST",
   "source": "m.stock.naver.com/api/news/stock",
   "scannedCount": 39,
   "fetchedWithNews": 39,
   "riskBlockedCount": 1,
   "catalystCount": 1,
   "byCode": {
-    "030200": {
+    "001680": {
+      "score": -18,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 1,
+      "headlines": [
+        {
+          "title": "담합 조사 시작되면 전액 면제 없다…첫 자진신고도 과징금 25%",
+          "date": "2026-12-29",
+          "office": "디지털타임스",
+          "polarity": "NEGATIVE"
+        },
+        {
+          "title": "새해부터 간장·식용유에 ‘GMO 완전표시제’ 적용",
+          "date": "2026-12-31",
+          "office": "부산일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "카레 팔기 위해 시장부터 만들었다…오뚜기의 57년 승부 [롱런의 법칙...",
+          "date": "2026-12-30",
+          "office": "디지털데일리",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "138930": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -17,51 +47,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "모두의 AI·버드 등판에도…'피클' 이용자, 2주 새 90% 늘었다",
+          "title": "동남권 경제 올해 2.7% 성장 전망… 업종별 온도차",
           "date": "2027-01-01",
-          "office": "블로터",
+          "office": "국민일보",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "[써보고서] 덕담부터 모닝콜까지…'모두의AI'와 맞은 새해 첫날",
+          "title": "BNK금융, 금융권 최초 국산 AI 반도체 장비 도입",
           "date": "2027-01-01",
-          "office": "지디넷코리아",
+          "office": "KBS",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "李대통령 \"모두의 AI 국민과 키워가며 인공지능 주권 확립\"",
+          "title": "이찬우 농협금융 회장 \"내년 '지속가능한 성장궤도'…안전판 역할 강...",
           "date": "2027-01-01",
-          "office": "지디넷코리아",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "100090": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 7,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "SK오션플랜트, 3600t급 최신예 호위함 ‘전남함’ 해군에 인도",
-          "date": "2026-12-30",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "\"백지화했다 다시 살렸다가…발전기금 할당까지\" 지역 정치에 몸살 앓...",
-          "date": "2026-12-25",
-          "office": "아시아경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "[인터뷰]\"한국 해상풍력 국산화 성과 놀라워…COP, 후속 투자 안정적 ...",
-          "date": "2026-12-23",
-          "office": "아시아경제",
+          "office": "뉴스1",
           "polarity": "NEUTRAL"
         }
       ]
@@ -126,37 +126,37 @@
         }
       ]
     },
-    "001680": {
-      "score": -18,
+    "100090": {
+      "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
       "criticalKeywords": [],
       "catalystKeywords": [],
-      "articleCount": 8,
+      "articleCount": 7,
       "catalystCount": 0,
-      "riskCount": 1,
+      "riskCount": 0,
       "headlines": [
         {
-          "title": "담합 조사 시작되면 전액 면제 없다…첫 자진신고도 과징금 25%",
-          "date": "2026-12-29",
-          "office": "디지털타임스",
-          "polarity": "NEGATIVE"
-        },
-        {
-          "title": "새해부터 간장·식용유에 ‘GMO 완전표시제’ 적용",
-          "date": "2026-12-31",
-          "office": "부산일보",
+          "title": "SK오션플랜트, 3600t급 최신예 호위함 ‘전남함’ 해군에 인도",
+          "date": "2026-12-30",
+          "office": "뉴시스",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "카레 팔기 위해 시장부터 만들었다…오뚜기의 57년 승부 [롱런의 법칙...",
-          "date": "2026-12-30",
-          "office": "디지털데일리",
+          "title": "\"백지화했다 다시 살렸다가…발전기금 할당까지\" 지역 정치에 몸살 앓...",
+          "date": "2026-12-25",
+          "office": "아시아경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[인터뷰]\"한국 해상풍력 국산화 성과 놀라워…COP, 후속 투자 안정적 ...",
+          "date": "2026-12-23",
+          "office": "아시아경제",
           "polarity": "NEUTRAL"
         }
       ]
     },
-    "138930": {
+    "030200": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -167,21 +167,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "동남권 경제 올해 2.7% 성장 전망… 업종별 온도차",
+          "title": "모두의 AI·버드 등판에도…'피클' 이용자, 2주 새 90% 늘었다",
           "date": "2027-01-01",
-          "office": "국민일보",
+          "office": "블로터",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "BNK금융, 금융권 최초 국산 AI 반도체 장비 도입",
+          "title": "[써보고서] 덕담부터 모닝콜까지…'모두의AI'와 맞은 새해 첫날",
           "date": "2027-01-01",
-          "office": "KBS",
+          "office": "지디넷코리아",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "이찬우 농협금융 회장 \"내년 '지속가능한 성장궤도'…안전판 역할 강...",
+          "title": "李대통령 \"모두의 AI 국민과 키워가며 인공지능 주권 확립\"",
           "date": "2027-01-01",
-          "office": "뉴스1",
+          "office": "지디넷코리아",
           "polarity": "NEUTRAL"
         }
       ]
@@ -216,6 +216,36 @@
         }
       ]
     },
+    "060370": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "['27 도약] 격변기 맞은 철강·항공·전선…새로운 성장 방정식은?",
+          "date": "2027-01-01",
+          "office": "더팩트",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "빗장 풀리는 日송전망 시장… ‘K-전선’ 잰걸음",
+          "date": "2026-12-29",
+          "office": "동아일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "전선 회사가 왜 1만t 넘는 배까지 사들일까…바다서 맞붙은 대한전선...",
+          "date": "2026-12-27",
+          "office": "세계일보",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "034220": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -246,7 +276,7 @@
         }
       ]
     },
-    "060370": {
+    "000120": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -257,21 +287,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "['27 도약] 격변기 맞은 철강·항공·전선…새로운 성장 방정식은?",
+          "title": "\"삼전닉스에 물려 울고 있었는데\"…개미들 '깜짝' 놀랄 1월 전망[주末...",
           "date": "2027-01-01",
-          "office": "더팩트",
+          "office": "아시아경제",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "빗장 풀리는 日송전망 시장… ‘K-전선’ 잰걸음",
-          "date": "2026-12-29",
-          "office": "동아일보",
+          "title": "택배 대리점주 잠적…기사 28명 “수수료 2억 떼여”",
+          "date": "2026-12-31",
+          "office": "KBS",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "전선 회사가 왜 1만t 넘는 배까지 사들일까…바다서 맞붙은 대한전선...",
-          "date": "2026-12-27",
-          "office": "세계일보",
+          "title": "택배 60억개 시대… 빅3 수익은 악화",
+          "date": "2026-12-31",
+          "office": "파이낸셜뉴스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -304,36 +334,6 @@
           "title": "깨진 혈맹, 새로운 동맹…모바일 게임 제패한 김택진[韓 IT열전]⑦",
           "date": "2027-01-01",
           "office": "이데일리",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "000120": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "\"전재산 물렸어요, 본전 오나요?\"…삼전닉스 개미들 솔깃할 전망[주末...",
-          "date": "2027-01-01",
-          "office": "아시아경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "택배 대리점주 잠적…기사 28명 “수수료 2억 떼여”",
-          "date": "2026-12-31",
-          "office": "KBS",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "택배 60억개 시대… 빅3 수익은 악화",
-          "date": "2026-12-31",
-          "office": "파이낸셜뉴스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -670,36 +670,6 @@
         }
       ]
     },
-    "009420": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "계약이 끝 아니다⋯‘수조 원 기술수출’ 진짜 성적표는 이제부터",
-          "date": "2026-12-30",
-          "office": "코메디닷컴",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "국제 유가·금리 하락에 코스피 반등…반도체·제약주 강세 [이 시각 ...",
-          "date": "2026-12-29",
-          "office": "SBS Biz",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
-          "date": "2026-12-23",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "058470": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -730,6 +700,66 @@
         }
       ]
     },
+    "009420": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "계약이 끝 아니다⋯‘수조 원 기술수출’ 진짜 성적표는 이제부터",
+          "date": "2026-12-30",
+          "office": "코메디닷컴",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "국제 유가·금리 하락에 코스피 반등…반도체·제약주 강세 [이 시각 ...",
+          "date": "2026-12-29",
+          "office": "SBS Biz",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
+          "date": "2026-12-23",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "120110": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "\"삼전닉스에 물려 울고 있었는데\"…개미들 '깜짝' 놀랄 1월 전망[주末...",
+          "date": "2027-01-01",
+          "office": "아시아경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "2027년 재계 세대교체…'젊은 오너家' 경영 보폭 넓힌다",
+          "date": "2026-12-31",
+          "office": "디지털데일리",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "코오롱스포츠, 中 매출 1조 돌파 눈앞",
+          "date": "2026-12-30",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "125020": {
       "score": -22,
       "grade": "CAUTION",
@@ -756,36 +786,6 @@
           "title": "티씨머티리얼즈, 3분기 누적 매출 3535억원…지난해 연간 실적 넘어",
           "date": "2026-11-13",
           "office": "이데일리",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "120110": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "\"전재산 물렸어요, 본전 오나요?\"…삼전닉스 개미들 솔깃할 전망[주末...",
-          "date": "2027-01-01",
-          "office": "아시아경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "2027년 재계 세대교체…'젊은 오너家' 경영 보폭 넓힌다",
-          "date": "2026-12-31",
-          "office": "디지털데일리",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "코오롱스포츠, 中 매출 1조 돌파 눈앞",
-          "date": "2026-12-30",
-          "office": "파이낸셜뉴스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -839,15 +839,15 @@
           "polarity": "NEUTRAL"
         },
         {
-          "title": "롯데, 신사업 고도화 속도…바이오·AI 소재서 성장 발판 마련",
-          "date": "2026-12-31",
-          "office": "블로터",
-          "polarity": "NEUTRAL"
-        },
-        {
           "title": "한국가스공사, LNG 부두 밀려드는 퇴적물…민·관·공, 제거 작업에 '...",
           "date": "2026-12-30",
           "office": "한국경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "SK가스·E1, 새해 첫 달 LPG 가격 '숨고르기'…두 달째 동결",
+          "date": "2026-12-30",
+          "office": "뉴시스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -914,36 +914,6 @@
         }
       ]
     },
-    "241560": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "힘 겨루던 시대는 지났다… 굴착기·불도저도 ‘AI 브레인’ 경쟁",
-          "date": "2026-12-30",
-          "office": "국민일보",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "7거래일 새 67% 뛴 안랩, 시총 100위 문턱서 '숨고르기'[종목 NOW]",
-          "date": "2026-12-29",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "북미 건설기계 수출 30% 뛰었다…신흥시장도 회복 조짐",
-          "date": "2026-12-22",
-          "office": "머니투데이",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "064260": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -970,6 +940,36 @@
           "title": "연말 숏커버링 기대감에…공매도 잔고 상위 종목 '주목'",
           "date": "2026-12-22",
           "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "241560": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "힘 겨루던 시대는 지났다… 굴착기·불도저도 ‘AI 브레인’ 경쟁",
+          "date": "2026-12-30",
+          "office": "국민일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "7거래일 새 67% 뛴 안랩, 시총 100위 문턱서 '숨고르기'[종목 NOW]",
+          "date": "2026-12-29",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "북미 건설기계 수출 30% 뛰었다…신흥시장도 회복 조짐",
+          "date": "2026-12-22",
+          "office": "머니투데이",
           "polarity": "NEUTRAL"
         }
       ]
@@ -1004,36 +1004,6 @@
         }
       ]
     },
-    "090360": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "“로봇이 인간 고용하는 세상 온다”…제조업 ‘머신 에르고노믹스’...",
-          "date": "2026-12-31",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "'피지컬 AI 정조준' 삼성·LG전자…낙수효과 노리는 K-로봇 소부장",
-          "date": "2026-12-17",
-          "office": "블로터",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "“삼성·현대차·LG 총출동”... 로봇株, 세계 최대 IT전시회 CES 앞두...",
-          "date": "2026-12-16",
-          "office": "조선일보",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "323410": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -1060,6 +1030,36 @@
           "title": "카카오뱅크, 코카-콜라와 세뱃돈 이벤트 진행",
           "date": "2026-12-31",
           "office": "TV조선",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "090360": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "“로봇이 인간 고용하는 세상 온다”…제조업 ‘머신 에르고노믹스’...",
+          "date": "2026-12-31",
+          "office": "서울경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "'피지컬 AI 정조준' 삼성·LG전자…낙수효과 노리는 K-로봇 소부장",
+          "date": "2026-12-17",
+          "office": "블로터",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "“삼성·현대차·LG 총출동”... 로봇株, 세계 최대 IT전시회 CES 앞두...",
+          "date": "2026-12-16",
+          "office": "조선일보",
           "polarity": "NEUTRAL"
         }
       ]
