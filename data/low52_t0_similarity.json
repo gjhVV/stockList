@@ -3206,6 +3206,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "출점 경쟁서 점포 경쟁력으로…2027년 유통업계 '선택과 집중'",
+            "date": "2027-01-02",
+            "office": "더팩트",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "'창억떡·포켓몬·김햄찌'까지…백화점 흥행 주역은 '팝업'",
             "date": "2027-01-01",
             "office": "SBS Biz",
@@ -3215,12 +3221,6 @@
             "title": "공항 마중부터 귀국 후 관리까지…백화점 빅3, 외국인 VIP 쟁탈전",
             "date": "2027-01-01",
             "office": "뉴스1",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "한 시간씩 불평하던 잡스, 이재용을 집으로 불렀다 [백서원의 나우앤...",
-            "date": "2027-01-01",
-            "office": "데일리안",
             "polarity": "NEUTRAL"
           }
         ]
@@ -4653,13 +4653,13 @@
       ],
       "bullBear": {
         "verdict": "BUY",
-        "summary": "강세 3 vs 경계 1 · 분할 진입 적합",
+        "summary": "강세 4 vs 경계 1 · 분할 진입 적합",
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
+          "뉴스 호재 촉매(임상 성공)",
           "칼만 추세선 상향 돌파(+1.2%)",
-          "업종 대장주 대비 키맞추기 갭(-14.2%)",
-          "저평가 우량 재무(PER 11.4 · ROE 8.2%)"
+          "업종 대장주 대비 키맞추기 갭(-14.2%)"
         ],
         "bears": [
           "거래대금 얇음(일평균 13.2억 · 슬리피지 주의)"
@@ -4962,31 +4962,33 @@
         }
       },
       "newsSentiment": {
-        "score": 0,
-        "grade": "NEUTRAL",
+        "score": 22,
+        "grade": "CATALYST",
         "riskBlocked": false,
         "criticalKeywords": [],
-        "catalystKeywords": [],
+        "catalystKeywords": [
+          "공급계약"
+        ],
         "articleCount": 8,
-        "catalystCount": 0,
+        "catalystCount": 1,
         "riskCount": 0,
         "headlines": [
+          {
+            "title": "CES 앞두고 달아오른 로봇주…\"공급계약·양산 능력이 관건\"",
+            "date": "2027-01-02",
+            "office": "뉴시스",
+            "polarity": "POSITIVE"
+          },
+          {
+            "title": "AI 투자 더 늘어난다…데이터센터 암초에도 K반도체는 ‘이상 무’",
+            "date": "2027-01-02",
+            "office": "중앙SUNDAY",
+            "polarity": "NEUTRAL"
+          },
           {
             "title": "‘이 3종목 다 사둘 걸’…시총 톱10 판 뒤집은 신흥 강자, 뭔가 보니...",
             "date": "2027-01-01",
             "office": "헤럴드경제",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "\"차 관세 10%로\"…트럼프식 '당근' 현대차 언급은 없었다",
-            "date": "2027-01-01",
-            "office": "JTBC",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "트럼프 \"미국 내 공장 더 지으면 車 수입관세 10%로 낮춰주겠다\"",
-            "date": "2027-01-01",
-            "office": "한국경제",
             "polarity": "NEUTRAL"
           }
         ]
@@ -5523,6 +5525,12 @@
         "riskCount": 0,
         "headlines": [
           {
+            "title": "새해 첫 청약 물량 86%가 반포 한 단지에…전용 84㎡ 최고 35억",
+            "date": "2027-01-02",
+            "office": "세계일보",
+            "polarity": "NEUTRAL"
+          },
+          {
             "title": "현대건설, '디에이치 반포124' 1801가구 일반분양…내달 4일 청약 시작",
             "date": "2027-01-01",
             "office": "이코노미스트",
@@ -5532,12 +5540,6 @@
             "title": "'최대어' 디에이치 반포 124,새해 첫 분양시장 출격… 1801세대 일반분...",
             "date": "2027-01-01",
             "office": "한국일보",
-            "polarity": "NEUTRAL"
-          },
-          {
-            "title": "문턱은 낮추고 안내는 쉽게…아파트에 부는 배리어프리 바람[출동!인...",
-            "date": "2027-01-01",
-            "office": "뉴시스",
             "polarity": "NEUTRAL"
           }
         ]
@@ -6928,7 +6930,7 @@
       ],
       "bullBear": {
         "verdict": "HOLD_WATCH",
-        "summary": "경계 요인 2건 우세 · 추세/수급 추가 확인 필요",
+        "summary": "경계 요인 3건 우세 · 추세/수급 추가 확인 필요",
         "valueTrapBlocked": false,
         "valueTrapFlags": [],
         "bulls": [
@@ -6937,10 +6939,11 @@
           "업종 대장주 대비 키맞추기 갭(-12.0%)"
         ],
         "bears": [
+          "속보 뉴스 악재(부도)",
           "공시/재무 주의(최근분기적자)",
           "꼬리위험 높음(1일 95% CVaR -8.0%)"
         ],
-        "preMortem": "사전부검: 공시/재무 주의(최근분기적자)이(가) 현실화되며 바닥 반등 실패",
+        "preMortem": "사전부검: 속보 뉴스 악재(부도)이(가) 현실화되며 바닥 반등 실패",
         "thesisBreakers": [
           "동적 Box2 하단(10,440원) 종가 이탈",
           "외인·기관 5일 합산 수급 음전환(-2% 이하)"
