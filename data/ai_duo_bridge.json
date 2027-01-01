@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2027-01-01 17:30:01 KST",
+  "updatedAt": "2027-01-01 20:45:52 KST",
   "sourceBaseUrl": "https://gjhvv.github.io/ai-duo",
   "syncStatus": "OK",
   "counts": {
     "aiDuoBuyPool": 50,
     "aiDuoPeakAlerts": 14,
-    "crossConsensus": 20
+    "crossConsensus": 19
   },
   "crossConsensusPicks": [
     {
@@ -47,7 +47,7 @@
       "market": "KOSPI",
       "stockListTrack": "TRACK_B",
       "stockListTier": "C_WATCH",
-      "stockListActionScore": 83.8,
+      "stockListActionScore": 83.3,
       "stockListAiWinProbPct": null,
       "aiDuoSources": [
         "AI_DUO_PULLBACK"
@@ -107,38 +107,6 @@
       "peakExitWarn": false
     },
     {
-      "code": "010140",
-      "name": "삼성중공업",
-      "market": "KOSPI",
-      "stockListTrack": "TRACK_A",
-      "stockListTier": "B_PRICE_READY",
-      "stockListActionScore": 77.2,
-      "stockListAiWinProbPct": null,
-      "aiDuoSources": [
-        "AI_DUO_T0"
-      ],
-      "aiDuoRank": 13,
-      "aiDuoScore": 65.7,
-      "aiDuoGrade": "B",
-      "peakExitWarn": false
-    },
-    {
-      "code": "294870",
-      "name": "IPARK현대산업개발",
-      "market": "KOSPI",
-      "stockListTrack": "TRACK_B",
-      "stockListTier": "C_WATCH",
-      "stockListActionScore": 76.8,
-      "stockListAiWinProbPct": null,
-      "aiDuoSources": [
-        "AI_DUO_PULLBACK"
-      ],
-      "aiDuoRank": 10,
-      "aiDuoScore": 83.1,
-      "aiDuoGrade": "S",
-      "peakExitWarn": false
-    },
-    {
       "code": "077500",
       "name": "유니퀘스트",
       "market": "KOSPI",
@@ -152,6 +120,22 @@
       "aiDuoRank": 1,
       "aiDuoScore": 94.6,
       "aiDuoGrade": "S",
+      "peakExitWarn": false
+    },
+    {
+      "code": "010140",
+      "name": "삼성중공업",
+      "market": "KOSPI",
+      "stockListTrack": "TRACK_A",
+      "stockListTier": "C_WATCH",
+      "stockListActionScore": 68.7,
+      "stockListAiWinProbPct": null,
+      "aiDuoSources": [
+        "AI_DUO_T0"
+      ],
+      "aiDuoRank": 13,
+      "aiDuoScore": 65.7,
+      "aiDuoGrade": "B",
       "peakExitWarn": false
     },
     {
@@ -1363,7 +1347,7 @@
       "challengerAuc": 0.6443,
       "challengerLoggedPicks": 162,
       "challengerLiveHit20d": null,
-      "crossConsensusCount": 20,
+      "crossConsensusCount": 19,
       "peakAlertCount": 14
     }
   ]

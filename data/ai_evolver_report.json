@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01 17:29:59 KST",
+  "updatedAt": "2027-01-01 20:45:49 KST",
   "generation": 33,
   "status": "UNVALIDATED",
   "promotionNote": "검증 성능 바닥 미달 — AI 확률 비활성, 규칙 점수만 사용",
@@ -773,12 +773,12 @@
       "entryZone": "SWEET_SPOT",
       "currClose": 35100,
       "avgVal20dEok": 40.0,
-      "actionScore": 72.9,
+      "actionScore": 72.6,
       "similarityScore": 52.9,
       "flowTrendSimScore": 53.7,
       "aiWinProbPct": null,
       "aiModelDiagnosticProbPct": 37.8,
-      "aiRankScore": 72.9,
+      "aiRankScore": 72.6,
       "aiPass": false,
       "aiScoreValidated": false,
       "aiConfidence": "LOW",
@@ -823,66 +823,6 @@
         "kalman_dev_pct": -0.214,
         "sqz_ratio": 2.311,
         "sqz_mom_pct": -14.898
-      }
-    },
-    {
-      "code": "010140",
-      "name": "삼성중공업",
-      "market": "KOSPI",
-      "tier": "B_PRICE_READY",
-      "entryZone": "SWEET_SPOT",
-      "currClose": 15910,
-      "avgVal20dEok": 465.38,
-      "actionScore": 77.2,
-      "similarityScore": 53.4,
-      "flowTrendSimScore": 43.6,
-      "aiWinProbPct": null,
-      "aiModelDiagnosticProbPct": 34.0,
-      "aiRankScore": 77.2,
-      "aiPass": false,
-      "aiScoreValidated": false,
-      "aiConfidence": "LOW",
-      "aiUncertaintyPct": 3.7,
-      "aiOodFlag": false,
-      "aiDrivers": [
-        {
-          "feature": "pre60_rs_pct",
-          "label": "60일 상대강도(%)",
-          "impactPct": 2.6,
-          "value": -2.01
-        },
-        {
-          "feature": "pre20_vol_ratio_vs60",
-          "label": "거래량 20/60비",
-          "impactPct": -2.4,
-          "value": 1.15
-        },
-        {
-          "feature": "pre10_ret_pct",
-          "label": "10일 등락(%)",
-          "impactPct": -1.9,
-          "value": -16.16
-        }
-      ],
-      "bullBearVerdict": "BUY",
-      "bullBearSummary": "강세 2 vs 경계 1 · 분할 진입 적합",
-      "safetyGrade": "SAFE",
-      "recent5dDualIntensity": 10.86,
-      "deltaDualIntensity": 4.72,
-      "entryFeatures": {
-        "pre60_avg_range_pct": 4.42,
-        "pre20_avg_range_pct": 5.353,
-        "pre20_vol_ratio_vs60": 1.148,
-        "pre10_vol_ratio_vs60": 0.936,
-        "pre10_ret_pct": -16.16,
-        "pre20_ret_pct": -16.42,
-        "pre60_rs_pct": -2.01,
-        "pre20_dual_int": 5.92,
-        "pre10_dual_pos_rate": 50.0,
-        "pre10_vs_pre20_dual_int": -4.38,
-        "kalman_dev_pct": -1.663,
-        "sqz_ratio": 1.386,
-        "sqz_mom_pct": -6.894
       }
     },
     {
@@ -1064,17 +1004,69 @@
         "sqz_ratio": 1.814,
         "sqz_mom_pct": -7.336
       }
+    },
+    {
+      "code": "185750",
+      "name": "종근당",
+      "market": "KOSPI",
+      "tier": "B_PRICE_READY",
+      "entryZone": "SWEET_SPOT",
+      "currClose": 64900,
+      "avgVal20dEok": 13.17,
+      "actionScore": 50.5,
+      "similarityScore": 40.0,
+      "flowTrendSimScore": 30.0,
+      "aiWinProbPct": null,
+      "aiModelDiagnosticProbPct": 36.6,
+      "aiRankScore": 50.5,
+      "aiPass": false,
+      "aiScoreValidated": false,
+      "aiConfidence": "LOW",
+      "aiUncertaintyPct": 2.2,
+      "aiOodFlag": false,
+      "aiDrivers": [
+        {
+          "feature": "pre60_rs_pct",
+          "label": "60일 상대강도(%)",
+          "impactPct": 3.9,
+          "value": 13.67
+        },
+        {
+          "feature": "pre20_avg_range_pct",
+          "label": "20일 변동폭(%)",
+          "impactPct": -1.7,
+          "value": 3.88
+        },
+        {
+          "feature": "pre10_dual_pos_rate",
+          "label": "저점전10일 쌍매수비율(%)",
+          "impactPct": -1.5,
+          "value": 70.0
+        }
+      ],
+      "bullBearVerdict": "BUY",
+      "bullBearSummary": "강세 3 vs 경계 1 · 분할 진입 적합",
+      "safetyGrade": "SAFE",
+      "recent5dDualIntensity": 1.16,
+      "deltaDualIntensity": -3.87,
+      "entryFeatures": {
+        "pre60_avg_range_pct": 2.981,
+        "pre20_avg_range_pct": 3.877,
+        "pre20_vol_ratio_vs60": 0.967,
+        "pre10_vol_ratio_vs60": 0.914,
+        "pre10_ret_pct": -9.68,
+        "pre20_ret_pct": -9.11,
+        "pre60_rs_pct": 13.67,
+        "pre20_dual_int": 15.18,
+        "pre10_dual_pos_rate": 70.0,
+        "pre10_vs_pre20_dual_int": -2.98,
+        "kalman_dev_pct": -0.243,
+        "sqz_ratio": 0.924,
+        "sqz_mom_pct": -2.432
+      }
     }
   ],
   "history": [
-    {
-      "date": "2026-12-26",
-      "generation": 29,
-      "bootstrapSamples": 167,
-      "realClosedSamples": 6,
-      "ensembleAuc": 0.7079,
-      "promoted": true
-    },
     {
       "date": "2026-12-26",
       "generation": 30,
@@ -1298,6 +1290,15 @@
     },
     {
       "date": "2026-12-31",
+      "generation": 33,
+      "bootstrapSamples": 500,
+      "realClosedSamples": 8,
+      "ensembleAuc": 0.6074,
+      "purgedAuc": 0.5283,
+      "promoted": false
+    },
+    {
+      "date": "2027-01-01",
       "generation": 33,
       "bootstrapSamples": 500,
       "realClosedSamples": 8,
