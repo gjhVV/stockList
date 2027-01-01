@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01 11:48:00 KST",
+  "updatedAt": "2027-01-01 12:18:04 KST",
   "unifiedCore": "quant_execution_core",
   "env": "VTS",
   "dryRun": false,
@@ -7,7 +7,7 @@
   "marketOpenNow": false,
   "isKrxHoliday": true,
   "connectionStatus": "CONNECTED_VTS_DRY_OR_CLOSED",
-  "lastNotifiedSlot": "2027-01-01_AM",
+  "lastNotifiedSlot": "2027-01-01_PM",
   "portfolioRisk": {
     "peakEquity": 10113620,
     "drawdownPct": -0.27,
@@ -24,9 +24,9 @@
     },
     "maxPerSector": 2,
     "sectorCounts": {
-      "식품": 1,
       "자동차부품": 1,
-      "에너지장비및서비스": 1
+      "에너지장비및서비스": 1,
+      "식품": 1
     },
     "atrTargetPct": 3.0,
     "maxPortfolioCorr": 0.72,
