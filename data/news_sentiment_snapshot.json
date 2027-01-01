@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01 20:45:53 KST",
+  "updatedAt": "2027-01-01 22:39:42 KST",
   "source": "m.stock.naver.com/api/news/stock",
   "scannedCount": 38,
   "fetchedWithNews": 38,
@@ -36,6 +36,36 @@
         }
       ]
     },
+    "138930": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "BNK금융, 2027년 상반기 정기인사…산업금융·미래성장 실행력 강화",
+          "date": "2027-01-01",
+          "office": "조세일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "동남권 경제 올해 2.7% 성장 전망… 업종별 온도차",
+          "date": "2027-01-01",
+          "office": "국민일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "BNK금융, 금융권 최초 국산 AI 반도체 장비 도입",
+          "date": "2027-01-01",
+          "office": "KBS",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "011210": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -62,36 +92,6 @@
           "title": "“내년 M&A, 선제적 구조조정·특수상황 딜 본격화”",
           "date": "2026-12-30",
           "office": "헤럴드경제",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "214430": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "이노폴리스벤처협회, '2026 대전 중소·벤처기업인의 날' 개최",
-          "date": "2026-12-23",
-          "office": "이코노미스트",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
-          "date": "2026-12-23",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "LIG D&A, 국내외 방산전시회에 협력사 초청…공동 수출 확대 모색",
-          "date": "2026-12-15",
-          "office": "디지털데일리",
           "polarity": "NEUTRAL"
         }
       ]
@@ -126,6 +126,36 @@
         }
       ]
     },
+    "214430": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "이노폴리스벤처협회, '2026 대전 중소·벤처기업인의 날' 개최",
+          "date": "2026-12-23",
+          "office": "이코노미스트",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
+          "date": "2026-12-23",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "LIG D&A, 국내외 방산전시회에 협력사 초청…공동 수출 확대 모색",
+          "date": "2026-12-15",
+          "office": "디지털데일리",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "001680": {
       "score": -18,
       "grade": "NEUTRAL",
@@ -156,36 +186,6 @@
         }
       ]
     },
-    "138930": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "BNK금융, 2027년 상반기 정기인사…산업금융·미래성장 실행력 강화",
-          "date": "2027-01-01",
-          "office": "조세일보",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "동남권 경제 올해 2.7% 성장 전망… 업종별 온도차",
-          "date": "2027-01-01",
-          "office": "국민일보",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "BNK금융, 금융권 최초 국산 AI 반도체 장비 도입",
-          "date": "2027-01-01",
-          "office": "KBS",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "060370": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -212,6 +212,68 @@
           "title": "전선 회사가 왜 1만t 넘는 배까지 사들일까…바다서 맞붙은 대한전선...",
           "date": "2026-12-27",
           "office": "세계일보",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "000120": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "삼전닉스 물린 개미들…“새해 1월 저평가주 반등” 20년 데이터 나왔...",
+          "date": "2027-01-01",
+          "office": "전자신문",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "택배 대리점주 잠적…기사 28명 “수수료 2억 떼여”",
+          "date": "2026-12-31",
+          "office": "KBS",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "택배 60억개 시대… 빅3 수익은 악화",
+          "date": "2026-12-31",
+          "office": "파이낸셜뉴스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "251270": {
+      "score": 4,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [
+        "최대 실적"
+      ],
+      "articleCount": 8,
+      "catalystCount": 1,
+      "riskCount": 1,
+      "headlines": [
+        {
+          "title": "[2026결산]최대 실적에 웃고 신작 공백에 울고...극과 극 오간 게임사",
+          "date": "2026-12-31",
+          "office": "포모스",
+          "polarity": "POSITIVE"
+        },
+        {
+          "title": "목표가 하향 리포트 50% 급증…반도체·車 ‘희비’",
+          "date": "2026-12-31",
+          "office": "서울경제",
+          "polarity": "NEGATIVE"
+        },
+        {
+          "title": "깨진 혈맹, 새로운 동맹…모바일 게임 제패한 김택진[韓 IT열전]⑦",
+          "date": "2027-01-01",
+          "office": "이데일리",
           "polarity": "NEUTRAL"
         }
       ]
@@ -276,38 +338,6 @@
         }
       ]
     },
-    "251270": {
-      "score": 4,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [
-        "최대 실적"
-      ],
-      "articleCount": 8,
-      "catalystCount": 1,
-      "riskCount": 1,
-      "headlines": [
-        {
-          "title": "[2026결산]최대 실적에 웃고 신작 공백에 울고...극과 극 오간 게임사",
-          "date": "2026-12-31",
-          "office": "포모스",
-          "polarity": "POSITIVE"
-        },
-        {
-          "title": "목표가 하향 리포트 50% 급증…반도체·車 ‘희비’",
-          "date": "2026-12-31",
-          "office": "서울경제",
-          "polarity": "NEGATIVE"
-        },
-        {
-          "title": "깨진 혈맹, 새로운 동맹…모바일 게임 제패한 김택진[韓 IT열전]⑦",
-          "date": "2027-01-01",
-          "office": "이데일리",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "005300": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -338,36 +368,6 @@
         }
       ]
     },
-    "000120": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "삼전닉스 물린 개미들…“새해 1월 저평가주 반등” 20년 데이터 나왔...",
-          "date": "2027-01-01",
-          "office": "전자신문",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "택배 대리점주 잠적…기사 28명 “수수료 2억 떼여”",
-          "date": "2026-12-31",
-          "office": "KBS",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "택배 60억개 시대… 빅3 수익은 악화",
-          "date": "2026-12-31",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "015760": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -379,6 +379,12 @@
       "riskCount": 0,
       "headlines": [
         {
+          "title": "대구·경북서 정전 잇따라…강추위에 1천900가구 큰 불편(종합)",
+          "date": "2027-01-01",
+          "office": "연합뉴스",
+          "polarity": "NEUTRAL"
+        },
+        {
           "title": "전기 아껴 쓴 집이 손해 볼 수도…아파트 전기료, 나누는 방식이 가른...",
           "date": "2027-01-01",
           "office": "세계일보",
@@ -388,72 +394,6 @@
           "title": "['27 도약] 격변기 맞은 철강·항공·전선…새로운 성장 방정식은?",
           "date": "2027-01-01",
           "office": "더팩트",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "중부발전, 에너지공단 공모 ‘2026년도 커뮤니티솔라 사업’ 최종 선...",
-          "date": "2026-12-31",
-          "office": "부산일보",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "001120": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "2027년 재계 빛낼 '양띠 경영인'…장인화·신동빈·현정은 등 활약 기...",
-          "date": "2027-01-01",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "美 10년물 국채금리 장중 5.118%…4주 만에 최고치",
-          "date": "2026-12-31",
-          "office": "서울경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "[거버넌스 모니터] HD현대·LX·동원, 간판값 껑충…'단독 상표'와 '요...",
-          "date": "2026-12-30",
-          "office": "아이뉴스24",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "024060": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "쿠바 공습에 2차전지 급등…유가 하락에 항공株↑·정유주株 혼조",
-          "date": "2026-12-29",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "[특징주] 국제 유가 하락에… 정유株, 장 초반 일제히 약세",
-          "date": "2026-11-19",
-          "office": "조선비즈",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "美·이란 협상 기대에 유가 급락…S-OIL 11%대·SK이노 8%대↓[이런국...",
-          "date": "2026-11-03",
-          "office": "서울경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -488,6 +428,36 @@
         }
       ]
     },
+    "001120": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "2027년 재계 빛낼 '양띠 경영인'…장인화·신동빈·현정은 등 활약 기...",
+          "date": "2027-01-01",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "美 10년물 국채금리 장중 5.118%…4주 만에 최고치",
+          "date": "2026-12-31",
+          "office": "서울경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[거버넌스 모니터] HD현대·LX·동원, 간판값 껑충…'단독 상표'와 '요...",
+          "date": "2026-12-30",
+          "office": "아이뉴스24",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "003280": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -514,6 +484,36 @@
           "title": "해수부 부산시대 1년…성과와 과제는?",
           "date": "2026-12-22",
           "office": "KBS",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "024060": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "쿠바 공습에 2차전지 급등…유가 하락에 항공株↑·정유주株 혼조",
+          "date": "2026-12-29",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "[특징주] 국제 유가 하락에… 정유株, 장 초반 일제히 약세",
+          "date": "2026-11-19",
+          "office": "조선비즈",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "美·이란 협상 기대에 유가 급락…S-OIL 11%대·SK이노 8%대↓[이런국...",
+          "date": "2026-11-03",
+          "office": "서울경제",
           "polarity": "NEUTRAL"
         }
       ]
@@ -580,6 +580,36 @@
         }
       ]
     },
+    "000720": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "현대건설, '디에이치 반포124' 1801가구 일반분양…내달 4일 청약 시작",
+          "date": "2027-01-01",
+          "office": "이코노미스트",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "'최대어' 디에이치 반포 124,새해 첫 분양시장 출격… 1801세대 일반분...",
+          "date": "2027-01-01",
+          "office": "한국일보",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "문턱은 낮추고 안내는 쉽게…아파트에 부는 배리어프리 바람[출동!인...",
+          "date": "2027-01-01",
+          "office": "뉴시스",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
     "249420": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -610,7 +640,7 @@
         }
       ]
     },
-    "000720": {
+    "009420": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -621,20 +651,20 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "현대건설, '디에이치 반포124' 1801가구 일반분양…내달 4일 청약 시작",
-          "date": "2027-01-01",
-          "office": "이코노미스트",
+          "title": "계약이 끝 아니다⋯‘수조 원 기술수출’ 진짜 성적표는 이제부터",
+          "date": "2026-12-30",
+          "office": "코메디닷컴",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "'최대어' 디에이치 반포 124,새해 첫 분양시장 출격… 1801세대 일반분...",
-          "date": "2027-01-01",
-          "office": "한국일보",
+          "title": "국제 유가·금리 하락에 코스피 반등…반도체·제약주 강세 [이 시각 ...",
+          "date": "2026-12-29",
+          "office": "SBS Biz",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "문턱은 낮추고 안내는 쉽게…아파트에 부는 배리어프리 바람[출동!인...",
-          "date": "2027-01-01",
+          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
+          "date": "2026-12-23",
           "office": "뉴시스",
           "polarity": "NEUTRAL"
         }
@@ -666,36 +696,6 @@
           "title": "‘9000’ 찍었던 코스피, 5,177로 올해 마감…반토막 수준",
           "date": "2026-12-30",
           "office": "강원일보",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "009420": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "계약이 끝 아니다⋯‘수조 원 기술수출’ 진짜 성적표는 이제부터",
-          "date": "2026-12-30",
-          "office": "코메디닷컴",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "국제 유가·금리 하락에 코스피 반등…반도체·제약주 강세 [이 시각 ...",
-          "date": "2026-12-29",
-          "office": "SBS Biz",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "13거래일 연속 팔아치운 외국인…바이오·금융·방산은 샀다",
-          "date": "2026-12-23",
-          "office": "뉴시스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -756,6 +756,36 @@
           "title": "티씨머티리얼즈, 3분기 누적 매출 3535억원…지난해 연간 실적 넘어",
           "date": "2026-11-13",
           "office": "이데일리",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "018670": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "롯데, AI 커머스·바이오·첨단소재 신사업 성과 본격화",
+          "date": "2026-12-31",
+          "office": "경향신문",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "한국가스공사, LNG 부두 밀려드는 퇴적물…민·관·공, 제거 작업에 '...",
+          "date": "2026-12-30",
+          "office": "한국경제",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "SK가스·E1, 새해 첫 달 LPG 가격 '숨고르기'…두 달째 동결",
+          "date": "2026-12-30",
+          "office": "뉴시스",
           "polarity": "NEUTRAL"
         }
       ]
@@ -824,66 +854,6 @@
         }
       ]
     },
-    "018670": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "롯데, AI 커머스·바이오·첨단소재 신사업 성과 본격화",
-          "date": "2026-12-31",
-          "office": "경향신문",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "한국가스공사, LNG 부두 밀려드는 퇴적물…민·관·공, 제거 작업에 '...",
-          "date": "2026-12-30",
-          "office": "한국경제",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "SK가스·E1, 새해 첫 달 LPG 가격 '숨고르기'…두 달째 동결",
-          "date": "2026-12-30",
-          "office": "뉴시스",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "241560": {
-      "score": 0,
-      "grade": "NEUTRAL",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [],
-      "articleCount": 8,
-      "catalystCount": 0,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "힘 겨루던 시대는 지났다… 굴착기·불도저도 ‘AI 브레인’ 경쟁",
-          "date": "2026-12-30",
-          "office": "국민일보",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "7거래일 새 67% 뛴 안랩, 시총 100위 문턱서 '숨고르기'[종목 NOW]",
-          "date": "2026-12-29",
-          "office": "파이낸셜뉴스",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "북미 건설기계 수출 30% 뛰었다…신흥시장도 회복 조짐",
-          "date": "2026-12-22",
-          "office": "머니투데이",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
     "006280": {
       "score": 0,
       "grade": "NEUTRAL",
@@ -944,7 +914,7 @@
         }
       ]
     },
-    "101490": {
+    "241560": {
       "score": 0,
       "grade": "NEUTRAL",
       "riskBlocked": false,
@@ -955,53 +925,21 @@
       "riskCount": 0,
       "headlines": [
         {
-          "title": "[AI 시대, TK의 길을 묻다] ⑦ 대구에서 찾은 변화의 시작…AI 인재가...",
+          "title": "힘 겨루던 시대는 지났다… 굴착기·불도저도 ‘AI 브레인’ 경쟁",
           "date": "2026-12-30",
-          "office": "매일신문",
+          "office": "국민일보",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "'100억 이상' 양띠 주식부자 74명, 네이버 이해진 1조원 육박 '1위'",
+          "title": "7거래일 새 67% 뛴 안랩, 시총 100위 문턱서 '숨고르기'[종목 NOW]",
           "date": "2026-12-29",
-          "office": "시대신문",
+          "office": "파이낸셜뉴스",
           "polarity": "NEUTRAL"
         },
         {
-          "title": "트럼프, 대중 수출규제법 서명 안 한다는데…반도체株 왜 하락? [칩칩...",
-          "date": "2026-12-28",
-          "office": "조세일보",
-          "polarity": "NEUTRAL"
-        }
-      ]
-    },
-    "065450": {
-      "score": 11,
-      "grade": "POSITIVE",
-      "riskBlocked": false,
-      "criticalKeywords": [],
-      "catalystKeywords": [
-        "공급계약"
-      ],
-      "articleCount": 8,
-      "catalystCount": 1,
-      "riskCount": 0,
-      "headlines": [
-        {
-          "title": "빅텍, 방위사업청과 111억원 규모 소형전장비 공급계약",
-          "date": "2026-12-16",
-          "office": "이데일리",
-          "polarity": "POSITIVE"
-        },
-        {
-          "title": "코스피 5200선 공방·매치법 변수 속 2027년 '상저하고 vs 상고하저' 엇...",
-          "date": "2026-12-29",
-          "office": "한국경제TV",
-          "polarity": "NEUTRAL"
-        },
-        {
-          "title": "기업 공시 [12월 16일]",
-          "date": "2026-12-16",
-          "office": "서울경제",
+          "title": "북미 건설기계 수출 30% 뛰었다…신흥시장도 회복 조짐",
+          "date": "2026-12-22",
+          "office": "머니투데이",
           "polarity": "NEUTRAL"
         }
       ]
@@ -1032,6 +970,36 @@
           "title": "카카오뱅크, 코카-콜라와 세뱃돈 이벤트 진행",
           "date": "2026-12-31",
           "office": "TV조선",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "101490": {
+      "score": 0,
+      "grade": "NEUTRAL",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [],
+      "articleCount": 8,
+      "catalystCount": 0,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "[AI 시대, TK의 길을 묻다] ⑦ 대구에서 찾은 변화의 시작…AI 인재가...",
+          "date": "2026-12-30",
+          "office": "매일신문",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "'100억 이상' 양띠 주식부자 74명, 네이버 이해진 1조원 육박 '1위'",
+          "date": "2026-12-29",
+          "office": "시대신문",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "트럼프, 대중 수출규제법 서명 안 한다는데…반도체株 왜 하락? [칩칩...",
+          "date": "2026-12-28",
+          "office": "조세일보",
           "polarity": "NEUTRAL"
         }
       ]
@@ -1092,6 +1060,38 @@
           "title": "현대중공업터보기계, '7천만불 수출의 탑' 수상",
           "date": "2026-12-04",
           "office": "전자신문",
+          "polarity": "NEUTRAL"
+        }
+      ]
+    },
+    "065450": {
+      "score": 11,
+      "grade": "POSITIVE",
+      "riskBlocked": false,
+      "criticalKeywords": [],
+      "catalystKeywords": [
+        "공급계약"
+      ],
+      "articleCount": 8,
+      "catalystCount": 1,
+      "riskCount": 0,
+      "headlines": [
+        {
+          "title": "빅텍, 방위사업청과 111억원 규모 소형전장비 공급계약",
+          "date": "2026-12-16",
+          "office": "이데일리",
+          "polarity": "POSITIVE"
+        },
+        {
+          "title": "코스피 5200선 공방·매치법 변수 속 2027년 '상저하고 vs 상고하저' 엇...",
+          "date": "2026-12-29",
+          "office": "한국경제TV",
+          "polarity": "NEUTRAL"
+        },
+        {
+          "title": "기업 공시 [12월 16일]",
+          "date": "2026-12-16",
+          "office": "서울경제",
           "polarity": "NEUTRAL"
         }
       ]
