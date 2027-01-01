@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2027-01-01 09:47:44 KST",
+  "updatedAt": "2027-01-01 10:18:12 KST",
   "unifiedCore": "quant_execution_core",
   "env": "VTS",
   "dryRun": false,
   "runMode": "sell_only",
   "marketOpenNow": false,
   "isKrxHoliday": true,
-  "connectionStatus": "CONNECTED_VTS_DRY_OR_CLOSED",
+  "connectionStatus": "API_ERROR: HTTPSConnectionPool(host='openapivts.koreainvestment.com', port=29443): Max retries exceeded with url: /oauth2/tokenP (C",
   "lastNotifiedSlot": "2027-01-01_AM",
   "portfolioRisk": {
     "peakEquity": 10113620,
@@ -25,8 +25,8 @@
     "maxPerSector": 2,
     "sectorCounts": {
       "에너지장비및서비스": 1,
-      "자동차부품": 1,
-      "식품": 1
+      "식품": 1,
+      "자동차부품": 1
     },
     "atrTargetPct": 3.0,
     "maxPortfolioCorr": 0.72,
