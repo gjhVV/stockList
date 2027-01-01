@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2027-01-01 09:25:58 KST",
+  "updatedAt": "2027-01-01 09:47:44 KST",
   "unifiedCore": "quant_execution_core",
   "env": "VTS",
   "dryRun": false,
-  "runMode": "full",
+  "runMode": "sell_only",
   "marketOpenNow": false,
   "isKrxHoliday": true,
   "connectionStatus": "CONNECTED_VTS_DRY_OR_CLOSED",
@@ -24,9 +24,9 @@
     },
     "maxPerSector": 2,
     "sectorCounts": {
-      "식품": 1,
+      "에너지장비및서비스": 1,
       "자동차부품": 1,
-      "에너지장비및서비스": 1
+      "식품": 1
     },
     "atrTargetPct": 3.0,
     "maxPortfolioCorr": 0.72,
