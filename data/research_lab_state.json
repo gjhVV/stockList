@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2027-01-01 04:49:28 KST",
-  "cycleCount": 18,
+  "updatedAt": "2027-01-01 17:29:53 KST",
+  "cycleCount": 19,
   "windowMode": "KRX_HOLIDAY",
   "windowNote": "KRX 휴장일 전일 자율 연구 가동",
   "targetVersion": "t0_pit_next_close_60d_v3",
@@ -9,8 +9,8 @@
   "stats": {
     "totalExperiments": 86,
     "totalPromoted": 2,
-    "testedModelConfigs": 34,
-    "testedExitConfigs": 34,
+    "testedModelConfigs": 37,
+    "testedExitConfigs": 37,
     "sessionPromotedCount": 0
   },
   "activeChampionModel": {
@@ -234,7 +234,10 @@
     "7a49b2d23577",
     "89cb84e2b38a",
     "283d0a3bf9ef",
-    "4ea966883cb8"
+    "4ea966883cb8",
+    "2d892da6f2aa",
+    "00888bc57639",
+    "1e894fb2f5fa"
   ],
   "testedExitSignatures": [
     "b4d0a6c71c1e",
@@ -270,111 +273,12 @@
     "63cd95d4c456",
     "3bd6d303cacc",
     "2473ab58b977",
-    "2fbe3888bf93"
+    "2fbe3888bf93",
+    "f8a9ddcbaab7",
+    "56daf6c1cbbd",
+    "aab855cd1060"
   ],
   "experimentHistory": [
-    {
-      "cycle": 5,
-      "timestamp": "2026-12-27 15:08:19 KST",
-      "windowMode": "WEEKEND",
-      "domain": "EXIT_STRATEGY",
-      "hypothesis": "ATR 트레일링 2.0x 조정 검증",
-      "signature": "1e96cda1d748",
-      "oosMetrics": {
-        "trades": 67,
-        "winRatePct": 68.7,
-        "avgRetPct": 3.24,
-        "profitFactor": 3.52,
-        "mddPct": -5.46,
-        "score": 9.055
-      },
-      "verdict": "REJECTED",
-      "reason": "OOS 검증 기각(Train 2.29 vs 2.85, OOS Δ-0.38, MDD -5.46%)"
-    },
-    {
-      "cycle": 5,
-      "timestamp": "2026-12-27 15:08:19 KST",
-      "windowMode": "WEEKEND",
-      "domain": "EXIT_STRATEGY",
-      "hypothesis": "복합 청산전략(SL -6.0%, P1 +12%, ATR×2.5)",
-      "signature": "31b5254ebb4f",
-      "oosMetrics": {
-        "trades": 67,
-        "winRatePct": 64.2,
-        "avgRetPct": 2.72,
-        "profitFactor": 2.62,
-        "mddPct": -5.37,
-        "score": 6.479
-      },
-      "verdict": "REJECTED",
-      "reason": "OOS 검증 기각(Train 1.00 vs 2.85, OOS Δ-2.96, MDD -5.37%)"
-    },
-    {
-      "cycle": 6,
-      "timestamp": "2026-12-27 22:44:45 KST",
-      "windowMode": "WEEKEND",
-      "domain": "ML_MODEL",
-      "hypothesis": "복합 하이퍼파라미터 탐색(α=7.5, d=4, C=0.8)",
-      "signature": "9aab395eba2b",
-      "oosMetrics": {
-        "ensembleAuc": 0.6913,
-        "purgedAuc": 0.6996,
-        "brierScore": 0.2226,
-        "compositeScore": 0.66247
-      },
-      "verdict": "PROMOTED",
-      "reason": "Purged 0.6996 / OOS 0.6913 / Brier 0.2226 (Δ+0.0067 승격)"
-    },
-    {
-      "cycle": 6,
-      "timestamp": "2026-12-27 22:44:45 KST",
-      "windowMode": "WEEKEND",
-      "domain": "ML_MODEL",
-      "hypothesis": "복합 하이퍼파라미터 탐색(α=7.5, d=5, C=0.8)",
-      "signature": "95914f607404",
-      "oosMetrics": {
-        "ensembleAuc": 0.6978,
-        "purgedAuc": 0.7001,
-        "brierScore": 0.2197,
-        "compositeScore": 0.66611
-      },
-      "verdict": "PROMOTED",
-      "reason": "Purged 0.7001 / OOS 0.6978 / Brier 0.2197 (Δ+0.0036 승격)"
-    },
-    {
-      "cycle": 6,
-      "timestamp": "2026-12-27 22:44:45 KST",
-      "windowMode": "WEEKEND",
-      "domain": "ML_MODEL",
-      "hypothesis": "복합 하이퍼파라미터 탐색(α=2.0, d=6, C=1.8)",
-      "signature": "ac2339a86de7",
-      "oosMetrics": {
-        "ensembleAuc": 0.7056,
-        "purgedAuc": 0.6527,
-        "brierScore": 0.2154,
-        "compositeScore": 0.6442
-      },
-      "verdict": "REJECTED",
-      "reason": "챔피언 대비 개선 미달(Δ-0.0219, OOS 0.7056, Purged 0.6527)"
-    },
-    {
-      "cycle": 6,
-      "timestamp": "2026-12-27 22:44:45 KST",
-      "windowMode": "WEEKEND",
-      "domain": "EXIT_STRATEGY",
-      "hypothesis": "복합 청산전략(SL -8.0%, P1 +12%, ATR×2.8)",
-      "signature": "052defe05b20",
-      "oosMetrics": {
-        "trades": 67,
-        "winRatePct": 67.2,
-        "avgRetPct": 3.24,
-        "profitFactor": 3.43,
-        "mddPct": -5.75,
-        "score": 9.023
-      },
-      "verdict": "REJECTED",
-      "reason": "OOS 검증 기각(Train 2.96 vs 2.85, OOS Δ-0.41, MDD -5.75%)"
-    },
     {
       "cycle": 6,
       "timestamp": "2026-12-27 22:44:45 KST",
@@ -1649,6 +1553,111 @@
       },
       "verdict": "REJECTED",
       "reason": "OOS 검증 기각(Train -0.55 vs -1.33, OOS Δ+0.04, MDD -79.04%)"
+    },
+    {
+      "cycle": 19,
+      "timestamp": "2027-01-01 17:29:53 KST",
+      "windowMode": "KRX_HOLIDAY",
+      "domain": "ML_MODEL",
+      "hypothesis": "복합 하이퍼파라미터 탐색(α=14.0, d=4, C=0.6)",
+      "signature": "2d892da6f2aa",
+      "oosMetrics": {
+        "ensembleAuc": 0.6114,
+        "purgedAuc": 0.4969,
+        "brierScore": 0.2279,
+        "compositeScore": 0.51424
+      },
+      "verdict": "REJECTED",
+      "reason": "하한 미달(OOS 0.6114, Purged 0.4969, Brier 0.2279)"
+    },
+    {
+      "cycle": 19,
+      "timestamp": "2027-01-01 17:29:53 KST",
+      "windowMode": "KRX_HOLIDAY",
+      "domain": "ML_MODEL",
+      "hypothesis": "복합 하이퍼파라미터 탐색(α=14.0, d=4, C=1.2)",
+      "signature": "00888bc57639",
+      "oosMetrics": {
+        "ensembleAuc": 0.6043,
+        "purgedAuc": 0.5143,
+        "brierScore": 0.229,
+        "compositeScore": 0.52045
+      },
+      "verdict": "REJECTED",
+      "reason": "하한 미달(OOS 0.6043, Purged 0.5143, Brier 0.2290)"
+    },
+    {
+      "cycle": 19,
+      "timestamp": "2027-01-01 17:29:53 KST",
+      "windowMode": "KRX_HOLIDAY",
+      "domain": "ML_MODEL",
+      "hypothesis": "CalibRBF-SVC C=0.4 탐색",
+      "signature": "1e894fb2f5fa",
+      "oosMetrics": {
+        "ensembleAuc": 0.6046,
+        "purgedAuc": 0.5282,
+        "brierScore": 0.2286,
+        "compositeScore": 0.52829
+      },
+      "verdict": "REJECTED",
+      "reason": "하한 미달(OOS 0.6046, Purged 0.5282, Brier 0.2286)"
+    },
+    {
+      "cycle": 19,
+      "timestamp": "2027-01-01 17:29:53 KST",
+      "windowMode": "KRX_HOLIDAY",
+      "domain": "EXIT_STRATEGY",
+      "hypothesis": "복합 청산전략(SL -7.5%, P1 +10%, ATR×2.5)",
+      "signature": "f8a9ddcbaab7",
+      "oosMetrics": {
+        "trades": 200,
+        "winRatePct": 31.0,
+        "avgRetPct": -3.87,
+        "profitFactor": 0.31,
+        "mddPct": -80.66,
+        "tailCvar5Pct": -13.56,
+        "score": -10.86
+      },
+      "verdict": "REJECTED",
+      "reason": "OOS 검증 기각(Train -1.31 vs -1.33, OOS Δ-0.18, MDD -80.66%)"
+    },
+    {
+      "cycle": 19,
+      "timestamp": "2027-01-01 17:29:53 KST",
+      "windowMode": "KRX_HOLIDAY",
+      "domain": "EXIT_STRATEGY",
+      "hypothesis": "복합 청산전략(SL -7.0%, P1 +10%, ATR×2.3)",
+      "signature": "56daf6c1cbbd",
+      "oosMetrics": {
+        "trades": 200,
+        "winRatePct": 29.5,
+        "avgRetPct": -3.66,
+        "profitFactor": 0.31,
+        "mddPct": -78.55,
+        "tailCvar5Pct": -13.28,
+        "score": -10.57
+      },
+      "verdict": "REJECTED",
+      "reason": "OOS 검증 기각(Train -1.35 vs -1.33, OOS Δ+0.11, MDD -78.55%)"
+    },
+    {
+      "cycle": 19,
+      "timestamp": "2027-01-01 17:29:53 KST",
+      "windowMode": "KRX_HOLIDAY",
+      "domain": "EXIT_STRATEGY",
+      "hypothesis": "복합 청산전략(SL -7.0%, P1 +14%, ATR×2.3)",
+      "signature": "aab855cd1060",
+      "oosMetrics": {
+        "trades": 200,
+        "winRatePct": 25.0,
+        "avgRetPct": -3.93,
+        "profitFactor": 0.28,
+        "mddPct": -80.28,
+        "tailCvar5Pct": -13.28,
+        "score": -10.735
+      },
+      "verdict": "REJECTED",
+      "reason": "OOS 검증 기각(Train -1.18 vs -1.33, OOS Δ-0.06, MDD -80.28%)"
     }
   ]
 }
