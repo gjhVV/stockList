@@ -2776,6 +2776,256 @@ class TestQualityLowVolRegimeStudy(unittest.TestCase):
         self.assertNotIn("kis_trade_ledger.json", text)
 
 
+class TestHigh52PullbackVerification(unittest.TestCase):
+    """Tests for Kstock title and Track B zero-backfill t+1 forward observation ledger (items A-K)."""
+
+    def _make_sessions(self, n=80):
+        out, d = [], datetime(2027, 1, 4)
+        while len(out) < n:
+            if d.weekday() < 5:
+                out.append(d.strftime("%Y.%m.%d"))
+            d += timedelta(days=1)
+        return out
+
+    def test_a_open_and_pending_never_pruned_and_archived_stats_preserved(self):
+        import match_high52_pullback as pb
+
+        sessions = self._make_sessions(80)
+        idx_map = {"KOSPI": {d: 3000.0 for d in sessions}, "KOSDAQ": {d: 900.0 for d in sessions}}
+        # 310 already-closed rows + 40 active OPEN/PENDING rows (> BOOK_MAX_CLOSED=300)
+        prev_book = []
+        for i in range(310):
+            prev_book.append({
+                "signalDate": sessions[0], "code": f"{i + 1:06d}", "name": f"C{i}", "market": "KOSPI",
+                "tier": "A_DOUBLE_PASS", "status": "CLOSED", "entryDate": sessions[1], "entryPrice": 10000.0,
+                "ret5d": 1.0, "alpha5d": 0.5, "ret20d": 2.0, "alpha20d": 1.0, "ret60d": 10.0, "alpha60d": 5.0,
+            })
+        for i in range(40):
+            prev_book.append({
+                "signalDate": sessions[65], "code": f"{5000 + i:06d}", "name": f"O{i}", "market": "KOSPI",
+                "tier": "A_DOUBLE_PASS", "status": "OPEN", "entryDate": sessions[66], "entryPrice": 10000.0,
+                "holdDays": 2, "lastDate": sessions[68], "lastPrice": 10100.0, "netReturnPct": 0.65,
+            })
+
+        book, archived = pb.update_pullback_book(prev_book, [], sessions, {}, idx_map, sessions[69], closed_session=sessions[69])
+        open_rows = [r for r in book if r["status"] == "OPEN"]
+        closed_rows = [r for r in book if r["status"] == "CLOSED"]
+        self.assertEqual(len(open_rows), 40)   # zero active rows dropped
+        self.assertEqual(len(closed_rows), pb.BOOK_MAX_CLOSED)
+        summary = pb.summarize_pullback_book(book, archived)
+        self.assertEqual(summary["counts"]["closed"], 310)
+        self.assertEqual(summary["counts"]["open"], 40)
+        self.assertEqual(summary["byTier"]["A_DOUBLE_PASS"]["d60"]["count"], 310)
+        self.assertAlmostEqual(summary["byTier"]["A_DOUBLE_PASS"]["d60"]["avgNetPct"], 10.0, places=2)
+
+    def test_b_intraday_run_does_not_freeze_prices_or_record_signals(self):
+        import match_high52_pullback as pb
+
+        sessions = self._make_sessions(10)
+        idx_map = {"KOSPI": {d: 3000.0 for d in sessions}, "KOSDAQ": {d: 900.0 for d in sessions}}
+        item = [{"code": "005930", "name": "삼성전자", "market": "KOSPI", "tier": "A_DOUBLE_PASS", "actionScore": 80.0, "currClose": 10000.0}]
+        book, arch = pb.update_pullback_book([], item, sessions, {"005930": {sessions[0]: (10000.0, 1e6)}}, idx_map, sessions[0], closed_session=sessions[0])
+        self.assertEqual(len(book), 1)
+        self.assertEqual(book[0]["status"], "PENDING_ENTRY")
+
+        # Intraday run on sessions[1] while latest closed_session is still sessions[0]: MUST NOT enter or add signals.
+        intraday_series = {"005930": {sessions[0]: (10000.0, 1e6), sessions[1]: (10999.0, 5e5)}}
+        book_mid, arch = pb.update_pullback_book(book, item, sessions, intraday_series, idx_map, sessions[1], closed_session=sessions[0], prev_archived=arch)
+        self.assertEqual(len(book_mid), 1)
+        self.assertEqual(book_mid[0]["status"], "PENDING_ENTRY")
+        self.assertIsNone(book_mid[0]["entryPrice"])
+
+        # After close on sessions[1] (closed_session == sessions[1]): enters at finalized close 10500.
+        closed_series = {"005930": {sessions[0]: (10000.0, 1e6), sessions[1]: (10500.0, 1e6)}}
+        book_done, _ = pb.update_pullback_book(book_mid, [], sessions, closed_series, idx_map, sessions[1], closed_session=sessions[1], prev_archived=arch)
+        self.assertEqual(book_done[0]["status"], "OPEN")
+        self.assertEqual(book_done[0]["entryPrice"], 10500.0)
+
+    def test_c_missed_runs_use_exact_t1_and_checkpoint_dates(self):
+        import match_high52_pullback as pb
+
+        sessions = self._make_sessions(25)
+        idx_map = {"KOSPI": {d: 3000.0 for d in sessions}, "KOSDAQ": {d: 900.0 for d in sessions}}
+        item = [{"code": "005930", "name": "삼성전자", "market": "KOSPI", "tier": "A_DOUBLE_PASS", "actionScore": 80.0, "currClose": 10000.0}]
+        series = {"005930": {d: (10000.0, 1e6) for d in sessions}}
+        series["005930"][sessions[1]] = (10000.0, 1e6)  # exact t+1 close
+        series["005930"][sessions[6]] = (11000.0, 1e6)  # exact +5d close (+10.0% gross -> +9.65% net)
+        series["005930"][sessions[10]] = (15000.0, 1e6) # day 10 close (+50% gross) must NOT contaminate ret5d!
+
+        book, arch = pb.update_pullback_book([], item, sessions, series, idx_map, sessions[0], closed_session=sessions[0])
+        # Skip days 1..9 completely and run on day 10.
+        book, _ = pb.update_pullback_book(book, [], sessions, series, idx_map, sessions[10], closed_session=sessions[10], prev_archived=arch)
+        self.assertEqual(book[0]["entryDate"], sessions[1])
+        self.assertEqual(book[0]["entryPrice"], 10000.0)
+        self.assertAlmostEqual(book[0]["ret5d"], 9.65, places=2)  # exact day 6 price, NOT day 10
+
+    def test_d_split_adjusted_series_prevents_split_return_distortion(self):
+        import match_high52_pullback as pb
+
+        sessions = self._make_sessions(15)
+        idx_map = {"KOSPI": {d: 3000.0 for d in sessions}, "KOSDAQ": {d: 900.0 for d in sessions}}
+        item = [{"code": "005930", "name": "삼성전자", "market": "KOSPI", "tier": "A_DOUBLE_PASS", "actionScore": 80.0, "currClose": 10000.0}]
+        pre_split = {"005930": {sessions[0]: (10000.0, 1e6), sessions[1]: (10000.0, 1e6)}}
+        book, arch = pb.update_pullback_book([], item, sessions, pre_split, idx_map, sessions[0], closed_session=sessions[0])
+        book, arch = pb.update_pullback_book(book, [], sessions, pre_split, idx_map, sessions[1], closed_session=sessions[1], prev_archived=arch)
+        self.assertEqual(book[0]["entryPrice"], 10000.0)
+
+        # 5:1 stock split occurs before day 6; newly fetched adjusted fchart series rescales both day 1 and day 6 to 2000.
+        post_split = {"005930": {d: (2000.0, 5e6) for d in sessions}}
+        book, _ = pb.update_pullback_book(book, [], sessions, post_split, idx_map, sessions[6], closed_session=sessions[6], prev_archived=arch)
+        self.assertEqual(book[0]["entryPrice"], 2000.0)
+        self.assertAlmostEqual(book[0]["ret5d"], -0.35, places=2)  # 0% gross - 0.35% cost, NOT -80.35%
+
+    def test_e_halted_or_delisted_after_entry_closes_as_missing_and_counted(self):
+        import match_high52_pullback as pb
+
+        sessions = self._make_sessions(80)
+        idx_map = {"KOSPI": {d: 3000.0 for d in sessions}, "KOSDAQ": {d: 900.0 for d in sessions}}
+        item = [{"code": "005930", "name": "정지주", "market": "KOSPI", "tier": "A_DOUBLE_PASS", "actionScore": 80.0, "currClose": 10000.0}]
+        # Trades on day 0 and day 1 (t+1 entry), then halted/delisted (no traded bars) past +60 + grace (day 71).
+        series = {"005930": {sessions[0]: (10000.0, 1e6), sessions[1]: (10000.0, 1e6)}}
+        book, arch = pb.update_pullback_book([], item, sessions, series, idx_map, sessions[0], closed_session=sessions[0])
+        book, arch = pb.update_pullback_book(book, [], sessions, series, idx_map, sessions[1], closed_session=sessions[1], prev_archived=arch)
+        # On day 61 (within grace window), stays OPEN waiting for possible resumption/recovery.
+        book, arch = pb.update_pullback_book(book, [], sessions, series, idx_map, sessions[61], closed_session=sessions[61], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "OPEN")
+        # After +60 + SETTLE_GRACE_SESSIONS (day 71), closes cleanly as CLOSED_MISSING_PRICE.
+        book, arch = pb.update_pullback_book(book, [], sessions, series, idx_map, sessions[71], closed_session=sessions[71], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "CLOSED_MISSING_PRICE")
+        self.assertIsNone(book[0]["ret60d"])
+        summary = pb.summarize_pullback_book(book, arch)
+        self.assertEqual(summary["counts"]["missing"], 1)
+        self.assertEqual(summary["counts"]["open"], 0)
+        self.assertEqual(summary["byTier"]["ALL"]["d60"]["missing"], 1)
+
+    def test_f_missing_index_sets_alpha_to_none(self):
+        import match_high52_pullback as pb
+
+        sessions = self._make_sessions(12)
+        # KOSDAQ index missing on sessions[6]
+        idx_map = {"KOSPI": {d: 3000.0 for d in sessions}, "KOSDAQ": {d: 900.0 for d in sessions if d != sessions[6]}}
+        item = [{"code": "123456", "name": "코스닥주", "market": "KOSDAQ", "tier": "A_DOUBLE_PASS", "actionScore": 80.0, "currClose": 10000.0}]
+        series = {"123456": {d: (11000.0 if i >= 6 else 10000.0, 1e6) for i, d in enumerate(sessions)}}
+        book, arch = pb.update_pullback_book([], item, sessions, series, idx_map, sessions[0], closed_session=sessions[0])
+        book, arch = pb.update_pullback_book(book, [], sessions, series, idx_map, sessions[6], closed_session=sessions[6], prev_archived=arch)
+        self.assertAlmostEqual(book[0]["ret5d"], 9.65, places=2)
+        self.assertIsNone(book[0]["alpha5d"])
+        summary = pb.summarize_pullback_book(book, arch)
+        self.assertIsNone(summary["byTier"]["A_DOUBLE_PASS"]["d5"]["avgAlphaPct"])
+
+    def test_l_transient_fetch_failure_recovery_and_split_fetch_failure_guard(self):
+        import match_high52_pullback as pb
+
+        sessions = self._make_sessions(75)
+        idx_map = {"KOSPI": {d: 3000.0 for d in sessions}, "KOSDAQ": {d: 900.0 for d in sessions}}
+        item = [{"code": "005930", "name": "복구주", "market": "KOSPI", "tier": "A_DOUBLE_PASS", "actionScore": 80.0, "currClose": 10000.0}]
+        full_series = {"005930": {d: (10000.0, 1e6) for d in sessions}}
+        full_series["005930"][sessions[6]] = (11000.0, 1e6)   # +5d: +9.65% net
+        full_series["005930"][sessions[61]] = (12000.0, 1e6)  # +60d: +19.65% net
+
+        # Day 0: record PENDING_ENTRY.
+        book, arch = pb.update_pullback_book([], item, sessions, full_series, idx_map, sessions[0], closed_session=sessions[0])
+        # 1) t+1 (day 1) chart fetch fails (empty series): stays PENDING_ENTRY, NOT SKIPPED_NO_PRICE.
+        book, arch = pb.update_pullback_book(book, [], sessions, {}, idx_map, sessions[1], closed_session=sessions[1], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "PENDING_ENTRY")
+        # Day 2 recovers full series: enters at exact t+1 (sessions[1]).
+        book, arch = pb.update_pullback_book(book, [], sessions, full_series, idx_map, sessions[2], closed_session=sessions[2], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "OPEN")
+        self.assertEqual(book[0]["entryDate"], sessions[1])
+
+        # 2) +5d (day 6) chart fetch fails (empty series): ret5d stays None (NOT ret5dMissing).
+        book, arch = pb.update_pullback_book(book, [], sessions, {}, idx_map, sessions[6], closed_session=sessions[6], prev_archived=arch)
+        self.assertIsNone(book[0]["ret5d"])
+        self.assertFalse(book[0].get("ret5dMissing"))
+        # Also simulate split + partial single-day price (entryDate missing from series): MUST NOT compute -80.35%!
+        partial_split = {"005930": {sessions[6]: (2000.0, 5e6)}}
+        book, arch = pb.update_pullback_book(book, [], sessions, partial_split, idx_map, sessions[6], closed_session=sessions[6], prev_archived=arch)
+        self.assertIsNone(book[0]["ret5d"])
+        # Day 7 recovers full series: exact +5d (sessions[6]) is filled cleanly.
+        book, arch = pb.update_pullback_book(book, [], sessions, full_series, idx_map, sessions[7], closed_session=sessions[7], prev_archived=arch)
+        self.assertAlmostEqual(book[0]["ret5d"], 9.65, places=2)
+
+        # 3) +60d (day 61) chart fetch fails: stays OPEN, recovers cleanly on day 62 with exact +60d close.
+        book, arch = pb.update_pullback_book(book, [], sessions, {}, idx_map, sessions[61], closed_session=sessions[61], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "OPEN")
+        book, arch = pb.update_pullback_book(book, [], sessions, full_series, idx_map, sessions[62], closed_session=sessions[62], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "CLOSED")
+        self.assertEqual(book[0]["exitDate"], sessions[61])
+        self.assertAlmostEqual(book[0]["ret60d"], 19.65, places=2)
+
+    def test_m_halt_across_day60_settles_on_resumption_within_grace(self):
+        import match_high52_pullback as pb
+
+        sessions = self._make_sessions(75)
+        idx_map = {"KOSPI": {d: 3000.0 for d in sessions}, "KOSDAQ": {d: 900.0 for d in sessions}}
+        item = [{"code": "005930", "name": "재개주", "market": "KOSPI", "tier": "A_DOUBLE_PASS", "actionScore": 80.0, "currClose": 10000.0}]
+        # Halted on sessions[58..63] (vol=0), resumes on sessions[64] at 8000 (-20.35% net).
+        series = {"005930": {}}
+        for i, d in enumerate(sessions):
+            if 58 <= i <= 63:
+                series["005930"][d] = (10000.0, 0.0)
+            elif i >= 64:
+                series["005930"][d] = (8000.0, 1e6)
+            else:
+                series["005930"][d] = (10000.0, 1e6)
+
+        book, arch = pb.update_pullback_book([], item, sessions, series, idx_map, sessions[0], closed_session=sessions[0])
+        book, arch = pb.update_pullback_book(book, [], sessions, series, idx_map, sessions[1], closed_session=sessions[1], prev_archived=arch)
+        # Day 61 (+60d): halted during grace window -> stays OPEN, NOT CLOSED_MISSING_PRICE.
+        book, arch = pb.update_pullback_book(book, [], sessions, series, idx_map, sessions[61], closed_session=sessions[61], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "OPEN")
+        # Day 64: resumes trading -> settles at resumption close 8000 (-20.35% net).
+        book, arch = pb.update_pullback_book(book, [], sessions, series, idx_map, sessions[64], closed_session=sessions[64], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "CLOSED")
+        self.assertEqual(book[0]["exitDate"], sessions[64])
+        self.assertEqual(book[0].get("settledNote"), "RESUMED")
+        self.assertAlmostEqual(book[0]["ret60d"], -20.35, places=2)
+
+    def test_h_j_k_tier_upgrade_skipped_counts_and_trading_isolation(self):
+        import match_high52_pullback as pb
+
+        sessions = self._make_sessions(10)
+        idx_map = {"KOSPI": {d: 3000.0 for d in sessions}, "KOSDAQ": {d: 900.0 for d in sessions}}
+        c_item = [{"code": "005930", "name": "승급주", "market": "KOSPI", "tier": "C_WATCH", "actionScore": 60.0, "currClose": 10000.0}]
+        a_item = [{"code": "005930", "name": "승급주", "market": "KOSPI", "tier": "A_DOUBLE_PASS", "actionScore": 85.0, "currClose": 10500.0}]
+        no_px_item = [{"code": "777777", "name": "정지진입불가", "market": "KOSPI", "tier": "B_TREND_READY", "actionScore": 70.0, "currClose": 5000.0}]
+        # 777777 series fetched cleanly through sessions[1], with vol=0 (halted) on sessions[1] -> SKIPPED_NO_PRICE.
+        series = {
+            "005930": {d: (10000.0, 1e6) for d in sessions},
+            "777777": {sessions[0]: (5000.0, 1e6), sessions[1]: (5000.0, 0.0)},
+        }
+
+        book, arch = pb.update_pullback_book([], c_item + no_px_item, sessions, series, idx_map, sessions[0], closed_session=sessions[0])
+        book, arch = pb.update_pullback_book(book, a_item, sessions, series, idx_map, sessions[1], closed_session=sessions[1], prev_archived=arch)
+        # H: C_WATCH -> A_DOUBLE_PASS upgrade during cooldown is recorded independently.
+        tiers_for_005930 = {r["tier"] for r in book if r["code"] == "005930"}
+        self.assertEqual(tiers_for_005930, {"C_WATCH", "A_DOUBLE_PASS"})
+        # J: SKIPPED_NO_PRICE counted explicitly in summary.counts.skipped.
+        summary = pb.summarize_pullback_book(book, arch)
+        self.assertEqual(summary["counts"]["skipped"], 1)
+
+        # K: Trading scripts never read performanceBook/performanceSummary/performanceArchived, and CONSTRAINTS.md documents it.
+        for rel in ("scripts/kis_auto_trader.py", "scripts/match_t0_similarity.py", "scripts/evolve_quant_loop.py"):
+            with open(os.path.join(ROOT_DIR, rel), encoding="utf-8") as f:
+                code_text = f.read()
+            self.assertNotIn("performanceBook", code_text)
+            self.assertNotIn("performanceSummary", code_text)
+            self.assertNotIn("performanceArchived", code_text)
+        with open(os.path.join(ROOT_DIR, "CONSTRAINTS.md"), encoding="utf-8") as f:
+            self.assertIn("performanceBook", f.read())
+
+    def test_index_html_has_kstock_title_and_track_b_verification_panel(self):
+        with open(os.path.join(ROOT_DIR, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertIn("<title>Kstock", html)
+        self.assertIn("<h1>Kstock</h1>", html)
+        self.assertIn('id="b-perf-summary"', html)
+        self.assertIn('id="b-perf-ledger"', html)
+        self.assertIn("CLOSED_MISSING_PRICE", html)
+        self.assertIn("진입가 없음", html)
+        self.assertIn("최근 고유", html)
+
+
 if __name__ == "__main__":
     unittest.main()
 
