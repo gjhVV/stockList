@@ -610,13 +610,6 @@ def main():
                     if rows:
                         series_by_code[code] = {r["d"]: (r["c"], r["v"]) for r in rows}
 
-        # Fallback to latest_flow_map ONLY when priceDate matches raw_today exactly (never stale yesterday price).
-        verified_today_px = extract_verified_today_prices(latest_flow_map, raw_today)
-        for code, px in verified_today_px.items():
-            s = series_by_code.setdefault(code, {})
-            if raw_today not in s:
-                s[raw_today] = (px, 1.0)
-
     perf_book, perf_archived = update_pullback_book(
         prev_book, results, sessions, series_by_code, idx_map, raw_today,
         closed_session=closed_session, prev_archived=prev_archived,
@@ -660,25 +653,15 @@ def main():
 
 
 TRACKABLE_TIERS = ("A_DOUBLE_PASS", "B_TREND_READY", "B_BREAKOUT_WAIT", "C_WATCH")
-BOOK_MAX_CLOSED = 300
+BOOK_MAX_CLOSED = 100
 BOOK_COOLDOWN_SESSIONS = 5
+SETTLE_GRACE_SESSIONS = 10
 CHECKPOINTS = ((5, "ret5d", "alpha5d", "d5"), (20, "ret20d", "alpha20d", "d20"), (60, "ret60d", "alpha60d", "d60"))
 
 
-def extract_verified_today_prices(latest_flow_map, today):
-    """Return {code: price} ONLY for records whose priceDate matches today (prevents stale prices)."""
-    today_compact = str(today or "").replace("-", "").replace(".", "")
-    if not today_compact:
-        return {}
-    out = {}
-    for code, rec in (latest_flow_map or {}).items():
-        if not isinstance(rec, dict):
-            continue
-        pdate = str(rec.get("priceDate") or "").replace("-", "").replace(".", "")
-        px = to_float(rec.get("price"))
-        if pdate == today_compact and px and px > 0:
-            out[code] = px
-    return out
+def _has_series_coverage(series, target_day):
+    """True only when split-adjusted chart fetch succeeded and reaches at least target_day."""
+    return isinstance(series, dict) and bool(series) and max(series.keys()) >= target_day
 
 
 def _traded_close(series, day):
@@ -798,25 +781,31 @@ def update_pullback_book(prev_book, items, sessions, price_series_by_code, idx_m
         series = (price_series_by_code or {}).get(code) or {}
         idx_series = (idx_map or {}).get(mkt) or {}
 
-        # C: Exact t+1 entry from split-adjusted series (even if workflow missed days).
+        # C, L: Exact t+1 entry from split-adjusted series. If chart fetch failed today, keep PENDING to retry.
         if rec.get("status") == "PENDING_ENTRY":
             sig_i = sess_idx.get(rec["signalDate"])
             if sig_i is not None and today_i >= sig_i + 1:
                 entry_target = valid_sessions[sig_i + 1]
-                entry_px = _traded_close(series, entry_target)
-                if entry_px is not None:
-                    rec["status"] = "OPEN"
-                    rec["entryDate"] = entry_target
-                    rec["entryPrice"] = round(entry_px, 2)
-                    entry_idx = to_float(idx_series.get(entry_target))
-                    rec["entryIdx"] = round(entry_idx, 2) if (entry_idx and entry_idx > 0) else None
-                    rec["lastDate"] = entry_target
-                    rec["lastPrice"] = round(entry_px, 2)
-                    rec["holdDays"] = 0
-                    rec["netReturnPct"] = compute_net_return_pct(entry_px, entry_px)
-                    rec["alphaPct"] = _calc_alpha(rec["netReturnPct"], idx_series, entry_target, entry_target)
-                    rec["maxReturnPct"] = rec["netReturnPct"]
-                else:
+                if _has_series_coverage(series, entry_target):
+                    entry_px = _traded_close(series, entry_target)
+                    if entry_px is not None:
+                        rec["status"] = "OPEN"
+                        rec["entryDate"] = entry_target
+                        rec["entryPrice"] = round(entry_px, 2)
+                        entry_idx = to_float(idx_series.get(entry_target))
+                        rec["entryIdx"] = round(entry_idx, 2) if (entry_idx and entry_idx > 0) else None
+                        rec["lastDate"] = entry_target
+                        rec["lastPrice"] = round(entry_px, 2)
+                        rec["holdDays"] = 0
+                        rec["netReturnPct"] = compute_net_return_pct(entry_px, entry_px)
+                        rec["alphaPct"] = _calc_alpha(rec["netReturnPct"], idx_series, entry_target, entry_target)
+                        rec["maxReturnPct"] = rec["netReturnPct"]
+                    else:
+                        rec["status"] = "SKIPPED_NO_PRICE"
+                        rec["entryDate"] = entry_target
+                        rec["entryPrice"] = None
+                        rec["lastDate"] = today
+                elif today_i >= sig_i + 1 + SETTLE_GRACE_SESSIONS:
                     rec["status"] = "SKIPPED_NO_PRICE"
                     rec["entryDate"] = entry_target
                     rec["entryPrice"] = None
@@ -832,30 +821,38 @@ def update_pullback_book(prev_book, items, sessions, price_series_by_code, idx_m
         if ent_i is None:
             continue
 
-        # D: Re-read entry close from the same split-adjusted series to eliminate split distortion.
+        # L: Require split-adjusted entry_day in the SAME fetched series (never mix with stale stored entryPrice).
         entry_adj = _traded_close(series, entry_day)
-        if entry_adj is not None:
-            rec["entryPrice"] = round(entry_adj, 2)
-        else:
-            entry_adj = to_float(rec.get("entryPrice"))
+        if entry_adj is None:
+            # Chart fetch failed (or delisted). Only close after +60 + grace sessions; otherwise retry next run.
+            if today_i >= ent_i + 60 + SETTLE_GRACE_SESSIONS:
+                rec["holdDays"] = max(0, today_i - ent_i)
+                rec["status"] = "CLOSED_MISSING_PRICE"
+                rec["exitDate"] = today
+                rec["lastDate"] = today
+                rec["ret60dMissing"] = True
+            continue
 
+        rec["entryPrice"] = round(entry_adj, 2)
         hold_days = max(0, today_i - ent_i)
         rec["holdDays"] = hold_days
         rec["lastDate"] = today
 
-        # C, D, F: Evaluate exact +5 / +20 / +60 session dates (never substitute later day for missed run).
+        # C, D, F, L: Compute +5 / +20 / +60 only when series actually covers target_day.
         for h, rk, ak, _ in CHECKPOINTS:
             if today_i >= ent_i + h and rec.get(rk) is None and not rec.get(f"{rk}Missing"):
                 target_day = valid_sessions[ent_i + h]
+                if not _has_series_coverage(series, target_day):
+                    continue  # transient fetch lag -> retry next run
                 px_t = _traded_close(series, target_day)
-                if px_t is not None and entry_adj:
+                if px_t is not None:
                     net_h = compute_net_return_pct(entry_adj, px_t)
                     rec[rk] = net_h
                     rec[ak] = _calc_alpha(net_h, idx_series, entry_day, target_day)
                 else:
                     rec[f"{rk}Missing"] = True
 
-        # E: Settlement at >= 60 sessions so halted/delisted stocks never stay OPEN forever.
+        # E, L, M: Settle at +60; if halted on +60, wait up to SETTLE_GRACE_SESSIONS for resumption before marking missing.
         if today_i >= ent_i + 60:
             if rec.get("ret60d") is not None:
                 rec["status"] = "CLOSED"
@@ -868,7 +865,7 @@ def update_pullback_book(prev_book, items, sessions, price_series_by_code, idx_m
                     (d for d in valid_sessions[ent_i + 60:today_i + 1] if _traded_close(series, d) is not None),
                     None,
                 )
-                if resumed and entry_adj:
+                if resumed:
                     px_res = _traded_close(series, resumed)
                     net_res = compute_net_return_pct(entry_adj, px_res)
                     rec["ret60d"] = net_res
@@ -880,7 +877,7 @@ def update_pullback_book(prev_book, items, sessions, price_series_by_code, idx_m
                     rec["lastPrice"] = round(px_res, 2)
                     rec["netReturnPct"] = net_res
                     rec["alphaPct"] = rec["alpha60d"]
-                else:
+                elif today_i >= ent_i + 60 + SETTLE_GRACE_SESSIONS:
                     rec["status"] = "CLOSED_MISSING_PRICE"
                     rec["exitDate"] = today
                     rec["ret60dMissing"] = True
@@ -888,7 +885,7 @@ def update_pullback_book(prev_book, items, sessions, price_series_by_code, idx_m
 
         # Live unrealized update while still OPEN (< 60 sessions).
         px_now = _traded_close(series, today)
-        if px_now is not None and entry_adj:
+        if px_now is not None:
             net_now = compute_net_return_pct(entry_adj, px_now)
             alpha_now = _calc_alpha(net_now, idx_series, entry_day, today)
             rec["lastPrice"] = round(px_now, 2)
@@ -942,7 +939,7 @@ def update_pullback_book(prev_book, items, sessions, price_series_by_code, idx_m
         existing_keys.add((today, code, tier))
         recent_active.add((code, tier))
 
-    # A: NEVER prune PENDING_ENTRY or OPEN records; only archive oldest completed rows beyond BOOK_MAX_CLOSED.
+    # A, O: NEVER prune PENDING_ENTRY or OPEN records; archive oldest completed rows beyond BOOK_MAX_CLOSED (100).
     active_rows = [r for r in book if r.get("status") in ("PENDING_ENTRY", "OPEN")]
     done_rows = [r for r in book if r.get("status") not in ("PENDING_ENTRY", "OPEN")]
     done_rows.sort(key=lambda r: (r["signalDate"], TIER_RANK.get(r.get("tier"), 9), r["code"]))
@@ -984,7 +981,7 @@ def summarize_pullback_book(book, archived=None):
                 }
         return {
             "total": a["total"] + len(subset),
-            "uniqueCodes": len({r["code"] for r in subset}),
+            "recentUniqueCodes": len({r["code"] for r in subset}),
             "openCount": sum(1 for r in subset if r.get("status") == "OPEN"),
             "openAvgNetPct": round(sum(open_nets) / len(open_nets), 2) if open_nets else None,
             **horizons,

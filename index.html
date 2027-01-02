@@ -1712,7 +1712,8 @@
       sumEl.innerHTML = tierLabels.map(([k, label]) => {
         const t = byTier[k] || {};
         const openTxt = t.openAvgNetPct != null ? `<span class="${pctCls(t.openAvgNetPct)}">${fmtPct(t.openAvgNetPct)}</span>` : "-";
-        const uniqTxt = t.uniqueCodes != null ? ` · 고유 ${t.uniqueCodes}종목` : "";
+        const uniqVal = t.recentUniqueCodes != null ? t.recentUniqueCodes : t.uniqueCodes;
+        const uniqTxt = uniqVal != null ? ` · 최근 고유 ${uniqVal}종목` : "";
         return `
           <tr>
             <td><strong>${esc(label)}</strong></td>

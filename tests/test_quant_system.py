@@ -2879,13 +2879,18 @@ class TestHigh52PullbackVerification(unittest.TestCase):
     def test_e_halted_or_delisted_after_entry_closes_as_missing_and_counted(self):
         import match_high52_pullback as pb
 
-        sessions = self._make_sessions(70)
+        sessions = self._make_sessions(80)
         idx_map = {"KOSPI": {d: 3000.0 for d in sessions}, "KOSDAQ": {d: 900.0 for d in sessions}}
         item = [{"code": "005930", "name": "정지주", "market": "KOSPI", "tier": "A_DOUBLE_PASS", "actionScore": 80.0, "currClose": 10000.0}]
-        # Trades on day 0 and day 1 (t+1 entry), then halted/delisted (volume 0 / missing) through day 65.
+        # Trades on day 0 and day 1 (t+1 entry), then halted/delisted (no traded bars) past +60 + grace (day 71).
         series = {"005930": {sessions[0]: (10000.0, 1e6), sessions[1]: (10000.0, 1e6)}}
         book, arch = pb.update_pullback_book([], item, sessions, series, idx_map, sessions[0], closed_session=sessions[0])
+        book, arch = pb.update_pullback_book(book, [], sessions, series, idx_map, sessions[1], closed_session=sessions[1], prev_archived=arch)
+        # On day 61 (within grace window), stays OPEN waiting for possible resumption/recovery.
         book, arch = pb.update_pullback_book(book, [], sessions, series, idx_map, sessions[61], closed_session=sessions[61], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "OPEN")
+        # After +60 + SETTLE_GRACE_SESSIONS (day 71), closes cleanly as CLOSED_MISSING_PRICE.
+        book, arch = pb.update_pullback_book(book, [], sessions, series, idx_map, sessions[71], closed_session=sessions[71], prev_archived=arch)
         self.assertEqual(book[0]["status"], "CLOSED_MISSING_PRICE")
         self.assertIsNone(book[0]["ret60d"])
         summary = pb.summarize_pullback_book(book, arch)
@@ -2908,16 +2913,73 @@ class TestHigh52PullbackVerification(unittest.TestCase):
         summary = pb.summarize_pullback_book(book, arch)
         self.assertIsNone(summary["byTier"]["A_DOUBLE_PASS"]["d5"]["avgAlphaPct"])
 
-    def test_g_stale_latest_flow_price_date_is_rejected(self):
+    def test_l_transient_fetch_failure_recovery_and_split_fetch_failure_guard(self):
         import match_high52_pullback as pb
 
-        latest_flow_map = {
-            "005930": {"price": 50000.0, "priceDate": "20270105"},
-            "000660": {"price": 200000.0, "priceDate": "20270104"},  # stale yesterday price
-            "035420": {"price": 180000.0, "priceDate": ""},          # missing priceDate
-        }
-        verified = pb.extract_verified_today_prices(latest_flow_map, "2027.01.05")
-        self.assertEqual(verified, {"005930": 50000.0})
+        sessions = self._make_sessions(75)
+        idx_map = {"KOSPI": {d: 3000.0 for d in sessions}, "KOSDAQ": {d: 900.0 for d in sessions}}
+        item = [{"code": "005930", "name": "복구주", "market": "KOSPI", "tier": "A_DOUBLE_PASS", "actionScore": 80.0, "currClose": 10000.0}]
+        full_series = {"005930": {d: (10000.0, 1e6) for d in sessions}}
+        full_series["005930"][sessions[6]] = (11000.0, 1e6)   # +5d: +9.65% net
+        full_series["005930"][sessions[61]] = (12000.0, 1e6)  # +60d: +19.65% net
+
+        # Day 0: record PENDING_ENTRY.
+        book, arch = pb.update_pullback_book([], item, sessions, full_series, idx_map, sessions[0], closed_session=sessions[0])
+        # 1) t+1 (day 1) chart fetch fails (empty series): stays PENDING_ENTRY, NOT SKIPPED_NO_PRICE.
+        book, arch = pb.update_pullback_book(book, [], sessions, {}, idx_map, sessions[1], closed_session=sessions[1], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "PENDING_ENTRY")
+        # Day 2 recovers full series: enters at exact t+1 (sessions[1]).
+        book, arch = pb.update_pullback_book(book, [], sessions, full_series, idx_map, sessions[2], closed_session=sessions[2], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "OPEN")
+        self.assertEqual(book[0]["entryDate"], sessions[1])
+
+        # 2) +5d (day 6) chart fetch fails (empty series): ret5d stays None (NOT ret5dMissing).
+        book, arch = pb.update_pullback_book(book, [], sessions, {}, idx_map, sessions[6], closed_session=sessions[6], prev_archived=arch)
+        self.assertIsNone(book[0]["ret5d"])
+        self.assertFalse(book[0].get("ret5dMissing"))
+        # Also simulate split + partial single-day price (entryDate missing from series): MUST NOT compute -80.35%!
+        partial_split = {"005930": {sessions[6]: (2000.0, 5e6)}}
+        book, arch = pb.update_pullback_book(book, [], sessions, partial_split, idx_map, sessions[6], closed_session=sessions[6], prev_archived=arch)
+        self.assertIsNone(book[0]["ret5d"])
+        # Day 7 recovers full series: exact +5d (sessions[6]) is filled cleanly.
+        book, arch = pb.update_pullback_book(book, [], sessions, full_series, idx_map, sessions[7], closed_session=sessions[7], prev_archived=arch)
+        self.assertAlmostEqual(book[0]["ret5d"], 9.65, places=2)
+
+        # 3) +60d (day 61) chart fetch fails: stays OPEN, recovers cleanly on day 62 with exact +60d close.
+        book, arch = pb.update_pullback_book(book, [], sessions, {}, idx_map, sessions[61], closed_session=sessions[61], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "OPEN")
+        book, arch = pb.update_pullback_book(book, [], sessions, full_series, idx_map, sessions[62], closed_session=sessions[62], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "CLOSED")
+        self.assertEqual(book[0]["exitDate"], sessions[61])
+        self.assertAlmostEqual(book[0]["ret60d"], 19.65, places=2)
+
+    def test_m_halt_across_day60_settles_on_resumption_within_grace(self):
+        import match_high52_pullback as pb
+
+        sessions = self._make_sessions(75)
+        idx_map = {"KOSPI": {d: 3000.0 for d in sessions}, "KOSDAQ": {d: 900.0 for d in sessions}}
+        item = [{"code": "005930", "name": "재개주", "market": "KOSPI", "tier": "A_DOUBLE_PASS", "actionScore": 80.0, "currClose": 10000.0}]
+        # Halted on sessions[58..63] (vol=0), resumes on sessions[64] at 8000 (-20.35% net).
+        series = {"005930": {}}
+        for i, d in enumerate(sessions):
+            if 58 <= i <= 63:
+                series["005930"][d] = (10000.0, 0.0)
+            elif i >= 64:
+                series["005930"][d] = (8000.0, 1e6)
+            else:
+                series["005930"][d] = (10000.0, 1e6)
+
+        book, arch = pb.update_pullback_book([], item, sessions, series, idx_map, sessions[0], closed_session=sessions[0])
+        book, arch = pb.update_pullback_book(book, [], sessions, series, idx_map, sessions[1], closed_session=sessions[1], prev_archived=arch)
+        # Day 61 (+60d): halted during grace window -> stays OPEN, NOT CLOSED_MISSING_PRICE.
+        book, arch = pb.update_pullback_book(book, [], sessions, series, idx_map, sessions[61], closed_session=sessions[61], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "OPEN")
+        # Day 64: resumes trading -> settles at resumption close 8000 (-20.35% net).
+        book, arch = pb.update_pullback_book(book, [], sessions, series, idx_map, sessions[64], closed_session=sessions[64], prev_archived=arch)
+        self.assertEqual(book[0]["status"], "CLOSED")
+        self.assertEqual(book[0]["exitDate"], sessions[64])
+        self.assertEqual(book[0].get("settledNote"), "RESUMED")
+        self.assertAlmostEqual(book[0]["ret60d"], -20.35, places=2)
 
     def test_h_j_k_tier_upgrade_skipped_counts_and_trading_isolation(self):
         import match_high52_pullback as pb
@@ -2927,7 +2989,11 @@ class TestHigh52PullbackVerification(unittest.TestCase):
         c_item = [{"code": "005930", "name": "승급주", "market": "KOSPI", "tier": "C_WATCH", "actionScore": 60.0, "currClose": 10000.0}]
         a_item = [{"code": "005930", "name": "승급주", "market": "KOSPI", "tier": "A_DOUBLE_PASS", "actionScore": 85.0, "currClose": 10500.0}]
         no_px_item = [{"code": "777777", "name": "정지진입불가", "market": "KOSPI", "tier": "B_TREND_READY", "actionScore": 70.0, "currClose": 5000.0}]
-        series = {"005930": {d: (10000.0, 1e6) for d in sessions}}  # 777777 has no t+1 price
+        # 777777 series fetched cleanly through sessions[1], with vol=0 (halted) on sessions[1] -> SKIPPED_NO_PRICE.
+        series = {
+            "005930": {d: (10000.0, 1e6) for d in sessions},
+            "777777": {sessions[0]: (5000.0, 1e6), sessions[1]: (5000.0, 0.0)},
+        }
 
         book, arch = pb.update_pullback_book([], c_item + no_px_item, sessions, series, idx_map, sessions[0], closed_session=sessions[0])
         book, arch = pb.update_pullback_book(book, a_item, sessions, series, idx_map, sessions[1], closed_session=sessions[1], prev_archived=arch)
@@ -2957,6 +3023,7 @@ class TestHigh52PullbackVerification(unittest.TestCase):
         self.assertIn('id="b-perf-ledger"', html)
         self.assertIn("CLOSED_MISSING_PRICE", html)
         self.assertIn("진입가 없음", html)
+        self.assertIn("최근 고유", html)
 
 
 if __name__ == "__main__":
