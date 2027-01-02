@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>K-Bottom Quant Studio — 52주 저점 반등 · AI 진화 · 한투 자동매매</title>
+  <title>Kstock — 52주 저점 반등 · AI 진화 · 한투 자동매매</title>
   <meta name="description" content="52주 신고가 역추적 T0 패턴, 외인·기관 정밀 수급, Watchdog 시계열 지표, 13피처 AI 자가진화, Exit Radar, 한국투자증권 자동매매를 통합한 국내주식 퀀트 스튜디오" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23171a1f'/><path d='M6 22 L13 15 L18 19 L26 9' stroke='%23067647' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
   <link rel="stylesheet" href="./assets/studio.css" />
@@ -14,7 +14,7 @@
     <div class="topbar-inner">
       <div class="brand-row">
         <div class="brand">
-          <h1>K-Bottom Quant Studio</h1>
+          <h1>Kstock</h1>
           <span class="brand-sub">52주 저점 T0 역추적 × 정밀 수급 × Watchdog × AI 자가진화 × 한투 자동매매</span>
         </div>
         <div class="status-strip">
@@ -216,6 +216,49 @@
         <aside id="b-detail" class="detail-drawer" aria-label="Track B 상세 근거">
           <div class="flat">좌측에서 신고가 눌림목 종목을 선택해 주세요.</div>
         </aside>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+          <h2 class="card-title" style="margin:0;">📊 신고가 눌림목 전향 성과 검증 (Track B)</h2>
+          <span id="b-perf-meta" class="card-meta">무백필 · t+1 종가 진입 · 왕복 비용 0.35% 반영</span>
+        </div>
+        <div class="table-wrap" style="margin-bottom:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>등급</th>
+                <th class="num">누적(진행)</th>
+                <th class="num">진행중 평균</th>
+                <th class="num">5거래일 (순수익 · 알파 · 승률)</th>
+                <th class="num">20거래일 (순수익 · 알파 · 승률)</th>
+                <th class="num">60거래일 (순수익 · 알파 · 승률)</th>
+              </tr>
+            </thead>
+            <tbody id="b-perf-summary">
+              <tr><td colspan="6" class="flat">성과 검증 데이터를 불러오는 중입니다...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>신호일</th>
+                <th>종목</th>
+                <th>등급</th>
+                <th class="num">진입일 · 진입가(t+1)</th>
+                <th class="num">보유일 · 현재가</th>
+                <th class="num">순수익 · 지수알파</th>
+                <th class="num">5D / 20D / 60D</th>
+                <th>상태</th>
+              </tr>
+            </thead>
+            <tbody id="b-perf-ledger">
+              <tr><td colspan="8" class="flat">다음 거래일 장 마감 후부터 무백필 t+1 기준으로 자동 누적됩니다.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -668,7 +711,7 @@
     </section>
 
     <p class="footer-note">
-      K-Bottom Quant Studio · 공개 시장 데이터(Naver Finance) 및 한국투자증권 모의투자 API(VTS) 기반 연구·자동화 도구이며, 최종 투자 판단과 책임은 사용자 본인에게 있습니다.
+      Kstock · 공개 시장 데이터(Naver Finance) 및 한국투자증권 모의투자 API(VTS) 기반 연구·자동화 도구이며, 최종 투자 판단과 책임은 사용자 본인에게 있습니다.
     </p>
   </main>
 
@@ -1636,6 +1679,87 @@
       });
     }
 
+    function renderTrackBPerformance(pb) {
+      const metaEl = document.getElementById("b-perf-meta");
+      const sumEl = document.getElementById("b-perf-summary");
+      const ledEl = document.getElementById("b-perf-ledger");
+      if (!sumEl || !ledEl) return;
+
+      const summary = pb && pb.performanceSummary ? pb.performanceSummary : null;
+      const book = pb && Array.isArray(pb.performanceBook) ? pb.performanceBook : [];
+      if (metaEl && summary && summary.note) {
+        const c = summary.counts || {};
+        metaEl.textContent = `${summary.note} · 누적 ${c.total || 0}건 (대기 ${c.pending || 0} · 진행 ${c.open || 0} · 완료 ${c.closed || 0})`;
+      }
+
+      const tierLabels = [
+        ["ALL", "전체"],
+        ["A_DOUBLE_PASS", "🔥 A 더블패스"],
+        ["B_TREND_READY", "🟢 B 추세준비"],
+        ["B_BREAKOUT_WAIT", "🟡 B 돌파대기"],
+        ["C_WATCH", "👀 C 관찰"],
+      ];
+      const fmtH = h => {
+        if (!h || !h.count) return '<span class="sub">대기중</span>';
+        const alphaTxt = h.avgAlphaPct != null ? ` · α ${fmtPct(h.avgAlphaPct)}` : "";
+        const winTxt = h.winRatePct != null ? ` · 승 ${Number(h.winRatePct).toFixed(0)}%` : "";
+        return `<span class="${pctCls(h.avgNetPct)}"><strong>${fmtPct(h.avgNetPct)}</strong></span><span class="sub">${h.count}건${alphaTxt}${winTxt}</span>`;
+      };
+
+      const byTier = (summary && summary.byTier) || {};
+      sumEl.innerHTML = tierLabels.map(([k, label]) => {
+        const t = byTier[k] || {};
+        const openTxt = t.openAvgNetPct != null ? `<span class="${pctCls(t.openAvgNetPct)}">${fmtPct(t.openAvgNetPct)}</span>` : "-";
+        return `
+          <tr>
+            <td><strong>${esc(label)}</strong></td>
+            <td class="num">${t.total || 0}건 <span class="sub">진행 ${t.openCount || 0}</span></td>
+            <td class="num">${openTxt}</td>
+            <td class="num">${fmtH(t.d5)}</td>
+            <td class="num">${fmtH(t.d20)}</td>
+            <td class="num">${fmtH(t.d60)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      if (!book.length) {
+        ledEl.innerHTML = '<tr><td colspan="8" class="flat">다음 거래일 장 마감 후부터 무백필 t+1 기준으로 자동 누적됩니다.</td></tr>';
+        return;
+      }
+
+      const statusLabel = s => ({
+        PENDING_ENTRY: '<span class="pill">⏳ t+1 진입대기</span>',
+        OPEN: '<span class="pill pill-good">📈 추적중</span>',
+        CLOSED: '<span class="pill">✅ 60일 완료</span>',
+        SKIPPED_NO_PRICE: '<span class="pill pill-danger">⚠️ 진입가 없음</span>',
+      }[s] || `<span class="pill">${esc(s)}</span>`);
+
+      const recent = book.slice(-40).reverse();
+      ledEl.innerHTML = recent.map(r => {
+        const cp = [r.ret5d, r.ret20d, r.ret60d].map(v => v != null ? fmtPct(v) : "-").join(" / ");
+        const entTxt = r.entryPrice ? `${esc(r.entryDate || "-")}<span class="sub">${fmtInt(r.entryPrice)}원</span>` : `<span class="sub">대기 (신호가 ${fmtInt(r.signalPrice)}원)</span>`;
+        const curTxt = r.lastPrice ? `${r.holdDays || 0}일<span class="sub">${fmtInt(r.lastPrice)}원</span>` : "-";
+        const retTxt = r.netReturnPct != null
+          ? `<span class="${pctCls(r.netReturnPct)}"><strong>${fmtPct(r.netReturnPct)}</strong></span><span class="sub ${pctCls(r.alphaPct)}">α ${fmtPct(r.alphaPct)}</span>`
+          : "-";
+        return `
+          <tr>
+            <td>${esc(r.signalDate)}</td>
+            <td>
+              <a class="stock-link" target="_blank" rel="noopener noreferrer" href="${naverUrl(r.code)}">${esc(r.name)}</a>
+              <span class="sub">${esc(r.code)} · ${esc(r.market)}</span>
+            </td>
+            <td>${tierPill(r.tier)}</td>
+            <td class="num">${entTxt}</td>
+            <td class="num">${curTxt}</td>
+            <td class="num">${retTxt}</td>
+            <td class="num"><span class="sub">${cp}</span></td>
+            <td>${statusLabel(r.status)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
     // ── Exit Radar Calculation & Rendering ──
     function calcLocalHoldingRadar(h) {
       const cat = state.catalog[h.code] || {};
@@ -2136,6 +2260,7 @@
         document.getElementById("b-kpi-b").textContent = `${bCnt}종목`;
         document.getElementById("b-kpi-rs").textContent = fmtPct(avgRs);
         renderTrackB();
+        renderTrackBPerformance(pb);
       }
 
       // Datalist for personal holdings

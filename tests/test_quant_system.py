@@ -2776,6 +2776,69 @@ class TestQualityLowVolRegimeStudy(unittest.TestCase):
         self.assertNotIn("kis_trade_ledger.json", text)
 
 
+class TestHigh52PullbackVerification(unittest.TestCase):
+    """Tests for Kstock title and Track B zero-backfill t+1 forward performance verification."""
+
+    def test_pullback_book_t1_entry_checkpoints_idempotency_and_summary(self):
+        import match_high52_pullback as pb
+
+        sessions = [f"2027.01.{i:02d}" for i in range(1, 30)] + [f"2027.02.{i:02d}" for i in range(1, 30)] + [f"2027.03.{i:02d}" for i in range(1, 20)]
+        idx_map = {
+            "KOSPI": {d: 3000.0 + i * 5.0 for i, d in enumerate(sessions)},
+            "KOSDAQ": {d: 900.0 + i * 2.0 for i, d in enumerate(sessions)},
+        }
+        items_day0 = [
+            {"code": "005930", "name": "삼성전자", "market": "KOSPI", "tier": "A_DOUBLE_PASS", "actionScore": 85.0, "currClose": 10000.0},
+            {"code": "999999", "name": "이벤트주", "market": "KOSDAQ", "tier": "A_DOUBLE_PASS", "actionScore": 90.0, "currClose": 5000.0, "eventPinned": True},
+        ]
+
+        # Day 0: recorded as PENDING_ENTRY (never enters on signal day close).
+        book = pb.update_pullback_book([], items_day0, sessions, {"005930": 10000.0}, idx_map, sessions[0])
+        self.assertEqual(len(book), 1)
+        self.assertEqual(book[0]["status"], "PENDING_ENTRY")
+        self.assertIsNone(book[0]["entryPrice"])
+
+        # Same-day re-run is idempotent.
+        book_same = pb.update_pullback_book(book, items_day0, sessions, {"005930": 10000.0}, idx_map, sessions[0])
+        self.assertEqual(len(book_same), 1)
+
+        # Day 1 (t+1): enters at t+1 close (10500), and cooldown prevents duplicate entry for same stock.
+        book = pb.update_pullback_book(book, items_day0, sessions, {"005930": 10500.0}, idx_map, sessions[1])
+        self.assertEqual(len(book), 1)
+        self.assertEqual(book[0]["status"], "OPEN")
+        self.assertEqual(book[0]["entryDate"], sessions[1])
+        self.assertEqual(book[0]["entryPrice"], 10500.0)
+
+        # Day 6 (5 sessions after entry): freezes ret5d / alpha5d with 0.35% round-trip cost.
+        book = pb.update_pullback_book(book, [], sessions, {"005930": 11550.0}, idx_map, sessions[6])
+        self.assertEqual(book[0]["holdDays"], 5)
+        self.assertAlmostEqual(book[0]["ret5d"], 9.65, places=2)  # +10.0% gross - 0.35% cost
+        self.assertIsNone(book[0]["ret20d"])
+
+        # Day 21 (20 sessions after entry): freezes ret20d without overwriting ret5d.
+        book = pb.update_pullback_book(book, [], sessions, {"005930": 12600.0}, idx_map, sessions[21])
+        self.assertAlmostEqual(book[0]["ret5d"], 9.65, places=2)
+        self.assertAlmostEqual(book[0]["ret20d"], 19.65, places=2)
+
+        # Day 61 (60 sessions after entry): freezes ret60d and closes position.
+        book = pb.update_pullback_book(book, [], sessions, {"005930": 13650.0}, idx_map, sessions[61])
+        self.assertEqual(book[0]["status"], "CLOSED")
+        self.assertAlmostEqual(book[0]["ret60d"], 29.65, places=2)
+
+        summary = pb.summarize_pullback_book(book)
+        self.assertEqual(summary["counts"]["closed"], 1)
+        self.assertEqual(summary["byTier"]["A_DOUBLE_PASS"]["d60"]["count"], 1)
+        self.assertEqual(summary["byTier"]["A_DOUBLE_PASS"]["d60"]["winRatePct"], 100.0)
+
+    def test_index_html_has_kstock_title_and_track_b_verification_panel(self):
+        with open(os.path.join(ROOT_DIR, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertIn("<title>Kstock", html)
+        self.assertIn("<h1>Kstock</h1>", html)
+        self.assertIn('id="b-perf-summary"', html)
+        self.assertIn('id="b-perf-ledger"', html)
+
+
 if __name__ == "__main__":
     unittest.main()
 

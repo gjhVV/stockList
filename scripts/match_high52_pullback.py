@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 from naver_market import fetch_fchart
 from quant_common import load_json, save_json
+from quant_execution_core import compute_net_return_pct
 
 DATA_DIR = "data"
 DEEP_FLOW_JSON = "data/deep_flow_picks.json"
@@ -580,6 +581,17 @@ def main():
     deep_joined = sum(1 for r in results if (r.get("flow") or {}).get("flowTier") == "DEEP_VERIFIED")
     summary_joined = sum(1 for r in results if (r.get("flow") or {}).get("flowTier") == "SUMMARY_5D")
 
+    sessions = sorted(idx_map.get("KOSPI") or {})
+    today = sessions[-1] if sessions else ""
+    prices = {code: rec["price"] for code, rec in latest_flow_map.items() if rec.get("price", 0) > 0}
+    for r in results:
+        if r.get("currClose", 0) > 0:
+            prices[r["code"]] = r["currClose"]
+    prev_payload = load_json(OUT_JSON, {}) or {}
+    prev_book = prev_payload.get("performanceBook") if isinstance(prev_payload, dict) else []
+    perf_book = update_pullback_book(prev_book, results, sessions, prices, idx_map, today) if today else (prev_book or [])
+    perf_summary = summarize_pullback_book(perf_book)
+
     payload = {
         "updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"),
         "scannedSources": scanned_sources,
@@ -598,6 +610,8 @@ def main():
         "droppedDownTrend": dropped_downtrend,
         "droppedDeepDD": dropped_deep_dd,
         "droppedShortHist": dropped_short,
+        "performanceSummary": perf_summary,
+        "performanceBook": perf_book,
         "items": results,
     }
 
@@ -608,9 +622,178 @@ def main():
         f"[HIGH52 PULLBACK] saved {OUT_JSON} | pool={len(candidates)} | matched={len(results)} | "
         f"flow_joined={payload['flowJoinedCount']}(deep={deep_joined}, 5d={summary_joined}) | "
         f"double_pass={payload['doublePassCount']} | event_pinned={payload['eventPinnedCount']} | "
-        f"tiers={tier_counts} | dropped_liq={dropped_liq} | dropped_downtrend={dropped_downtrend} | "
-        f"dropped_deep_dd={dropped_deep_dd}"
+        f"tiers={tier_counts} | perf_book={len(perf_book)} | dropped_liq={dropped_liq} | "
+        f"dropped_downtrend={dropped_downtrend} | dropped_deep_dd={dropped_deep_dd}"
     )
+
+
+TRACKABLE_TIERS = ("A_DOUBLE_PASS", "B_TREND_READY", "B_BREAKOUT_WAIT", "C_WATCH")
+BOOK_MAX_ENTRIES = 300
+BOOK_COOLDOWN_SESSIONS = 5
+
+
+def update_pullback_book(prev_book, items, sessions, prices, idx_map, today):
+    """Forward, zero-backfill Track B verification ledger with t+1 next-close entry and 0.35% round-trip cost."""
+    book = [dict(r) for r in (prev_book or []) if isinstance(r, dict) and r.get("code") and r.get("signalDate")]
+    if not today or not sessions:
+        return book[-BOOK_MAX_ENTRIES:]
+
+    sess_idx = {d: i for i, d in enumerate(sessions)}
+    today_i = sess_idx.get(today)
+    if today_i is None:
+        return book[-BOOK_MAX_ENTRIES:]
+
+    for rec in book:
+        code = rec["code"]
+        mkt = rec.get("market") if rec.get("market") in ("KOSPI", "KOSDAQ") else "KOSPI"
+        px = to_float(prices.get(code))
+        idx_now = to_float((idx_map.get(mkt) or {}).get(today))
+
+        if rec.get("status") == "PENDING_ENTRY":
+            sig_i = sess_idx.get(rec["signalDate"])
+            if rec["signalDate"] < today and (sig_i is None or today_i >= sig_i + 1):
+                if px and px > 0 and idx_now and idx_now > 0:
+                    rec["status"] = "OPEN"
+                    rec["entryDate"] = today
+                    rec["entryPrice"] = round(px, 2)
+                    rec["entryIdx"] = round(idx_now, 2)
+                    rec["lastDate"] = today
+                    rec["lastPrice"] = round(px, 2)
+                    rec["holdDays"] = 0
+                    rec["netReturnPct"] = compute_net_return_pct(px, px)
+                    rec["alphaPct"] = rec["netReturnPct"]
+                    rec["maxReturnPct"] = rec["netReturnPct"]
+                else:
+                    rec["status"] = "SKIPPED_NO_PRICE"
+            continue
+
+        if rec.get("status") != "OPEN":
+            continue
+        if rec.get("lastDate") == today:
+            continue
+
+        entry_px = to_float(rec.get("entryPrice"))
+        entry_idx = to_float(rec.get("entryIdx"))
+        if not entry_px or entry_px <= 0:
+            continue
+
+        ent_i = sess_idx.get(rec.get("entryDate"))
+        hold_days = (today_i - ent_i) if ent_i is not None else int(rec.get("holdDays") or 0) + 1
+        rec["holdDays"] = max(0, hold_days)
+        rec["lastDate"] = today
+
+        if px and px > 0:
+            net_pct = compute_net_return_pct(entry_px, px)
+            idx_pct = ((idx_now - entry_idx) / entry_idx * 100.0) if (idx_now and entry_idx and entry_idx > 0) else 0.0
+            alpha_pct = round(net_pct - idx_pct, 2)
+            rec["lastPrice"] = round(px, 2)
+            rec["netReturnPct"] = net_pct
+            rec["alphaPct"] = alpha_pct
+            prev_max = to_float(rec.get("maxReturnPct"))
+            rec["maxReturnPct"] = round(max(prev_max, net_pct), 2) if prev_max is not None else net_pct
+
+            if rec["holdDays"] >= 5 and rec.get("ret5d") is None:
+                rec["ret5d"] = net_pct
+                rec["alpha5d"] = alpha_pct
+            if rec["holdDays"] >= 20 and rec.get("ret20d") is None:
+                rec["ret20d"] = net_pct
+                rec["alpha20d"] = alpha_pct
+            if rec["holdDays"] >= 60 and rec.get("ret60d") is None:
+                rec["ret60d"] = net_pct
+                rec["alpha60d"] = alpha_pct
+                rec["status"] = "CLOSED"
+                rec["exitDate"] = today
+
+    existing_keys = {(r["signalDate"], r["code"]) for r in book}
+    recent_active = {
+        r["code"]
+        for r in book
+        if r.get("status") == "PENDING_ENTRY"
+        or (r.get("status") == "OPEN" and int(r.get("holdDays") or 0) < BOOK_COOLDOWN_SESSIONS)
+    }
+
+    for it in items or []:
+        code = it.get("code")
+        tier = it.get("tier")
+        if not code or tier not in TRACKABLE_TIERS or it.get("eventPinned") or it.get("riskBlocked"):
+            continue
+        if (today, code) in existing_keys or code in recent_active:
+            continue
+        book.append({
+            "signalDate": today,
+            "code": code,
+            "name": it.get("name") or code,
+            "market": it.get("market") if it.get("market") in ("KOSPI", "KOSDAQ") else "KOSPI",
+            "tier": tier,
+            "actionScore": it.get("actionScore"),
+            "signalPrice": it.get("currClose"),
+            "status": "PENDING_ENTRY",
+            "entryDate": None,
+            "entryPrice": None,
+            "entryIdx": None,
+            "lastDate": today,
+            "lastPrice": it.get("currClose"),
+            "holdDays": 0,
+            "netReturnPct": None,
+            "alphaPct": None,
+            "maxReturnPct": None,
+            "ret5d": None,
+            "alpha5d": None,
+            "ret20d": None,
+            "alpha20d": None,
+            "ret60d": None,
+            "alpha60d": None,
+            "exitDate": None,
+        })
+        existing_keys.add((today, code))
+        recent_active.add(code)
+
+    book.sort(key=lambda r: (r["signalDate"], TIER_RANK.get(r.get("tier"), 9), r["code"]))
+    return book[-BOOK_MAX_ENTRIES:]
+
+
+def summarize_pullback_book(book):
+    """Aggregate Track B forward outcomes by tier and checkpoint (5d / 20d / 60d)."""
+    rows = [r for r in (book or []) if isinstance(r, dict)]
+
+    def horizon_stats(subset, ret_key, alpha_key):
+        vals = [r[ret_key] for r in subset if r.get(ret_key) is not None]
+        alphas = [r[alpha_key] for r in subset if r.get(alpha_key) is not None]
+        if not vals:
+            return {"count": 0, "avgNetPct": None, "avgAlphaPct": None, "winRatePct": None}
+        return {
+            "count": len(vals),
+            "avgNetPct": round(sum(vals) / len(vals), 2),
+            "avgAlphaPct": round(sum(alphas) / len(alphas), 2) if alphas else None,
+            "winRatePct": round(sum(1 for v in vals if v > 0) / len(vals) * 100.0, 1),
+        }
+
+    def tier_summary(subset):
+        open_nets = [r["netReturnPct"] for r in subset if r.get("status") == "OPEN" and r.get("netReturnPct") is not None]
+        return {
+            "total": len(subset),
+            "openCount": sum(1 for r in subset if r.get("status") == "OPEN"),
+            "openAvgNetPct": round(sum(open_nets) / len(open_nets), 2) if open_nets else None,
+            "d5": horizon_stats(subset, "ret5d", "alpha5d"),
+            "d20": horizon_stats(subset, "ret20d", "alpha20d"),
+            "d60": horizon_stats(subset, "ret60d", "alpha60d"),
+        }
+
+    by_tier = {"ALL": tier_summary(rows)}
+    for t in TRACKABLE_TIERS:
+        by_tier[t] = tier_summary([r for r in rows if r.get("tier") == t])
+
+    return {
+        "mode": "FORWARD_NO_BACKFILL_T1",
+        "note": "신호일 다음 거래일(t+1) 종가 진입 · 왕복 비용 0.35% 반영 · 전향 누적 검증(과거 검증 없음)",
+        "counts": {
+            "total": len(rows),
+            "pending": sum(1 for r in rows if r.get("status") == "PENDING_ENTRY"),
+            "open": sum(1 for r in rows if r.get("status") == "OPEN"),
+            "closed": sum(1 for r in rows if r.get("status") == "CLOSED"),
+        },
+        "byTier": by_tier,
+    }
 
 
 if __name__ == "__main__":
