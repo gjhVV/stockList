@@ -38,6 +38,7 @@ Every threshold below is enforced by `tests/test_quant_system.py` and GitHub Act
 - The paper scorecard (`paper_scorecard.py`, `data/paper_scorecard.json`) only records results. The files above MUST NOT read it, and its criteria MUST NOT change after results are seen.
 - The trading rule study (`trader_rule_study.py`, `data/trader_rule_study.json`) only measures the live rules. The files above MUST NOT read it.
 - The market trend study (`market_trend_study.py`, `data/market_trend_study.json`) is research only. The files above MUST NOT read it, its result is computed once, and its rule and criteria MUST NOT change after that.
+- Track B forward tracking (`performanceSummary`, `performanceBook` in `data/high52_pullback.json`) is observation-only with no pass bar: `kis_auto_trader.py`, `match_t0_similarity.py`, and `evolve_quant_loop.py` MUST NOT read it, and it MUST NOT be used to alter live trading rules.
 - `IsolationForest` OOD detector MUST flag extreme out-of-distribution inputs (`predict == -1`) and pass median in-distribution samples (`predict == 1`).
 - Value-Trap kill switch MUST block capital-impaired / high-debt negative-ROE stocks (`verdict == "AVOID_TRAP"`).
 - Portfolio Risk Engine (`compute_portfolio_risk_summary`) MUST report 1-day 95% VaR, 95% CVaR, variance shares summing to 100%, and Effective Holdings (`N_eff`).

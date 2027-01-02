@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 from naver_market import fetch_fchart
 from quant_common import load_json, save_json
-from quant_execution_core import compute_net_return_pct
+from quant_execution_core import compute_net_return_pct, latest_closed_session
 
 DATA_DIR = "data"
 DEEP_FLOW_JSON = "data/deep_flow_picks.json"
@@ -220,6 +220,7 @@ def load_latest_flow_map():
                 "indivStreak": p_streak,
                 "marketValueEok": round(mval_eok, 1) if mval_eok is not None else None,
                 "price": px if px is not None else 0.0,
+                "priceDate": str(r.get("priceDate") or "").replace("-", "").replace(".", ""),
                 "market": mkt,
                 "updatedAt": updated_at,
             }
@@ -551,18 +552,22 @@ def main():
             "actionScore": action_score,
             "flow": flow,
             "spark60": spark_closes,
-        }
+        }, rows
 
     results = []
+    series_by_code = {}
     dropped_liq = 0
     dropped_downtrend = 0
     dropped_deep_dd = 0
     dropped_short = 0
 
     with ThreadPoolExecutor(max_workers=6) as ex:
-        for tag, rec in ex.map(process_cand, candidates):
+        for res_tuple in ex.map(process_cand, candidates):
+            tag, rec = res_tuple[0], res_tuple[1]
             if tag == "ok" and rec is not None:
                 results.append(rec)
+                if len(res_tuple) > 2 and res_tuple[2]:
+                    series_by_code[rec["code"]] = {r["d"]: (r["c"], r["v"]) for r in res_tuple[2]}
             elif tag == "liq":
                 dropped_liq += 1
             elif tag == "downtrend":
@@ -582,15 +587,41 @@ def main():
     summary_joined = sum(1 for r in results if (r.get("flow") or {}).get("flowTier") == "SUMMARY_5D")
 
     sessions = sorted(idx_map.get("KOSPI") or {})
-    today = sessions[-1] if sessions else ""
-    prices = {code: rec["price"] for code, rec in latest_flow_map.items() if rec.get("price", 0) > 0}
-    for r in results:
-        if r.get("currClose", 0) > 0:
-            prices[r["code"]] = r["currClose"]
+    raw_today = sessions[-1] if sessions else ""
+    closed_session = latest_closed_session(datetime.now(KST)).replace("-", ".")
+
     prev_payload = load_json(OUT_JSON, {}) or {}
     prev_book = prev_payload.get("performanceBook") if isinstance(prev_payload, dict) else []
-    perf_book = update_pullback_book(prev_book, results, sessions, prices, idx_map, today) if today else (prev_book or [])
-    perf_summary = summarize_pullback_book(perf_book)
+    prev_archived = prev_payload.get("performanceArchived") if isinstance(prev_payload, dict) else None
+
+    if raw_today and raw_today <= closed_session:
+        # Fetch split-adjusted fchart series for active tracked codes not in today's candidate results.
+        active_missing = sorted({
+            r["code"]
+            for r in (prev_book or [])
+            if isinstance(r, dict)
+            and r.get("status") in ("PENDING_ENTRY", "OPEN")
+            and r.get("code")
+            and r["code"] not in series_by_code
+        })
+        if active_missing:
+            with ThreadPoolExecutor(max_workers=6) as ex:
+                for code, rows in zip(active_missing, ex.map(lambda c: fetch_ohlcv(c, count=FCHART_COUNT), active_missing)):
+                    if rows:
+                        series_by_code[code] = {r["d"]: (r["c"], r["v"]) for r in rows}
+
+        # Fallback to latest_flow_map ONLY when priceDate matches raw_today exactly (never stale yesterday price).
+        verified_today_px = extract_verified_today_prices(latest_flow_map, raw_today)
+        for code, px in verified_today_px.items():
+            s = series_by_code.setdefault(code, {})
+            if raw_today not in s:
+                s[raw_today] = (px, 1.0)
+
+    perf_book, perf_archived = update_pullback_book(
+        prev_book, results, sessions, series_by_code, idx_map, raw_today,
+        closed_session=closed_session, prev_archived=prev_archived,
+    ) if raw_today else (prev_book or [], prev_archived or _empty_archived())
+    perf_summary = summarize_pullback_book(perf_book, perf_archived)
 
     payload = {
         "updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST"),
@@ -611,6 +642,7 @@ def main():
         "droppedDeepDD": dropped_deep_dd,
         "droppedShortHist": dropped_short,
         "performanceSummary": perf_summary,
+        "performanceArchived": perf_archived,
         "performanceBook": perf_book,
         "items": results,
     }
@@ -628,85 +660,247 @@ def main():
 
 
 TRACKABLE_TIERS = ("A_DOUBLE_PASS", "B_TREND_READY", "B_BREAKOUT_WAIT", "C_WATCH")
-BOOK_MAX_ENTRIES = 300
+BOOK_MAX_CLOSED = 300
 BOOK_COOLDOWN_SESSIONS = 5
+CHECKPOINTS = ((5, "ret5d", "alpha5d", "d5"), (20, "ret20d", "alpha20d", "d20"), (60, "ret60d", "alpha60d", "d60"))
 
 
-def update_pullback_book(prev_book, items, sessions, prices, idx_map, today):
-    """Forward, zero-backfill Track B verification ledger with t+1 next-close entry and 0.35% round-trip cost."""
+def extract_verified_today_prices(latest_flow_map, today):
+    """Return {code: price} ONLY for records whose priceDate matches today (prevents stale prices)."""
+    today_compact = str(today or "").replace("-", "").replace(".", "")
+    if not today_compact:
+        return {}
+    out = {}
+    for code, rec in (latest_flow_map or {}).items():
+        if not isinstance(rec, dict):
+            continue
+        pdate = str(rec.get("priceDate") or "").replace("-", "").replace(".", "")
+        px = to_float(rec.get("price"))
+        if pdate == today_compact and px and px > 0:
+            out[code] = px
+    return out
+
+
+def _traded_close(series, day):
+    """Return positive close for a traded day from a {day: (close, vol) | close} series, else None."""
+    if not isinstance(series, dict) or day not in series:
+        return None
+    val = series[day]
+    if isinstance(val, (tuple, list)):
+        px = to_float(val[0]) if len(val) > 0 else None
+        vol = to_float(val[1]) if len(val) > 1 else 1.0
+        return px if (px and px > 0 and vol is not None and vol > 0) else None
+    px = to_float(val)
+    return px if (px and px > 0) else None
+
+
+def _calc_alpha(net_pct, idx_series, entry_day, target_day):
+    """Return net_pct - index_return_pct, or None whenever either index close is missing."""
+    if net_pct is None or not isinstance(idx_series, dict):
+        return None
+    ie = to_float(idx_series.get(entry_day))
+    it = to_float(idx_series.get(target_day))
+    if not ie or ie <= 0 or not it or it <= 0:
+        return None
+    return round(net_pct - (it - ie) / ie * 100.0, 2)
+
+
+def _empty_horizon_acc():
+    return {"count": 0, "missing": 0, "sumNet": 0.0, "sumAlpha": 0.0, "alphaCount": 0, "wins": 0}
+
+
+def _empty_tier_acc():
+    return {
+        "total": 0, "closed": 0, "missing": 0, "skipped": 0,
+        "d5": _empty_horizon_acc(), "d20": _empty_horizon_acc(), "d60": _empty_horizon_acc(),
+    }
+
+
+def _empty_archived():
+    return {k: _empty_tier_acc() for k in ("ALL", *TRACKABLE_TIERS)}
+
+
+def _clone_archived(prev_archived):
+    base = _empty_archived()
+    if not isinstance(prev_archived, dict):
+        return base
+    for k in base:
+        src = prev_archived.get(k)
+        if not isinstance(src, dict):
+            continue
+        for f in ("total", "closed", "missing", "skipped"):
+            base[k][f] = int(src.get(f) or 0)
+        for hk in ("d5", "d20", "d60"):
+            hs = src.get(hk)
+            if isinstance(hs, dict):
+                base[k][hk] = {
+                    "count": int(hs.get("count") or 0),
+                    "missing": int(hs.get("missing") or 0),
+                    "sumNet": float(hs.get("sumNet") or 0.0),
+                    "sumAlpha": float(hs.get("sumAlpha") or 0.0),
+                    "alphaCount": int(hs.get("alphaCount") or 0),
+                    "wins": int(hs.get("wins") or 0),
+                }
+    return base
+
+
+def _fold_into_archived(archived, rows):
+    for r in rows:
+        keys = ["ALL"]
+        if r.get("tier") in TRACKABLE_TIERS:
+            keys.append(r["tier"])
+        st = r.get("status")
+        for k in keys:
+            acc = archived[k]
+            acc["total"] += 1
+            if st == "CLOSED":
+                acc["closed"] += 1
+            elif st == "CLOSED_MISSING_PRICE":
+                acc["missing"] += 1
+            elif st == "SKIPPED_NO_PRICE":
+                acc["skipped"] += 1
+            for _, rk, ak, hk in CHECKPOINTS:
+                val = r.get(rk)
+                if val is not None:
+                    acc[hk]["count"] += 1
+                    acc[hk]["sumNet"] += float(val)
+                    if float(val) > 0:
+                        acc[hk]["wins"] += 1
+                    av = r.get(ak)
+                    if av is not None:
+                        acc[hk]["sumAlpha"] += float(av)
+                        acc[hk]["alphaCount"] += 1
+                elif r.get(f"{rk}Missing"):
+                    acc[hk]["missing"] += 1
+
+
+def update_pullback_book(prev_book, items, sessions, price_series_by_code, idx_map, today,
+                         closed_session=None, prev_archived=None):
+    """Forward, zero-backfill Track B observation ledger (closed-session only, split-adjusted t+1/5/20/60)."""
     book = [dict(r) for r in (prev_book or []) if isinstance(r, dict) and r.get("code") and r.get("signalDate")]
+    archived = _clone_archived(prev_archived)
     if not today or not sessions:
-        return book[-BOOK_MAX_ENTRIES:]
+        return book, archived
 
-    sess_idx = {d: i for i, d in enumerate(sessions)}
+    # B: Never freeze intraday prices or record intraday signals before market close.
+    if closed_session and today > closed_session:
+        return book, archived
+
+    valid_sessions = [d for d in sessions if not closed_session or d <= closed_session]
+    sess_idx = {d: i for i, d in enumerate(valid_sessions)}
     today_i = sess_idx.get(today)
     if today_i is None:
-        return book[-BOOK_MAX_ENTRIES:]
+        return book, archived
 
     for rec in book:
         code = rec["code"]
         mkt = rec.get("market") if rec.get("market") in ("KOSPI", "KOSDAQ") else "KOSPI"
-        px = to_float(prices.get(code))
-        idx_now = to_float((idx_map.get(mkt) or {}).get(today))
+        series = (price_series_by_code or {}).get(code) or {}
+        idx_series = (idx_map or {}).get(mkt) or {}
 
+        # C: Exact t+1 entry from split-adjusted series (even if workflow missed days).
         if rec.get("status") == "PENDING_ENTRY":
             sig_i = sess_idx.get(rec["signalDate"])
-            if rec["signalDate"] < today and (sig_i is None or today_i >= sig_i + 1):
-                if px and px > 0 and idx_now and idx_now > 0:
+            if sig_i is not None and today_i >= sig_i + 1:
+                entry_target = valid_sessions[sig_i + 1]
+                entry_px = _traded_close(series, entry_target)
+                if entry_px is not None:
                     rec["status"] = "OPEN"
-                    rec["entryDate"] = today
-                    rec["entryPrice"] = round(px, 2)
-                    rec["entryIdx"] = round(idx_now, 2)
-                    rec["lastDate"] = today
-                    rec["lastPrice"] = round(px, 2)
+                    rec["entryDate"] = entry_target
+                    rec["entryPrice"] = round(entry_px, 2)
+                    entry_idx = to_float(idx_series.get(entry_target))
+                    rec["entryIdx"] = round(entry_idx, 2) if (entry_idx and entry_idx > 0) else None
+                    rec["lastDate"] = entry_target
+                    rec["lastPrice"] = round(entry_px, 2)
                     rec["holdDays"] = 0
-                    rec["netReturnPct"] = compute_net_return_pct(px, px)
-                    rec["alphaPct"] = rec["netReturnPct"]
+                    rec["netReturnPct"] = compute_net_return_pct(entry_px, entry_px)
+                    rec["alphaPct"] = _calc_alpha(rec["netReturnPct"], idx_series, entry_target, entry_target)
                     rec["maxReturnPct"] = rec["netReturnPct"]
                 else:
                     rec["status"] = "SKIPPED_NO_PRICE"
-            continue
+                    rec["entryDate"] = entry_target
+                    rec["entryPrice"] = None
+                    rec["lastDate"] = today
+            if rec.get("status") != "OPEN":
+                continue
 
         if rec.get("status") != "OPEN":
             continue
-        if rec.get("lastDate") == today:
+
+        entry_day = rec.get("entryDate")
+        ent_i = sess_idx.get(entry_day)
+        if ent_i is None:
             continue
 
-        entry_px = to_float(rec.get("entryPrice"))
-        entry_idx = to_float(rec.get("entryIdx"))
-        if not entry_px or entry_px <= 0:
-            continue
+        # D: Re-read entry close from the same split-adjusted series to eliminate split distortion.
+        entry_adj = _traded_close(series, entry_day)
+        if entry_adj is not None:
+            rec["entryPrice"] = round(entry_adj, 2)
+        else:
+            entry_adj = to_float(rec.get("entryPrice"))
 
-        ent_i = sess_idx.get(rec.get("entryDate"))
-        hold_days = (today_i - ent_i) if ent_i is not None else int(rec.get("holdDays") or 0) + 1
-        rec["holdDays"] = max(0, hold_days)
+        hold_days = max(0, today_i - ent_i)
+        rec["holdDays"] = hold_days
         rec["lastDate"] = today
 
-        if px and px > 0:
-            net_pct = compute_net_return_pct(entry_px, px)
-            idx_pct = ((idx_now - entry_idx) / entry_idx * 100.0) if (idx_now and entry_idx and entry_idx > 0) else 0.0
-            alpha_pct = round(net_pct - idx_pct, 2)
-            rec["lastPrice"] = round(px, 2)
-            rec["netReturnPct"] = net_pct
-            rec["alphaPct"] = alpha_pct
-            prev_max = to_float(rec.get("maxReturnPct"))
-            rec["maxReturnPct"] = round(max(prev_max, net_pct), 2) if prev_max is not None else net_pct
+        # C, D, F: Evaluate exact +5 / +20 / +60 session dates (never substitute later day for missed run).
+        for h, rk, ak, _ in CHECKPOINTS:
+            if today_i >= ent_i + h and rec.get(rk) is None and not rec.get(f"{rk}Missing"):
+                target_day = valid_sessions[ent_i + h]
+                px_t = _traded_close(series, target_day)
+                if px_t is not None and entry_adj:
+                    net_h = compute_net_return_pct(entry_adj, px_t)
+                    rec[rk] = net_h
+                    rec[ak] = _calc_alpha(net_h, idx_series, entry_day, target_day)
+                else:
+                    rec[f"{rk}Missing"] = True
 
-            if rec["holdDays"] >= 5 and rec.get("ret5d") is None:
-                rec["ret5d"] = net_pct
-                rec["alpha5d"] = alpha_pct
-            if rec["holdDays"] >= 20 and rec.get("ret20d") is None:
-                rec["ret20d"] = net_pct
-                rec["alpha20d"] = alpha_pct
-            if rec["holdDays"] >= 60 and rec.get("ret60d") is None:
-                rec["ret60d"] = net_pct
-                rec["alpha60d"] = alpha_pct
+        # E: Settlement at >= 60 sessions so halted/delisted stocks never stay OPEN forever.
+        if today_i >= ent_i + 60:
+            if rec.get("ret60d") is not None:
                 rec["status"] = "CLOSED"
-                rec["exitDate"] = today
+                rec["exitDate"] = valid_sessions[ent_i + 60]
+                rec["lastPrice"] = round(_traded_close(series, rec["exitDate"]) or rec.get("lastPrice") or 0.0, 2)
+                rec["netReturnPct"] = rec["ret60d"]
+                rec["alphaPct"] = rec["alpha60d"]
+            else:
+                resumed = next(
+                    (d for d in valid_sessions[ent_i + 60:today_i + 1] if _traded_close(series, d) is not None),
+                    None,
+                )
+                if resumed and entry_adj:
+                    px_res = _traded_close(series, resumed)
+                    net_res = compute_net_return_pct(entry_adj, px_res)
+                    rec["ret60d"] = net_res
+                    rec["alpha60d"] = _calc_alpha(net_res, idx_series, entry_day, resumed)
+                    rec["ret60dMissing"] = False
+                    rec["status"] = "CLOSED"
+                    rec["exitDate"] = resumed
+                    rec["settledNote"] = "RESUMED"
+                    rec["lastPrice"] = round(px_res, 2)
+                    rec["netReturnPct"] = net_res
+                    rec["alphaPct"] = rec["alpha60d"]
+                else:
+                    rec["status"] = "CLOSED_MISSING_PRICE"
+                    rec["exitDate"] = today
+                    rec["ret60dMissing"] = True
+            continue
 
-    existing_keys = {(r["signalDate"], r["code"]) for r in book}
+        # Live unrealized update while still OPEN (< 60 sessions).
+        px_now = _traded_close(series, today)
+        if px_now is not None and entry_adj:
+            net_now = compute_net_return_pct(entry_adj, px_now)
+            alpha_now = _calc_alpha(net_now, idx_series, entry_day, today)
+            rec["lastPrice"] = round(px_now, 2)
+            rec["netReturnPct"] = net_now
+            rec["alphaPct"] = alpha_now
+            prev_max = to_float(rec.get("maxReturnPct"))
+            rec["maxReturnPct"] = round(max(prev_max, net_now), 2) if prev_max is not None else net_now
+
+    # H: Per-tier independent recording so C_WATCH -> A_DOUBLE_PASS upgrade during cooldown is captured.
+    existing_keys = {(r["signalDate"], r["code"], r.get("tier")) for r in book}
     recent_active = {
-        r["code"]
+        (r["code"], r.get("tier"))
         for r in book
         if r.get("status") == "PENDING_ENTRY"
         or (r.get("status") == "OPEN" and int(r.get("holdDays") or 0) < BOOK_COOLDOWN_SESSIONS)
@@ -717,7 +911,7 @@ def update_pullback_book(prev_book, items, sessions, prices, idx_map, today):
         tier = it.get("tier")
         if not code or tier not in TRACKABLE_TIERS or it.get("eventPinned") or it.get("riskBlocked"):
             continue
-        if (today, code) in existing_keys or code in recent_active:
+        if (today, code, tier) in existing_keys or (code, tier) in recent_active:
             continue
         book.append({
             "signalDate": today,
@@ -745,52 +939,72 @@ def update_pullback_book(prev_book, items, sessions, prices, idx_map, today):
             "alpha60d": None,
             "exitDate": None,
         })
-        existing_keys.add((today, code))
-        recent_active.add(code)
+        existing_keys.add((today, code, tier))
+        recent_active.add((code, tier))
 
-    book.sort(key=lambda r: (r["signalDate"], TIER_RANK.get(r.get("tier"), 9), r["code"]))
-    return book[-BOOK_MAX_ENTRIES:]
+    # A: NEVER prune PENDING_ENTRY or OPEN records; only archive oldest completed rows beyond BOOK_MAX_CLOSED.
+    active_rows = [r for r in book if r.get("status") in ("PENDING_ENTRY", "OPEN")]
+    done_rows = [r for r in book if r.get("status") not in ("PENDING_ENTRY", "OPEN")]
+    done_rows.sort(key=lambda r: (r["signalDate"], TIER_RANK.get(r.get("tier"), 9), r["code"]))
+    if len(done_rows) > BOOK_MAX_CLOSED:
+        overflow = done_rows[:-BOOK_MAX_CLOSED]
+        _fold_into_archived(archived, overflow)
+        done_rows = done_rows[-BOOK_MAX_CLOSED:]
+
+    merged = done_rows + active_rows
+    merged.sort(key=lambda r: (r["signalDate"], TIER_RANK.get(r.get("tier"), 9), r["code"]))
+    return merged, archived
 
 
-def summarize_pullback_book(book):
-    """Aggregate Track B forward outcomes by tier and checkpoint (5d / 20d / 60d)."""
+def summarize_pullback_book(book, archived=None):
+    """Aggregate Track B forward outcomes by tier and checkpoint (merging archived completed stats)."""
     rows = [r for r in (book or []) if isinstance(r, dict)]
+    arch = _clone_archived(archived)
 
-    def horizon_stats(subset, ret_key, alpha_key):
-        vals = [r[ret_key] for r in subset if r.get(ret_key) is not None]
-        alphas = [r[alpha_key] for r in subset if r.get(alpha_key) is not None]
-        if not vals:
-            return {"count": 0, "avgNetPct": None, "avgAlphaPct": None, "winRatePct": None}
-        return {
-            "count": len(vals),
-            "avgNetPct": round(sum(vals) / len(vals), 2),
-            "avgAlphaPct": round(sum(alphas) / len(alphas), 2) if alphas else None,
-            "winRatePct": round(sum(1 for v in vals if v > 0) / len(vals) * 100.0, 1),
-        }
-
-    def tier_summary(subset):
+    def build_tier(tier_key, subset):
+        a = arch[tier_key]
         open_nets = [r["netReturnPct"] for r in subset if r.get("status") == "OPEN" and r.get("netReturnPct") is not None]
+        horizons = {}
+        for _, rk, ak, hk in CHECKPOINTS:
+            ha = a[hk]
+            vals = [float(r[rk]) for r in subset if r.get(rk) is not None]
+            alphas = [float(r[ak]) for r in subset if r.get(rk) is not None and r.get(ak) is not None]
+            miss = ha["missing"] + sum(1 for r in subset if r.get(rk) is None and r.get(f"{rk}Missing"))
+            cnt = ha["count"] + len(vals)
+            acnt = ha["alphaCount"] + len(alphas)
+            if cnt == 0:
+                horizons[hk] = {"count": 0, "missing": miss, "avgNetPct": None, "avgAlphaPct": None, "winRatePct": None}
+            else:
+                horizons[hk] = {
+                    "count": cnt,
+                    "missing": miss,
+                    "avgNetPct": round((ha["sumNet"] + sum(vals)) / cnt, 2),
+                    "avgAlphaPct": round((ha["sumAlpha"] + sum(alphas)) / acnt, 2) if acnt > 0 else None,
+                    "winRatePct": round((ha["wins"] + sum(1 for v in vals if v > 0)) / cnt * 100.0, 1),
+                }
         return {
-            "total": len(subset),
+            "total": a["total"] + len(subset),
+            "uniqueCodes": len({r["code"] for r in subset}),
             "openCount": sum(1 for r in subset if r.get("status") == "OPEN"),
             "openAvgNetPct": round(sum(open_nets) / len(open_nets), 2) if open_nets else None,
-            "d5": horizon_stats(subset, "ret5d", "alpha5d"),
-            "d20": horizon_stats(subset, "ret20d", "alpha20d"),
-            "d60": horizon_stats(subset, "ret60d", "alpha60d"),
+            **horizons,
         }
 
-    by_tier = {"ALL": tier_summary(rows)}
+    by_tier = {"ALL": build_tier("ALL", rows)}
     for t in TRACKABLE_TIERS:
-        by_tier[t] = tier_summary([r for r in rows if r.get("tier") == t])
+        by_tier[t] = build_tier(t, [r for r in rows if r.get("tier") == t])
 
+    a_all = arch["ALL"]
     return {
-        "mode": "FORWARD_NO_BACKFILL_T1",
-        "note": "신호일 다음 거래일(t+1) 종가 진입 · 왕복 비용 0.35% 반영 · 전향 누적 검증(과거 검증 없음)",
+        "mode": "FORWARD_NO_BACKFILL_T1_ADJUSTED",
+        "note": "장 마감 확정 종가 · 수정주가 기준 t+1 진입 · 비용 0.35% · 관찰 기록용(겹침 구간 포함, 매매 근거 아님)",
         "counts": {
-            "total": len(rows),
+            "total": a_all["total"] + len(rows),
             "pending": sum(1 for r in rows if r.get("status") == "PENDING_ENTRY"),
             "open": sum(1 for r in rows if r.get("status") == "OPEN"),
-            "closed": sum(1 for r in rows if r.get("status") == "CLOSED"),
+            "closed": a_all["closed"] + sum(1 for r in rows if r.get("status") == "CLOSED"),
+            "missing": a_all["missing"] + sum(1 for r in rows if r.get("status") == "CLOSED_MISSING_PRICE"),
+            "skipped": a_all["skipped"] + sum(1 for r in rows if r.get("status") == "SKIPPED_NO_PRICE"),
         },
         "byTier": by_tier,
     }
